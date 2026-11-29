@@ -6,6 +6,7 @@ import ToggleSwitch from '@/components/admin/ToggleSwitch.vue'
 import * as api from '@/admin/api'
 import type { AiCatalogue } from '@/admin/ai-types'
 import { formatBytes, formatPercent } from '@/admin/format'
+import { showProductAdmin } from '@/admin/site'
 import type { CacheOverview, ProviderConfig, ProxyInfo, ProxyStrategy } from '@/admin/types'
 import { toast } from '@/composables/toast'
 import type { DesktopConfig, DesktopRelease } from '@/desktop'
@@ -45,9 +46,9 @@ async function loadAll() {
     api.listAdminWallpapers({ status: 'published', page: 1, per_page: 1 }),
     api.listAdminWallpapers({ status: 'published', media_type: 'video', page: 1, per_page: 1 }),
     api.listAdminWallpapers({ status: 'pending', page: 1, per_page: 5 }),
-    api.listAppReleases(),
-    api.getDesktopConfig(),
-    api.getAiCatalogue(),
+    showProductAdmin ? api.listAppReleases() : null,
+    showProductAdmin ? api.getDesktopConfig() : null,
+    showProductAdmin ? api.getAiCatalogue() : null,
     api.listProviders(),
     api.listProxies(),
     api.getCache(),
@@ -58,7 +59,7 @@ async function loadAll() {
     pendingTotal.value = pendRes.value.total
     pendingItems.value = pendRes.value.items
   }
-  if (relRes.status === 'fulfilled') releases.value = relRes.value
+  if (relRes.status === 'fulfilled' && relRes.value) releases.value = relRes.value
   if (deskRes.status === 'fulfilled') desktop.value = deskRes.value
   if (aiRes.status === 'fulfilled') aiCatalogue.value = aiRes.value
   if (provRes.status === 'fulfilled') providers.value = provRes.value
@@ -115,13 +116,13 @@ function goSource(id: string) {
         <RouterLink to="/admin/upload" class="xb-btn-ghost">
           <Icon name="upload" :size="14" /><span>自定义上架</span>
         </RouterLink>
-        <RouterLink to="/admin/apps" class="xb-btn-primary">
+        <RouterLink v-if="showProductAdmin" to="/admin/apps" class="xb-btn-primary">
           <Icon name="plus" :size="14" /><span>发布版本</span>
         </RouterLink>
       </div>
     </header>
 
-    <div class="xb-kpi-grid">
+    <div class="xb-kpi-grid" :class="{ 'wallpaper-kpis': !showProductAdmin }">
       <button type="button" class="xb-kpi-card is-clickable" title="前往壁纸图库" @click="router.push('/admin/wallpapers')">
         <div class="xb-kpi-top"><span>已上架壁纸</span><Icon name="image" :size="15" /></div>
         <div class="xb-kpi-val xb-num">{{ loading ? '—' : publishedTotal }}</div>
@@ -133,7 +134,7 @@ function goSource(id: string) {
         </div>
       </button>
 
-      <button type="button" class="xb-kpi-card is-clickable" title="管理客户端版本发布" @click="router.push('/admin/apps')">
+      <button v-if="showProductAdmin" type="button" class="xb-kpi-card is-clickable" title="管理客户端版本发布" @click="router.push('/admin/apps')">
         <div class="xb-kpi-top"><span>线上最新版本</span><Icon name="package" :size="15" /></div>
         <div class="xb-kpi-val xb-num">{{ latestPublished ? `v${latestPublished.version}` : '—' }}</div>
         <div class="xb-kpi-foot">
@@ -144,7 +145,7 @@ function goSource(id: string) {
         </div>
       </button>
 
-      <button type="button" class="xb-kpi-card is-clickable" title="管理官网与多端公告" @click="router.push('/admin/desktop')">
+      <button v-if="showProductAdmin" type="button" class="xb-kpi-card is-clickable" title="管理官网与多端公告" @click="router.push('/admin/desktop')">
         <div class="xb-kpi-top"><span>生效中公告</span><Icon name="megaphone" :size="15" /></div>
         <div class="xb-kpi-val xb-num">
           {{ activeNotices }}<span class="unit">条</span>
@@ -206,7 +207,7 @@ function goSource(id: string) {
           </div>
         </section>
 
-        <section>
+        <section v-if="showProductAdmin">
           <div class="xb-sec-head">
             <h2 class="xb-sec-title">
               AI 模型目录
@@ -293,6 +294,9 @@ function goSource(id: string) {
 </template>
 
 <style scoped>
+.wallpaper-kpis {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .unit {
   font-size: 13px;
   font-weight: 500;

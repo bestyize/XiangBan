@@ -1,5 +1,6 @@
 import { nextTick } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
+import { adminHome, adminNavigationPath, isManagerHost, showProductAdmin, showWallpaperAdmin } from './admin/site'
 import { useAdmin } from './stores/admin'
 
 function isMobileUa(): boolean {
@@ -50,18 +51,23 @@ export const router = createRouter({
       path: '/admin',
       component: () => import('./views/admin/AdminLayout.vue'),
       meta: { admin: true },
-      redirect: '/admin/overview',
+      redirect: adminHome,
       children: [
-        { path: 'overview', name: 'admin-overview', component: () => import('./views/admin/OverviewView.vue') },
-        { path: 'ai-providers', name: 'admin-ai-providers', component: () => import('./views/admin/AiProvidersView.vue') },
-        { path: 'apps', name: 'admin-apps', component: () => import('./views/admin/AppReleasesView.vue') },
-        { path: 'desktop', name: 'admin-desktop', component: () => import('./views/admin/DesktopAdminView.vue') },
-        { path: 'collector', name: 'admin-collector', component: () => import('./views/admin/CollectorView.vue') },
-        { path: 'wallpapers', name: 'admin-wallpapers', component: () => import('./views/admin/WallpapersView.vue') },
-        { path: 'upload', name: 'admin-upload', component: () => import('./views/admin/UploadView.vue') },
-        { path: 'keys', name: 'admin-keys', component: () => import('./views/admin/ProvidersView.vue') },
-        { path: 'proxies', name: 'admin-proxies', component: () => import('./views/admin/ProxiesView.vue') },
-        { path: 'cache', name: 'admin-cache', component: () => import('./views/admin/CacheView.vue') },
+        ...(showWallpaperAdmin ? [
+          { path: 'overview', name: 'admin-overview', component: () => import('./views/admin/OverviewView.vue') },
+          { path: 'collector', name: 'admin-collector', component: () => import('./views/admin/CollectorView.vue') },
+          { path: 'wallpapers', name: 'admin-wallpapers', component: () => import('./views/admin/WallpapersView.vue') },
+          { path: 'upload', name: 'admin-upload', component: () => import('./views/admin/UploadView.vue') },
+          { path: 'keys', name: 'admin-keys', component: () => import('./views/admin/ProvidersView.vue') },
+          { path: 'proxies', name: 'admin-proxies', component: () => import('./views/admin/ProxiesView.vue') },
+          { path: 'cache', name: 'admin-cache', component: () => import('./views/admin/CacheView.vue') },
+        ] : []),
+        ...(showProductAdmin ? [
+          { path: adminNavigationPath, name: 'admin-navigation', component: () => import('./views/admin/AdminNavigationView.vue') },
+          { path: 'apps', name: 'admin-apps', component: () => import('./views/admin/AppReleasesView.vue') },
+          { path: 'desktop', name: 'admin-desktop', component: () => import('./views/admin/DesktopAdminView.vue') },
+          { path: 'ai-providers', name: 'admin-ai-providers', component: () => import('./views/admin/AiProvidersView.vue') },
+        ] : []),
         { path: 'account', name: 'admin-account', component: () => import('./views/admin/AccountView.vue') },
       ],
     },
@@ -71,6 +77,7 @@ export const router = createRouter({
 
 // Legacy anchor /#desktop-downloads from older notices redirects to xiaban.xyz/desktop.
 router.beforeEach((to) => {
+  if (isManagerHost && !to.meta.admin) return adminHome
   if ((to.path === '/' || to.path === '/images') && to.hash === '#desktop-downloads') {
     return redirectExternal(isMobileUa() ? 'https://xiaban.xyz/app' : 'https://xiaban.xyz/desktop')
   }
@@ -83,7 +90,7 @@ router.beforeEach(async (to) => {
   if (!admin.checked) await admin.refresh()
 
   const isLogin = to.matched.some((r) => r.meta.public)
-  if (isLogin) return admin.user ? '/admin/overview' : undefined
+  if (isLogin) return admin.user ? adminHome : undefined
   if (!admin.user) return { path: '/admin/login', query: { redirect: to.fullPath } }
 })
 

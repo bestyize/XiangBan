@@ -1,6 +1,6 @@
 # 小伴桌面与网站对接
 
-正式源站：`https://wallpaper.xiangban.xyz`。客户端“关于小伴 → 壁纸网站”可以修改网站源站；本机联调使用 `http://localhost:8080`。介绍页首页入口 `/`（旧 `/desktop` 重定向），图片入口 `/images`、视频入口 `/videos`，后台入口 `/admin/desktop`。后台配置复用现有 PostgreSQL `app_settings`，不新增历史数据迁移。
+正式源站为 `https://wallpaper.xiangban.xyz`。客户端“关于小伴 → 壁纸网站”可以修改网站源站，本机联调使用 `http://localhost:8080`。小伴桌面介绍与下载页位于 `https://xiaban.xyz/desktop`。公告和版本发布使用 [小伴管理后台](https://manager.xiangban.xyz/admin/login)，配置复用现有 PostgreSQL `app_settings`。
 
 ## 公开接口
 
@@ -152,14 +152,14 @@ node client/xiaoban-desktop/scripts/verify-website.mjs client/xiaoban-desktop/sr
 
 ## App 上架管理
 
-后台 `/admin/apps` 管理小伴客户端 Windows / macOS / Android 版本，官网和公告设置仍在 `/admin/desktop`。
+[版本发布](https://manager.xiangban.xyz/admin/apps) 管理小伴客户端 Windows / macOS / Android 版本，官网和公告使用 [公告管理](https://manager.xiangban.xyz/admin/desktop)。
 
 1. 新建版本，填写 SemVer、更新说明和发布时间。
 2. 每个平台上传一个安装包或填写外部下载链接。Windows 支持 EXE/MSI/ZIP，macOS 支持 DMG/PKG/ZIP，Android 支持 APK/ZIP；单包最多 512 MiB，上传有进度与取消按钮。
 3. 保存草稿后安装包不开放下载；保存并上架后官网与客户端版本接口同步生效。未来发布时间为定时上架，下架关闭站内下载。
 4. 已有版本可编辑、下架或删除版本记录。删除版本不直接删除安装包文件，避免影响其他引用或正在进行的下载。
 
-管理接口：`POST /api/v1/admin/desktop/packages`（Multipart，`target` 在 `file` 之前）、`GET /api/v1/admin/desktop/releases`、`PUT /api/v1/admin/desktop/releases/{version}`、`DELETE /api/v1/admin/desktop/releases/{version}`。复用管理员会话与同源校验。上传流式计算字节数与 SHA-256，文件名与平台格式由后端验证，使用服务器生成的 ID 保存，不执行安装包。
+小伴管理域名上的发版接口包括 `POST /api/v1/admin/desktop/packages`（Multipart，`target` 在 `file` 之前）、`GET /api/v1/admin/desktop/releases`、`PUT /api/v1/admin/desktop/releases/{version}` 和 `DELETE /api/v1/admin/desktop/releases/{version}`。接口使用管理员会话与同源校验。上传流式计算字节数与 SHA-256，文件名与平台格式由后端验证，使用服务器生成的 ID 保存。
 
 公开下载：`GET /api/v1/desktop/downloads/{id}`，只允许当前已发布且到达发布时间的版本引用的文件，返回附件下载与 UTF-8 文件名，支持 HTTP Range。草稿、下架或不存在的安装包返回 404。站内下载 URL 按实际请求的网站域名 / 本机端口生成，外部链接保持原地址。
 

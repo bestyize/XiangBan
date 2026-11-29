@@ -421,6 +421,37 @@ fn session_cookie(reply: &Reply) -> String {
     set_cookie.split(';').next().unwrap().to_string()
 }
 
+#[tokio::test]
+async fn production_admin_hosts_serve_only_their_own_routes() {
+    use wallpaper_collect::admin::{DEFAULT_PASSWORD, DEFAULT_USERNAME};
+
+    let Some(db) = TestDb::connect().await else { return };
+    let (app, _) = build_app(&db).await;
+    let cookie = session_cookie(&sign_in(&app, DEFAULT_USERNAME, DEFAULT_PASSWORD).await);
+    for (path, wallpaper_status, manager_status) in [
+        ("/desktop", StatusCode::NOT_FOUND, StatusCode::OK),
+        ("/desktop/releases", StatusCode::NOT_FOUND, StatusCode::OK),
+        ("/ai/providers", StatusCode::NOT_FOUND, StatusCode::OK),
+        ("/providers", StatusCode::OK, StatusCode::NOT_FOUND),
+        ("/auth/me", StatusCode::OK, StatusCode::OK),
+    ] {
+        for (host, expected) in [
+            ("wallpaper.xiangban.xyz", wallpaper_status),
+            ("manager.xiangban.xyz", manager_status),
+        ] {
+            let request = Request::builder()
+                .uri(format!("/api/v1/admin{path}"))
+                .header(header::HOST, host)
+                .header(header::COOKIE, &cookie)
+                .body(Body::empty())
+                .unwrap();
+            let response = app.clone().oneshot(request).await.unwrap();
+            assert_eq!(response.status(), expected, "{host}{path}");
+        }
+    }
+    db.cleanup().await;
+}
+
 async fn public_call(app: &Router, path: &str) -> Reply {
     let response=app.clone().oneshot(Request::builder().uri(path).body(Body::empty()).unwrap()).await.unwrap();
     let status=response.status();let headers=response.headers().clone();

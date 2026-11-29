@@ -13,6 +13,7 @@ export default defineConfig({
     vue(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: false,
       includeAssets: ['favicon.ico', 'app-icon.png', 'apple-touch-icon-180x180.png'],
       manifest: {
         name: '小伴壁纸',

@@ -13,6 +13,7 @@ import {
   setAdminAccent,
   toggleAdminTheme,
 } from '@/admin/prefs'
+import { adminHome, adminHostname, adminNavigationPath, adminTitle, isManagerHost, showProductAdmin, showWallpaperAdmin } from '@/admin/site'
 import { useAdmin } from '@/stores/admin'
 
 const route = useRoute()
@@ -37,15 +38,24 @@ const mobileMenuOpen = ref(false)
 const cmdOpen = ref(false)
 const accentMenuOpen = ref(false)
 
-const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
+const NAV_GROUPS: { label: string; visible: boolean; items: NavItem[] }[] = [
+  {
+    label: '工作台',
+    visible: showProductAdmin,
+    items: [
+      { to: adminNavigationPath, label: '后台导航', icon: 'grid', desc: '打开小伴的各个管理后台' },
+    ],
+  },
   {
     label: '总览',
+    visible: showWallpaperAdmin,
     items: [
-      { to: '/admin/overview', label: '运营总览', icon: 'dashboard', desc: '全局掌握图库审核、发版、公告、图源与缓存状态' },
+      { to: '/admin/overview', label: '运营总览', icon: 'dashboard', desc: '查看图库审核、图源与缓存状态' },
     ],
   },
   {
     label: '内容与壁纸',
+    visible: showWallpaperAdmin,
     items: [
       {
         to: '/admin/wallpapers',
@@ -60,6 +70,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   },
   {
     label: '产品与分发',
+    visible: showProductAdmin,
     items: [
       {
         to: '/admin/apps',
@@ -80,6 +91,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   },
   {
     label: '基础设施',
+    visible: showWallpaperAdmin,
     items: [
       {
         to: '/admin/keys',
@@ -93,10 +105,11 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     ],
   },
 ]
+const navGroups = NAV_GROUPS.filter((group) => group.visible)
 
 const currentTitle = computed(() => {
   if (route.path === '/admin/account') return '管理员账户'
-  for (const g of NAV_GROUPS) {
+  for (const g of navGroups) {
     const f = g.items.find((i) => route.path.startsWith(i.to))
     if (f) return f.label
   }
@@ -104,7 +117,7 @@ const currentTitle = computed(() => {
 })
 
 const commands = computed<CommandEntry[]>(() => [
-  ...NAV_GROUPS.flatMap((g) =>
+  ...navGroups.flatMap((g) =>
     g.items.map((i) => ({
       id: i.to,
       label: i.label,
@@ -131,20 +144,20 @@ const commands = computed<CommandEntry[]>(() => [
 
 async function refreshBadges() {
   const [wpRes, relRes, deskRes, provRes] = await Promise.allSettled([
-    adminApi.listAdminWallpapers({ status: 'pending', page: 1, per_page: 1 }),
-    adminApi.listAppReleases(),
-    adminApi.getDesktopConfig(),
-    adminApi.listProviders(),
+    showWallpaperAdmin ? adminApi.listAdminWallpapers({ status: 'pending', page: 1, per_page: 1 }) : null,
+    showProductAdmin ? adminApi.listAppReleases() : null,
+    showProductAdmin ? adminApi.getDesktopConfig() : null,
+    showWallpaperAdmin ? adminApi.listProviders() : null,
   ])
-  if (wpRes.status === 'fulfilled') pendingWallpapers.value = wpRes.value.total
-  if (relRes.status === 'fulfilled') {
+  if (wpRes.status === 'fulfilled' && wpRes.value) pendingWallpapers.value = wpRes.value.total
+  if (relRes.status === 'fulfilled' && relRes.value) {
     const pub = relRes.value.find((r) => r.published)
     latestRelease.value = pub?.version ?? ''
   }
-  if (deskRes.status === 'fulfilled') {
+  if (deskRes.status === 'fulfilled' && deskRes.value) {
     activeNotices.value = deskRes.value.announcements.filter((a) => a.published).length
   }
-  if (provRes.status === 'fulfilled') {
+  if (provRes.status === 'fulfilled' && provRes.value) {
     keyCoolingDown.value = provRes.value.some((p) => p.keys.some((k) => !!k.cooldown_secs))
   }
 }
@@ -172,7 +185,7 @@ const previousTitle = document.title
 
 onMounted(() => {
   applyAdminRootAttrs(true)
-  document.title = '小伴控制台 · 管理后台'
+  document.title = adminTitle
   adminApi.setUnauthorizedHandler(() => {
     admin.clear()
     router.replace({ path: '/admin/login', query: { redirect: route.fullPath } })
@@ -201,11 +214,11 @@ async function signOut() {
     <div v-if="mobileMenuOpen" class="mobile-scrim" @click="mobileMenuOpen = false" />
 
     <aside class="xb-side" :class="{ open: mobileMenuOpen }">
-      <RouterLink to="/admin/overview" class="side-brand" title="wallpaper.xiangban.xyz · 返回运营总览">
+      <RouterLink :to="adminHome" class="side-brand" :title="adminHostname">
         <span class="xb-mark">
           <img src="/app-icon.png" alt="小伴" @error="($event.target as HTMLImageElement).style.display = 'none'" />
         </span>
-        <span class="side-brand-name">小伴控制台</span>
+        <span class="side-brand-name">{{ adminTitle }}</span>
       </RouterLink>
 
       <button type="button" class="xb-search-trigger" title="快捷跳转与操作 (⌘K)" @click="cmdOpen = true">
@@ -215,7 +228,7 @@ async function signOut() {
       </button>
 
       <nav class="side-nav" aria-label="管理后台导航">
-        <div v-for="group in NAV_GROUPS" :key="group.label">
+        <div v-for="group in navGroups" :key="group.label">
           <div class="side-group-title">{{ group.label }}</div>
           <div class="side-list">
             <RouterLink
@@ -244,7 +257,11 @@ async function signOut() {
 
       <div class="side-foot">
         <div class="foot-bar">
-          <RouterLink to="/" class="xb-btn-ghost is-sm" title="返回小伴官网前台">
+          <a v-if="isManagerHost" href="https://xiaban.xyz/" class="xb-btn-ghost is-sm">
+            <Icon name="external" :size="13" />
+            <span>访问官网</span>
+          </a>
+          <RouterLink v-else to="/" class="xb-btn-ghost is-sm" title="返回壁纸站">
             <Icon name="external" :size="13" />
             <span>访问前台</span>
           </RouterLink>

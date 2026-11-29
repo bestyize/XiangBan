@@ -1,0 +1,51 @@
+# Copy only the HTTP block for the initial Certbot webroot challenge.
+server {
+    listen 80;
+    server_name manager.xiangban.xyz;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/xiangban-replica-acme;
+        try_files $uri =404;
+    }
+
+    location / {
+        return 301 https://manager.xiangban.xyz$request_uri;
+    }
+}
+
+# HTTPS
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name manager.xiangban.xyz;
+
+    ssl_certificate     /etc/letsencrypt/live/manager.xiangban.xyz/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/manager.xiangban.xyz/privkey.pem;
+
+    client_max_body_size 50m;
+    proxy_http_version 1.1;
+    proxy_set_header Host manager.xiangban.xyz;
+    proxy_set_header X-Forwarded-Host manager.xiangban.xyz;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_send_timeout 120s;
+    proxy_read_timeout 120s;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options SAMEORIGIN always;
+
+    location = /api/v1/admin/desktop/packages {
+        client_max_body_size 513m;
+        proxy_request_buffering off;
+        proxy_pass http://127.0.0.1:55005;
+    }
+
+    location ~ ^/(?:$|admin(?:/|$)|api/v1/admin(?:/|$)|assets/|(?:favicon\.ico|app-icon\.png|apple-touch-icon-180x180\.png|manifest\.webmanifest)$) {
+        proxy_pass http://127.0.0.1:55005;
+    }
+
+    location / {
+        return 404;
+    }
+}

@@ -8,6 +8,48 @@ use rust_embed::RustEmbed;
 #[folder = "web/dist/"]
 pub struct Asset;
 
+const MANAGER_HOST: &str = "manager.xiangban.xyz";
+
+#[derive(Clone, Copy, Eq, PartialEq)]
+pub(crate) enum AdminSite {
+    Wallpaper,
+    Manager,
+    Local,
+}
+
+pub(crate) fn admin_site(headers: &HeaderMap) -> AdminSite {
+    let host = headers
+        .get(header::HOST)
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.split(':').next())
+        .unwrap_or_default()
+        .trim_end_matches('.');
+
+    if host.eq_ignore_ascii_case(MANAGER_HOST) {
+        AdminSite::Manager
+    } else if host.eq_ignore_ascii_case("wallpaper.xiangban.xyz") {
+        AdminSite::Wallpaper
+    } else {
+        AdminSite::Local
+    }
+}
+
+fn admin_redirect(uri: &Uri, site: AdminSite) -> Option<Response> {
+    let path = uri.path().trim_end_matches('/').to_ascii_lowercase();
+    match site {
+        AdminSite::Manager if matches!(path.as_str(), "" | "/admin") => {
+            Some(Redirect::temporary("/admin/navigation").into_response())
+        }
+        AdminSite::Wallpaper
+            if matches!(path.as_str(), "/admin/apps" | "/admin/desktop" | "/admin/ai-providers") =>
+        {
+            let target = uri.path_and_query().map_or(uri.path(), |value| value.as_str());
+            Some(Redirect::temporary(&format!("https://{MANAGER_HOST}{target}")).into_response())
+        }
+        _ => None,
+    }
+}
+
 fn cache_control(path: &str) -> &'static str {
     // Vite emits content-hashed files under assets/; everything else (index.html, sw.js, manifest) must revalidate.
     if path.starts_with("assets/") {
@@ -54,6 +96,9 @@ fn legacy_redirect(path: &str, query: Option<&str>, headers: &HeaderMap) -> Opti
 }
 
 pub async fn static_handler(uri: Uri, headers: HeaderMap) -> Response {
+    if let Some(resp) = admin_redirect(&uri, admin_site(&headers)) {
+        return resp;
+    }
     let raw_path = uri.path().trim_start_matches('/');
     if let Some(resp) = legacy_redirect(raw_path, uri.query(), &headers) {
         return resp;

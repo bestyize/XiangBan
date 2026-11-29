@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+  <title>小伴后台导航 · 设计稿</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --surface: #fff;
+      --tint: #f5f1f1;
+      --text: #1d1d1f;
+      --secondary: #636369;
+      --control: #f0f1f3;
+      --hover: rgba(0, 0, 0, .045);
+      --soft: #fcebec;
+      --ink: #b42a33;
+      --focus: #d93a44;
+      font: 13.5px/1.5 -apple-system, 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --surface: #232429;
+        --tint: #1a181a;
+        --text: #f5f5f7;
+        --secondary: #aeaeb4;
+        --control: #34363e;
+        --hover: rgba(255, 255, 255, .065);
+        --soft: rgba(229, 77, 86, .18);
+        --ink: #ff868d;
+        --focus: #e54d56;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      display: grid;
+      grid-template-columns: 232px minmax(0, 1fr);
+      min-height: 100vh;
+      margin: 0;
+      background: var(--tint);
+      color: var(--text);
+    }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .symbols { position: absolute; width: 0; height: 0; }
+    aside { padding: 20px 12px; }
+    .brand { display: block; padding-inline: 8px; font-size: 15px; font-weight: 680; }
+    .sidebar { display: grid; gap: 4px; margin-top: 24px; }
+    .sidebar span { padding: 8px; border-radius: 8px; }
+    .sidebar [aria-current] { background: var(--soft); color: var(--ink); font-weight: 650; }
+    .group { margin-top: 14px; color: var(--secondary); font-size: 12px; }
+
+    main { margin: 8px 8px 8px 0; border-radius: 16px; background: var(--surface); }
+    .workspace { max-width: 880px; margin-inline: auto; padding: 24px 28px 48px; }
+    h1 { margin: 0; font-size: 20px; font-weight: 650; line-height: 1.25; }
+    p { margin: 7px 0 20px; color: var(--secondary); }
+    ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 16px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    li:first-child { grid-column: 1 / -1; margin-bottom: 10px; }
+    .entry {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      min-height: 74px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      color: var(--secondary);
+    }
+    .entry:hover, .entry:target { background: var(--hover); }
+    li:first-child .entry { background: var(--soft); color: var(--ink); }
+    li:first-child .entry:hover { background: var(--tint); }
+    .tile { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; background: var(--control); }
+    li:first-child .tile { background: var(--surface); }
+    .copy { display: grid; gap: 2px; color: var(--secondary); }
+    .copy strong { color: var(--text); font-size: 14px; font-weight: 650; }
+    .arrow { width: 16px; height: 16px; }
+
+    @media (max-width: 860px) {
+      body { display: flex; flex-direction: column; }
+      aside { padding: 12px 16px; }
+      .sidebar { display: none; }
+      main { flex: 1; margin: 0; border-radius: 0; }
+    }
+    @media (max-width: 640px) {
+      .workspace { padding: 20px 16px 36px; }
+      ul { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="package" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12 4 7.5M12 12v9m-4-15.8 8 4.6"/></symbol>
+    <symbol id="image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.5"/><path d="m4.5 17 4.5-4.5 3 3 3-3.5 4.5 5"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 21c4-2 7-4.5 7-9V6l-7-3-7 3v6c0 4.5 3 7 7 9Z"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5ZM4 19h16M8 7h8M8 11h8"/></symbol>
+    <symbol id="sparkles" viewBox="0 0 24 24"><path d="m12 3 1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3z"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></symbol>
+  </svg>
+  <aside>
+    <span class="brand">小伴管理后台</span>
+    <div class="sidebar" aria-label="侧栏样式预览">
+      <span aria-current="page">后台导航</span>
+      <span class="group">产品与分发</span>
+      <span>App 版本发布</span>
+      <span>官网与公告</span>
+      <span>AI 模型目录</span>
+    </div>
+  </aside>
+  <main>
+    <div class="workspace">
+      <h1 id="title">后台导航</h1>
+      <p>各后台使用各自的管理员账号。其他站点将在新标签页打开。</p>
+      <nav aria-labelledby="title">
+        <ul>
+          <li><a class="entry" id="release" href="#release"><span class="tile"><svg aria-hidden="true"><use href="#package"/></svg></span><span class="copy"><strong>小伴发布</strong><span>客户端版本、安装包与公告</span></span><svg class="arrow" aria-hidden="true"><use href="#chevron"/></svg></a></li>
+          <li><a class="entry" id="wallpaper" href="#wallpaper"><span class="tile"><svg aria-hidden="true"><use href="#image"/></svg></span><span class="copy"><strong>小伴壁纸</strong><span>壁纸采集、审核与上架</span></span><svg class="arrow" aria-hidden="true"><use href="#external"/></svg></a></li>
+          <li><a class="entry" id="account" href="#account"><span class="tile"><svg aria-hidden="true"><use href="#shield"/></svg></span><span class="copy"><strong>统一账号中心</strong><span>用户、接入应用与验证码</span></span><svg class="arrow" aria-hidden="true"><use href="#external"/></svg></a></li>
+          <li><a class="entry" id="community" href="#community"><span class="tile"><svg aria-hidden="true"><use href="#book"/></svg></span><span class="copy"><strong>超级小伴社区</strong><span>内容审核、帖子与发现页</span></span><svg class="arrow" aria-hidden="true"><use href="#external"/></svg></a></li>
+          <li><a class="entry" id="ai" href="#ai"><span class="tile"><svg aria-hidden="true"><use href="#sparkles"/></svg></span><span class="copy"><strong>小伴 AI 网关</strong><span>模型档位、额度与兑换码</span></span><svg class="arrow" aria-hidden="true"><use href="#external"/></svg></a></li>
+          <li><a class="entry" id="market" href="#market"><span class="tile"><svg aria-hidden="true"><use href="#grid"/></svg></span><span class="copy"><strong>小伴市场</strong><span>专家、技能与连接器上架</span></span><svg class="arrow" aria-hidden="true"><use href="#external"/></svg></a></li>
+        </ul>
+      </nav>
+    </div>
+  </main>
+</body>
+</html>

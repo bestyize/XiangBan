@@ -4,6 +4,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Icon from '@/components/Icon.vue'
 import { adminTheme, applyAdminRootAttrs, toggleAdminTheme } from '@/admin/prefs'
+import { adminHome, adminHostname, adminTitle, isManagerHost } from '@/admin/site'
 import { useAdmin } from '@/stores/admin'
 
 const route = useRoute()
@@ -19,7 +20,7 @@ const error = ref<string | null>(null)
 const prevTitle = document.title
 onMounted(() => {
   applyAdminRootAttrs(true)
-  document.title = '登录 · 小伴控制台'
+  document.title = `登录 · ${adminTitle}`
 })
 onBeforeUnmount(() => {
   applyAdminRootAttrs(false)
@@ -33,7 +34,7 @@ async function submit() {
   try {
     await admin.login(username.value.trim(), password.value)
     const target = route.query.redirect
-    router.replace(typeof target === 'string' && target.startsWith('/admin/') ? target : '/admin/overview')
+    router.replace(typeof target === 'string' && target.startsWith('/admin/') ? target : adminHome)
   } catch (e) {
     error.value = e instanceof Error ? e.message : '登录失败，请稍后再试'
     password.value = ''
@@ -51,8 +52,8 @@ async function submit() {
           <img src="/app-icon.png" alt="小伴" @error="($event.target as HTMLImageElement).style.display = 'none'" />
         </span>
         <div>
-          <h1>小伴控制台</h1>
-          <div class="host">wallpaper.xiangban.xyz</div>
+          <h1>{{ adminTitle }}</h1>
+          <div class="host">{{ adminHostname }}</div>
         </div>
       </div>
 
@@ -104,7 +105,8 @@ async function submit() {
       </form>
 
       <div class="foot">
-        <RouterLink to="/">← 返回官网</RouterLink>
+        <a v-if="isManagerHost" href="https://xiaban.xyz/">← 返回官网</a>
+        <RouterLink v-else to="/">← 返回网站</RouterLink>
         <button type="button" @click="toggleAdminTheme">
           {{ adminTheme === 'light' ? '深色' : '浅色' }}
         </button>

@@ -1,9 +1,10 @@
 use super::{handlers::*, middleware::require_admin, wallpaper_handlers::*};
-use crate::api::state::AppState;
+use crate::{api::state::AppState, web::{admin_site, AdminSite}};
 use axum::{
-    http::{header, HeaderValue},
-    middleware::{from_fn_with_state, map_response},
-    response::Response,
+    extract::{Request, State},
+    http::{header, HeaderValue, StatusCode},
+    middleware::{from_fn_with_state, map_response, Next},
+    response::{IntoResponse, Response},
     routing::{get, patch, post, put},
     Router,
 };
@@ -16,18 +17,27 @@ async fn no_store(mut response: Response) -> Response {
     response
 }
 
+async fn require_site(State(required): State<AdminSite>, request: Request, next: Next) -> Response {
+    let site = admin_site(request.headers());
+    if site != AdminSite::Local && site != required {
+        return StatusCode::NOT_FOUND.into_response();
+    }
+    next.run(request).await
+}
+
 /// Mounted under `/api/v1/admin`. Everything except login sits behind `require_admin`, so a route
 /// added to the protected group is private by default.
 pub fn admin_router(state: AppState) -> Router<AppState> {
-    let protected = Router::new()
+    let manager = Router::new()
         .route("/ai/providers", get(crate::ai_providers::admin_get).put(crate::ai_providers::admin_save))
         .route("/desktop/packages", post(crate::app_packages::upload).layer(axum::extract::DefaultBodyLimit::max(513 * 1024 * 1024)))
         .route("/desktop/releases", get(crate::app_packages::list))
         .route("/desktop/releases/{version}", put(crate::app_packages::save).delete(crate::app_packages::remove))
         .route("/desktop", get(crate::desktop::admin_get).put(crate::desktop::admin_save).patch(crate::desktop::admin_save_site))
-        .route("/auth/logout", post(logout))
-        .route("/auth/me", get(me))
-        .route("/account", put(update_account))
+        .route_layer(from_fn_with_state(state.clone(), require_admin))
+        .route_layer(from_fn_with_state(AdminSite::Manager, require_site));
+
+    let wallpaper = Router::new()
         .route("/providers", get(list_providers))
         .route("/providers/{provider}/keys", post(add_key))
         .route("/providers/{provider}/keys/{id}", patch(update_key).delete(delete_key))
@@ -48,10 +58,16 @@ pub fn admin_router(state: AppState) -> Router<AppState> {
         .route("/wallpapers/upload", post(admin_upload_file).layer(axum::extract::DefaultBodyLimit::max(257 * 1024 * 1024)))
         .route("/wallpapers/{id}", put(admin_update_wallpaper).delete(admin_delete_wallpaper))
         .route("/wallpapers/{id}/status", put(admin_update_wallpaper_status))
-        .route_layer(from_fn_with_state(state, require_admin));
+        .route_layer(from_fn_with_state(state.clone(), require_admin))
+        .route_layer(from_fn_with_state(AdminSite::Wallpaper, require_site));
 
     Router::new()
+        .route("/auth/logout", post(logout))
+        .route("/auth/me", get(me))
+        .route("/account", put(update_account))
+        .route_layer(from_fn_with_state(state, require_admin))
         .route("/auth/login", post(login))
-        .merge(protected)
+        .merge(manager)
+        .merge(wallpaper)
         .layer(map_response(no_store))
 }

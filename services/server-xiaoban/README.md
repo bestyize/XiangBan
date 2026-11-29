@@ -39,7 +39,12 @@
 
 - 首页 `/` 直接展示精选图片壁纸瀑布流（保留 `/images` 别名与 `/images/c/:id`、`/c/:id` 分类路由），`/videos` 展示动态视频，`/categories`、`/search`、`/me` 为独立导航，`/guide` 保留直达以兼容桌面端内置跳转。
 - 小伴产品矩阵总站与桌面/手机独立下载页已迁至 `xiaban.xyz`（`client/xiaban-portal`）；本站旧路径在服务端直接重定向：`/desktop`、`/pc`、`/features`、`/desktop-experience` → `https://xiaban.xyz/desktop`，`/app`、`/mobile` → `https://xiaban.xyz/app`，`/download` 按访问设备自动分流至 `https://xiaban.xyz/app` 或 `https://xiaban.xyz/desktop`，`/plugins` → `https://market.xiangban.xyz/`。
-- 后端 `/api/v1/*` 公开接口（壁纸图库、`/api/v1/desktop/product` 版本与公告、`/api/v1/ai/plugins/*` SkillHub 目录代理）与 `/admin/*` 管理后台保持完全兼容；后台 `/admin/apps` 支持 Windows/macOS/Android 安装包上传（EXE/MSI/DMG/PKG/APK/ZIP）、版本上架 / 下架和更新说明，站内包自动计算大小和 SHA-256（单包最多 512 MiB，保存于 `app-packages/`）。
+- 壁纸图库、客户端版本与公告、安装包下载及 SkillHub 目录代理继续通过壁纸域名的 `/api/v1/*` 提供服务。
+- [壁纸管理后台](https://wallpaper.xiangban.xyz/admin/login) 管理图库、采集、上架、图源、代理与缓存。[小伴管理后台](https://manager.xiangban.xyz/admin/login) 管理客户端版本发布、官网与公告及桌面 AI 模型目录。旧的 `/admin/apps`、`/admin/desktop`、`/admin/ai-providers` 页面地址跳转到新域名。
+
+访问 [小伴后台导航](https://manager.xiangban.xyz/) 并登录，即可从 `/admin/navigation` 前往小伴发布、壁纸、账号中心、社区、AI 网关和市场。各后台使用各自的管理员账号，跨站链接在新标签页打开。
+
+**管理后台部署。** 上海机上的两个域名共用 `xiangban-live-wallpaper` 服务、现有管理员账号、PostgreSQL 和 `app-packages/` 目录。管理员在各域名单独登录。小伴管理域名的 Nginx 配置见 [部署模板](../../infra/wallpaper/manager.nginx.conf.example)。首次签发证书时先启用模板的 HTTP 块，使用既有 ACME webroot `/var/www/xiangban-replica-acme` 签发 `manager.xiangban.xyz` 证书，再启用完整配置。反代须保留各自的域名作为上游 `Host`，应用据此限制管理页面和接口。本机开发仍可在同一个后台使用全部功能。
 
 **相伴账号。** 网站顶栏右侧有「登录 / 注册」，邮箱验证码登录，新邮箱自动注册；浏览器直接调用账号中心（`/api/v1/auth/config` 返回的 `issuer`，应用 ID `xiangban-wallpaper-web`），令牌存 `localStorage`，过期前用刷新令牌换新，「我的」页可退出。服务端用 JWKS 离线验签（`src/auth.rs`），收藏按 `uid` 隔离，未登录时仍是访客收藏。账号中心的 `ACCOUNT_CORS_ORIGINS` 必须包含本站域名。
 
