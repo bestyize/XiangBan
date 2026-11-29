@@ -108,6 +108,7 @@ function returnPage() {
   const previous = router.options.history.state.back
   if (typeof previous === 'string' && /^\/(?!\/)/.test(previous)) {
     const entry = router.resolve(previous)
+    if (entry.name === 'topic') return entry.fullPath
     if (isIdea.value) {
       const ideas = entry.name === 'ideas' || (entry.name === 'home' && homeTabOf(entry.query.tab) === 'ideas')
       if (entry.name === 'idea-work' || (ideas && !entry.query.exhibit)) return entry.fullPath

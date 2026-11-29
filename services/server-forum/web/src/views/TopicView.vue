@@ -13,6 +13,7 @@ import ThreadComments from '@/components/comments/ThreadComments.vue'
 import DockButton from '@/components/comments/DockButton.vue'
 import { useCommunityResource } from '@/components/community/resource'
 import { webLink } from '@/components/community/contract'
+import { contentApi, gameSandboxUrl } from '@/api/content'
 import { api, ApiError } from '@/api/forum'
 import type { PinScope, PostItem, TopicDetail } from '@/api/types'
 import { useSession } from '@/stores/session'
@@ -23,6 +24,9 @@ import { compactCount, formatDateTime, pinScopeLabel, readLevelBadge, tagLabel, 
 import { useHead } from '@/lib/head'
 import { inviteUrl } from '@/lib/invite'
 import { copyFull, type SharePayload, type ShareDeletion } from '@/lib/detailShare'
+import { appRunLocation, builtinRunLocation, canTrialPack } from '@/lib/appRuntime'
+import { builtinGame } from '@/lib/builtinCreation'
+import { topicExperienceLink } from '@/lib/topicExperience'
 
 const route = useRoute()
 const router = useRouter()
@@ -129,6 +133,45 @@ const content = computed(() => {
   }
   return { gallery, body: template.innerHTML }
 })
+
+const experienceReference = computed(() => {
+  if (topic.value?.status !== 'normal' || !topic.value.body_html) return
+  const template = document.createElement('template')
+  template.innerHTML = topic.value.body_html
+  // The composer saves the selected work as a standalone link. Inline references stay in the prose.
+  for (const paragraph of template.content.children) {
+    const link = paragraph.firstElementChild
+    const label = link?.textContent?.trim()
+    if (paragraph.tagName !== 'P' || paragraph.childElementCount !== 1 || !link?.matches('a[href]') ||
+        !label || paragraph.textContent?.trim() !== label) continue
+    const reference = topicExperienceLink(link.getAttribute('href'), location.origin)
+    if (reference) return reference
+  }
+})
+const experience = useCommunityResource(async () => {
+  const reference = experienceReference.value
+  if (!reference) return null
+
+  let packId: number | undefined
+  if (reference.kind === 'builtin') {
+    const game = builtinGame(reference.slug)
+    if (game) return { to: builtinRunLocation(game.id), label: game.id === 'mbti' ? '打开应用' : '试玩游戏' }
+    // Older posts may point directly at the static entry of a featured app.
+    const { items } = await contentApi.packs({ kind: 'app', featured: true })
+    packId = items.find(pack => pack.slug === reference.slug)?.id
+  } else {
+    packId = reference.id
+  }
+  if (!packId) return null
+
+  const pack = await contentApi.pack(packId)
+  const version = pack.versions.find(item => item.version === pack.version)
+  const protocol = version?.manifest.runtimeProtocol
+  if (!version || !canTrialPack(pack.kind, pack.status, pack.trust_level, protocol) || (protocol !== 2 && !gameSandboxUrl)) return null
+  return { to: appRunLocation(pack.id, version.version), label: pack.kind === 'game' ? '试玩游戏' : '打开应用' }
+})
+watch([experienceReference, () => session.user?.uid], experience.load, { immediate: true })
+
 const disliked = ref(false)
 function toggleDislike() {
   disliked.value = !disliked.value
@@ -344,6 +387,12 @@ function breadcrumbDestination(slug: string) {
       <h1 v-if="topic && (topic.title || topic.pinned)" class="xhs-title">
         <span v-if="topic.pinned" class="topic-badge">{{ pinScopeLabel(topic.pin_scope) }}</span>{{ topic.title }}
       </h1>
+    </template>
+    <template v-if="experience.data.value" #cta>
+      <RouterLink class="xhs-primary-cta" :to="experience.data.value.to">
+        <span class="xhs-primary-cta-icon"><AppIcon name="play-solid" :size="16" /></span>
+        <span class="xhs-primary-cta-label">{{ experience.data.value.label }}</span>
+      </RouterLink>
     </template>
     <template v-if="topic" #default>
       <HelpPanel v-if="topic.help" :help="topic.help" :owner="helpOwner" :busy="helpBusy" :expired="helpExpired" @close="closeHelp" />
