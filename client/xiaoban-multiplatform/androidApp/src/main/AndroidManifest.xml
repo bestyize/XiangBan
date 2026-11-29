@@ -88,6 +88,10 @@
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".QuickLaunchEntryActivity" android:exported="true" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity android:name=".apkexport.RuntimeApkExportActivity" android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" android:screenOrientation="behind"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" android:windowSoftInputMode="adjustResize" />
+        <receiver android:name=".apkexport.RuntimeApkExportAvailability" android:exported="false" />
         <service
             android:name=".AquariumWallpaperService"
             android:exported="true"

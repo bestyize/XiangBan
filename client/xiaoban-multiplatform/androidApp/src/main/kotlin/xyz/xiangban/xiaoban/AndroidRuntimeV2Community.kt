@@ -38,6 +38,7 @@ internal object AndroidRuntimeV2Community {
     const val AUTHOR = "runtime.v2.pack.author"
     const val LEGACY_VERSIONS = "runtime.v2.pack.legacy.versions"
     const val IDEA_ID = "runtime.v2.idea.id"
+    const val AUTHOR_ID = "runtime.v2.author.id"
     private const val IDEA_VERSION = "runtime.v2.idea.version"
     private const val CACHE_BYTES = 1024L * 1024 * 1024
     private const val OFFLINE_APPROVAL = ".offline-approval"
@@ -74,7 +75,8 @@ internal object AndroidRuntimeV2Community {
             .filter { it.version in 1 until info.version }
             .filter { (it.manifest["runtimeProtocol"] ?: JsonPrimitive(1)) == JsonPrimitive(1) }
             .map { it.version }.sortedDescending().toList()
-        val approval = CommunityToolApproval(System.currentTimeMillis(), forumBase(activity), pack.slug, pack.title.take(200), pack.author?.nickname?.take(80), legacyVersions)
+        val approval = CommunityToolApproval(System.currentTimeMillis(), forumBase(activity), pack.slug, pack.title.take(200),
+            pack.author?.nickname?.take(80), legacyVersions, authorId = pack.author?.uid)
         val target = directory(activity, info.packId, info.version, info.sha256)
         withContext(Dispatchers.IO) {
             lock.withLock {
@@ -170,10 +172,17 @@ internal object AndroidRuntimeV2Community {
                 .putExtra(DIGEST, digest)
                 .putExtra(KIND, kind)
                 .putExtra(AUTHOR, approval.author)
+                .putExtra(AUTHOR_ID, approval.authorId)
                 .putExtra(LEGACY_VERSIONS, approval.legacyVersions.toIntArray())
                 .putExtra(RuntimeV2Activity.EXTRA_NETWORK_DISABLED, networkDisabled))
             true
         }
+    }
+
+    fun cachedShortcutIcon(context: Context, id: Long): android.graphics.Bitmap? {
+        val cached = cachedPackages(context, id, null).maxByOrNull { it.version } ?: return null
+        val manifest = cached.root.resolve("manifest.json").inputStream().use(::readRuntimeManifest)
+        return RuntimeV2Package.loadCommunity(cached.root, id, cached.version, RuntimeV2Manifest.read(manifest).kind).iconBitmap()
     }
 
     private fun cachedPackages(context: Context, id: Long, version: Int?): List<CachedPackage> =

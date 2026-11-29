@@ -58,6 +58,9 @@ internal fun OfficialAppSheet(env: CommunityEnv, game: MobileGame, cover: ByteAr
                 AppActionButton(if (favorite) "已收藏" else "收藏", { env.appLibrary.toggle(shortcut) }, Modifier.weight(1f), icon = XIcons.Bookmark)
                 AppActionButton("做一个我的版本", remix, Modifier.weight(1f))
             }
+            env.platform?.takeIf { it.workShortcutsSupported && shortcut.valid }?.let { platform ->
+                AppActionButton("添加到桌面", { dismiss(); platform.pinWorkShortcut(shortcut) }, Modifier.fillMaxWidth(), icon = XIcons.Pin)
+            }
             Text(game.description, style = XType.Body, color = MaterialTheme.colorScheme.onSurfaceVariant)
             message?.let { Text(it, style = XType.Caption, color = Danger) }
         }
@@ -73,15 +76,16 @@ internal fun AppPostContent(env: CommunityEnv, chat: CloudChatController, pack: 
     val orientation = appOrientation(pack)
     val session by env.session.state.collectAsState()
     val exportEnabled = env.platform?.offlineApkExport?.enabled?.collectAsState()?.value == true
-    val ownLocalCandidate = exportEnabled && session.loggedIn && pack.author?.uid == session.accountId && pack.slug.isNotBlank()
+    val shortcutsSupported = env.platform?.workShortcutsSupported == true
+    val needsLocalShortcut = shortcutsSupported && pack.desktopShortcut(null) == null
+    val ownLocalCandidate = (exportEnabled || needsLocalShortcut) && session.loggedIn &&
+        !session.accountId.isNullOrBlank() && pack.author?.uid == session.accountId && pack.slug.isNotBlank()
     val revision = if (ownLocalCandidate) env.games?.revision?.collectAsState()?.value else null
-    var local by remember(ownLocalCandidate, pack.id, session.accountId, pack.slug, revision) { mutableStateOf<MobileGame?>(null) }
-    var exporting by remember(pack.id, session.accountId) { mutableStateOf(false) }
-    LaunchedEffect(ownLocalCandidate, pack.id, session.accountId, pack.slug, revision) {
+    var local by remember(ownLocalCandidate, pack.id, session.accountId, pack.slug, pack.kind, revision) { mutableStateOf<MobileGame?>(null) }
+    var exporting by remember(pack.id, session.accountId, exportEnabled) { mutableStateOf(false) }
+    LaunchedEffect(ownLocalCandidate, pack.id, session.accountId, pack.slug, pack.kind, revision) {
         if (ownLocalCandidate) {
-            try { local = env.games?.read(pack.slug)?.takeIf { it.kind == pack.kind } }
-            catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (_: Exception) { local = null }
+            local = env.games?.localCopyOfCommunityWork(pack.slug, pack.kind, pack.author?.uid, session.accountId)
         }
     }
     Column(Modifier.fillMaxSize()) {
@@ -104,7 +108,10 @@ internal fun AppPostContent(env: CommunityEnv, chat: CloudChatController, pack: 
                     if (pack.status == "published") {
                         DetailInfoStrip("创作", "做一个我的版本", XIcons.Pen, onClick = { remix = true })
                     }
-                    local?.let { game ->
+                    if (shortcutsSupported) pack.desktopShortcut(local)?.let { shortcut ->
+                        DetailInfoStrip("桌面", "添加到桌面", XIcons.Pin, onClick = { env.platform?.pinWorkShortcut(shortcut) })
+                    }
+                    if (exportEnabled) local?.let { game ->
                         val code = env.platform?.offlineApkExport?.lastCode(game.id) ?: 0
                         DetailInfoStrip("导出", "导出 APK", XIcons.Cube, onClick = { exporting = true },
                             subtitle = if (code > 0) "已发布 v1.0.${code - 1} · 可更新" else "本机离线打包")

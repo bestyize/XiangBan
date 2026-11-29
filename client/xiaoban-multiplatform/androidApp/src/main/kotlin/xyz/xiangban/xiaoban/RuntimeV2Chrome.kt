@@ -140,6 +140,7 @@ internal class RuntimeV2Chrome(
     var favoriteBusy by mutableStateOf(false)
     var shareBusy by mutableStateOf(false)
     var shortcutBusy by mutableStateOf(false)
+    var onExportApk by mutableStateOf<(() -> Unit)?>(null)
     var capsuleOnDarkBackground by mutableStateOf(false)
     var gameSession by mutableStateOf<RuntimeV2GameSession?>(null)
 
@@ -391,6 +392,7 @@ internal class RuntimeV2Chrome(
                         }
                         onShare?.let { MenuAction(XIcons.Share, "分享", Modifier.weight(1f), it, enabled = !shareBusy) }
                         onPinShortcut?.let { MenuAction(XIcons.Pin, "添加到桌面", Modifier.weight(1f), it, enabled = !shortcutBusy) }
+                        onExportApk?.let { MenuAction(XIcons.Cube, "导出 APK", Modifier.weight(1f), it) }
                         if (inRound) {
                             MenuAction(XIcons.Refresh, "重新加载", Modifier.weight(1f), onRestart)
                         }

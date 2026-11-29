@@ -1,5 +1,6 @@
 package xyz.xiangban.xiaoban.common.community
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
@@ -21,6 +22,29 @@ data class AppShortcut(
         "community" -> (id.toLongOrNull() ?: 0) > 0
         else -> false
     }
+}
+
+/** A public slug can coincide with another author's local project. Resolve ownership before reading it. */
+suspend fun MobileGameStore.localCopyOfCommunityWork(slug: String, kind: String, authorId: String?, accountId: String?): MobileGame? {
+    if (authorId.isNullOrBlank() || authorId != accountId || slug.isBlank()) return null
+    return try {
+        read(slug).takeIf { it.kind == kind }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
+}
+
+/** An unpublished work can still be opened from its author's local workspace. */
+fun Pack.desktopShortcut(local: MobileGame?): AppShortcut? {
+    if (kind !in setOf("game", "app")) return null
+    val published = versions.firstOrNull { it.version == version }
+    if (status == "published" && (published == null || published.manifest["runtimeProtocol"] == JsonPrimitive(2))) {
+        return AppShortcut("community", id.toString(), title, coverUrl, slug).takeIf { it.valid }
+    }
+    return local?.takeIf { it.id == slug && it.kind == kind }
+        ?.let { AppShortcut("local", it.id, it.name) }?.takeIf { it.valid }
 }
 
 /** The last public featured catalog, kept briefly to cover a slow refresh. */

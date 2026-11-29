@@ -76,7 +76,7 @@ internal fun RetainedTabPage(
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun CommunityNativeApp(env: CommunityEnv) {
+fun CommunityNativeApp(env: CommunityEnv, editWorkId: String? = null, onEditOpened: () -> Unit = {}) {
     remember(env) { ThemeState.load(env.prefs); SpeechState.load(env.prefs); NotificationState.load(env.prefs) }
     XiaobanTheme {
       CompositionLocalProvider(
@@ -104,6 +104,13 @@ fun CommunityNativeApp(env: CommunityEnv) {
         }
         // 回调可能在异步操作（如登录）结束后才调用，所以每次都读最新的栈，而不是组合时捕获的那份。
         fun push(route: Route) { stackText = Route.encodeStack(Route.decodeStack(stackText) + route) }
+        LaunchedEffect(editWorkId) {
+            if (editWorkId != null) {
+                val edit = Route.AiCreate(editWorkId)
+                if (stack.lastOrNull() != edit) push(edit)
+                onEditOpened()
+            }
+        }
         fun pop() { stackText = Route.encodeStack(Route.decodeStack(stackText).dropLast(1)) }
         fun closeLogin() { if (Route.decodeStack(stackText).lastOrNull() == Route.Login) pop() }
 

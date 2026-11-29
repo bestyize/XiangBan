@@ -1,6 +1,7 @@
 package xyz.xiangban.xiaoban
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -8,11 +9,22 @@ import android.content.Intent
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.graphics.drawable.Icon
 import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import android.view.ViewTreeObserver
 import android.widget.Toast
 import androidx.annotation.RequiresApi
+import com.caverock.androidsvg.SVG
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import java.util.UUID
+import kotlin.coroutines.resume
 
 /** Identifies a work without carrying runtime permissions, download URLs, or a file path. */
 internal data class RuntimeWorkShortcut private constructor(val source: String, val id: String) {
@@ -27,6 +39,34 @@ internal data class RuntimeWorkShortcut private constructor(val source: String, 
     @RequiresApi(26)
     fun isPinned(activity: Activity): Boolean =
         activity.getSystemService(ShortcutManager::class.java).pinnedShortcuts.any { it.id == key && it.isEnabled }
+
+    @RequiresApi(26)
+    suspend fun pin(activity: Activity, title: String, icon: Bitmap?): Boolean {
+        val result = withContext(Dispatchers.IO) {
+            runCatching { requestPin(activity, title, icon) }.getOrDefault(PinResult.Rejected)
+        }
+        if (result == PinResult.AlreadyPinned) {
+            Toast.makeText(activity, "快捷方式已在桌面", Toast.LENGTH_SHORT).show()
+            return true
+        }
+        val askAboutPermission = if (result == PinResult.Requested) {
+            delay(1_200)
+            val focused = activity.hasWindowFocus()
+            if (!focused) activity.awaitShortcutWindowFocus()
+            delay(250)
+            if (withContext(Dispatchers.IO) { runCatching { isPinned(activity) }.getOrDefault(false) }) return true
+            focused
+        } else true
+        if (!activity.isFinishing && !activity.isDestroyed) {
+            Toast.makeText(activity, "未添加到桌面", Toast.LENGTH_SHORT).show()
+            if (askAboutPermission && Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true)) {
+                AlertDialog.Builder(activity).setTitle("尚未添加到桌面")
+                    .setMessage("请在小伴的应用权限中检查「桌面快捷方式」是否已允许，然后再试。")
+                    .setNegativeButton("取消", null).setPositiveButton("去设置") { _, _ -> activity.openShortcutSettings() }.show()
+            }
+        }
+        return false
+    }
 
     @RequiresApi(26)
     fun requestPin(activity: Activity, title: String, icon: Bitmap?): PinResult {
@@ -90,6 +130,45 @@ internal data class RuntimeWorkShortcut private constructor(val source: String, 
             }
         }
     }
+}
+
+private suspend fun Activity.awaitShortcutWindowFocus() = suspendCancellableCoroutine { continuation ->
+    val view = window.decorView
+    val listener = object : ViewTreeObserver.OnWindowFocusChangeListener {
+        override fun onWindowFocusChanged(focused: Boolean) {
+            if (!focused) return
+            view.viewTreeObserver.removeOnWindowFocusChangeListener(this)
+            if (continuation.isActive) continuation.resume(Unit)
+        }
+    }
+    view.viewTreeObserver.addOnWindowFocusChangeListener(listener)
+    continuation.invokeOnCancellation { view.post { view.viewTreeObserver.removeOnWindowFocusChangeListener(listener) } }
+    if (hasWindowFocus()) listener.onWindowFocusChanged(true)
+}
+
+internal fun Activity.openShortcutSettings() {
+    val miui = Intent("miui.intent.action.APP_PERM_EDITOR")
+        .setPackage("com.miui.securitycenter").putExtra("extra_pkgname", packageName)
+    val settings = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+    runCatching { startActivity(miui) }.recoverCatching { startActivity(settings) }
+}
+
+internal fun RuntimeV2Package.iconBitmap(): Bitmap? {
+    val path = manifest.icon
+    if (path.endsWith(".svg", ignoreCase = true)) {
+        return runCatching { open(path)?.use { stream ->
+            Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888).also {
+                SVG.getFromInputStream(stream).renderToCanvas(Canvas(it), android.graphics.RectF(0f, 0f, 192f, 192f))
+            }
+        } }.getOrNull()
+    }
+    val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    open(path)?.use { BitmapFactory.decodeStream(it, null, options) }
+    if (options.outWidth <= 0 || options.outHeight <= 0) return null
+    options.inSampleSize = 1
+    while (maxOf(options.outWidth, options.outHeight) / options.inSampleSize > 384) options.inSampleSize *= 2
+    options.inJustDecodeBounds = false
+    return open(path)?.use { BitmapFactory.decodeStream(it, null, options) }
 }
 
 class RuntimeWorkShortcutResult : BroadcastReceiver() {
