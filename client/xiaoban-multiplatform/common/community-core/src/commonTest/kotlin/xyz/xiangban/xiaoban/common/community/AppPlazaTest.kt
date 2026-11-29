@@ -5,6 +5,27 @@ import kotlinx.serialization.json.jsonObject
 import kotlin.test.*
 
 class AppPlazaTest {
+    @Test fun `desktop shortcuts keep public and workspace identities distinct`() {
+        val local = MobileGame("my-game", "本机版", "")
+        val live = Pack(42, "game", slug = local.id, title = "社区版", versions = listOf(PackVersion(1,
+            manifest = Json.parseToJsonElement("""{"runtimeProtocol":2}""").jsonObject)))
+        val publicShortcut = AppShortcut("community", "42", live.title, slug = local.id)
+        val localShortcut = AppShortcut("local", local.id, local.name)
+        assertEquals(publicShortcut, live.desktopShortcut(local))
+        assertEquals(publicShortcut, live.copy(versions = emptyList()).desktopShortcut(null))
+        for (status in listOf("removed", "pending", "rejected")) {
+            val privateWork = live.copy(status = status)
+            assertEquals(localShortcut, privateWork.desktopShortcut(local))
+            assertNull(privateWork.desktopShortcut(null))
+            assertNull(privateWork.desktopShortcut(local.copy(id = "other-game")))
+            assertNull(privateWork.desktopShortcut(local.copy(kind = "app")))
+        }
+        val legacy = live.copy(versions = listOf(PackVersion(1)))
+        assertNull(legacy.desktopShortcut(null))
+        assertEquals(localShortcut, legacy.desktopShortcut(local))
+        assertNull(live.copy(kind = "wallpaper").desktopShortcut(local))
+    }
+
     @Test fun `favorites survive restart and isolate local and public identities`() {
         val local = AppShortcut("local", "my-game", "我的作品")
         val public = AppShortcut("community", "42", "万磁搜", slug = "wancisou")

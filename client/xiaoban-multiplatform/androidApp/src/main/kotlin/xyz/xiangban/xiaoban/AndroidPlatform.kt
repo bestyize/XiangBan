@@ -5,14 +5,22 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
-import java.util.Locale
 import android.util.Base64
+import androidx.activity.ComponentActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import xyz.xiangban.xiaoban.business.communitynative.PlatformActions
+import xyz.xiangban.xiaoban.common.community.AppShortcut
 import xyz.xiangban.xiaoban.common.community.TokenStorage
 import xyz.xiangban.xiaoban.common.community.Tokens
+import java.util.Locale
 
 /** 令牌存在应用私有的 SharedPreferences 里（其他应用读不到）。后续可换成 Keystore 加密存储。 */
 class SharedPrefsTokenStorage(context: Context) : TokenStorage {
@@ -191,6 +199,30 @@ class AndroidPlatformActions(
         AndroidRuntimeV2Community.invalidateOfflineTools(context, id, version)
     override suspend fun needsRuntimeV2MobileConfirmation(download: xyz.xiangban.xiaoban.common.community.CommunityGameDownload): Boolean =
         AndroidRuntimeV2Community.needsMobileConfirmation(context, download)
+    override val workShortcutsSupported get() = Build.VERSION.SDK_INT >= 26 && context is ComponentActivity
+    private var pinJob: Job? = null
+
+    override fun pinWorkShortcut(work: AppShortcut) {
+        if (Build.VERSION.SDK_INT < 26 || !work.valid || pinJob?.isActive == true) return
+        val activity = context as? ComponentActivity ?: return
+        val target = when (work.source) {
+            "community" -> RuntimeWorkShortcut.forWork("", false, work.id.toLong())
+            else -> RuntimeWorkShortcut.forWork(work.id, work.source == "local", 0)
+        } ?: return
+        pinJob = activity.lifecycleScope.launch {
+            val icon = withContext(Dispatchers.IO) {
+                runCatching {
+                    when (work.source) {
+                        "builtin" -> RuntimeV2Package.load(activity.assets, checkNotNull(bundledGameRoot(work.id)), work.id).iconBitmap()
+                        "local" -> RuntimeV2Package.loadWorkspace(activity.filesDir.resolve("workspace/games").resolve(work.id), work.id).iconBitmap()
+                        else -> AndroidRuntimeV2Community.cachedShortcutIcon(activity, checkNotNull(target.communityId))
+                    }
+                }.getOrNull()
+            }
+            target.pin(activity, work.title, icon)
+        }
+    }
+
     override val gamesSupported = true
     override val recentGames get() = AndroidGameHistory.flow(context)
     override suspend fun builtinGames() = gameLibrary.games()

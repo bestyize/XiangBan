@@ -201,7 +201,7 @@ internal fun readRuntimeManifest(assets: AssetManager, root: String): String {
     return assets.open("$root/manifest.json").use(::readRuntimeManifest)
 }
 
-private fun readRuntimeManifest(stream: InputStream): String {
+internal fun readRuntimeManifest(stream: InputStream): String {
     val bytes = ByteArray(MAX_MANIFEST_BYTES + 1)
     var size = 0
     while (size < bytes.size) {

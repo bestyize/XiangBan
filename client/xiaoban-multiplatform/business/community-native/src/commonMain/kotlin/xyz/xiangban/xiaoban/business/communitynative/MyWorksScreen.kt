@@ -144,6 +144,35 @@ private fun MyWorksPage(
         }
     }
 
+    fun pinWork(work: OwnWork, local: MobileGame?, target: AppShortcut) {
+        menu = null
+        val platform = env.platform ?: return
+        // The author's list has no version manifests. Check the public version before pinning its ID.
+        if (work !is OwnWork.Published || target.source != "community" || work.pack.versions.any { it.version == work.pack.version }) {
+            platform.pinWorkShortcut(target)
+            return
+        }
+        scope.launch {
+            val verified = try {
+                env.forum.pack(work.pack.id).desktopShortcut(local)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: ApiException) {
+                when {
+                    local != null -> AppShortcut("local", local.id, local.name)
+                    e.status == 0 && platform.recentCommunityGames.value.any {
+                        it.packId == work.pack.id && it.version == work.pack.version
+                    } -> target
+                    else -> { toast = e.message; return@launch }
+                }
+            } catch (_: Exception) {
+                toast = "无法读取作品信息，请重试"
+                return@launch
+            }
+            if (verified != null) platform.pinWorkShortcut(verified) else toast = "当前版本无法在手机上打开"
+        }
+    }
+
     fun confirm(work: OwnWork, takeDown: Boolean = false) {
         menu = null
         actionError = null
@@ -220,6 +249,10 @@ private fun MyWorksPage(
                 is OwnWork.Draft -> work.game
                 is OwnWork.Published -> drafts?.games?.find { it.id == work.pack.slug && it.kind == work.pack.kind }
             }
+            val shortcut = when (work) {
+                is OwnWork.Draft -> AppShortcut("local", work.game.id, work.title)
+                is OwnWork.Published -> work.pack.desktopShortcut(local)
+            }
             WorkMenu(work, onDismiss = { menu = null }, onOpen = { menu = null; openWork(work) },
                 onEdit = { game -> menu = null; open(Route.AiCreate(game.id)) },
                 onPublish = {
@@ -229,6 +262,9 @@ private fun MyWorksPage(
                         is OwnWork.Published -> Route.PublishPack(packId = work.pack.id)
                     })
                 },
+                onPin = if (env.platform?.workShortcutsSupported == true && shortcut?.valid == true) ({
+                    pinWork(work, local, shortcut)
+                }) else null,
                 onExport = if (exportEnabled && local != null) ({ menu = null; restoring = false; exporting = local }) else null,
                 onRestore = if (exportEnabled && local != null && env.platform?.offlineApkExport?.lastCode(local.id) == 0)
                     ({ menu = null; restoring = true; exporting = local }) else null,
@@ -348,7 +384,8 @@ private fun WorkStatusPill(work: OwnWork) {
 @Composable
 private fun WorkMenu(
     work: OwnWork, onDismiss: () -> Unit, onOpen: () -> Unit, onEdit: (MobileGame) -> Unit,
-    onPublish: () -> Unit, onRemove: () -> Unit, onDelete: () -> Unit, onExport: (() -> Unit)?, onRestore: (() -> Unit)?,
+    onPublish: () -> Unit, onRemove: () -> Unit, onDelete: () -> Unit, onPin: (() -> Unit)?,
+    onExport: (() -> Unit)?, onRestore: (() -> Unit)?,
 ) {
     val detail = when (work) {
         is OwnWork.Draft -> "草稿 · 仅本机"
@@ -359,12 +396,14 @@ private fun WorkMenu(
             val isGame = work.kind == "game"
             add(ActionSheetItem(if (isGame) "试玩作品" else "预览作品", if (isGame) XIcons.Play else XIcons.Eye, onClick = onOpen))
             add(ActionSheetItem("继续修改", XIcons.Pen) { onEdit(work.game) })
+            onPin?.let { add(ActionSheetItem("添加到桌面", XIcons.Pin, onClick = it)) }
             onExport?.let { add(ActionSheetItem("导出 APK", XIcons.Cube, onClick = it)) }
             onRestore?.let { add(ActionSheetItem("恢复发布身份", XIcons.Upload, onClick = it)) }
             add(ActionSheetItem("发布到社区", XIcons.Upload, onClick = onPublish))
             add(ActionSheetItem("删除草稿", XIcons.Trash, danger = true, onClick = onDelete))
         } else {
             add(ActionSheetItem("查看作品详情", XIcons.Eye, onClick = onOpen))
+            onPin?.let { add(ActionSheetItem("添加到桌面", XIcons.Pin, onClick = it)) }
             onExport?.let { add(ActionSheetItem("导出 APK", XIcons.Cube, onClick = it)) }
             onRestore?.let { add(ActionSheetItem("恢复发布身份", XIcons.Upload, onClick = it)) }
             if (work.status != WorkFilter.Removed) {

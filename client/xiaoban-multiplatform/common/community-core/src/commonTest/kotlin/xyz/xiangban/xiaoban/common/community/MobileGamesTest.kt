@@ -12,6 +12,21 @@ class MobileGamesTest {
         MobileGameFile("icon.svg", svg), MobileGameFile("cover.svg", svg))
 
     @Test
+    fun `community actions resolve only the signed in authors local protocol two work`() = runTest {
+        val workspace = MemoryMobileWorkspace()
+        val store = MobileGameStore(workspace)
+        store.create(game, files)
+        assertEquals(game, store.localCopyOfCommunityWork(game.id, game.kind, "mine", "mine"))
+        assertNull(store.localCopyOfCommunityWork(game.id, game.kind, "other", "mine"))
+        assertNull(store.localCopyOfCommunityWork(game.id, game.kind, "mine", null))
+        assertNull(store.localCopyOfCommunityWork(game.id, game.kind, null, null))
+        assertNull(store.localCopyOfCommunityWork(game.id, "app", "mine", "mine"))
+        assertNull(store.localCopyOfCommunityWork("missing-work", game.kind, "mine", "mine"))
+        workspace.write("games/${game.id}/manifest.json", """{"schemaVersion":2,"runtimeProtocol":1}""")
+        assertNull(store.localCopyOfCommunityWork(game.id, game.kind, "mine", "mine"))
+    }
+
+    @Test
     fun `import single HTML creates an exportable V2 app with startup handshake`() = runTest {
         val store = MobileGameStore(MemoryMobileWorkspace())
         val prolog = "\uFEFF<!-- local source --><!DOCTYPE html><html lang='zh'><head data-example='a>b'>"

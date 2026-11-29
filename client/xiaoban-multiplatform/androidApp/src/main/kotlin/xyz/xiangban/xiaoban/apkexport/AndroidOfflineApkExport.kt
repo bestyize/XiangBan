@@ -40,12 +40,16 @@ import java.util.UUID
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 
+private fun apkExportPreferences(context: Context) = context.getSharedPreferences("offline_apk_export", Context.MODE_PRIVATE)
+private const val EXPORT_ENABLED = "enabled"
+internal fun offlineApkExportEnabled(context: Context) = apkExportPreferences(context).getBoolean(EXPORT_ENABLED, false)
+
 internal class AndroidOfflineApkExport(
     private val context: Context,
     private val saveFile: suspend (File, String) -> CommunityPosterResult,
 ) : OfflineApkExport {
-    private val prefs = context.getSharedPreferences("offline_apk_export", Context.MODE_PRIVATE)
-    private val flag = MutableStateFlow(prefs.getBoolean("enabled", false))
+    private val prefs = apkExportPreferences(context)
+    private val flag = MutableStateFlow(offlineApkExportEnabled(context))
     override val enabled = flag.asStateFlow()
     private val store by lazy { MobileGameStore(AndroidMobileWorkspace(context.filesDir.resolve("workspace"))) }
     private val outputs get() = context.cacheDir.resolve("exported-apks")
@@ -69,10 +73,10 @@ internal class AndroidOfflineApkExport(
     }
 
     override fun setEnabled(enabled: Boolean) {
-        prefs.edit().putBoolean("enabled", enabled).apply()
+        prefs.edit().putBoolean(EXPORT_ENABLED, enabled).apply()
         flag.value = enabled
     }
-    private fun requireEnabled() = check(prefs.getBoolean("enabled", false)) { "请先在设置中开启实验性 APK 导出" }
+    private fun requireEnabled() = check(offlineApkExportEnabled(context)) { "请先在设置中开启实验性 APK 导出" }
 
     private fun wrappingKey(create: Boolean): SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }

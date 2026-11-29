@@ -40,6 +40,7 @@ data class CommunityToolApproval(
     val title: String,
     val author: String? = null,
     val legacyVersions: List<Int> = emptyList(),
+    val authorId: String? = null,
 ) {
     fun isFresh(nowMs: Long): Boolean = nowMs - checkedAtMs in 0..(24 * 60 * 60 * 1000L)
 }

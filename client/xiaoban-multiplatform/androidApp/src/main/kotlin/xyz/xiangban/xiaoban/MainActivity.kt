@@ -35,6 +35,9 @@ import xyz.xiangban.xiaoban.common.link.SharedPrefsLinkStorage
 import xyz.xiangban.xiaoban.common.link.SqliteRemoteCache
 
 class MainActivity : ComponentActivity() {
+    companion object {
+        internal val editAfterApkExport = androidx.compose.runtime.mutableStateOf<String?>(null)
+    }
     internal lateinit var communityEnv: CommunityEnv
         private set
     private var sharingPlatform: CommunitySharingPlatform? = null
@@ -152,7 +155,9 @@ class MainActivity : ComponentActivity() {
             agentBridge = agentBridge, agentDir = agentDir, reminders = reminders,
             speech = speech, prefs = prefs, chatFiles = chatFiles, workspace = workspace, utcOffsetMinutes = utcOffset,
         )
-        setContent { CommunityNativeApp(communityEnv) }
+        setContent {
+            CommunityNativeApp(communityEnv, editAfterApkExport.value) { editAfterApkExport.value = null }
+        }
         val interrupted = savedInstanceState?.getString("pendingWebWork")
         if (interrupted != null) handleIncoming(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(interrupted)))
         else if (savedInstanceState == null) handleIncoming(intent)
