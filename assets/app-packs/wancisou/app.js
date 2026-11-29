@@ -5,11 +5,18 @@
   const MAX_BYTES = 2_000_000;
   const MAX_PAGE = 100;
   const STORAGE_KEY = 'wancisou.recent-searches';
-  const sources = [
-    ['Solid', '综合'], ['YuHuaGe', '中文'], ['海盗湾', '国际'], ['AcgRip', '动漫'],
-    ['Zero', '综合'], ['1337', '国际'], ['BtSow', '综合'], ['TorLock', '国际'],
-    ['Kitty', '综合'], ['磁力猫', '中文'], ['磁力多', '中文'],
-  ].map(([title, role]) => ({ title, role }));
+  const sources = new Map([
+    [0, { title: 'Solid', role: '综合' }],
+    [2, { title: '海盗湾', role: '国际' }],
+    [3, { title: 'AcgRip', role: '动漫' }],
+    [4, { title: 'Zero', role: '综合' }],
+    [5, { title: '1337', role: '国际' }],
+    [6, { title: 'BtSow', role: '综合' }],
+    [7, { title: 'TorLock', role: '国际' }],
+    [8, { title: 'Kitty', role: '综合' }],
+    [9, { title: '磁力猫', role: '中文' }],
+    [10, { title: '磁力多', role: '中文' }],
+  ]);
 
   const $ = selector => document.querySelector(selector);
   const byId = id => document.getElementById(id);
@@ -147,11 +154,11 @@
   }
 
   const text = value => typeof value === 'string' ? value.trim() : '';
-  const sourceName = id => id === 'all' ? '全部来源' : sources[id]?.title || '未知来源';
+  const sourceName = id => id === 'all' ? '全部来源' : sources.get(Number(id))?.title || '未知来源';
 
   function sourceId(value) {
     const id = typeof value === 'string' && /^(?:[0-9]|10)$/.test(value) ? Number(value) : value;
-    return Number.isInteger(id) && id >= 0 && id < sources.length ? id : -1;
+    return sources.has(id) ? id : -1;
   }
 
   function siteName(id, className = 'site-name') {
@@ -181,15 +188,15 @@
       const data = await getJson('/api/sources', {}, new AbortController(), 10_000);
       if (!Array.isArray(data?.sources)) return;
       for (const entry of data.sources) {
-        const id = sourceId(entry?.src);
-        if (id !== -1 && text(entry.title)) sources[id].title = text(entry.title);
+        const site = sources.get(sourceId(entry?.src));
+        if (site && text(entry.title)) site.title = text(entry.title);
       }
       for (const label of document.querySelectorAll('[data-site]')) {
         label.textContent = sourceName(label.dataset.site);
       }
       syncSource();
     } catch {
-      // The built-in directory already covers the 11 public source IDs.
+      // Keep the built-in directory when the source request fails.
     }
   }
 
@@ -291,14 +298,16 @@
   }
 
   function hasDetail(item) {
-    return item.src !== -1 && /^https?:\/\//i.test(item.detail);
+    return /^https?:\/\//i.test(item.detail);
   }
 
   function result(raw) {
     if (!raw || typeof raw.title !== 'string') return null;
+    const src = sourceId(raw.src);
+    if (src === -1) return null;
     const date = dateValue(raw.date);
     return {
-      title: text(raw.title) || '未命名资源', src: sourceId(raw.src),
+      title: text(raw.title) || '未命名资源', src,
       size: typeof raw.size === 'number' ? `${sizeValue(raw.size)} B` : text(raw.size),
       bytes: sizeValue(raw.size), date, dateLabel: text(raw.date) || (date ? new Date(date).toISOString().slice(0, 10) : ''),
       seeds: raw.sender_count == null ? null : count(raw.sender_count),
@@ -428,13 +437,12 @@
       }, controller, 65_000);
       if (search !== current) return;
       if (!Array.isArray(data?.items)) throw new Error('搜索结果格式异常，请重试。');
-      if (!data.items.length && Array.isArray(data.sources) && data.sources.length
-        && data.sources.every(entry => entry?.ok === false)) {
+      const items = data.items.map(result).filter(Boolean);
+      const statuses = Array.isArray(data.sources) ? data.sources.filter(entry => sourceId(entry?.src) !== -1) : [];
+      if (!items.length && statuses.length && statuses.every(entry => entry.ok === false)) {
         throw new Error('所选来源暂未响应，请重试或切换来源。');
       }
-      for (const raw of data.items) {
-        const item = result(raw);
-        if (!item) continue;
+      for (const item of items) {
         const key = item.hash || item.detail || `${item.src}:${item.title}`;
         if (current.seen.has(key)) continue;
         current.seen.add(key);
@@ -443,10 +451,7 @@
       current.page = page;
       current.hasMore = page < MAX_PAGE && data.items.length > 0 && data.has_more !== false;
       if (current.items.length) drawResults(current);
-      else {
-        current.hasMore = false;
-        drawState();
-      }
+      else drawState();
     } catch (error) {
       if (search !== current) return;
       if (page === 1) drawState(error);
@@ -527,7 +532,7 @@
     const all = button('source-all', '', () => chooseSource('all'));
     all.dataset.source = 'all';
     const labels = node('span');
-    labels.append(node('strong', '', '全部来源'), node('span', 'source-sub', '聚合 11 个公开索引站'));
+    labels.append(node('strong', '', '全部来源'), node('span', 'source-sub', `覆盖 ${sources.size} 个公开索引站`));
     all.append(icon('magnet'), labels);
     const grid = node('div', 'source-grid');
     makeSourceGrid(grid, true);

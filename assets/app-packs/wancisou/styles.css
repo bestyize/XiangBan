@@ -313,7 +313,6 @@ button:disabled, button[aria-disabled="true"] { cursor: default; }
 .site-name { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .site-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--site, #88818C); }
 .site-0 { --site: #C86477; }
-.site-1 { --site: #A07BA9; }
 .site-2 { --site: #6D879C; }
 .site-3 { --site: #B17999; }
 .site-4 { --site: #93979A; }
