@@ -193,7 +193,7 @@ pub async fn ai_store_browse(
 // Prefer the configured Xiaoban website. Only an explicit HTTP 404 permits legacy discovery;
 // other errors propagate through `?`, including 403/429 and invalid successful responses.
 async fn catalog_json(app: &tauri::AppHandle, path: &str, pairs: &[(&str, String)]) -> Result<Option<Value>, String> {
-    let origin = crate::website::site_url(&crate::settings(app).website_url)?;
+    let origin = crate::website::client_api_origin(app)?;
     catalog::fetch(&origin, path, pairs).await
 }
 

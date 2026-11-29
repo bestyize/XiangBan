@@ -20,8 +20,6 @@ use agent_kernel::process_tree::ChildTree as Child;
 
 /// Where the engine and the models are fetched from (a ModelScope repository).
 pub const SOURCE: &str = "https://modelscope.cn/api/v1/models/bestyize/xiaoban-asr/repo?Revision=master&FilePath=";
-/// A second place for the engine itself, used when ModelScope cannot be reached.
-pub const ENGINE_FALLBACK: &str = "https://wallpaper.xiangban.xyz/app-packages/";
 #[cfg(windows)]
 pub const ENGINE_NAME: &str = "xiaoban-infer.exe";
 #[cfg(not(windows))]
@@ -142,7 +140,7 @@ fn fetch_engine(client: &reqwest::blocking::Client, directory: &Path, check: &im
             Ok(response) => response,
             Err(error) => {
                 eprintln!("从魔搭下载推理引擎失败，尝试备用源：{error}");
-                client.get(format!("{ENGINE_FALLBACK}{ENGINE_NAME}")).send()
+                client.get(format!("{}/app-packages/{ENGINE_NAME}", crate::website::CLIENT_API_ORIGIN)).send()
                     .and_then(reqwest::blocking::Response::error_for_status)
                     .map_err(|e| format!("推理引擎下载失败：{e}"))?
             }

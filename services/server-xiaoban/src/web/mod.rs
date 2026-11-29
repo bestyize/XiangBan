@@ -1,5 +1,7 @@
 use axum::{
+    extract::{Request, State},
     http::{header, HeaderMap, StatusCode, Uri},
+    middleware::Next,
     response::{IntoResponse, Redirect, Response},
 };
 use rust_embed::RustEmbed;
@@ -8,16 +10,16 @@ use rust_embed::RustEmbed;
 #[folder = "web/dist/"]
 pub struct Asset;
 
-const MANAGER_HOST: &str = "manager.xiangban.xyz";
+pub(crate) const MANAGER_HOST: &str = "manager.xiangban.xyz";
 
 #[derive(Clone, Copy, Eq, PartialEq)]
-pub(crate) enum AdminSite {
+pub(crate) enum Site {
     Wallpaper,
     Manager,
     Local,
 }
 
-pub(crate) fn admin_site(headers: &HeaderMap) -> AdminSite {
+fn site(headers: &HeaderMap) -> Site {
     let host = headers
         .get(header::HOST)
         .and_then(|value| value.to_str().ok())
@@ -26,21 +28,29 @@ pub(crate) fn admin_site(headers: &HeaderMap) -> AdminSite {
         .trim_end_matches('.');
 
     if host.eq_ignore_ascii_case(MANAGER_HOST) {
-        AdminSite::Manager
+        Site::Manager
     } else if host.eq_ignore_ascii_case("wallpaper.xiangban.xyz") {
-        AdminSite::Wallpaper
+        Site::Wallpaper
     } else {
-        AdminSite::Local
+        Site::Local
     }
 }
 
-fn admin_redirect(uri: &Uri, site: AdminSite) -> Option<Response> {
+pub(crate) async fn require_site(State(required): State<Site>, request: Request, next: Next) -> Response {
+    let actual = site(request.headers());
+    if actual != Site::Local && actual != required {
+        return StatusCode::NOT_FOUND.into_response();
+    }
+    next.run(request).await
+}
+
+fn admin_redirect(uri: &Uri, site: Site) -> Option<Response> {
     let path = uri.path().trim_end_matches('/').to_ascii_lowercase();
     match site {
-        AdminSite::Manager if matches!(path.as_str(), "" | "/admin") => {
+        Site::Manager if matches!(path.as_str(), "" | "/admin") => {
             Some(Redirect::temporary("/admin/navigation").into_response())
         }
-        AdminSite::Wallpaper
+        Site::Wallpaper
             if matches!(path.as_str(), "/admin/apps" | "/admin/desktop" | "/admin/ai-providers") =>
         {
             let target = uri.path_and_query().map_or(uri.path(), |value| value.as_str());
@@ -96,7 +106,7 @@ fn legacy_redirect(path: &str, query: Option<&str>, headers: &HeaderMap) -> Opti
 }
 
 pub async fn static_handler(uri: Uri, headers: HeaderMap) -> Response {
-    if let Some(resp) = admin_redirect(&uri, admin_site(&headers)) {
+    if let Some(resp) = admin_redirect(&uri, site(&headers)) {
         return resp;
     }
     let raw_path = uri.path().trim_start_matches('/');
@@ -122,7 +132,7 @@ pub async fn static_handler(uri: Uri, headers: HeaderMap) -> Response {
     }
 
     let looks_like_file = path.rsplit('/').next().is_some_and(|name| name.contains('.'));
-    if looks_like_file || path.starts_with("api/") {
+    if looks_like_file || path.starts_with("api/") || path.starts_with("app-packages/") {
         return (StatusCode::NOT_FOUND, "404 Not Found").into_response();
     }
 

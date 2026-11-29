@@ -57,7 +57,8 @@ export interface DesktopProduct {
   announcements: PublicNotice[];
 }
 export async function getDesktopProduct(): Promise<DesktopProduct> {
-  const response = await fetch("/api/v1/desktop/product", {
+  const origin = window.location.hostname === 'wallpaper.xiangban.xyz' ? 'https://manager.xiangban.xyz' : ''
+  const response = await fetch(`${origin}/api/v1/desktop/product`, {
     cache: "no-store",
   });
   if (!response.ok) throw new Error("小伴桌面信息加载失败，请稍后重试。");

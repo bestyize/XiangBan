@@ -107,7 +107,7 @@ impl Default for Settings {
             wallpaper_monitor: String::new(),
             wallpaper_options: Default::default(),
             catalog_url: String::new(),
-            update_url: format!("{}/api/v1/desktop/updates", crate::website::DEFAULT_SITE),
+            update_url: format!("{}/api/v1/desktop/updates", crate::website::CLIENT_API_ORIGIN),
             website_url: crate::website::DEFAULT_SITE.into(),
             automatic_updates: true,
             game_desktop_double_click: false,
@@ -428,7 +428,7 @@ mod tests {
             "websiteUrl":"https://other.example","updateUrl":"https://other.example/updates.json","automaticUpdates":false}}"#).unwrap();
         value.settings.normalize();
         assert_eq!(value.settings.website_url, crate::website::DEFAULT_SITE);
-        assert_eq!(value.settings.update_url, format!("{}/api/v1/desktop/updates", crate::website::DEFAULT_SITE));
+        assert_eq!(value.settings.update_url, "https://manager.xiangban.xyz/api/v1/desktop/updates");
         assert!(!value.settings.automatic_updates, "turning automatic checks off is still the user's choice");
     }
     #[test]

@@ -278,18 +278,17 @@ fn encoded_name(value: &str) -> String {
         })
         .collect()
 }
-pub fn origin(headers: &HeaderMap, fallback: &str) -> String {
+pub fn origin(headers: &HeaderMap) -> String {
     if let Some(host) = headers.get(header::HOST).and_then(|h| h.to_str().ok()) {
         if let Ok(mut url) = desktop::network_url(&format!("https://{host}")) {
-            if url.path() == "/" && url.query().is_none() {
-                if matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "[::1]")) {
-                    let _ = url.set_scheme("http");
-                }
+            if url.path() == "/" && url.query().is_none()
+                && matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "[::1]")) {
+                let _ = url.set_scheme("http");
                 return url.as_str().trim_end_matches('/').to_string();
             }
         }
     }
-    fallback.to_string()
+    format!("https://{}", crate::web::MANAGER_HOST)
 }
 pub fn public_platforms(
     release: &Release,

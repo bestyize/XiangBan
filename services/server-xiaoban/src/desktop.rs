@@ -332,7 +332,7 @@ pub async fn product(
     headers: axum::http::HeaderMap,
 ) -> Result<Json<Value>, AppError> {
     let config = load_config(state.admin.store()?).await?;
-    let origin = crate::app_packages::origin(&headers, &config.site_url);
+    let origin = crate::app_packages::origin(&headers);
     let downloads: BTreeMap<_, _> = TARGETS
         .iter()
         .filter_map(|target| {
@@ -376,7 +376,7 @@ pub async fn updates(
         return Err(bad("不支持的平台"));
     }
     let config = load_config(state.admin.store()?).await?;
-    let origin = crate::app_packages::origin(&headers, &config.site_url);
+    let origin = crate::app_packages::origin(&headers);
     match config.latest(Some(&query.target), !current.pre.is_empty()) {
         Some(r) if semver::Version::parse(&r.version).unwrap() > current => Ok(Json(json!({"schemaVersion":1,"version":r.version,"notes":r.notes,"publishedAt":r.published_at,"platforms":crate::app_packages::public_platforms(r,&origin)})).into_response()),
         _ => Ok(StatusCode::NO_CONTENT.into_response()),

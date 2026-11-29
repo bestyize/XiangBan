@@ -23,10 +23,11 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import xyz.xiangban.xiaoban.common.community.CLIENT_API_ORIGIN
 
 internal const val APK_POLICY_REFRESH_MS = 5 * 60_000L
 private const val OFFLINE_GRANT_MS = 24 * 60 * 60_000L
-private const val FEATURES_URL = "https://wallpaper.xiangban.xyz/api/v1/android/features"
+private const val FEATURES_URL = "$CLIENT_API_ORIGIN/api/v1/android/features"
 
 /** Only the host's main process owns this policy. A network failure cannot extend a grant. */
 internal class ApkExportPolicy(

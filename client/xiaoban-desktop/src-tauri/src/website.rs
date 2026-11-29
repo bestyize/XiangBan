@@ -14,6 +14,7 @@ use std::{
 use tauri::{Emitter, Manager};
 
 pub const DEFAULT_SITE: &str = "https://wallpaper.xiangban.xyz";
+pub(crate) const CLIENT_API_ORIGIN: &str = "https://manager.xiangban.xyz";
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Notice {
@@ -98,6 +99,16 @@ pub fn site_url(value: &str) -> Result<String, String> {
 }
 fn endpoint(app: &tauri::AppHandle, path: &str) -> Result<String, String> {
     Ok(format!("{}{path}", site_url(&settings(app).website_url)?))
+}
+
+pub(crate) fn client_api_origin(app: &tauri::AppHandle) -> Result<String, String> {
+    if app.state::<DesktopState>().isolated {
+        let origin = settings(app).website_url;
+        if origin != DEFAULT_SITE {
+            return site_url(&origin);
+        }
+    }
+    Ok(CLIENT_API_ORIGIN.to_owned())
 }
 async fn get(url: String) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || {
@@ -534,7 +545,7 @@ pub async fn check_website(app: tauri::AppHandle) -> Result<Value, String> {
     let state = app.state::<WebsiteState>();
     let _operation = state.operation.lock().await;
     let config = settings(&app);
-    let notices_url = endpoint(&app, "/api/v1/desktop/announcements");
+    let notices_url = client_api_origin(&app).map(|origin| format!("{origin}/api/v1/desktop/announcements"));
     let notices_task = tauri::async_runtime::spawn(async move {
         match notices_url {
             Ok(url) => get(url).await.and_then(|text| parse_notices(&text)),

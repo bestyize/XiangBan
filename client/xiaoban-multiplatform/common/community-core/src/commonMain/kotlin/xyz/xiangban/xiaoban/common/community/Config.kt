@@ -1,5 +1,7 @@
 package xyz.xiangban.xiaoban.common.community
 
+const val CLIENT_API_ORIGIN = "https://manager.xiangban.xyz"
+
 /** 社区、账号与 AI 网关服务的地址。账号中心要先登记 [clientId] 这个客户端，令牌的 audience 才会对得上论坛与 AI 网关的校验。 */
 data class CommunityConfig(
     val forumBase: String = "https://chat.xiangban.xyz",
@@ -11,5 +13,5 @@ data class CommunityConfig(
     val runtimeV2: Boolean = false,
     val resourceBase: String = "https://res.xiangban.xyz",
     val directForumUploads: Boolean = true,
-    val modelCatalogueBase: String = "https://wallpaper.xiangban.xyz",
+    val modelCatalogueBase: String = CLIENT_API_ORIGIN,
 )

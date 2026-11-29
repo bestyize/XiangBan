@@ -1,10 +1,9 @@
 use super::{handlers::*, middleware::require_admin, wallpaper_handlers::*};
-use crate::{api::state::AppState, web::{admin_site, AdminSite}};
+use crate::{api::state::AppState, web::{require_site, Site}};
 use axum::{
-    extract::{Request, State},
-    http::{header, HeaderValue, StatusCode},
-    middleware::{from_fn_with_state, map_response, Next},
-    response::{IntoResponse, Response},
+    http::{header, HeaderValue},
+    middleware::{from_fn_with_state, map_response},
+    response::Response,
     routing::{get, patch, post, put},
     Router,
 };
@@ -15,14 +14,6 @@ async fn no_store(mut response: Response) -> Response {
         .headers_mut()
         .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
     response
-}
-
-async fn require_site(State(required): State<AdminSite>, request: Request, next: Next) -> Response {
-    let site = admin_site(request.headers());
-    if site != AdminSite::Local && site != required {
-        return StatusCode::NOT_FOUND.into_response();
-    }
-    next.run(request).await
 }
 
 /// Mounted under `/api/v1/admin`. Everything except login sits behind `require_admin`, so a route
@@ -36,7 +27,7 @@ pub fn admin_router(state: AppState) -> Router<AppState> {
         .route("/desktop/releases/{version}", put(crate::app_packages::save).delete(crate::app_packages::remove))
         .route("/desktop", get(crate::desktop::admin_get).put(crate::desktop::admin_save).patch(crate::desktop::admin_save_site))
         .route_layer(from_fn_with_state(state.clone(), require_admin))
-        .route_layer(from_fn_with_state(AdminSite::Manager, require_site));
+        .route_layer(from_fn_with_state(Site::Manager, require_site));
 
     let wallpaper = Router::new()
         .route("/providers", get(list_providers))
@@ -60,7 +51,7 @@ pub fn admin_router(state: AppState) -> Router<AppState> {
         .route("/wallpapers/{id}", put(admin_update_wallpaper).delete(admin_delete_wallpaper))
         .route("/wallpapers/{id}/status", put(admin_update_wallpaper_status))
         .route_layer(from_fn_with_state(state.clone(), require_admin))
-        .route_layer(from_fn_with_state(AdminSite::Wallpaper, require_site));
+        .route_layer(from_fn_with_state(Site::Wallpaper, require_site));
 
     Router::new()
         .route("/auth/logout", post(logout))

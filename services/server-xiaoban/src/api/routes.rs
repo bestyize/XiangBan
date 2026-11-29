@@ -14,22 +14,31 @@ use super::{
     state::AppState,
 };
 use crate::admin::routes::admin_router;
+use crate::web::{require_site, Site};
+use tower_http::services::ServeFile;
 use axum::{
+    middleware::{from_fn_with_state, map_response},
     routing::{delete, get, post},
     Router,
 };
 
 pub fn create_api_router(state: AppState) -> Router {
-    Router::new()
+    let manager = Router::new()
         .merge(crate::ai_plugins::router())
         .route("/api/v1/android/features", get(crate::android_features::get))
         .route("/api/v1/desktop/product", get(crate::desktop::product))
         .route("/api/v1/desktop/updates", get(crate::desktop::updates))
         .route("/api/v1/desktop/announcements", get(crate::desktop::announcements))
-        .route("/api/v1/desktop/wallpapers/{id}", get(crate::desktop::wallpaper))
         .route("/api/v1/desktop/downloads/{id}", get(crate::app_packages::download))
-        .route_layer(axum::middleware::map_response(crate::desktop::no_store))
+        .route_layer(map_response(crate::desktop::no_store))
         .route("/api/v1/ai/providers", get(crate::ai_providers::get))
+        .route_service("/app-packages/xiaoban-infer.exe", ServeFile::new("app-packages/xiaoban-infer.exe"))
+        .route_service("/app-packages/xiaoban-infer-macos-arm64", ServeFile::new("app-packages/xiaoban-infer-macos-arm64"))
+        .route_layer(from_fn_with_state(Site::Manager, require_site));
+
+    let wallpaper = Router::new()
+        .route("/api/v1/desktop/wallpapers/{id}", get(crate::desktop::wallpaper))
+        .route_layer(map_response(crate::desktop::no_store))
         // Account & User endpoints
         .route("/api/v1/auth/config", get(get_auth_config))
         .route("/api/v1/user/me", get(get_current_user))
@@ -48,6 +57,11 @@ pub fn create_api_router(state: AppState) -> Router {
         .route("/api/v1/favorites/{id}/status", get(is_favorite))
         // Collector sync
         .route("/api/v1/collector/sync", post(trigger_collector_sync))
+        .route_layer(from_fn_with_state(Site::Wallpaper, require_site));
+
+    Router::new()
+        .merge(manager)
+        .merge(wallpaper)
         // Admin console
         .nest("/api/v1/admin", admin_router(state.clone()))
         // Health check

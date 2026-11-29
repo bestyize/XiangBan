@@ -88,7 +88,7 @@ class ApkExportPolicyTest {
         var payload = """{"offlineApkExport":true}"""
         var offline = false
         HttpClient(MockEngine { request ->
-            assertEquals("https://wallpaper.xiangban.xyz/api/v1/android/features", request.url.toString())
+            assertEquals("https://manager.xiangban.xyz/api/v1/android/features", request.url.toString())
             if (offline) throw IOException("offline")
             respond(payload, status)
         }).use { client ->

@@ -68,7 +68,7 @@ cargo test --manifest-path services/server-forum/Cargo.toml
 - Android 沿用上述正式 APK 签名配置。安装时检查 APK 的哈希、包名、版本号和签名证书，再由 Android 系统确认覆盖安装。Android `versionCode` 由 `versionName` 的三段数字生成，发布新版时递增版本号即可。
 - 在官方仓库 `main` 上手动运行 `BuildXiaoBanWallpaper`。每个平台先上传签名安装包，再更新 `client-updates` 分支中自己的清单。旧版本和同版本重跑不会覆盖已经发布的更新清单。用户需要先手动安装一次带更新功能的正式版，之后在桌面「设置 → 关于」或手机「我的 → 设置 → 关于」接收新版。
 
-正式壁纸网站位于 `services/server-xiaoban`，使用 Node.js 24、Rust stable 和独立 PostgreSQL，默认端口 8080。桌面客户端默认连接 `https://wallpaper.xiangban.xyz`；它的数据库集成测试使用 `TEST_DATABASE_URL`，每个测试创建并清理独立 schema，不更改已有数据。
+正式壁纸网站位于 `services/server-xiaoban`，使用 Node.js 24、Rust stable 和独立 PostgreSQL，默认端口 8080。桌面客户端从 `wallpaper.xiangban.xyz` 读取壁纸，从 `manager.xiangban.xyz` 读取产品配置、公告与版本信息；它的数据库集成测试使用 `TEST_DATABASE_URL`，每个测试创建并清理独立 schema，不更改已有数据。
 
 统一账号中心位于 `services/server-account`，使用独立 PostgreSQL 库，默认端口 55009，管理后台在 `/admin/`；集成测试使用 `TEST_DATABASE_URL`，未设置时跳过。设计见 [docs/architecture/account-center.md](docs/architecture/account-center.md)。 独立部署栈在 `infra/account`，当前没有账号中心专用工作流，本地打包与上传流程见 [docs/deployment/ACCOUNT_CENTER_DEPLOYMENT.md](docs/deployment/ACCOUNT_CENTER_DEPLOYMENT.md)。
 

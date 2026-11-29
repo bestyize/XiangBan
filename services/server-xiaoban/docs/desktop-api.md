@@ -1,18 +1,19 @@
 # 小伴桌面与网站对接
 
-正式源站为 `https://wallpaper.xiangban.xyz`。客户端“关于小伴 → 壁纸网站”可以修改网站源站，本机联调使用 `http://localhost:8080`。小伴桌面介绍与下载页位于 `https://xiaban.xyz/desktop`。公告和版本发布使用 [小伴管理后台](https://manager.xiangban.xyz/admin/login)，配置复用现有 PostgreSQL `app_settings`。
+客户端产品配置和版本发布源站为 `https://manager.xiangban.xyz`，壁纸源站为 `https://wallpaper.xiangban.xyz`。本机联调使用 `http://localhost:8080` 可访问两组接口。小伴桌面介绍与下载页位于 `https://xiaban.xyz/desktop`。公告和版本发布使用 [小伴管理后台](https://manager.xiangban.xyz/admin/login)。
 
 ## 公开接口
 
-| GET 接口 | 用途 |
-| --- | --- |
-| `/api/v1/desktop/product` | 产品介绍、各平台当前下载版本和网站公告 |
-| `/api/v1/desktop/updates?currentVersion=0.1.0&target=windows-x86_64` | 当前平台的版本检测；没有更高版本返回 204，有更新返回 200 |
-| `/api/v1/desktop/announcements` | 客户端有效公告 |
-| `/api/v1/wallpapers/search?q=&category=&media_type=image&page=1&per_page=24` | 与网页相同的公开图库检索、分类和分页；`media_type=video` 获取动态壁纸 |
-| `/api/v1/categories` | 与网页相同的分类 |
-| `/api/v1/desktop/wallpapers/{id}` | 单项交付清单，供客户端下载、校验、缓存与应用；阻塞并生成本站副本 |
-| `/api/v1/desktop/wallpapers/{id}?prefer=source` | 同一清单，优先给出来源原始链接（`source`），不下载、不阻塞，见下文“直链优先” |
+| 域名 | GET 接口 | 用途 |
+| --- | --- | --- |
+| manager.xiangban.xyz | `/api/v1/android/features` | Android 功能开关 |
+| manager.xiangban.xyz | `/api/v1/ai/providers` | AI 模型与服务商目录、官方 AI 入口状态 |
+| manager.xiangban.xyz | `/api/v1/ai/plugins` 及子路径 | 技能列表、分类、详情、README 和下载 |
+| manager.xiangban.xyz | `/api/v1/desktop/product` | 产品介绍、各平台当前下载版本和网站公告 |
+| manager.xiangban.xyz | `/api/v1/desktop/updates?currentVersion=0.1.0&target=windows-x86_64` | 当前平台的版本检测，有更新返回 200，已是最新返回 204 |
+| manager.xiangban.xyz | `/api/v1/desktop/announcements`、`/api/v1/desktop/downloads/{id}` | 客户端公告、已发布的安装包 |
+| wallpaper.xiangban.xyz | `/api/v1/wallpapers/search?q=&category=&media_type=image&page=1&per_page=24`、`/api/v1/categories` | 图库检索、分类和分页，`media_type=video` 获取动态壁纸 |
+| wallpaper.xiangban.xyz | `/api/v1/desktop/wallpapers/{id}` | 壁纸交付清单，`?prefer=source` 时优先使用来源原始链接 |
 
 桌面专用接口使用 `Cache-Control: no-store`。未知平台或非法版本号返回 400，未上架 / 已下架的单项内容返回 404；数据库不可用返回 503，不假装已是最新版本。
 
@@ -29,7 +30,7 @@
   "notes": "体验优化。",
   "publishedAt": "2026-10-09T00:00:00Z",
   "platforms": {
-    "windows-x86_64": { "url": "https://wallpaper.xiangban.xyz/downloads/XiaoBan.zip" }
+    "windows-x86_64": { "url": "https://manager.xiangban.xyz/api/v1/desktop/downloads/0123456789abcdef0123456789abcdef" }
   }
 }
 ```
@@ -161,6 +162,6 @@ node client/xiaoban-desktop/scripts/verify-website.mjs client/xiaoban-desktop/sr
 
 小伴管理域名上的发版接口包括 `POST /api/v1/admin/desktop/packages`（Multipart，`target` 在 `file` 之前）、`GET /api/v1/admin/desktop/releases`、`PUT /api/v1/admin/desktop/releases/{version}` 和 `DELETE /api/v1/admin/desktop/releases/{version}`。接口使用管理员会话与同源校验。上传流式计算字节数与 SHA-256，文件名与平台格式由后端验证，使用服务器生成的 ID 保存。
 
-公开下载：`GET /api/v1/desktop/downloads/{id}`，只允许当前已发布且到达发布时间的版本引用的文件，返回附件下载与 UTF-8 文件名，支持 HTTP Range。草稿、下架或不存在的安装包返回 404。站内下载 URL 按实际请求的网站域名 / 本机端口生成，外部链接保持原地址。
+公开下载：`GET /api/v1/desktop/downloads/{id}`，只允许当前已发布且到达发布时间的版本引用的文件，返回附件下载与 UTF-8 文件名，支持 HTTP Range。草稿、下架或不存在的安装包返回 404。正式站内下载 URL 使用 `manager.xiangban.xyz`，本机联调使用实际回环端口。外部下载链接使用发布时填写的地址。
 
 `PATCH /api/v1/admin/desktop` 只保存网站地址、介绍和公告；版本管理按单版本更新。配置更新使用数据库事务与行锁，避免不同页面编辑时覆盖其他配置。旧的完整配置 PUT 接口保留兼容。未新增数据迁移，包元数据复用 `app_settings`。

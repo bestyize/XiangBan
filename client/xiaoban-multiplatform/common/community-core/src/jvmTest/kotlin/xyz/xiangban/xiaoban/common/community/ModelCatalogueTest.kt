@@ -21,7 +21,10 @@ class ModelCatalogueTest {
 
     @Test fun `remote updates preserve user settings and retire removed entries`() = runBlocking {
         var body = directory()
-        val client = HttpClient(MockEngine { respond(body, headers = headersOf(HttpHeaders.ContentType, "application/json")) })
+        val client = HttpClient(MockEngine { request ->
+            assertEquals("https://manager.xiangban.xyz/api/v1/ai/providers", request.url.toString())
+            respond(body, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+        })
         val storage = InMemoryCustomModelStorage()
         val api = AiGatewayApi(client, customModels = storage) { null }
         api.saveCustomProvider(CustomModelConfig("https://local.example", "local-key", "local", id = "local"))

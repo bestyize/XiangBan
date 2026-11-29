@@ -460,6 +460,38 @@ async fn public_call(app: &Router, path: &str) -> Reply {
     Reply {status,headers,body:serde_json::from_slice(&bytes).unwrap_or(Value::Null)}
 }
 
+async fn public_at(app: &Router, host: &str, path: &str) -> axum::response::Response {
+    let request = Request::builder().uri(path).header(header::HOST, host).body(Body::empty()).unwrap();
+    app.clone().oneshot(request).await.unwrap()
+}
+
+#[tokio::test]
+async fn production_public_hosts_separate_client_and_wallpaper_routes() {
+    let Some(db) = TestDb::connect().await else { return };
+    let (app, _) = build_app(&db).await;
+    let manager = "manager.xiangban.xyz";
+    let wallpaper = "wallpaper.xiangban.xyz";
+    for path in [
+        "/api/v1/android/features", "/api/v1/ai/providers", "/api/v1/desktop/product",
+        "/api/v1/desktop/announcements", "/api/v1/desktop/updates?currentVersion=1.0.0&target=windows-x86_64",
+    ] {
+        assert!(public_at(&app, manager, path).await.status().is_success(), "{path}");
+        assert_eq!(public_at(&app, wallpaper, path).await.status(), StatusCode::NOT_FOUND, "{path}");
+    }
+    for path in [
+        "/api/v1/ai/plugins", "/api/v1/ai/plugins/categories", "/api/v1/ai/plugins/example",
+        "/api/v1/ai/plugins/example/readme", "/api/v1/ai/plugins/example/download",
+        "/app-packages/xiaoban-infer.exe", "/app-packages/xiaoban-infer-macos-arm64",
+    ] {
+        assert_eq!(public_at(&app, wallpaper, path).await.status(), StatusCode::NOT_FOUND, "{path}");
+    }
+    for path in ["/api/v1/categories", "/api/v1/wallpapers/search", "/api/v1/providers"] {
+        assert!(public_at(&app, wallpaper, path).await.status().is_success(), "{path}");
+        assert_eq!(public_at(&app, manager, path).await.status(), StatusCode::NOT_FOUND, "{path}");
+    }
+    db.cleanup().await;
+}
+
 #[tokio::test]
 async fn android_features_default_closed_and_follow_admin_changes() {
     use wallpaper_collect::admin::{DEFAULT_PASSWORD, DEFAULT_USERNAME};
@@ -517,6 +549,11 @@ async fn app_upload_publication_download_and_withdrawal_share_the_release_record
     assert_eq!(public_call(&app,url).await.status,StatusCode::NOT_FOUND);
     release["publishedAt"]=json!("2026-01-01T00:00:00Z");
     release["published"]=json!(true);release["platforms"]["windows-x86_64"]["url"]=json!(format!("http://localhost:8087{url}"));assert_eq!(call(&app,"PUT","/desktop/releases/1.2.0",Some(&cookie),Some(release.clone())).await.status,StatusCode::OK);
+    let product = public_at(&app, "manager.xiangban.xyz", "/api/v1/desktop/product").await;
+    let body: Value = serde_json::from_slice(&axum::body::to_bytes(product.into_body(), 65536).await.unwrap()).unwrap();
+    assert_eq!(body["downloads"]["windows-x86_64"]["url"], format!("https://manager.xiangban.xyz{url}"));
+    assert_eq!(public_at(&app, "manager.xiangban.xyz", url).await.status(), StatusCode::OK);
+    assert_eq!(public_at(&app, "wallpaper.xiangban.xyz", url).await.status(), StatusCode::NOT_FOUND);
     let response=app.clone().oneshot(Request::builder().uri(url).header(header::HOST,"127.0.0.1:8087").body(Body::empty()).unwrap()).await.unwrap();
     assert_eq!(response.status(),StatusCode::OK);assert!(response.headers()[header::CONTENT_DISPOSITION].to_str().unwrap().contains("filename*=UTF-8''"));assert_eq!(response.headers()[header::CACHE_CONTROL],"no-store");
     assert_eq!(axum::body::to_bytes(response.into_body(),5*1024*1024).await.unwrap().as_ref(),content);

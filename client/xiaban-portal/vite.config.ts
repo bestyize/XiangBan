@@ -9,7 +9,7 @@ export default defineConfig({
     port: 5179,
     proxy: {
       '/api/v1/desktop': {
-        target: 'https://wallpaper.xiangban.xyz',
+        target: 'https://manager.xiangban.xyz',
         changeOrigin: true,
       },
     },

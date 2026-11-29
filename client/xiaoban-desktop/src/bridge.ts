@@ -309,7 +309,7 @@ export const defaults: Settings = {
   wallpaperOptions: wallpaperDefaults,
   wallpaperMonitor: "",
   catalogUrl: "",
-  updateUrl: "https://wallpaper.xiangban.xyz/api/v1/desktop/updates",
+  updateUrl: "https://manager.xiangban.xyz/api/v1/desktop/updates",
   websiteUrl: "https://wallpaper.xiangban.xyz",
   automaticUpdates: true,
   gameDesktopDoubleClick: false,

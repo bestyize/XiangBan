@@ -7,7 +7,7 @@
 - **`/app`（别名 `/mobile`）**：小伴手机 App 独立下载页（实时读取 `android-arm64` 发版数据，支持微信/QQ 拦截引导、iOS 网页生态导流、下载后安装指引抽屉、明暗切换与 PC 宽屏扫码直下）
 - **`/download`**：按访问设备自动分流跳转至 `/app` 或 `/desktop`
 
-所有展示图与游乐场图标均为 `.webp` 格式并托管于资源机 `https://res.xiangban.xyz/img/xiaban-portal/`（可通过环境变量 `VITE_ASSET_BASE` 覆盖）；香港机 Nginx 反代 `/api/v1/desktop/` 至 `https://wallpaper.xiangban.xyz/api/v1/desktop/`。
+所有展示图与游乐场图标均为 `.webp` 格式并托管于资源机 `https://res.xiangban.xyz/img/xiaban-portal/`（可通过环境变量 `VITE_ASSET_BASE` 覆盖）；香港机 Nginx 反代 `/api/v1/desktop/` 至 `https://manager.xiangban.xyz/api/v1/desktop/`。
 
 - 评审设计稿：[xiaban-matrix-portal.html](../../services/server-xiaoban/docs/design-specs/prototypes/xiaban-matrix-portal.html)
 - 部署说明：[infra/portal/README.md](../../infra/portal/README.md)

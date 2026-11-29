@@ -45,8 +45,8 @@ server {
 
     # 反代小伴三端发布清单与下载接口，供 /desktop 与 /app 独立下载页实时拉取最新版本
     location /api/v1/desktop/ {
-        proxy_pass https://wallpaper.xiangban.xyz/api/v1/desktop/;
-        proxy_set_header Host wallpaper.xiangban.xyz;
+        proxy_pass https://manager.xiangban.xyz/api/v1/desktop/;
+        proxy_set_header Host manager.xiangban.xyz;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;

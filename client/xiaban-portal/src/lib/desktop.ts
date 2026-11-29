@@ -21,11 +21,11 @@ export interface DesktopProduct {
   announcements: PublicNotice[];
 }
 
-const WALLPAPER_ORIGIN = 'https://wallpaper.xiangban.xyz';
+const CLIENT_API_ORIGIN = 'https://manager.xiangban.xyz';
 
 function resolveDownloadUrl(url: string): string {
   if (!url) return url;
-  if (url.startsWith('/')) return `${WALLPAPER_ORIGIN}${url}`;
+  if (url.startsWith('/')) return `${CLIENT_API_ORIGIN}${url}`;
   return url;
 }
 

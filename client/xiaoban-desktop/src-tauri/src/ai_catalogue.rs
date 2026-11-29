@@ -200,10 +200,7 @@ async fn refresh_inner(app: tauri::AppHandle, force: Option<bool>) -> Result<AiC
         return ai_config::get_ai_config(app.clone());
     }
     *state.attempted_at.lock().unwrap_or_else(|e| e.into_inner()) = time;
-    let origin = crate::website::site_url(&crate::settings(&app).website_url)?;
-    if origin != crate::website::DEFAULT_SITE && !app.state::<crate::DesktopState>().isolated {
-        return Err("登录模型配置只能从官方站点获取".into());
-    }
+    let origin = crate::website::client_api_origin(&app)?;
     let client = crate::network::async_builder(reqwest::Client::builder().timeout(Duration::from_secs(10))
         .redirect(reqwest::redirect::Policy::none()))?.build().map_err(|_| "无法创建模型配置连接")?;
     let mut request = client.get(format!("{origin}/api/v1/ai/providers"));
