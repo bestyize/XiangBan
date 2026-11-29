@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import AppIcon from '@/components/AppIcon.vue'
-import { ANDROID_DOWNLOAD_URL } from '@/lib/builtinCreation'
 import { useHead } from '@/lib/head'
 useHead(() => ({ title: '小伴 AI' }))
 </script>
@@ -11,10 +10,10 @@ useHead(() => ({ title: '小伴 AI' }))
     <h1 id="ai-title">小伴 AI</h1>
     <p>下载小伴，在手机或电脑上开始对话与创作。</p>
     <div class="download-links">
-      <a class="btn btn-primary" :href="ANDROID_DOWNLOAD_URL">
+      <a class="btn btn-primary" href="https://xiaban.xyz/app">
         <AppIcon name="download" :size="18" />下载手机版 <small>Android</small>
       </a>
-      <a class="btn" href="https://wallpaper.xiangban.xyz/download#desktop-downloads">
+      <a class="btn" href="https://xiaban.xyz/desktop">
         <AppIcon name="download" :size="18" />下载桌面版 <small>Windows / macOS</small>
       </a>
     </div>
