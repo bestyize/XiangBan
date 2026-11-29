@@ -8,6 +8,8 @@ const defaultState = () => ({
   bestStars: {},
   unlockedLevel: 3,
   muted: false,
+  musicEnabled: true,
+  sfxEnabled: true,
 });
 
 const getXb = () => globalThis.xb;
@@ -31,6 +33,8 @@ const normalizeState = (raw) => {
       ? Math.max(1, Math.floor(Number(raw.unlockedLevel)))
       : base.unlockedLevel,
     muted: Boolean(raw.muted),
+    musicEnabled: raw.musicEnabled === undefined ? base.musicEnabled : Boolean(raw.musicEnabled),
+    sfxEnabled: raw.sfxEnabled === undefined ? base.sfxEnabled : Boolean(raw.sfxEnabled),
   };
 };
 
