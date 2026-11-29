@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>协议 2 计分示例</title>
+  <link rel="stylesheet" href="/simulator/demo.css">
+  <script src="/simulator/demo.js" defer></script>
+</head>
+<body>
+  <main class="demo-work">
+    <h1>计分示例</h1>
+    <div class="demo-card">
+      <p>得分</p>
+      <output id="score">0</output>
+      <div class="actions">
+        <button type="button" id="add" disabled>+1 分并存盘</button>
+        <button type="button" id="haptic" disabled>模拟震动</button>
+        <button type="button" id="probe" disabled>测试联网</button>
+      </div>
+      <p id="status" role="status"></p>
+    </div>
+  </main>
+</body>
+</html>

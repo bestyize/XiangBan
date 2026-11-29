@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>点亮星点</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; color: #f7f5ff; background: #231e3d; font: 17px system-ui, sans-serif; }
+  main { max-width: 34rem; min-height: 100vh; min-height: 100dvh; margin: auto; display: grid; place-content: center; text-align: center; padding: max(24px, var(--xb-safe-top, 0px)) max(24px, var(--xb-safe-right, 0px)) max(24px, var(--xb-safe-bottom, 0px)) max(24px, var(--xb-safe-left, 0px)); }
+  h1 { margin: 0 0 12px; }
+  p { color: #d9d3eb; }
+  output { font-size: 4rem; font-variant-numeric: tabular-nums; }
+  button { display: block; min-height: 48px; margin-top: 12px; border: 0; border-radius: 12px; padding: 0 16px; cursor: pointer; background: #ffd799; color: #231e3d; font: 700 1rem system-ui; }
+  button:disabled { opacity: .5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>点亮星点</h1>
+  <p>点击按钮点亮星点。进度会随每次点击保存。</p>
+  <output id="score" aria-label="当前得分">0</output>
+  <button type="button" id="star">点亮一颗星</button>
+  <p id="status" role="status"></p>
+</main>
+<script>
+  const score = document.getElementById('score');
+  const star = document.getElementById('star');
+  const status = document.getElementById('status');
+  const host = window.xb;
+  let count = 0;
+  let active = true;
+  let pending = true;
+  const update = () => { score.value = count; star.disabled = pending || !active; };
+  host?.on('hide', () => { active = false; update(); });
+  host?.on('show', () => { active = true; update(); });
+  host?.ready();
+  (async () => {
+    try {
+      const saved = await host?.storage.get('count');
+      if (Number.isSafeInteger(saved) && saved >= 0) count = saved;
+    } catch { status.textContent = '未能读取已有进度。'; }
+    pending = false;
+    update();
+  })();
+  star.addEventListener('click', async () => {
+    count += 1;
+    pending = true;
+    update();
+    try { await host?.storage.set('count', count); }
+    catch { status.textContent = '保存失败，仍可继续计分。'; }
+    pending = false;
+    update();
+  });
+</script>
+</body>
+</html>

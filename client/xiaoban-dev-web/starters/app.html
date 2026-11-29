@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>温度换算</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #f1f7f7; color: #103334; font: 17px system-ui, sans-serif; }
+  main { max-width: 36rem; min-height: 100vh; min-height: 100dvh; margin: auto; display: grid; place-content: center; padding: max(24px, var(--xb-safe-top, 0px)) max(24px, var(--xb-safe-right, 0px)) max(24px, var(--xb-safe-bottom, 0px)) max(24px, var(--xb-safe-left, 0px)); }
+  h1 { margin: 0 0 8px; }
+  label { display: block; }
+  input { width: 100%; min-height: 48px; margin: 8px 0 20px; padding: 8px 12px; border: 1px solid #547274; border-radius: 8px; font: inherit; }
+  output { display: block; font-size: 2.5rem; font-variant-numeric: tabular-nums; }
+  p { margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>温度换算</h1>
+  <label for="degrees">摄氏温度（°C）</label>
+  <input id="degrees" type="number" step="any" inputmode="decimal" value="20">
+  <p>华氏温度</p>
+  <output aria-live="polite" id="result" for="degrees"></output>
+</main>
+<script>
+  const degrees = document.getElementById('degrees');
+  const result = document.getElementById('result');
+  function update() {
+    const fahrenheit = degrees.valueAsNumber * 9 / 5 + 32;
+    result.value = Number.isFinite(fahrenheit)
+      ? new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 }).format(fahrenheit) + ' °F'
+      : '—';
+  }
+  degrees.addEventListener('input', update);
+  update();
+  window.xb?.ready();
+</script>
+</body>
+</html>

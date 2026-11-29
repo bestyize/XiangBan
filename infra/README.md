@@ -16,6 +16,8 @@ portal 目录是小伴产品矩阵总站与双端独立下载页（`xiaban.xyz`�
 
 aireset 目录是 AI订阅测评 QuotaReset（`aireset.xiaban.xyz`）的香港机纯静态部署模板（HTTP / HTTPS 两阶段 Nginx 配置）与本地构建同步脚本，见 [infra/aireset/README.md](aireset/README.md)。
 
+dev-portal 目录是小伴开发者中心（dev.xiaban.xyz）的香港机静态站部署，见[部署说明](dev-portal/README.md)。
+
 从根目录显式指定 -f infra/compose.yaml，并按需要附加 -f infra/deploy/compose.vmware-prebuilt.yaml。其他服务操作说明见 [docs/deployment](../docs/deployment/README.md)。保存模板与配置，不存真实凭据、数据库、包体和临时日志；实际部署以当次任务为范围。
 
 images 目录是服务端镜像的统一打包：services.json 是清单，gen-dockerfiles.py 生成各服务的运行时 Dockerfile，build-image.sh 编译并导出镜像，GitHub Actions 的 BuildXiaoBanWallpaper 工作流用同一套。流程见 [docs/deployment/RELEASE_AND_DEPLOY.md](../docs/deployment/RELEASE_AND_DEPLOY.md)。

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>专注卡</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  body { padding: 8px; font: 14px system-ui, sans-serif; }
+  main { height: 100%; border-radius: 14px; background: #f4eee5; color: #291d18; display: grid; align-content: center; justify-items: center; gap: 8px; }
+  p { margin: 0; }
+  output { font-weight: 650; font-size: clamp(22px, 16vh, 48px); font-variant-numeric: tabular-nums; }
+  button { min-height: 36px; padding: 0 12px; background: #673b30; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <p>五分钟专注</p>
+  <output id="timer" aria-label="剩余时间">05:00</output>
+  <div><button id="toggle" type="button">开始</button> <button id="reset" type="button">重置</button></div>
+</main>
+<script>
+  const timer = document.getElementById('timer');
+  const toggle = document.getElementById('toggle');
+  let remaining = 300000;
+  let deadline = 0;
+  function paint() {
+    const seconds = Math.ceil((deadline ? Math.max(0, deadline - Date.now()) : remaining) / 1000);
+    timer.value = [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':');
+    if (!seconds) { remaining = 0; deadline = 0; }
+    toggle.textContent = deadline ? '暂停' : seconds ? '开始' : '再来一次';
+  }
+  toggle.addEventListener('click', () => {
+    if (deadline) { remaining = Math.max(0, deadline - Date.now()); deadline = 0; }
+    else { deadline = Date.now() + (remaining || 300000); }
+    paint();
+  });
+  document.getElementById('reset').addEventListener('click', () => { remaining = 300000; deadline = 0; paint(); });
+  setInterval(paint, 250);
+</script>
+</body>
+</html>

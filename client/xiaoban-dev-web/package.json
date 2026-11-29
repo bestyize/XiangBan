@@ -1,0 +1,9 @@
+{
+  "name": "xiaoban-dev-web",
+  "private": true,
+  "scripts": {
+    "build": "python3 scripts/build.py",
+    "test": "npm run build && node --test scripts/verify.mjs"
+  },
+  "engines": { "node": ">=22" }
+}

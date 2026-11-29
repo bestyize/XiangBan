@@ -7,5 +7,6 @@
 - [xiaban-portal](xiaban-portal/README.md)：小伴产品矩阵总站与双端独立下载页（`xiaban.xyz`、`/desktop`、`/app`，Vue 3 + Vite 纯静态前端，图片托管于资源机、反代版本接口）。
 
 - [aireset-web](aireset-web/README.md)：AI订阅测评 QuotaReset（`aireset.xiaban.xyz`）中英双语静态站（零依赖，构建期预渲染 `/`、`/benchmark/`、`/en/`、`/en/benchmark/` 以利 SEO；御三家额度重置雷达与订阅额度实测，重置记录目前为演示数据）。
+- [xiaoban-dev-web](xiaoban-dev-web/README.md)：小伴开发者中心（dev.xiaban.xyz），提供创作规范、Agent Skills、作品模板、ZIP 预检和内置宿主示例。
 
 应用自行维护依赖、内部公共代码和构建发布。允许重复代码，不通过相对路径依赖另一个客户端的源码。需要跨端同步时明确范围并分别验证。

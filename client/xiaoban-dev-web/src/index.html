@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>小伴开发者中心 dev.xiaban.xyz — 应用规范、外部 Agent Skill 与在线调试台</title>
+<meta name="description" content="小伴开发者中心（dev.xiaban.xyz）：运行时协议 2 游戏与小程序规范、桌面资源包 V2 格式、外部 AI Agent Skill 与 llms.txt 接入源、在线 ZIP 校验器与宿主模拟器。" />
+<link rel="canonical" href="https://dev.xiaban.xyz/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="btn skip-link" href="#main">跳到正文</a>
+<div class="app-shell">
+
+
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="header-row">
+          <a class="brand" href="#overview">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+              <span class="brand-mark-dot"></span>
+            </span>
+            <span class="brand-text">小伴开发者 <span class="brand-domain">dev.xiaban.xyz</span></span>
+          </a>
+
+          <nav class="nav-tabs" aria-label="主导航">
+            <a class="nav-tab" data-tab="overview" href="#overview" aria-current="page">概览</a>
+            <a class="nav-tab" data-tab="docs" href="#docs">开发文档</a>
+            <a class="nav-tab" data-tab="agent" href="#agent">AI Agent 接入 <span class="nav-pill">llms.txt</span></a>
+            <a class="nav-tab" data-tab="tools" href="#tools">校验与模拟器</a>
+          </nav>
+
+          <div class="header-actions">
+            <button type="button" class="btn" data-copy="https://dev.xiaban.xyz/llms.txt" aria-label="复制 llms.txt 地址">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-hide-sm">llms.txt</span>
+            </button>
+            <a class="btn btn-primary" href="https://chat.xiangban.xyz/publish" target="_blank" rel="noopener noreferrer" aria-label="去社区发布">
+              <span class="btn-hide-sm">去社区发布</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+            </a>
+            <button type="button" class="btn btn-icon" id="themeToggleBtn" aria-label="深色模式" aria-pressed="false">
+              <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="mobile-tab-bar" aria-label="主导航">
+        <div class="mobile-tab-list">
+          <a class="nav-tab" data-tab="overview" href="#overview" aria-current="page">概览</a>
+          <a class="nav-tab" data-tab="docs" href="#docs">开发文档</a>
+          <a class="nav-tab" data-tab="agent" href="#agent">Agent 接入</a>
+          <a class="nav-tab" data-tab="tools" href="#tools">校验与模拟</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="main-wrap" id="main" tabindex="-1">
+
+      <section class="tab-panel active" id="panel-overview">
+        <div class="hero-grid">
+          <div class="card hero-left">
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <h1 class="hero-title">用标准 Web 技术，为小伴创作游戏、应用与桌面装扮</h1>
+              <p class="hero-desc">
+                用 HTML、CSS 和 JavaScript 编写作品，打成 ZIP 导入小伴。下载模板开始开发，或把规范交给 Claude Code、Cursor 和 Codex。
+              </p>
+              <div class="hero-cta-row">
+                <a class="btn btn-primary" href="#docs/runtime-v2">阅读协议 2 规范</a>
+                <a class="btn btn-dark" href="#agent">让外部 AI 帮我做</a>
+                <a class="btn" href="#tools/validator">在线校验 ZIP 包</a>
+              </div>
+            </div>
+            <div class="hero-stats">
+              <div>
+                <div class="stat-num mono">100 MiB</div>
+                <div class="stat-lbl">应用 / 游戏包上限</div>
+              </div>
+              <div>
+                <div class="stat-num mono">6 类</div>
+                <div class="stat-lbl">游戏 · 应用 · 壁纸 · 特效 · 组件 · 伙伴</div>
+              </div>
+              <div>
+                <div class="stat-num mono">协议 2</div>
+                <div class="stat-lbl">Android 和桌面可本地导入</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card agent-quick-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <div class="track-switch" id="heroTrackSwitch">
+                <button type="button" data-hero-track="agent" class="active">用外部 AI Agent</button>
+                <button type="button" data-hero-track="human">手动开发</button>
+              </div>
+
+            </div>
+
+            <div id="heroTrackAgent" style="display:flex;flex-direction:column;gap:12px">
+              <div style="font-size:13px;color:var(--text-secondary)">
+                把提示词交给 <strong>Claude Code、Cursor 或 Codex</strong>，让它读取规范、生成作品并校验 ZIP。
+              </div>
+              <div class="prompt-box" id="agentPromptText">请先读取 https://dev.xiaban.xyz/llms.txt 了解小伴作品规范与 schema 限制，然后帮我做一个竖屏休闲小游戏（schemaVersion: 3, runtimeProtocol: 2），包含 1:1 图标和 16:9 封面，并用校验脚本检查通过后打包成 zip。</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn btn-primary btn-sm" data-copy-el="agentPromptText">一键复制提示词</button>
+                <a class="btn btn-sm" href="#agent">下载官方 Skill 包 →</a>
+              </div>
+              <div class="endpoint-strip">
+                <span class="mono" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">https://dev.xiaban.xyz/llms-full.txt</span>
+                <button type="button" class="btn btn-sm" data-copy="https://dev.xiaban.xyz/llms-full.txt">复制全文地址</button>
+              </div>
+            </div>
+
+            <div id="heroTrackHuman" style="display:flex;flex-direction:column;gap:12px" hidden>
+              <div style="font-size:13px;color:var(--text-secondary)">
+                从零依赖模板开始。也可打包已构建的静态站点，资源引用使用相对路径。
+              </div>
+              <pre class="code-block" style="font-size:11.5px;padding:12px"># 1. 下载起步模板与本地校验脚本
+curl -LO https://dev.xiaban.xyz/starters/starter-game-v2.zip
+curl -LO https://dev.xiaban.xyz/scripts/xiaoban-pack-check.mjs
+
+# 2. 解压修改，重新压缩后检查 ZIP
+node xiaoban-pack-check.mjs starter-game-v2.zip</pre>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <a class="btn btn-primary btn-sm" href="#tools/simulator">打开在线宿主模拟器</a>
+                <a class="btn btn-sm" href="#docs/sdk">查看 xb SDK 类型</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title">支持创作的 6 类作品</h2>
+            <span class="section-sub">统一使用 schemaVersion: 3 清单；游戏与小程序走协议 2，桌面装扮按 kind 自动路由</span>
+          </div>
+          <div class="kind-grid">
+            <a class="card kind-card" href="#docs/runtime-v2">
+              <div class="kind-top">
+                <span class="kind-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg></span>
+                <span class="chip chip-accent mono">kind: game</span>
+              </div>
+              <div class="kind-name">小游戏（协议 2）</div>
+              <p class="kind-desc">从休闲游戏到 3D 互动，使用 Canvas、WebGL、WebAssembly 和宿主提供的存档接口。</p>
+              <div class="kind-meta">
+                <span class="mono">上限 100 MiB · 3000 文件</span>
+                <span style="color:var(--accent);font-weight:600">查看规范 →</span>
+              </div>
+            </a>
+
+            <a class="card kind-card" href="#docs/runtime-v2">
+              <div class="kind-top">
+                <span class="kind-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+                <span class="chip chip-accent mono">kind: app</span>
+              </div>
+              <div class="kind-name">实用工具与测评（协议 2）</div>
+              <p class="kind-desc">制作工具、测评或互动展厅。按需声明能力，通过 xb.can() 判断当前宿主是否支持。</p>
+              <div class="kind-meta">
+                <span class="mono">协议 2 · 上限 100 MiB</span>
+                <span style="color:var(--accent);font-weight:600">查看规范 →</span>
+              </div>
+            </a>
+
+            <a class="card kind-card" href="#docs/desktop-packs">
+              <div class="kind-top">
+                <span class="kind-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></span>
+                <span class="chip chip-neutral mono">kind: wallpaper</span>
+              </div>
+              <div class="kind-name">动态壁纸</div>
+              <p class="kind-desc">铺满桌面的自包含 HTML 页面（CSS 动画、Canvas 或 WebGL），支持 V2 ZIP 或单文件 HTML 导入。</p>
+              <div class="kind-meta">
+                <span class="mono">HTML 入口 ≤ 4 MiB</span>
+                <span>桌面 V2 →</span>
+              </div>
+            </a>
+
+            <a class="card kind-card" href="#docs/desktop-packs">
+              <div class="kind-top">
+                <span class="kind-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 10l-5.2 3.8L16.5 20 12 16.4 7.5 20l1.7-6.2L4 10l6.1-1.2z"/></svg></span>
+                <span class="chip chip-neutral mono">kind: effect</span>
+              </div>
+              <div class="kind-name">桌面特效</div>
+              <p class="kind-desc">支持纯数据粒子 JSON（1–6 层，≤ 3000 粒子）或透明叠加层 HTML 特效，浮在桌面上方随鼠标与节奏互动。</p>
+              <div class="kind-meta">
+                <span class="mono">JSON ≤ 64 KiB · HTML ≤ 16 MiB</span>
+                <span>桌面 V2 →</span>
+              </div>
+            </a>
+
+            <a class="card kind-card" href="#docs/desktop-packs">
+              <div class="kind-top">
+                <span class="kind-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5"/></svg></span>
+                <span class="chip chip-neutral mono">kind: widget</span>
+              </div>
+              <div class="kind-name">桌面组件</div>
+              <p class="kind-desc">常驻桌面一角的轻量卡片（时钟、番茄钟、诗词、倒数日等），按清单声明的窗口尺寸自包含离线运行。</p>
+              <div class="kind-meta">
+                <span class="mono">HTML 入口 ≤ 128 KiB</span>
+                <span>桌面 V2 →</span>
+              </div>
+            </a>
+
+            <a class="card kind-card" href="#docs/desktop-packs">
+              <div class="kind-top">
+                <span class="kind-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="6"/><path d="M9 7L7 4M15 7l2-3M10 12h.01M14 12h.01"/></svg></span>
+                <span class="chip chip-neutral mono">kind: pet</span>
+              </div>
+              <div class="kind-name">桌面伙伴主题</div>
+              <p class="kind-desc">pet.json + assets/ 透明图（PNG/WebP/GIF），支持盆栽与全身姿态（poses）、部件摇摆与透明像素穿透。</p>
+              <div class="kind-meta">
+                <span class="mono">素材 ≤ 16 MiB · 60 图</span>
+                <span>桌面 V2 →</span>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title">起步模板与开发套件</h2>
+            <span class="section-sub">下载后可直接导入，解压即可修改源码</span>
+          </div>
+          <div class="starter-grid">
+            <div class="card starter-card">
+              <div>
+                <div class="starter-title">V2 小游戏最小模板</div>
+                <div class="starter-sub mono">starter-game-v2.zip</div>
+              </div>
+              <a class="btn btn-sm" href="/starters/starter-game-v2.zip" download>下载 ZIP</a>
+            </div>
+            <div class="card starter-card">
+              <div>
+                <div class="starter-title">V2 工具/测评最小模板</div>
+                <div class="starter-sub mono">starter-app-v2.zip</div>
+              </div>
+              <a class="btn btn-sm" href="/starters/starter-app-v2.zip" download>下载 ZIP</a>
+            </div>
+            <div class="card starter-card">
+              <div>
+                <div class="starter-title">桌面资源模板合集</div>
+                <div class="starter-sub mono">解压后分别导入作品 ZIP</div>
+              </div>
+              <a class="btn btn-sm" href="/starters/starter-desktop-v2.zip" download>下载 ZIP</a>
+            </div>
+            <div class="card starter-card">
+              <div>
+                <div class="starter-title">xb SDK 类型定义</div>
+                <div class="starter-sub mono">xb-sdk.d.ts · TypeScript</div>
+              </div>
+              <a class="btn btn-sm" href="/sdk/xb-sdk.d.ts" download>下载类型</a>
+            </div>
+            <div class="card starter-card">
+              <div>
+                <div class="starter-title">浏览器本地 Mock SDK</div>
+                <div class="starter-sub mono">xb-mock.js · 零依赖开发桥</div>
+              </div>
+              <a class="btn btn-sm" href="/sdk/xb-mock.js" download>下载脚本</a>
+            </div>
+            <div class="card starter-card">
+              <div>
+                <div class="starter-title">命令行 ZIP 校验器</div>
+                <div class="starter-sub mono">xiaoban-pack-check.mjs · Node.js 22+</div>
+              </div>
+              <a class="btn btn-sm" href="/scripts/xiaoban-pack-check.mjs" download>下载校验器</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" hidden id="panel-docs">
+        <div class="mobile-doc-select">
+          <select id="mobileDocSelect" aria-label="选择文档章节">
+            <option value="runtime-v2">1. 应用与小游戏规范（运行时协议 2）</option>
+            <option value="sdk">2. xb SDK 与生命周期接口</option>
+            <option value="safearea">3. 安全区、胶囊避让与多端差异</option>
+            <option value="desktop-packs">4. 桌面资源包 V2（壁纸/特效/组件/伙伴）</option>
+            <option value="craft">5. 作品质量手册与社区发布规则</option>
+          </select>
+        </div>
+
+        <div class="docs-layout">
+          <aside class="card docs-sidebar">
+            <div class="docs-nav-group">
+              <div class="docs-nav-label">应用与游戏（协议 2）</div>
+              <a class="docs-nav-item active" data-doc-nav="runtime-v2" href="#docs/runtime-v2">应用包与清单规范</a>
+              <a class="docs-nav-item" data-doc-nav="sdk" href="#docs/sdk">xb SDK 与能力权限</a>
+              <a class="docs-nav-item" data-doc-nav="safearea" href="#docs/safearea">安全区与多端兼容</a>
+            </div>
+            <div class="docs-nav-group">
+              <div class="docs-nav-label">桌面装扮资源包</div>
+              <a class="docs-nav-item" data-doc-nav="desktop-packs" href="#docs/desktop-packs">壁纸 · 特效 · 组件 · 伙伴</a>
+            </div>
+            <div class="docs-nav-group">
+              <div class="docs-nav-label">质量与上线</div>
+              <a class="docs-nav-item" data-doc-nav="craft" href="#docs/craft">质量手册与发布检查</a>
+            </div>
+          </aside>
+
+          <article class="card docs-article" id="docsArticle"></article>
+
+          <aside class="card docs-aside" id="docsAside"></aside>
+        </div>
+      </section>
+
+      <section class="tab-panel" hidden id="panel-agent">
+        <div class="section-head" style="margin-bottom:18px">
+          <div>
+            <h1 style="margin:0;font-size:24px;letter-spacing:-0.025em">外部 AI Agent 接入中心</h1>
+            <p style="margin:6px 0 0;color:var(--text-secondary);font-size:13.5px">让外部 Agent 读取 llms.txt，或下载 Skill、清单 Schema 和校验脚本到工作区。</p>
+          </div>
+
+        </div>
+
+        <div class="agent-grid">
+          <div class="card skill-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <span class="chip chip-accent">协议 2 · 游戏 / 小程序</span>
+
+            </div>
+            <div style="font-size:17px;font-weight:700" class="mono">xiaoban-app-studio</div>
+            <p style="margin:0;font-size:13px;color:var(--text-secondary)">
+              用于创作协议 2 游戏与小程序。包含运行时规范、安全区和胶囊避让指南、ZIP 校验脚本。
+            </p>
+            <pre class="code-block" style="font-size:11.5px;padding:11px 13px">xiaoban-app-studio/
+├── SKILL.md
+├── references/app-runtime-v2.md
+├── references/app-runtime-ai-brief.md
+└── scripts/xiaoban-pack-check.mjs</pre>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto">
+              <a class="btn btn-primary btn-sm" href="/skills/xiaoban-app-studio.zip" download>下载 Skill ZIP</a>
+              <button type="button" class="btn btn-sm" data-copy="https://dev.xiaban.xyz/skills/xiaoban-app-studio/SKILL.md">复制 SKILL.md 地址</button>
+            </div>
+          </div>
+
+          <div class="card skill-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <span class="chip chip-neutral">桌面 V2 · 装扮资源包</span>
+
+            </div>
+            <div style="font-size:17px;font-weight:700" class="mono">xiaoban-pack-studio</div>
+            <p style="margin:0;font-size:13px;color:var(--text-secondary)">
+              用于创作 V2 壁纸、粒子或 HTML 特效、小组件和桌面伙伴。包含各类型格式说明和 ZIP 校验脚本。
+            </p>
+            <pre class="code-block" style="font-size:11.5px;padding:11px 13px">xiaoban-pack-studio/
+├── SKILL.md
+├── references/resource-pack-format.md
+├── references/effects.md · pets.md
+└── scripts/xiaoban-pack-check.mjs</pre>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto">
+              <a class="btn btn-dark btn-sm" href="/skills/xiaoban-pack-studio.zip" download>下载 Skill ZIP</a>
+              <button type="button" class="btn btn-sm" data-copy="https://dev.xiaban.xyz/skills/xiaoban-pack-studio/SKILL.md">复制 SKILL.md 地址</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title">机器可读入口与 JSON Schema 预览</h2>
+            <span class="section-sub">支持预览、复制和直接读取</span>
+          </div>
+          <div class="card card-pad">
+            <div class="schema-tabs" id="schemaTabs">
+              <button type="button" class="pill-btn active" data-schema="llms">/llms.txt</button>
+              <button type="button" class="pill-btn" data-schema="llms-full">/llms-full.txt</button>
+              <button type="button" class="pill-btn" data-schema="app-schema">/schemas/manifest-app-v2.schema.json</button>
+              <button type="button" class="pill-btn" data-schema="desktop-schema">/schemas/manifest-desktop-v2.schema.json</button>
+              <button type="button" class="pill-btn" data-schema="limits">/schemas/limits.json</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap">
+              <a class="mono" id="schemaUrlLabel" href="/llms.txt">/llms.txt</a>
+              <button type="button" class="btn btn-sm" id="copySchemaBtn">复制内容</button>
+            </div>
+            <pre class="code-block" id="schemaCodeBox" style="max-height:360px"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" hidden id="panel-tools">
+        <div class="subtool-bar">
+          <div>
+            <h1 style="margin:0;font-size:24px;letter-spacing:-0.025em">纯前端在线调试台</h1>
+            <p style="margin:4px 0 0;color:var(--text-secondary);font-size:13.5px">校验在浏览器本地进行。发布时还需通过社区检查。</p>
+          </div>
+          <div class="track-switch" id="subtoolSwitch">
+            <button type="button" data-subtool-btn="validator" class="active">ZIP 静态校验器</button>
+            <button type="button" data-subtool-btn="simulator">宿主模拟器</button>
+          </div>
+        </div>
+
+        <div id="subtool-validator">
+          <div class="validator-grid">
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div class="dropzone" id="zipDropzone">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" style="color:var(--text-muted)"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <div style="font-weight:700;font-size:14.5px">拖入作品 ZIP 文件</div>
+                <div style="font-size:12.5px;color:var(--text-muted)">自动识别协议 2（游戏/应用）与桌面资源 V2（壁纸/特效/组件/伙伴）</div>
+                <label class="btn btn-primary btn-sm file-picker" style="margin-top:4px">
+                  选择 ZIP 文件
+                  <input type="file" id="zipFileInput" accept=".zip,application/zip" />
+                </label>
+              </div>
+
+              <div class="card card-pad">
+                <div style="font-weight:700;font-size:13.5px;margin-bottom:10px">或加载预设样例体验校验规则</div>
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  <button type="button" class="btn" style="justify-content:space-between" data-sample="pass">
+                    <span>样例 A · 小游戏模板</span>
+                    <span class="chip chip-ok">全通过</span>
+                  </button>
+                  <button type="button" class="btn" style="justify-content:space-between" data-sample="warn">
+                    <span>样例 B · 缺少封面的工具包</span>
+                    <span class="chip chip-err">含阻断项</span>
+                  </button>
+                  <button type="button" class="btn" style="justify-content:space-between" data-sample="widget">
+                    <span>样例 C · 桌面组件模板</span>
+                    <span class="chip chip-ok">桌面 V2</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card card-pad" id="validatorReport" aria-live="polite"><p>选择 ZIP 文件或加载样例，查看校验结果。</p></div>
+          </div>
+        </div>
+
+        <div id="subtool-simulator" hidden>
+          <p class="section-sub">使用内置作品体验安全区、前后台切换和存档。请在实际客户端验证自己的作品。</p>
+          <div class="sim-grid">
+            <div class="card sim-stage-card">
+              <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button type="button" class="pill-btn active" data-sim-mode="portrait">Android 竖屏</button>
+                  <button type="button" class="pill-btn" data-sim-mode="landscape">Android 横屏</button>
+                  <button type="button" class="pill-btn" data-sim-mode="desktop">桌面窗口</button>
+                </div>
+                <button type="button" class="btn btn-sm" id="toggleSafeOverlayBtn">安全区红线：开</button>
+              </div>
+
+              <div class="sim-device mode-portrait" id="simDevice">
+                <div class="sim-screen show-safe" id="simScreen">
+                  <div class="sim-desktop-bar">
+                    <span class="mono">小伴应用 · 计分示例</span>
+
+                  </div>
+                  <div class="sim-safe-top">--xb-safe-top: 38px</div>
+                  <div class="sim-safe-bottom">--xb-safe-bottom: 24px</div>
+
+                  <button type="button" class="sim-capsule" id="simCapsuleExit" aria-label="模拟退出作品">退出 <span aria-hidden="true">×</span></button>
+                  <div class="sim-paused-mask">
+                    <div id="simPausedText">作品已收到 hide 事件</div>
+                    <button type="button" class="btn btn-primary btn-sm" id="simResumeBtn">回到作品</button>
+                  </div>
+                  <iframe class="sim-frame" id="simFrame" sandbox="allow-scripts" title="协议 2 计分示例"></iframe>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div class="card card-pad">
+                <div style="font-weight:700;font-size:14px;margin-bottom:10px">宿主事件与环境注入</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button type="button" class="btn btn-sm" id="simFireHideBtn">触发 hide（切后台）</button>
+                  <button type="button" class="btn btn-sm" id="simFireShowBtn">触发 show（回前台）</button>
+                  <button type="button" class="btn btn-sm" id="simToggleNetBtn">模拟断网</button>
+                  <button type="button" class="btn btn-sm" id="simClearLogBtn">清空日志</button>
+                </div>
+                <div style="margin-top:12px;padding:10px 12px;background:var(--bg-subtle);border-radius:var(--radius-sm);font-size:12px" class="mono" id="simCssVarsBox"></div>
+              </div>
+
+              <div class="card card-pad">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                  <span style="font-weight:700;font-size:14px">xb SDK 调用日志</span>
+                  <span class="chip chip-ok mono">protocol: 2</span>
+                </div>
+                <div class="sim-log-box" id="simLogBox"></div>
+              </div>
+
+              <div class="card card-pad">
+                <div style="font-weight:700;font-size:14px;margin-bottom:8px">xb.storage 键值快照</div>
+                <pre class="code-block" id="simStorageBox" style="font-size:12px;padding:10px 12px"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>小伴开发者中心</span>
+        <div class="footer-links">
+          <a href="https://xiaban.xyz" target="_blank" rel="noopener noreferrer">小伴门户</a>
+          <a href="https://chat.xiangban.xyz" target="_blank" rel="noopener noreferrer">超级小伴社区</a>
+          <a href="https://wallpaper.xiangban.xyz" target="_blank" rel="noopener noreferrer">小伴官网</a>
+          <a href="/llms.txt">llms.txt</a>
+        </div>
+      </div>
+    </footer>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/site.mjs"></script>
+</body>
+</html>
