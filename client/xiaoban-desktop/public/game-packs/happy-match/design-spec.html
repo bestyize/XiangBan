@@ -1,0 +1,2419 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>快乐大消除 · V2 协议游戏 UI 与美术设计稿</title>
+  <style>
+    :root {
+      --desk-bg: #F3EFE8;
+      --desk-surface: #FFFFFF;
+      --desk-border: rgba(74, 53, 35, 0.11);
+      --desk-ink: #2C2118;
+      --desk-muted: #766352;
+      --desk-accent: #22B55B;
+
+      /* Game Palette Tokens */
+      --wood-dark: #6E3D1C;
+      --wood-mid: #9C5A2C;
+      --wood-light: #C98249;
+      --cream-bg: #FFF9EC;
+      --cream-soft: #F7EBCE;
+      --gold-hi: #FFE878;
+      --gold-mid: #FFB824;
+      --gold-deep: #D97A00;
+      --emerald-hi: #5CE882;
+      --emerald-mid: #28C760;
+      --emerald-deep: #158F42;
+      --coral-alert: #FF5252;
+      --ice-light: rgba(214, 246, 255, 0.78);
+      --ice-deep: rgba(118, 206, 248, 0.72);
+
+      /* Dynamic Preview Phone Dimensions */
+      --phone-w: 390px;
+      --phone-h: 844px;
+      --safe-top: 34px;
+      --safe-bottom: 22px;
+      --cap-top: 38px;
+      --cap-right: 12px;
+      --cap-w: 44px;
+      --cap-h: 44px;
+
+      --font-game: "SF Pro Rounded", "Yuanti SC", "Hiragino Maru Gothic ProN", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-ui: "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body.compact-phone {
+      --phone-w: 360px;
+      --phone-h: 780px;
+      --safe-top: 28px;
+      --safe-bottom: 18px;
+      --cap-top: 32px;
+      --cap-right: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    ::selection {
+      background: rgba(40, 199, 96, 0.22);
+      color: var(--desk-ink);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--desk-bg);
+      color: var(--desk-ink);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== Studio Review Toolbar ===== */
+    .studio-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 24px;
+      background: rgba(255, 253, 249, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--desk-border);
+    }
+
+    .studio-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .studio-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #FFE177, #FF8E42);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(217, 122, 0, 0.24);
+    }
+
+    .studio-badge img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+    }
+
+    .studio-title h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--desk-ink);
+    }
+
+    .studio-title p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--desk-muted);
+    }
+
+    .studio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .doc-switch {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: #E5DCCF;
+      gap: 2px;
+    }
+
+    .doc-switch a {
+      text-decoration: none;
+      color: var(--desk-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .doc-switch a.active {
+      background: #2C2118;
+      color: #FFF9EC;
+    }
+
+    .seg {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: #EAE3D8;
+      gap: 2px;
+    }
+
+    .seg button, .toggle-pill {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--desk-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .seg button.active {
+      background: #FFFFFF;
+      color: var(--desk-ink);
+      box-shadow: 0 1px 4px rgba(44, 33, 24, 0.12);
+    }
+
+    .toggle-pill {
+      background: #EAE3D8;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toggle-pill.active {
+      background: #2C2118;
+      color: #FFF9EC;
+    }
+
+    .toggle-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.6;
+    }
+
+    .toggle-pill.active .toggle-dot {
+      background: #FF6E6E;
+      opacity: 1;
+    }
+
+    /* ===== Main Canvas Layout ===== */
+    .canvas-wrap {
+      max-width: 1760px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    .artboard-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 32px 28px;
+    }
+
+    body.single-mode .artboard-col:not(.selected-board) {
+      display: none;
+    }
+
+    .single-nav {
+      display: none;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    body.single-mode .single-nav {
+      display: flex;
+    }
+
+    .single-nav button {
+      appearance: none;
+      border: 1px solid var(--desk-border);
+      background: #FFFFFF;
+      color: var(--desk-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .single-nav button.active {
+      background: var(--desk-ink);
+      color: #FFF9EC;
+      border-color: var(--desk-ink);
+    }
+
+    .artboard-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .artboard-meta {
+      width: var(--phone-w);
+      min-height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+
+    .artboard-meta h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--desk-ink);
+    }
+
+    .artboard-meta span {
+      font-size: 12px;
+      color: var(--desk-muted);
+    }
+
+    /* ===== Phone Frame (Clean Hardware Shell) ===== */
+    .phone-frame {
+      position: relative;
+      width: var(--phone-w);
+      height: var(--phone-h);
+      border-radius: 42px;
+      overflow: hidden;
+      background: #7CC8F2;
+      box-shadow:
+        0 26px 56px rgba(44, 33, 24, 0.18),
+        0 6px 18px rgba(44, 33, 24, 0.1),
+        0 0 0 8px #261E18,
+        0 0 0 10px rgba(255, 255, 255, 0.35);
+      font-family: var(--font-game);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .scene-bg {
+      position: absolute;
+      inset: 0;
+      background: url('./assets/bg-garden.jpg') center / cover no-repeat;
+      z-index: 0;
+    }
+
+    /* Subtle warm sunbeam atmosphere */
+    .scene-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 80% 10%, rgba(255, 248, 198, 0.38), transparent 44%),
+        linear-gradient(180deg, rgba(64, 152, 224, 0.1) 0%, rgba(255, 255, 255, 0) 26%, rgba(42, 118, 52, 0.18) 100%);
+      pointer-events: none;
+    }
+
+    /* Simulated Android Status Bar (Edge-to-Edge transparent) */
+    .status-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--safe-top);
+      padding: 8px 22px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFFFF;
+      text-shadow: 0 1px 4px rgba(24, 62, 92, 0.45);
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Simulated Home Gesture Indicator */
+    .home-pill {
+      position: absolute;
+      bottom: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 118px;
+      height: 4.5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+      z-index: 45;
+      pointer-events: none;
+    }
+
+    /* V2 Host Transparent Vertical 3-Dot Capsule (48x48dp touch area) */
+    .host-capsule {
+      position: absolute;
+      top: var(--cap-top);
+      right: var(--cap-right);
+      width: var(--cap-w);
+      height: var(--cap-h);
+      display: grid;
+      place-items: center;
+      z-index: 46;
+      pointer-events: none;
+    }
+
+    .host-capsule-dots {
+      display: flex;
+      flex-direction: column;
+      gap: 4.5px;
+      filter: drop-shadow(0 1px 3px rgba(25, 45, 65, 0.55));
+    }
+
+    .host-capsule-dots i {
+      display: block;
+      width: 4.5px;
+      height: 4.5px;
+      border-radius: 50%;
+      background: #FFFFFF;
+    }
+
+    /* Redline Overlay for V2 Safe Area & Capsule Avoidance */
+    .v2-guide {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    body.show-v2-guides .v2-guide {
+      opacity: 1;
+    }
+
+    .guide-safe-top {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: var(--safe-top);
+      background: rgba(255, 72, 72, 0.22);
+      border-bottom: 1.5px dashed #FF3B3B;
+    }
+
+    .guide-safe-bottom {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: var(--safe-bottom);
+      background: rgba(255, 72, 72, 0.22);
+      border-top: 1.5px dashed #FF3B3B;
+    }
+
+    .guide-capsule-box {
+      position: absolute;
+      top: var(--cap-top);
+      right: var(--cap-right);
+      width: var(--cap-w);
+      height: var(--cap-h);
+      border: 2px solid #FF2E54;
+      background: rgba(255, 46, 84, 0.24);
+      border-radius: 12px;
+    }
+
+    .guide-capsule-gap {
+      position: absolute;
+      top: var(--cap-top);
+      right: calc(var(--cap-right) + var(--cap-w));
+      width: 8px;
+      height: var(--cap-h);
+      background: rgba(255, 196, 0, 0.55);
+      border-left: 1px dashed #B87200;
+    }
+
+    .guide-tag {
+      position: absolute;
+      font-family: var(--font-ui);
+      font-size: 10px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: #D92646;
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .guide-safe-top .guide-tag { left: 10px; top: 8px; }
+    .guide-capsule-box .guide-tag { right: 0; top: 48px; }
+    .guide-safe-bottom .guide-tag { left: 10px; top: 2px; }
+
+    /* ===== Shared Tactile Game UI Primitives ===== */
+    .screen-layer {
+      position: relative;
+      z-index: 10;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: var(--safe-top) 14px var(--safe-bottom);
+    }
+
+    .wood-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2.5px solid #FFE2A8;
+      background: linear-gradient(180deg, #D58B4B 0%, #9E5925 68%, #7E4116 100%);
+      color: #FFF8E6;
+      display: grid;
+      place-items: center;
+      box-shadow:
+        0 4px 0 #5C2E0D,
+        0 8px 14px rgba(45, 24, 8, 0.28),
+        inset 0 2px 3px rgba(255, 244, 210, 0.55);
+      cursor: pointer;
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .wood-btn:active {
+      transform: translateY(2px) scale(0.96);
+    }
+
+    .green-cta {
+      appearance: none;
+      border: 3px solid #D8FFBC;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #6CEB88 0%, #27C65E 54%, #159A45 100%);
+      color: #FFFFFF;
+      font-family: var(--font-game);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 14px 36px;
+      min-height: 58px;
+      text-shadow: 0 2px 0 rgba(12, 88, 36, 0.65);
+      box-shadow:
+        0 6px 0 #0F7232,
+        0 14px 26px rgba(17, 108, 48, 0.36),
+        inset 0 3px 4px rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .green-cta::before {
+      content: "";
+      position: absolute;
+      top: 5px;
+      left: 16%;
+      right: 16%;
+      height: 11px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.05));
+      pointer-events: none;
+    }
+
+    .green-cta:hover { transform: translateY(-1px); }
+    .green-cta:active { transform: translateY(3px) scale(0.98); }
+
+    .cream-cta {
+      appearance: none;
+      border: 2.5px solid #FFE4AD;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #FFFDF5 0%, #F9E7BE 100%);
+      color: #7A4218;
+      font-family: var(--font-game);
+      font-size: 16px;
+      font-weight: 800;
+      padding: 12px 24px;
+      min-height: 48px;
+      box-shadow:
+        0 4px 0 #C28A42,
+        0 8px 16px rgba(96, 56, 18, 0.18),
+        inset 0 2px 2px #FFFFFF;
+      cursor: pointer;
+    }
+
+    /* ===== ARTBOARD 1: HOME / TITLE SCREEN ===== */
+    .home-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 4px;
+      /* Reserve right space strictly for V2 capsule + 8px gap */
+      padding-right: calc(var(--cap-w) + 8px);
+    }
+
+    .home-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 6px 14px;
+    }
+
+    /* Illustrated Wooden Honey Title Plaque */
+    .title-crest {
+      position: relative;
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .title-plaque {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 28px 18px;
+      border-radius: 30px;
+      background: linear-gradient(180deg, #FFE89A 0%, #FFBE42 52%, #E88B1A 100%);
+      border: 4px solid #FFF9E0;
+      box-shadow:
+        0 8px 0 #A85412,
+        0 18px 30px rgba(84, 44, 12, 0.28),
+        inset 0 4px 6px rgba(255, 255, 255, 0.65);
+    }
+
+    .title-main {
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: 0.04em;
+      color: #FFFFFF;
+      -webkit-text-stroke: 2px #873B0B;
+      paint-order: stroke fill;
+      text-shadow: 0 4px 0 #873B0B, 0 7px 14px rgba(102, 42, 6, 0.35);
+    }
+
+    .title-sub {
+      margin-top: 6px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: #873B0B;
+      color: #FFF4CC;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .sparkle-float {
+      position: absolute;
+      pointer-events: none;
+      animation: twinkle 2.6s ease-in-out infinite;
+    }
+
+    /* Pet Parade Showcase */
+    .pet-parade {
+      position: relative;
+      width: 100%;
+      height: 174px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      margin: 4px 0;
+    }
+
+    .parade-pet {
+      position: relative;
+      filter: drop-shadow(0 12px 14px rgba(32, 68, 42, 0.24));
+      animation: gentleBob 3.2s ease-in-out infinite;
+    }
+
+    .parade-pet img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .parade-pet.p1 { width: 72px; height: 72px; margin-right: -16px; margin-bottom: 12px; animation-delay: 0s; z-index: 1; }
+    .parade-pet.p2 { width: 84px; height: 84px; margin-right: -14px; margin-bottom: 24px; animation-delay: 0.4s; z-index: 2; }
+    .parade-pet.p3 { width: 106px; height: 106px; margin-bottom: 10px; animation-delay: 0.2s; z-index: 4; }
+    .parade-pet.p4 { width: 84px; height: 84px; margin-left: -14px; margin-bottom: 24px; animation-delay: 0.7s; z-index: 2; }
+    .parade-pet.p5 { width: 72px; height: 72px; margin-left: -16px; margin-bottom: 12px; animation-delay: 1.0s; z-index: 1; }
+
+    /* Level Preview Card on Home */
+    .level-card {
+      width: 100%;
+      border-radius: 26px;
+      background: rgba(255, 250, 238, 0.94);
+      border: 3px solid #FFFFFF;
+      padding: 16px 18px 18px;
+      box-shadow:
+        0 8px 0 rgba(140, 86, 36, 0.26),
+        0 18px 30px rgba(36, 62, 36, 0.2);
+    }
+
+    .level-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .level-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #5C3214;
+    }
+
+    .level-stars-mini {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .goal-preview-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: #F4E9D2;
+      margin-bottom: 12px;
+    }
+
+    .goal-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #6B3C1A;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .goal-chip img, .goal-chip svg {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+    }
+
+    .best-score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #8A5D36;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .best-score-val {
+      color: #C96A08;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .home-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .home-actions .green-cta {
+      width: 100%;
+    }
+
+    .home-hint-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFFFF;
+      text-shadow: 0 1px 4px rgba(24, 66, 28, 0.55);
+    }
+
+    /* ===== ARTBOARD 2 & 3: IN-GAME HUD + BOARD + BOOSTERS ===== */
+    .game-hud {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .hud-top-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      /* Right column yields space for host capsule + 8px gap */
+      padding-right: calc(var(--cap-w) + 8px);
+    }
+
+    /* Left: Target Panel */
+    .hud-goals {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 20px;
+      background: rgba(255, 250, 238, 0.92);
+      border: 2.5px solid #FFE2A8;
+      box-shadow: 0 4px 0 rgba(128, 74, 28, 0.35), 0 8px 16px rgba(26, 62, 86, 0.16);
+      width: fit-content;
+    }
+
+    .hud-goal-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 32px;
+    }
+
+    .hud-goal-icon {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+    }
+
+    .hud-goal-icon img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+    }
+
+    .hud-goal-count {
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1;
+      margin-top: 2px;
+      color: #6B3A18;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-goal-done {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #22C25E;
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+      box-shadow: 0 1px 3px rgba(16, 110, 48, 0.35);
+    }
+
+    /* Center: Focal Moves Medallion */
+    .moves-medallion {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 28%, #FFFDF6 0%, #FDECC2 78%, #EBC782 100%);
+      border: 4px solid #A45B26;
+      box-shadow:
+        0 5px 0 #6A3512,
+        0 10px 20px rgba(48, 26, 10, 0.28),
+        inset 0 0 0 2.5px #FFF8E0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .moves-medallion:active { transform: scale(0.95); }
+
+    .moves-num {
+      font-size: 31px;
+      font-weight: 900;
+      line-height: 0.96;
+      color: #6E3612;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .moves-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: #9E6334;
+      margin-top: 1px;
+    }
+
+    .moves-medallion.danger {
+      background: radial-gradient(circle at 35% 28%, #FFF2F2 0%, #FFD0D0 75%, #FF9E9E 100%);
+      border-color: #D92638;
+      box-shadow:
+        0 5px 0 #8F1522,
+        0 0 0 6px rgba(255, 76, 76, 0.28),
+        0 10px 22px rgba(186, 22, 36, 0.36);
+      animation: heartbeat 1.05s ease-in-out infinite;
+    }
+
+    .moves-medallion.danger .moves-num { color: #D41C2E; }
+    .moves-medallion.danger .moves-label { color: #B82A36; }
+
+    /* Right: Pause / Audio controls (keeping clear of V2 capsule) */
+    .hud-right-tools {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    /* Score + 3-Star Progress Bar */
+    .score-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(88, 48, 20, 0.36);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1.5px solid rgba(255, 245, 214, 0.45);
+    }
+
+    .score-val {
+      font-size: 14px;
+      font-weight: 900;
+      color: #FFFDF5;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 1px 2px rgba(42, 22, 8, 0.5);
+      min-width: 58px;
+    }
+
+    .star-track {
+      position: relative;
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(48, 25, 10, 0.42);
+      box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.28);
+    }
+
+    .star-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #FFE45E 0%, #FFAE1A 65%, #FF821C 100%);
+      box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.55);
+    }
+
+    .star-pin {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 20px;
+      height: 20px;
+      filter: drop-shadow(0 2px 3px rgba(64, 30, 6, 0.35));
+    }
+
+    .star-pin.s1 { left: 36%; }
+    .star-pin.s2 { left: 68%; }
+    .star-pin.s3 { left: 96%; }
+
+    /* ===== Central 8x8 Cut-Corner Wooden Board ===== */
+    .board-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin: 6px 0;
+    }
+
+    .board-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      padding: 8px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, #CC8448 0%, #9E5927 52%, #7A3F18 100%);
+      border: 3px solid #FBE3AE;
+      box-shadow:
+        0 8px 0 #5C2E10,
+        0 18px 34px rgba(34, 58, 36, 0.28),
+        inset 0 2px 4px rgba(255, 245, 214, 0.52);
+    }
+
+    .board-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 19px;
+      padding: 4px;
+      background: rgba(34, 72, 102, 0.24);
+      box-shadow: inset 0 3px 8px rgba(28, 48, 66, 0.28);
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      gap: 2.5px;
+    }
+
+    .cell {
+      position: relative;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cell.void {
+      background: transparent !important;
+      pointer-events: none;
+    }
+
+    .cell.even {
+      background: rgba(255, 253, 246, 0.62);
+    }
+
+    .cell.odd {
+      background: rgba(218, 241, 252, 0.56);
+    }
+
+    /* Ice Tile Overlays (Layer 1: Thin Ice, Layer 2: Thick Frost Ice) */
+    .cell.ice-1 {
+      background: linear-gradient(145deg, rgba(226, 250, 255, 0.92), rgba(154, 224, 252, 0.86));
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.95),
+        inset 0 -2px 4px rgba(64, 158, 214, 0.45),
+        0 0 0 1px rgba(255, 255, 255, 0.72);
+    }
+
+    .cell.ice-2 {
+      background: linear-gradient(145deg, #E5FAFF 0%, #8FD9FA 52%, #59B7EC 100%);
+      box-shadow:
+        inset 0 2.5px 4px #FFFFFF,
+        inset 0 -3px 5px rgba(24, 108, 172, 0.55),
+        0 0 0 1.5px rgba(255, 255, 255, 0.92);
+    }
+
+    .cell.ice-2::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 6px;
+      border: 1.5px solid rgba(255, 255, 255, 0.68);
+      background: linear-gradient(135deg, rgba(255,255,255,0.45) 0%, transparent 45%, rgba(255,255,255,0.28) 100%);
+      pointer-events: none;
+    }
+
+    /* Pet Sprite in Cell */
+    .pet-tile {
+      position: relative;
+      width: 90%;
+      height: 90%;
+      display: grid;
+      place-items: center;
+      z-index: 2;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .pet-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 2.5px 2px rgba(28, 42, 60, 0.22));
+      pointer-events: none;
+    }
+
+    .cell.selected .pet-tile {
+      transform: scale(1.14) translateY(-2px);
+      z-index: 8;
+    }
+
+    .cell.selected::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: 10px;
+      border: 2.5px solid #FFE24A;
+      box-shadow: 0 0 10px rgba(255, 226, 74, 0.78);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    /* Idle Hint Highlight */
+    .cell.hint .pet-tile {
+      animation: hintWiggle 1.6s ease-in-out infinite;
+    }
+
+    .cell.hint::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 9px;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 0 10px rgba(255, 240, 130, 0.72), 0 0 10px rgba(255, 240, 130, 0.65);
+      pointer-events: none;
+    }
+
+    /* Special Power-Up Visuals */
+    .fx-stripe-h::before,
+    .fx-stripe-v::before {
+      content: "";
+      position: absolute;
+      z-index: 4;
+      border-radius: 999px;
+      pointer-events: none;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.95), 0 0 14px rgba(255, 224, 92, 0.85);
+    }
+
+    .fx-stripe-h::before {
+      left: -2px; right: -2px; top: 50%;
+      height: 6px;
+      transform: translateY(-50%);
+      background: linear-gradient(90deg, rgba(255,255,255,0.2), #FFFFFF 28%, #FFF29E 50%, #FFFFFF 72%, rgba(255,255,255,0.2));
+    }
+
+    .fx-stripe-v::before {
+      top: -2px; bottom: -2px; left: 50%;
+      width: 6px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, rgba(255,255,255,0.2), #FFFFFF 28%, #FFF29E 50%, #FFFFFF 72%, rgba(255,255,255,0.2));
+    }
+
+    .fx-bomb {
+      animation: bombPulse 1.3s ease-in-out infinite;
+    }
+
+    .fx-bomb::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 50%;
+      border: 2.5px solid #FFE46B;
+      box-shadow: 0 0 12px rgba(255, 168, 42, 0.92), inset 0 0 8px rgba(255, 232, 110, 0.75);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .fx-bird {
+      animation: birdSpinGlow 2.4s ease-in-out infinite;
+    }
+
+    .fx-bird::before {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #FFE46B, #FF7EA5, #9A7BFF, #48D4FF, #5CF2A0, #FFE46B);
+      opacity: 0.42;
+      filter: blur(4px);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* ===== Bottom Booster Bar ===== */
+    .booster-dock {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 6px 8px 12px;
+    }
+
+    .booster-btn {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      border-radius: 20px;
+      border: 3px solid #FFF4D4;
+      background: linear-gradient(180deg, #FFFBF0 0%, #F4DFB4 100%);
+      box-shadow:
+        0 5px 0 #9E5E24,
+        0 10px 18px rgba(34, 58, 30, 0.28),
+        inset 0 2px 3px #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+    }
+
+    .booster-btn svg {
+      width: 32px;
+      height: 32px;
+    }
+
+    .booster-name {
+      font-size: 10px;
+      font-weight: 800;
+      color: #7D4419;
+      margin-top: 1px;
+      line-height: 1;
+    }
+
+    .booster-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #4FE078, #19A84C);
+      border: 2px solid #FFFFFF;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 2px 5px rgba(15, 92, 40, 0.35);
+    }
+
+    .booster-btn.active {
+      transform: translateY(-5px) scale(1.06);
+      border-color: #FFE052;
+      box-shadow:
+        0 6px 0 #C47612,
+        0 0 0 5px rgba(255, 224, 82, 0.45),
+        0 14px 22px rgba(96, 56, 8, 0.3);
+    }
+
+    .booster-tip {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFDF6;
+      background: rgba(94, 48, 16, 0.72);
+      border-radius: 999px;
+      padding: 4px 14px;
+      width: fit-content;
+      margin: 0 auto 2px;
+      min-height: 24px;
+      display: flex;
+      align-items: center;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .booster-tip.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== ARTBOARD 3: COMBO / LASER CLIMAX FX ===== */
+    .laser-h {
+      position: absolute;
+      left: 2%;
+      right: 2%;
+      top: 43.5%;
+      height: 15%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,214,72,0) 0%, rgba(255,222,94,0.82) 26%, #FFFFFF 50%, rgba(255,222,94,0.82) 74%, rgba(255,214,72,0) 100%);
+      box-shadow: 0 0 24px rgba(255, 186, 40, 0.95);
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .laser-v {
+      position: absolute;
+      top: 2%;
+      bottom: 2%;
+      left: 43.5%;
+      width: 15%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(84,218,255,0) 0%, rgba(92,224,255,0.85) 26%, #FFFFFF 50%, rgba(92,224,255,0.85) 74%, rgba(84,218,255,0) 100%);
+      box-shadow: 0 0 24px rgba(64, 198, 255, 0.95);
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .blast-core {
+      position: absolute;
+      left: 51%;
+      top: 51%;
+      width: 82px;
+      height: 82px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, #FFFFFF 0%, #FFF39A 38%, rgba(255, 146, 56, 0.72) 66%, transparent 78%);
+      z-index: 22;
+      pointer-events: none;
+    }
+
+    .combo-callout {
+      position: absolute;
+      left: 50%;
+      top: 24%;
+      transform: translateX(-50%) rotate(-3deg);
+      z-index: 26;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .combo-word {
+      font-size: 34px;
+      font-weight: 900;
+      color: #FFE95C;
+      letter-spacing: 0.03em;
+      -webkit-text-stroke: 2.5px #8A2C00;
+      paint-order: stroke fill;
+      text-shadow: 0 4px 0 #8A2C00, 0 10px 24px rgba(138, 44, 0, 0.45);
+      line-height: 1;
+    }
+
+    .combo-sub {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #FF5E4D, #FF9924);
+      border: 2px solid #FFF9E0;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 4px 10px rgba(168, 42, 16, 0.35);
+    }
+
+    .flying-pet {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      z-index: 28;
+      pointer-events: none;
+      filter: drop-shadow(0 0 8px rgba(255, 232, 108, 0.95));
+    }
+
+    .flying-pet img { width: 100%; height: 100%; object-fit: contain; }
+
+    .score-pop {
+      position: absolute;
+      z-index: 25;
+      font-size: 17px;
+      font-weight: 900;
+      color: #FFFFFF;
+      -webkit-text-stroke: 1.5px #964506;
+      paint-order: stroke fill;
+      text-shadow: 0 2px 4px rgba(80, 32, 0, 0.45);
+      pointer-events: none;
+    }
+
+    /* ===== ARTBOARD 4: VICTORY MODAL & LIFECYCLE STATES ===== */
+    .dim-scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(24, 48, 38, 0.46);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      z-index: 15;
+    }
+
+    .victory-layer {
+      position: relative;
+      z-index: 20;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(var(--safe-top) + 28px) 22px calc(var(--safe-bottom) + 18px);
+      gap: 16px;
+    }
+
+    .victory-card {
+      position: relative;
+      width: 100%;
+      border-radius: 32px;
+      background: linear-gradient(180deg, #FFFDF7 0%, #FFF3D8 100%);
+      border: 4px solid #FFFFFF;
+      padding: 58px 20px 22px;
+      box-shadow:
+        0 10px 0 #A86426,
+        0 26px 46px rgba(20, 38, 28, 0.42);
+      text-align: center;
+    }
+
+    .victory-stars {
+      position: absolute;
+      top: -42px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .victory-stars svg {
+      filter: drop-shadow(0 6px 10px rgba(176, 98, 0, 0.36));
+    }
+
+    .victory-ribbon {
+      display: inline-block;
+      padding: 7px 26px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #FF7B54 0%, #E84A2D 100%);
+      border: 3px solid #FFF8E0;
+      color: #FFFFFF;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      box-shadow: 0 4px 0 #A62812, 0 8px 16px rgba(166, 40, 18, 0.28);
+      margin-bottom: 14px;
+    }
+
+    .victory-score-box {
+      border-radius: 22px;
+      background: #F6E9CC;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: inset 0 2px 6px rgba(128, 78, 28, 0.14);
+    }
+
+    .victory-score-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #935D2E;
+    }
+
+    .new-best-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #FF6B3D;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .victory-score-num {
+      font-size: 40px;
+      font-weight: 900;
+      color: #6B330E;
+      line-height: 1.1;
+      margin: 4px 0 8px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .bonus-breakdown {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1.5px dashed rgba(138, 86, 36, 0.25);
+      font-size: 12px;
+      font-weight: 700;
+      color: #84542B;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .victory-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .victory-actions .green-cta {
+      width: 100%;
+      font-size: 19px;
+      min-height: 52px;
+      padding: 12px 20px;
+    }
+
+    .victory-actions .cream-cta {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Compact Secondary State Strip (Pause & Out-of-Moves) */
+    .mini-states-strip {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mini-modal-preview {
+      border-radius: 20px;
+      background: rgba(255, 250, 238, 0.94);
+      border: 2.5px solid #FFFFFF;
+      padding: 12px;
+      box-shadow: 0 8px 18px rgba(20, 38, 28, 0.28);
+      text-align: center;
+    }
+
+    .mini-modal-preview h4 {
+      margin: 0 0 4px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #633414;
+    }
+
+    .mini-modal-preview p {
+      margin: 0 0 8px;
+      font-size: 11px;
+      color: #8C613B;
+      line-height: 1.35;
+    }
+
+    .mini-pill-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .mini-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #28C760;
+      color: #FFFFFF;
+    }
+
+    .mini-pill.muted {
+      background: #EFE1C2;
+      color: #7A461C;
+    }
+
+    /* ===== ARTBOARD 5: SPEC SHEET & ASSET ATLAS ===== */
+    .spec-sheet {
+      margin-top: 40px;
+      border-radius: 28px;
+      background: var(--desk-surface);
+      border: 1px solid var(--desk-border);
+      padding: 28px 30px;
+      box-shadow: 0 12px 32px rgba(44, 33, 24, 0.06);
+    }
+
+    .spec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--desk-border);
+      margin-bottom: 24px;
+    }
+
+    .spec-head h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .spec-head p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--desk-muted);
+    }
+
+    .spec-section + .spec-section {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--desk-border);
+    }
+
+    .spec-section h3 {
+      margin: 0 0 14px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--desk-ink);
+    }
+
+    .pet-atlas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+    }
+
+    .pet-card {
+      border-radius: 20px;
+      background: #FAF6EF;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+
+    .pet-card-stage {
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #FFFFFF, #EEF4FA);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.9), 0 6px 14px rgba(44, 33, 24, 0.07);
+    }
+
+    .pet-card-stage img {
+      width: 82px;
+      height: 82px;
+      object-fit: contain;
+    }
+
+    .pet-card-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--desk-ink);
+    }
+
+    .pet-card-swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--desk-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .pet-card-swatch i {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .pet-card-desc {
+      font-size: 12px;
+      color: var(--desk-muted);
+      line-height: 1.4;
+    }
+
+    .spec-two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .combo-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .combo-item {
+      border-radius: 14px;
+      background: #FAF6EF;
+      padding: 12px 14px;
+    }
+
+    .combo-item strong {
+      display: block;
+      font-size: 13px;
+      color: var(--desk-ink);
+      margin-bottom: 3px;
+    }
+
+    .combo-item span {
+      font-size: 12px;
+      color: var(--desk-muted);
+      line-height: 1.4;
+    }
+
+    .v2-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .v2-table th, .v2-table td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--desk-border);
+      vertical-align: top;
+    }
+
+    .v2-table th {
+      color: var(--desk-muted);
+      font-weight: 700;
+      width: 130px;
+    }
+
+    .v2-table code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      background: #F1EAE0;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #7A3E12;
+    }
+
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { transform: scale(0.85) rotate(0deg); opacity: 0.65; }
+      50% { transform: scale(1.15) rotate(12deg); opacity: 1; }
+    }
+
+    @keyframes hintWiggle {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.08) rotate(-5deg); }
+      50% { transform: scale(1.02) rotate(5deg); }
+      75% { transform: scale(1.08) rotate(-3deg); }
+    }
+
+    @keyframes bombPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    @keyframes birdSpinGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      45% { transform: scale(1.06); }
+      70% { transform: scale(0.98); }
+    }
+
+    @media (max-width: 720px) {
+      .studio-bar { padding: 10px 14px; }
+      .canvas-wrap { padding: 18px 10px 44px; }
+      .spec-sheet { padding: 20px 16px; }
+      .combo-list { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Studio Review Bar -->
+  <header class="studio-bar">
+    <div class="studio-title">
+      <div class="studio-badge">
+        <img src="./assets/pet-fox.png" alt="快乐大消除图标预览">
+      </div>
+      <div>
+        <h1>快乐大消除 · V2 协议游戏 UI 与美术设计稿</h1>
+        <p>独立目录 assets/game-packs/happy-match · 竖屏优先 · 经典萌宠单关极致打磨</p>
+      </div>
+    </div>
+    <div class="studio-controls">
+      <nav class="doc-switch" aria-label="切换设计稿">
+        <a href="./design-spec.html" class="active">对局与美术稿</a>
+        <a href="./level-select-spec.html">选关设计稿</a>
+      </nav>
+      <div class="seg" role="tablist" aria-label="视图切换">
+        <button type="button" class="active" data-mode="overview">全画板总览</button>
+        <button type="button" data-mode="single">单机聚焦</button>
+      </div>
+      <div class="seg" role="tablist" aria-label="机型尺寸">
+        <button type="button" class="active" data-size="390">390×844 标准</button>
+        <button type="button" data-size="360">360×780 紧凑</button>
+      </div>
+      <button type="button" class="toggle-pill" id="toggleV2Guides">
+        <span class="toggle-dot"></span>
+        <span>V2 安全区与胶囊红线</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="canvas-wrap">
+    <!-- Single-mode screen switcher -->
+    <nav class="single-nav" aria-label="切换画板">
+      <button type="button" class="active" data-board="home">1. 首屏开场</button>
+      <button type="button" data-board="play">2. 对局主界面</button>
+      <button type="button" data-board="combo">3. 连击高潮与预警</button>
+      <button type="button" data-board="victory">4. 通关三星与弹层</button>
+    </nav>
+
+    <!-- 4 Mobile Portrait Artboards -->
+    <section class="artboard-grid">
+      <!-- ==================== ARTBOARD 1: HOME ==================== -->
+      <article class="artboard-col selected-board" data-board="home">
+        <div class="artboard-meta">
+          <h2>首屏开场 · 阳光树屋</h2>
+          <span>竖屏全屏 · 萌宠亮相 · 目标预览</span>
+        </div>
+        <div class="phone-frame">
+          <div class="scene-bg"></div>
+          <div class="status-bar">
+            <span>9:41</span>
+            <div class="status-icons">
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><rect x="0" y="7" width="2.5" height="4" rx="1"/><rect x="4" y="5" width="2.5" height="6" rx="1"/><rect x="8" y="2.5" width="2.5" height="8.5" rx="1"/><rect x="12" y="0" width="2.5" height="11" rx="1"/></svg>
+              <svg width="20" height="11" viewBox="0 0 20 11" fill="none"><rect x="1" y="1" width="15" height="9" rx="2.5" stroke="currentColor" stroke-width="1.4"/><rect x="3" y="3" width="10" height="5" rx="1" fill="currentColor"/><rect x="17.5" y="3.5" width="1.8" height="4" rx="0.9" fill="currentColor"/></svg>
+            </div>
+          </div>
+          <div class="host-capsule" aria-hidden="true">
+            <div class="host-capsule-dots"><i></i><i></i><i></i></div>
+          </div>
+          <div class="v2-guide">
+            <div class="guide-safe-top"><span class="guide-tag">--xb-safe-top</span></div>
+            <div class="guide-capsule-box"><span class="guide-tag">宿主竖三点 44×44</span></div>
+            <div class="guide-capsule-gap"></div>
+            <div class="guide-safe-bottom"><span class="guide-tag">--xb-safe-bottom</span></div>
+          </div>
+
+          <div class="screen-layer">
+            <div class="home-topbar">
+              <button type="button" class="wood-btn" aria-label="音效开关" title="音效开关">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.8 5.8a9 9 0 010 12.4"/></svg>
+              </button>
+              <button type="button" class="wood-btn" aria-label="玩法指南" title="玩法指南">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.1 9a3 3 0 015.8 1c0 2-3 2.5-3 4"/><circle cx="12" cy="18" r="0.8" fill="currentColor"/></svg>
+              </button>
+            </div>
+
+            <div class="home-stage">
+              <div class="title-crest">
+                <svg class="sparkle-float" style="top:-14px;left:-10px;" width="26" height="26" viewBox="0 0 24 24" fill="#FFFDF0"><path d="M12 1l2.5 7.5L22 11l-7.5 2.5L12 21l-2.5-7.5L2 11l7.5-2.5L12 1z"/></svg>
+                <svg class="sparkle-float" style="bottom:6px;right:-14px;animation-delay:1.2s;" width="20" height="20" viewBox="0 0 24 24" fill="#FFE87A"><path d="M12 1l2.5 7.5L22 11l-7.5 2.5L12 21l-2.5-7.5L2 11l7.5-2.5L12 1z"/></svg>
+                <div class="title-plaque">
+                  <div class="title-main">快乐大消除</div>
+                  <div class="title-sub">阳光冰屋派对 · 精选单关</div>
+                </div>
+              </div>
+
+              <div class="pet-parade" aria-label="五只原创萌宠">
+                <div class="parade-pet p1"><img src="./assets/pet-owl.svg" alt="紫芋猫头鹰"></div>
+                <div class="parade-pet p2"><img src="./assets/pet-frog.svg" alt="呆萌小青蛙"></div>
+                <div class="parade-pet p3"><img src="./assets/pet-fox.png" alt="元气小狐狸"></div>
+                <div class="parade-pet p4"><img src="./assets/pet-hippo.png" alt="蓝莓小河马"></div>
+                <div class="parade-pet p5"><img src="./assets/pet-chick.svg" alt="软萌小黄鸡"></div>
+              </div>
+
+              <div class="level-card">
+                <div class="level-card-head">
+                  <span class="level-name">本关挑战 · 25 步</span>
+                  <div class="level-stars-mini" aria-label="最高三星记录">
+                    <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1L12 2z" fill="#FFB824" stroke="#C96F00" stroke-width="1.2"/></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1L12 2z" fill="#FFB824" stroke="#C96F00" stroke-width="1.2"/></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1L12 2z" fill="#E4D4B5" stroke="#C4AE88" stroke-width="1.2"/></svg>
+                  </div>
+                </div>
+                <div class="goal-preview-row">
+                  <div class="goal-chip">
+                    <svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="7" fill="url(#iceGradIcon)" stroke="#FFFFFF" stroke-width="2"/><path d="M9 12l5-4m4 14l5-4" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/><defs><linearGradient id="iceGradIcon" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DCF9FF"/><stop offset="100%" stop-color="#62BFEF"/></linearGradient></defs></svg>
+                    <span>清冰 ×18</span>
+                  </div>
+                  <div class="goal-chip">
+                    <img src="./assets/pet-fox.png" alt="小狐狸">
+                    <span>×14</span>
+                  </div>
+                  <div class="goal-chip">
+                    <img src="./assets/pet-chick.svg" alt="小黄鸡">
+                    <span>×14</span>
+                  </div>
+                </div>
+                <div class="best-score-row">
+                  <span>历史最高分</span>
+                  <span class="best-score-val">24,860</span>
+                </div>
+              </div>
+
+              <div class="home-actions">
+                <button type="button" class="green-cta">开始消除</button>
+                <div class="home-hint-text">滑动或点选交换 · 凑出特效体验连环爆破</div>
+              </div>
+            </div>
+          </div>
+          <div class="home-pill"></div>
+        </div>
+      </article>
+
+      <!-- ==================== ARTBOARD 2: IN-GAME MAIN ==================== -->
+      <article class="artboard-col" data-board="play">
+        <div class="artboard-meta">
+          <h2>对局主界面 · 三段式布局</h2>
+          <span>可点击棋子 / 步数 / 道具体验态</span>
+        </div>
+        <div class="phone-frame">
+          <div class="scene-bg"></div>
+          <div class="status-bar">
+            <span>9:41</span>
+            <div class="status-icons">
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><rect x="0" y="7" width="2.5" height="4" rx="1"/><rect x="4" y="5" width="2.5" height="6" rx="1"/><rect x="8" y="2.5" width="2.5" height="8.5" rx="1"/><rect x="12" y="0" width="2.5" height="11" rx="1"/></svg>
+              <svg width="20" height="11" viewBox="0 0 20 11" fill="none"><rect x="1" y="1" width="15" height="9" rx="2.5" stroke="currentColor" stroke-width="1.4"/><rect x="3" y="3" width="10" height="5" rx="1" fill="currentColor"/><rect x="17.5" y="3.5" width="1.8" height="4" rx="0.9" fill="currentColor"/></svg>
+            </div>
+          </div>
+          <div class="host-capsule" aria-hidden="true">
+            <div class="host-capsule-dots"><i></i><i></i><i></i></div>
+          </div>
+          <div class="v2-guide">
+            <div class="guide-safe-top"><span class="guide-tag">--xb-safe-top</span></div>
+            <div class="guide-capsule-box"><span class="guide-tag">避让区 ≥8px</span></div>
+            <div class="guide-capsule-gap"></div>
+            <div class="guide-safe-bottom"><span class="guide-tag">--xb-safe-bottom</span></div>
+          </div>
+
+          <div class="screen-layer">
+            <section class="game-hud">
+              <div class="hud-top-row">
+                <div class="hud-goals" aria-label="关卡剩余目标">
+                  <div class="hud-goal-item">
+                    <div class="hud-goal-icon">
+                      <svg width="26" height="26" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="7" fill="url(#iceGradIcon)" stroke="#FFFFFF" stroke-width="2"/><path d="M9 12l5-4m4 14l5-4" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/></svg>
+                    </div>
+                    <span class="hud-goal-count">11</span>
+                  </div>
+                  <div class="hud-goal-item">
+                    <div class="hud-goal-icon"><img src="./assets/pet-fox.png" alt="小狐狸"></div>
+                    <span class="hud-goal-count">6</span>
+                  </div>
+                  <div class="hud-goal-item">
+                    <div class="hud-goal-icon"><img src="./assets/pet-chick.svg" alt="小黄鸡"></div>
+                    <span class="hud-goal-done" aria-label="已完成">
+                      <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="moves-medallion" id="interactiveMoves" title="点击切换低步数预警态">
+                  <span class="moves-num">18</span>
+                  <span class="moves-label">步数</span>
+                </div>
+
+                <div class="hud-right-tools">
+                  <button type="button" class="wood-btn" aria-label="暂停游戏">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="score-strip">
+                <span class="score-val">12,480</span>
+                <div class="star-track">
+                  <div class="star-fill" style="width: 66%;"></div>
+                  <svg class="star-pin s1" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1L12 2z" fill="#FFE047" stroke="#A85900" stroke-width="1.5"/></svg>
+                  <svg class="star-pin s2" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1L12 2z" fill="#FFE047" stroke="#A85900" stroke-width="1.5"/></svg>
+                  <svg class="star-pin s3" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1L12 2z" fill="#8C6239" stroke="#5A3716" stroke-width="1.5"/></svg>
+                </div>
+              </div>
+            </section>
+
+            <section class="board-stage">
+              <div class="board-frame">
+                <div class="board-inner" id="mainBoard"></div>
+              </div>
+            </section>
+
+            <div class="booster-tip" id="boosterTip">点击棋盘任意格敲除萌宠或一层冰块</div>
+
+            <footer class="booster-dock" aria-label="局内道具">
+              <button type="button" class="booster-btn" data-tip="小木锤：点击任意一格立即敲除萌宠或一层冰块">
+                <span class="booster-badge">2</span>
+                <svg viewBox="0 0 36 36" fill="none">
+                  <path d="M19 16L9 29" stroke="#9C5622" stroke-width="4.5" stroke-linecap="round"/>
+                  <rect x="14" y="6" width="16" height="11" rx="4.5" transform="rotate(34 22 11.5)" fill="#E68634" stroke="#7A3C12" stroke-width="2"/>
+                  <ellipse cx="21" cy="9.5" rx="4" ry="1.8" transform="rotate(34 21 9.5)" fill="#FFE5B0" opacity="0.8"/>
+                </svg>
+                <span class="booster-name">小木锤</span>
+              </button>
+              <button type="button" class="booster-btn" data-tip="魔法风车：瞬间重排棋盘并确保出现连击机会">
+                <span class="booster-badge">2</span>
+                <svg viewBox="0 0 36 36" fill="none">
+                  <path d="M18 18C18 10 24 7 28 11C25 14 22 17 18 18Z" fill="#FF6B57" stroke="#A62A1B" stroke-width="1.5"/>
+                  <path d="M18 18C26 18 29 24 25 28C22 25 19 22 18 18Z" fill="#FFD036" stroke="#A86B00" stroke-width="1.5"/>
+                  <path d="M18 18C18 26 12 29 8 25C11 22 14 19 18 18Z" fill="#3CC766" stroke="#187838" stroke-width="1.5"/>
+                  <path d="M18 18C10 18 7 12 11 8C14 11 17 14 18 18Z" fill="#4BA8FF" stroke="#1D64AD" stroke-width="1.5"/>
+                  <circle cx="18" cy="18" r="3.6" fill="#FFFDF5" stroke="#8C4F1E" stroke-width="1.8"/>
+                </svg>
+                <span class="booster-name">刷新</span>
+              </button>
+              <button type="button" class="booster-btn" data-tip="彩虹换位：强制交换任意相邻两格，无视三消限制">
+                <span class="booster-badge">1</span>
+                <svg viewBox="0 0 36 36" fill="none">
+                  <path d="M7 14h18m0 0l-5-5m5 5l-5 5" stroke="#3BA0FF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M29 23H11m0 0l5-5m-5 5l5 5" stroke="#FF6B57" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="booster-name">换位</span>
+              </button>
+            </footer>
+          </div>
+          <div class="home-pill"></div>
+        </div>
+      </article>
+
+      <!-- ==================== ARTBOARD 3: COMBO CLIMAX ==================== -->
+      <article class="artboard-col" data-board="combo">
+        <div class="artboard-meta">
+          <h2>连击高潮 · 特效爆发</h2>
+          <span>十字激光 · 目标飞入 · 4 步预警</span>
+        </div>
+        <div class="phone-frame">
+          <div class="scene-bg"></div>
+          <div class="status-bar">
+            <span>9:41</span>
+            <div class="status-icons">
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><rect x="0" y="7" width="2.5" height="4" rx="1"/><rect x="4" y="5" width="2.5" height="6" rx="1"/><rect x="8" y="2.5" width="2.5" height="8.5" rx="1"/><rect x="12" y="0" width="2.5" height="11" rx="1"/></svg>
+              <svg width="20" height="11" viewBox="0 0 20 11" fill="none"><rect x="1" y="1" width="15" height="9" rx="2.5" stroke="currentColor" stroke-width="1.4"/><rect x="3" y="3" width="10" height="5" rx="1" fill="currentColor"/><rect x="17.5" y="3.5" width="1.8" height="4" rx="0.9" fill="currentColor"/></svg>
+            </div>
+          </div>
+          <div class="host-capsule" aria-hidden="true">
+            <div class="host-capsule-dots"><i></i><i></i><i></i></div>
+          </div>
+          <div class="v2-guide">
+            <div class="guide-safe-top"><span class="guide-tag">--xb-safe-top</span></div>
+            <div class="guide-capsule-box"><span class="guide-tag">避让区 ≥8px</span></div>
+            <div class="guide-capsule-gap"></div>
+            <div class="guide-safe-bottom"><span class="guide-tag">--xb-safe-bottom</span></div>
+          </div>
+
+          <!-- Flying Goal Collection Pet with Curved Glow Trail -->
+          <svg style="position:absolute;inset:0;width:100%;height:100%;z-index:24;pointer-events:none;" viewBox="0 0 390 844">
+            <path d="M 196 420 Q 120 260 88 106" fill="none" stroke="url(#trailGold)" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 8"/>
+            <defs>
+              <linearGradient id="trailGold" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stop-color="#FFE45E" stop-opacity="0.1"/>
+                <stop offset="100%" stop-color="#FFF7B0" stop-opacity="0.95"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="flying-pet" style="left:110px;top:218px;transform:scale(1.08);"><img src="./assets/pet-fox.png" alt=""></div>
+
+          <div class="screen-layer">
+            <section class="game-hud">
+              <div class="hud-top-row">
+                <div class="hud-goals">
+                  <div class="hud-goal-item">
+                    <div class="hud-goal-icon">
+                      <svg width="26" height="26" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="7" fill="url(#iceGradIcon)" stroke="#FFFFFF" stroke-width="2"/><path d="M9 12l5-4m4 14l5-4" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/></svg>
+                    </div>
+                    <span class="hud-goal-count">2</span>
+                  </div>
+                  <div class="hud-goal-item">
+                    <div class="hud-goal-icon"><img src="./assets/pet-fox.png" alt="小狐狸"></div>
+                    <span class="hud-goal-count">1</span>
+                  </div>
+                  <div class="hud-goal-item">
+                    <div class="hud-goal-icon"><img src="./assets/pet-chick.svg" alt="小黄鸡"></div>
+                    <span class="hud-goal-done">
+                      <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Danger Low-Moves Heartbeat State -->
+                <div class="moves-medallion danger">
+                  <span class="moves-num">04</span>
+                  <span class="moves-label">剩余步数</span>
+                </div>
+
+                <div class="hud-right-tools">
+                  <button type="button" class="wood-btn" aria-label="暂停游戏">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="score-strip">
+                <span class="score-val">23,940</span>
+                <div class="star-track">
+                  <div class="star-fill" style="width: 92%;"></div>
+                  <svg class="star-pin s1" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1L12 2z" fill="#FFE047" stroke="#A85900" stroke-width="1.5"/></svg>
+                  <svg class="star-pin s2" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1L12 2z" fill="#FFE047" stroke="#A85900" stroke-width="1.5"/></svg>
+                  <svg class="star-pin s3" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1L12 2z" fill="#FFE047" stroke="#A85900" stroke-width="1.5"/></svg>
+                </div>
+              </div>
+            </section>
+
+            <section class="board-stage">
+              <div class="board-frame">
+                <div class="board-inner" id="comboBoard"></div>
+                <div class="laser-h"></div>
+                <div class="laser-v"></div>
+                <div class="blast-core"></div>
+                <div class="combo-callout">
+                  <div class="combo-word">AMAZING!</div>
+                  <div class="combo-sub">4 连击 · 巨型十字爆破</div>
+                </div>
+                <div class="score-pop" style="left:65%;top:14%;">+1,200</div>
+                <div class="score-pop" style="left:12%;top:64%;">+480</div>
+              </div>
+            </section>
+
+            <div class="booster-tip show">连击触发升调音阶 · 触感震动反馈</div>
+
+            <footer class="booster-dock">
+              <button type="button" class="booster-btn active">
+                <span class="booster-badge">2</span>
+                <svg viewBox="0 0 36 36" fill="none">
+                  <path d="M19 16L9 29" stroke="#9C5622" stroke-width="4.5" stroke-linecap="round"/>
+                  <rect x="14" y="6" width="16" height="11" rx="4.5" transform="rotate(34 22 11.5)" fill="#E68634" stroke="#7A3C12" stroke-width="2"/>
+                </svg>
+                <span class="booster-name">小木锤</span>
+              </button>
+              <button type="button" class="booster-btn">
+                <span class="booster-badge">1</span>
+                <svg viewBox="0 0 36 36" fill="none">
+                  <path d="M18 18C18 10 24 7 28 11C25 14 22 17 18 18Z" fill="#FF6B57" stroke="#A62A1B" stroke-width="1.5"/>
+                  <path d="M18 18C26 18 29 24 25 28C22 25 19 22 18 18Z" fill="#FFD036" stroke="#A86B00" stroke-width="1.5"/>
+                  <path d="M18 18C18 26 12 29 8 25C11 22 14 19 18 18Z" fill="#3CC766" stroke="#187838" stroke-width="1.5"/>
+                  <path d="M18 18C10 18 7 12 11 8C14 11 17 14 18 18Z" fill="#4BA8FF" stroke="#1D64AD" stroke-width="1.5"/>
+                  <circle cx="18" cy="18" r="3.6" fill="#FFFDF5" stroke="#8C4F1E" stroke-width="1.8"/>
+                </svg>
+                <span class="booster-name">刷新</span>
+              </button>
+              <button type="button" class="booster-btn">
+                <span class="booster-badge">1</span>
+                <svg viewBox="0 0 36 36" fill="none">
+                  <path d="M7 14h18m0 0l-5-5m5 5l-5 5" stroke="#3BA0FF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M29 23H11m0 0l5-5m-5 5l5 5" stroke="#FF6B57" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="booster-name">换位</span>
+              </button>
+            </footer>
+          </div>
+          <div class="home-pill"></div>
+        </div>
+      </article>
+
+      <!-- ==================== ARTBOARD 4: VICTORY & OVERLAYS ==================== -->
+      <article class="artboard-col" data-board="victory">
+        <div class="artboard-meta">
+          <h2>通关三星 · 暂停与再战</h2>
+          <span>Bonus 加分 · 返回键关窗</span>
+        </div>
+        <div class="phone-frame">
+          <div class="scene-bg"></div>
+          <div class="dim-scrim"></div>
+          <div class="status-bar">
+            <span>9:41</span>
+            <div class="status-icons">
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><rect x="0" y="7" width="2.5" height="4" rx="1"/><rect x="4" y="5" width="2.5" height="6" rx="1"/><rect x="8" y="2.5" width="2.5" height="8.5" rx="1"/><rect x="12" y="0" width="2.5" height="11" rx="1"/></svg>
+              <svg width="20" height="11" viewBox="0 0 20 11" fill="none"><rect x="1" y="1" width="15" height="9" rx="2.5" stroke="currentColor" stroke-width="1.4"/><rect x="3" y="3" width="10" height="5" rx="1" fill="currentColor"/><rect x="17.5" y="3.5" width="1.8" height="4" rx="0.9" fill="currentColor"/></svg>
+            </div>
+          </div>
+          <div class="host-capsule" aria-hidden="true">
+            <div class="host-capsule-dots"><i></i><i></i><i></i></div>
+          </div>
+          <div class="v2-guide">
+            <div class="guide-safe-top"><span class="guide-tag">--xb-safe-top</span></div>
+            <div class="guide-capsule-box"><span class="guide-tag">宿主竖三点</span></div>
+            <div class="guide-capsule-gap"></div>
+            <div class="guide-safe-bottom"><span class="guide-tag">--xb-safe-bottom</span></div>
+          </div>
+
+          <div class="victory-layer">
+            <div class="victory-card">
+              <div class="victory-stars" aria-label="三星通关">
+                <svg width="56" height="56" viewBox="0 0 24 24" style="transform:rotate(-14deg) translateY(8px);"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1L12 2z" fill="url(#starGoldBig)" stroke="#A85400" stroke-width="1.2"/></svg>
+                <svg width="74" height="74" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1L12 2z" fill="url(#starGoldBig)" stroke="#A85400" stroke-width="1.1"/></svg>
+                <svg width="56" height="56" viewBox="0 0 24 24" style="transform:rotate(14deg) translateY(8px);"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1L12 2z" fill="url(#starGoldBig)" stroke="#A85400" stroke-width="1.2"/></svg>
+                <svg width="0" height="0" style="position:absolute;"><defs><linearGradient id="starGoldBig" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF5A3"/><stop offset="45%" stop-color="#FFD036"/><stop offset="100%" stop-color="#E8880A"/></linearGradient></defs></svg>
+              </div>
+
+              <div class="victory-ribbon">大获全胜!</div>
+
+              <div class="victory-score-box">
+                <div class="victory-score-label">
+                  <span>本局总得分</span>
+                  <span class="new-best-pill">新纪录</span>
+                </div>
+                <div class="victory-score-num">28,650</div>
+                <div class="bonus-breakdown">
+                  <span>剩余 6 步 Bonus 特效奖励</span>
+                  <strong style="color:#D66E00;">+3,600</strong>
+                </div>
+              </div>
+
+              <div class="victory-actions">
+                <button type="button" class="green-cta">再来一局冲高分</button>
+                <button type="button" class="cream-cta">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4m0-11l-6.8 4"/></svg>
+                  <span>炫耀三星战绩</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Secondary modal states preview -->
+            <div class="mini-states-strip">
+              <div class="mini-modal-preview">
+                <h4>暂停菜单</h4>
+                <p>切后台自动暂停 · 支持系统返回恢复</p>
+                <div class="mini-pill-row">
+                  <span class="mini-pill">继续</span>
+                  <span class="mini-pill muted">重开</span>
+                </div>
+              </div>
+              <div class="mini-modal-preview">
+                <h4>差一点就过关</h4>
+                <p>还差 2 块薄冰 · 鼓励再战不卖数值</p>
+                <div class="mini-pill-row">
+                  <span class="mini-pill">重新挑战</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="home-pill"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== SPEC SHEET: ASSETS, VFX & V2 COMPLIANCE ==================== -->
+    <section class="spec-sheet">
+      <div class="spec-head">
+        <h2>美术资产图鉴、特效组合与 V2 协议设计规范</h2>
+        <p>所有棋子均采用统一 3D 柔润果冻质感，色相 + 轮廓 + 表情三重区分，色弱玩家亦可无障碍畅玩</p>
+      </div>
+
+      <div class="spec-section">
+        <h3>角色与魔力鸟资产（实际落地同源素材）</h3>
+        <div class="pet-atlas">
+          <div class="pet-card">
+            <div class="pet-card-stage"><img src="./assets/pet-fox.png" alt="元气小狐狸"></div>
+            <div class="pet-card-name">元气小狐狸</div>
+            <div class="pet-card-swatch"><i style="background:#FF5D47;"></i>#FF5D47</div>
+            <div class="pet-card-desc">珊瑚橘红 · 双尖耳与奶油腮毛，关卡核心收集主角之一</div>
+          </div>
+          <div class="pet-card">
+            <div class="pet-card-stage"><img src="./assets/pet-frog.svg" alt="呆萌小青蛙"></div>
+            <div class="pet-card-name">呆萌小青蛙</div>
+            <div class="pet-card-swatch"><i style="background:#3CD164;"></i>#3CD164</div>
+            <div class="pet-card-desc">嫩草翠绿 · 顶部突眼双圆峰轮廓，极高辨识度</div>
+          </div>
+          <div class="pet-card">
+            <div class="pet-card-stage"><img src="./assets/pet-chick.svg" alt="软萌小黄鸡"></div>
+            <div class="pet-card-name">软萌小黄鸡</div>
+            <div class="pet-card-swatch"><i style="background:#FFD02C;"></i>#FFD02C</div>
+            <div class="pet-card-desc">向日葵黄 · 圆滚滚呆毛与小橘嘴，温暖提亮棋盘</div>
+          </div>
+          <div class="pet-card">
+            <div class="pet-card-stage"><img src="./assets/pet-hippo.png" alt="蓝莓小河马"></div>
+            <div class="pet-card-name">蓝莓小河马</div>
+            <div class="pet-card-swatch"><i style="background:#3CA4FF;"></i>#3CA4FF</div>
+            <div class="pet-card-desc">晴空蔚蓝 · 宽圆鼻头配双小门牙，自带喜感</div>
+          </div>
+          <div class="pet-card">
+            <div class="pet-card-stage"><img src="./assets/pet-owl.svg" alt="紫芋猫头鹰"></div>
+            <div class="pet-card-name">紫芋猫头鹰</div>
+            <div class="pet-card-swatch"><i style="background:#A86BFF;"></i>#A86BFF</div>
+            <div class="pet-card-desc">香芋浅紫 · 心形奶油眼罩与羽耳，冷暖平衡点睛</div>
+          </div>
+          <div class="pet-card">
+            <div class="pet-card-stage"><img src="./assets/pet-bird.svg" alt="炫彩魔力鸟"></div>
+            <div class="pet-card-name">炫彩魔力鸟（5连）</div>
+            <div class="pet-card-swatch"><i style="background:linear-gradient(135deg,#FFE46B,#FF7EA5,#48D4FF);"></i>RAINBOW</div>
+            <div class="pet-card-desc">额头金星宝石 · 任意交换清屏同色，双特效核爆核心</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="spec-section spec-two-col">
+        <div>
+          <h3>特效合成与 6 大双特效组合</h3>
+          <div class="combo-list">
+            <div class="combo-item">
+              <strong>4 连 → 横/竖直线特效</strong>
+              <span>发光能量条纹环绕，消除整行或整列并发射激光束。</span>
+            </div>
+            <div class="combo-item">
+              <strong>L/T 型 5 连 → 爆炸特效</strong>
+              <span>金红星环蓄能脉冲，引爆周围 3×3 区域并触发微震屏。</span>
+            </div>
+            <div class="combo-item">
+              <strong>直线 + 直线 → 十字激光</strong>
+              <span>以交点为中心同时横扫整行与整列，瞬间破开大面积冰块。</span>
+            </div>
+            <div class="combo-item">
+              <strong>直线 + 爆炸 → 巨型三行十字</strong>
+              <span>3 行 + 3 列宽幅激光横扫，整盘最畅快的清场爽感。</span>
+            </div>
+            <div class="combo-item">
+              <strong>魔力鸟 + 直线/爆炸</strong>
+              <span>全屏对应颜色萌宠全部化为直线或爆炸特效并依次连环引爆。</span>
+            </div>
+            <div class="combo-item">
+              <strong>双魔力鸟交换 → 彩虹清场</strong>
+              <span>全屏所有萌宠与冰层一次性引爆一层，配合彩虹冲击波。</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3>小伴运行时协议 2（V2）合规要点</h3>
+          <table class="v2-table">
+            <tbody>
+              <tr>
+                <th>包与清单</th>
+                <td><code>schemaVersion: 3</code>、<code>runtimeProtocol: 2</code>、<code>kind: "game"</code>、<code>orientation: "portrait"</code>、独立目录离线运行。</td>
+              </tr>
+              <tr>
+                <th>安全区与胶囊</th>
+                <td>背景 <code>100vw × 100dvh</code> 铺满挖孔与手势条后方；顶栏右侧按 <code>--xb-capsule-right + width + 8px</code> 动态避让，无左上角返回键。</td>
+              </tr>
+              <tr>
+                <th>多端输入</th>
+                <td><code>["touch", "mouse", "keyboard"]</code>：手机滑动/点选双支持，PC 居中竖屏舞台并支持方向键 + 空格。</td>
+              </tr>
+              <tr>
+                <th>生命周期与存档</th>
+                <td>首帧后调用 <code>xb.ready()</code>；<code>hide</code> 自动暂停静音；实时写 <code>xb.storage</code>；弹窗走 <code>history.pushState</code> 适配返回键。</td>
+              </tr>
+              <tr>
+                <th>能力与合规</th>
+                <td>仅声明 <code>haptics</code>、<code>share</code> 且调用前经 <code>xb.can()</code> 判定；不弹窗广告、不卖道具、零外部依赖。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const PETS = {
+        f: { src: './assets/pet-fox.png', alt: '小狐狸' },
+        g: { src: './assets/pet-frog.svg', alt: '小青蛙' },
+        c: { src: './assets/pet-chick.svg', alt: '小黄鸡' },
+        h: { src: './assets/pet-hippo.png', alt: '小河马' },
+        o: { src: './assets/pet-owl.svg', alt: '猫头鹰' },
+        b: { src: './assets/pet-bird.svg', alt: '魔力鸟' }
+      };
+
+      // 8x8 Cut-Corner Level Layout ('.' = cut corner void)
+      // Notation: <pet>[ice1|ice2][fx]
+      const MAIN_LAYOUT = [
+        ['.',  'g',    'c',     'f',     'h',     'o',     'c',    '.' ],
+        ['h',  'f',    'o1',    'g1',    'c1',    'f1',    'h',    'g' ],
+        ['c',  'o1',   'f2H',   'h2',    'g2',    'o2',    'c1',   'f' ],
+        ['f',  'g1',   'c2',    'b2',    'f2*',   'h2',    'g1',   'o' ],
+        ['o',  'h1',   'f2',    'c2B',   'h2*',   'c2',    'f1',   'h' ],
+        ['g',  'c1',   'h2',    'g2',    'f2*',   'o2V',   'h1',   'c' ],
+        ['h',  'o',    'f1',    'c1',    'o1',    'g1',    'f',    'g' ],
+        ['.',  'c',    'g',     'h',     'f',     'c',     'o',    '.' ]
+      ];
+
+      const COMBO_LAYOUT = [
+        ['.',  'o',   'g',   'c',   'h',   'f',   'o',   '.'],
+        ['f',  'h',   'c',   'o',   'g',   'h',   'c',   'g'],
+        ['g',  'f',   'h1',  'f',   'c',   'o1',  'g',   'h'],
+        ['o',  'c',   'g',   'h',   'f',   'c',   'h',   'f'],
+        ['h',  'g',   'f',   'c',   'b',   'g',   'o',   'c'],
+        ['c',  'o',   'c',   'g1',  'h',   'f',   'c',   'g'],
+        ['g',  'f',   'h',   'o',   'c',   'g',   'h',   'o'],
+        ['.',  'h',   'c',   'g',   'f',   'o',   'f',   '.']
+      ];
+
+      function renderBoard(containerId, layout, interactive) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        el.innerHTML = '';
+        layout.forEach((row, r) => {
+          row.forEach((code, c) => {
+            const cell = document.createElement('div');
+            cell.className = 'cell ' + ((r + c) % 2 === 0 ? 'even' : 'odd');
+            if (code === '.') {
+              cell.classList.add('void');
+              el.appendChild(cell);
+              return;
+            }
+            const petKey = code[0];
+            if (code.includes('1')) cell.classList.add('ice-1');
+            if (code.includes('2')) cell.classList.add('ice-2');
+            if (code.includes('*')) cell.classList.add('hint');
+
+            const tile = document.createElement('div');
+            tile.className = 'pet-tile';
+            if (code.includes('H')) tile.classList.add('fx-stripe-h');
+            if (code.includes('V')) tile.classList.add('fx-stripe-v');
+            if (code.includes('B')) tile.classList.add('fx-bomb');
+            if (petKey === 'b') tile.classList.add('fx-bird');
+
+            const img = document.createElement('img');
+            img.src = PETS[petKey].src;
+            img.alt = PETS[petKey].alt;
+            tile.appendChild(img);
+            cell.appendChild(tile);
+
+            if (interactive) {
+              cell.addEventListener('click', () => {
+                const already = cell.classList.contains('selected');
+                el.querySelectorAll('.cell.selected').forEach(n => n.classList.remove('selected'));
+                if (!already) cell.classList.add('selected');
+              });
+            }
+            el.appendChild(cell);
+          });
+        });
+      }
+
+      renderBoard('mainBoard', MAIN_LAYOUT, true);
+      renderBoard('comboBoard', COMBO_LAYOUT, false);
+
+      // Interactive Moves Danger Preview Toggle on Artboard 2
+      const movesBtn = document.getElementById('interactiveMoves');
+      let dangerPreview = false;
+      movesBtn?.addEventListener('click', () => {
+        dangerPreview = !dangerPreview;
+        movesBtn.classList.toggle('danger', dangerPreview);
+        movesBtn.querySelector('.moves-num').textContent = dangerPreview ? '04' : '18';
+      });
+
+      // Interactive Booster Active State on Artboard 2
+      const tip = document.getElementById('boosterTip');
+      const boosterBtns = document.querySelectorAll('[data-board="play"] .booster-btn');
+      boosterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const isActive = btn.classList.contains('active');
+          boosterBtns.forEach(b => b.classList.remove('active'));
+          if (!isActive) {
+            btn.classList.add('active');
+            tip.textContent = btn.dataset.tip;
+            tip.classList.add('show');
+          } else {
+            tip.classList.remove('show');
+          }
+        });
+      });
+
+      // Mode Switcher (Overview vs Single Focus)
+      document.querySelectorAll('[data-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.body.classList.toggle('single-mode', btn.dataset.mode === 'single');
+        });
+      });
+
+      // Phone Size Switcher (390 vs 360)
+      document.querySelectorAll('[data-size]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-size]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.body.classList.toggle('compact-phone', btn.dataset.size === '360');
+        });
+      });
+
+      // V2 Redline Guides Toggle
+      const guideBtn = document.getElementById('toggleV2Guides');
+      guideBtn?.addEventListener('click', () => {
+        const active = guideBtn.classList.toggle('active');
+        document.body.classList.toggle('show-v2-guides', active);
+      });
+
+      // Single Mode Artboard Switcher
+      document.querySelectorAll('.single-nav button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.single-nav button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const id = btn.dataset.board;
+          document.querySelectorAll('.artboard-col').forEach(col => {
+            col.classList.toggle('selected-board', col.dataset.board === id);
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

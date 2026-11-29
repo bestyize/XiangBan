@@ -16,8 +16,10 @@ SEGMENT = re.compile(r"^[A-Za-z0-9_@-][A-Za-z0-9._@-]*$")
 
 def build(output: Path) -> dict:
     output.mkdir(parents=True, exist_ok=True)
-    ids = json.loads((SOURCE / "catalog.json").read_text())["games"]
-    if len(ids) != len(set(ids)) or set(ids) != {p.name for p in SOURCE.iterdir() if (p / "manifest.json").is_file()}:
+    catalog = json.loads((SOURCE / "catalog.json").read_text())
+    ids = catalog["games"]
+    featured = set(catalog.get("featuredApps", []))
+    if len(ids) != len(set(ids)) or set(ids) != {p.name for p in SOURCE.iterdir() if (p / "manifest.json").is_file()} - featured:
         raise ValueError("catalog and game directories differ")
     games = []
     for game_id in ids:

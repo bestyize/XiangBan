@@ -29,7 +29,7 @@ async function syncMbtiImages(dest) {
   }
 }
 
-const ids = ['dusk-glider','ink-blade','jade-gomoku','pro-cube','snake-arena','block-puzzle','merge-2048','water-sort','mbti']
+const ids = ['dusk-glider','ink-blade','jade-gomoku','pro-cube','snake-arena','block-puzzle','merge-2048','water-sort','mbti','happy-match']
 await rm(destination, {recursive:true, force:true}); await mkdir(destination, {recursive:true})
 for (const id of ids) {
   const src = path.join(source,id), dest = path.join(destination,id)
@@ -42,7 +42,9 @@ for (const id of ids) {
   if (!/<head(?:\s[^>]*)?>/i.test(html)) throw new Error(`Missing head: ${id}`)
   // Scripts are official bundled files only. The sandbox supplies an opaque origin.
   const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; navigate-to 'none'">`
-  await writeFile(entry,html.replace(/<head(?:\s[^>]*)?>/i, match => `${match}${csp}`))
+  const bridge = id === 'happy-match' ? '<script src="./forum-bridge.js"></script>' : ''
+  if (bridge) await cp(new URL('./happy-match-forum-bridge.js', import.meta.url), path.join(dest, 'forum-bridge.js'))
+  await writeFile(entry,html.replace(/<head(?:\s[^>]*)?>/i, match => `${match}${csp}${bridge}`))
 }
 for (const id of ['remote-control', 'quick-launch']) {
   const { icon } = JSON.parse(await readFile(path.join(mobilePacks, id, 'manifest.json'), 'utf8'))

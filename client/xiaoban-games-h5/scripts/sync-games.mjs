@@ -21,7 +21,8 @@ const GAME_IDS = [
   'merge-2048',
   'snake-arena',
   'pro-cube',
-  'jade-gomoku'
+  'jade-gomoku',
+  'happy-match'
 ];
 
 const ICON_SOURCES = {
@@ -79,6 +80,12 @@ async function main() {
     if (existsSync(entryPath)) {
       const raw = await readFile(entryPath, 'utf8');
       await writeFile(entryPath, injectBridge(raw, id), 'utf8');
+    }
+
+    if (id === 'happy-match') {
+      await cp(join(src, 'icon.svg'), join(outIconsDir, 'happy-match.svg'));
+      await cp(join(src, 'cover.svg'), join(outIconsDir, 'happy-match-cover.svg'));
+      continue;
     }
 
     // 同步 16:9 矢量封面

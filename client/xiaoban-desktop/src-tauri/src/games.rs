@@ -6,7 +6,7 @@ use tauri::{Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 pub const FEATURED_AQUARIUM: &str = "featured-aquarium";
 pub const FEATURED_WHALE_GIRL: &str = "featured-whale-girl";
 pub const FEATURED_PACK_IDS: [&str; 2] = [FEATURED_AQUARIUM, FEATURED_WHALE_GIRL];
-pub const IDS: [&str; 9] = ["merge-2048", "block-puzzle", "water-sort", "snake-arena", "ink-blade", "dusk-glider", "pro-cube", "jade-gomoku", "mbti"];
+pub const IDS: [&str; 10] = ["merge-2048", "block-puzzle", "water-sort", "snake-arena", "ink-blade", "dusk-glider", "pro-cube", "jade-gomoku", "mbti", "happy-match"];
 #[derive(Default)]
 pub struct GameState {
     pub active: AtomicBool,
@@ -37,6 +37,7 @@ pub fn builtin_catalog() -> Result<Vec<Value>, String> {
         include_str!("../../public/game-packs/pro-cube/manifest.json"),
         include_str!("../../public/game-packs/jade-gomoku/manifest.json"),
         include_str!("../../public/game-packs/mbti/manifest.json"),
+        include_str!("../../public/game-packs/happy-match/manifest.json"),
     ];
     let featured = [
         include_str!("../../public/game-packs/featured-aquarium/manifest.json"),

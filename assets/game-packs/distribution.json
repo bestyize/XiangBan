@@ -72,6 +72,14 @@
       "sha256": "9db5a1ac6b02f75ce0fa0357cec13515130cceef5528200b2bde6dda4f96e98f",
       "bytes": 4561981,
       "sourceSha256": "15e2624873edd05445a1515463b42d42e445302a75cdd9cfe7c17f51f577874b"
+    },
+    {
+      "id": "happy-match",
+      "kind": "game",
+      "url": "https://res.xiangban.xyz/files/94dab7ca31028051ea7d04819e4353a2.zip",
+      "sha256": "7f446daace46e63facef4b9c562d62c2f70e69bf97837428efac4b014008126d",
+      "bytes": 477937,
+      "sourceSha256": "e43f55c697f02a6615422bb40326ab90722ba1164c4f8cd1c4f1d6925265d459"
     }
   ]
 }

@@ -1,6 +1,7 @@
 /** Browser-playable built-ins in mobile display order. Assets sync before dev and build. */
 export const builtinAsset = (path: string) => `${import.meta.env?.DEV ? '' : 'https://res.xiangban.xyz'}/builtin-games/${path}`
 export const BUILTIN_GAMES = [
+  { id:'happy-match', name:'快乐大消除', genre:'解压', description:'乘热气球穿梭云端浮空岛，交换萌宠、连击爆破。', orientation:'portrait', icon:'icon.svg' },
   { id:'block-puzzle', name:'方块爆破', genre:'益智', description:'拖动方块填满整行或整列，消除得分。', orientation:'portrait', icon:'icon.webp' },
   { id:'dusk-glider', name:'暮色滑翔', genre:'冒险', description:'横屏 3D 滑翔，在日落之前飞过一座座岛。', orientation:'landscape', icon:'cover.svg' },
   { id:'ink-blade', name:'水墨剑客', genre:'冒险', description:'横屏水墨动作，出剑弹反，闯过竹林、雪江和烽火边关。', orientation:'landscape', icon:'cover.svg' },

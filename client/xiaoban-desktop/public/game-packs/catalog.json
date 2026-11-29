@@ -9,7 +9,11 @@
     "dusk-glider",
     "pro-cube",
     "jade-gomoku",
-    "mbti"
+    "mbti",
+    "happy-match"
   ],
-  "featuredApps": ["featured-aquarium", "featured-whale-girl"]
+  "featuredApps": [
+    "featured-aquarium",
+    "featured-whale-girl"
+  ]
 }

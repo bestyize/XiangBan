@@ -162,7 +162,7 @@ Windows / macOS 桌面应用：一个可拖动、透明处点击穿透的悬浮�
 
 ## 设计规范与交互稿
 
-9 款桌面和 Android 共用的内置作品源文件仍在 `public/game-packs/`，构建时核对基准资源和[分发清单](../../assets/game-packs/distribution.json)。安装包只保留游戏目录、清单和缩略图；启动后从资源机后台下载游戏包，校验大小和 SHA-256，再原子写入本地缓存。首次打开尚未缓存的游戏会等待下载；缓存后可离线运行，存档仍在原目录。启动或打开游戏时会核验缓存文件，损坏时优先用已缓存的压缩包修复。更新游戏须先重新生成并部署资源包，再发布客户端，见[资源部署说明](../../infra/resource/README.md)。
+10 款桌面和 Android 共用的内置作品源文件仍在 `public/game-packs/`，构建时核对基准资源和[分发清单](../../assets/game-packs/distribution.json)。安装包只保留游戏目录、清单和缩略图；启动后从资源机后台下载游戏包，校验大小和 SHA-256，再原子写入本地缓存。首次打开尚未缓存的游戏会等待下载；缓存后可离线运行，存档仍在原目录。启动或打开游戏时会核验缓存文件，损坏时优先用已缓存的压缩包修复。更新游戏须先重新生成并部署资源包，再发布客户端，见[资源部署说明](../../infra/resource/README.md)。
 
 验证：`XIAOBAN_BUILTIN_LIVE_TEST=1 cargo test --offline --locked --manifest-path src-tauri/Cargo.toml --bin xiaoban-desktop builtin_games::tests` 会从资源机下载并验证 9 个共用包、两套运行协议和离线缓存；原生 V2 窗口还可使用隔离的 `XIAOBAN_BUILTIN_GAMES_SMOKE=1` 和 `--smoke-test` 检查逐款就绪。
 

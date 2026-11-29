@@ -28,11 +28,11 @@ function memoryStorage(): StorageAdapter {
   };
 }
 
-test('catalog exposes 8 official games and accurate portrait filtering', () => {
-  assert.equal(GAMES.length, 8);
+test('catalog exposes 9 official games and accurate portrait filtering', () => {
+  assert.equal(GAMES.length, 9);
   assert.equal(getFeaturedGames().length, 3);
   const portrait = filterGames(GAMES, 'portrait').map((g) => g.id);
-  assert.deepEqual(portrait, ['water-sort', 'block-puzzle', 'merge-2048']);
+  assert.deepEqual(portrait, ['happy-match', 'water-sort', 'block-puzzle', 'merge-2048']);
   assert.equal(getGameById('ink-blade')?.name, '水墨剑客');
   assert.equal(formatScore(getGameById('dusk-glider')!, 2840), '2,840 m');
 });

@@ -48,6 +48,13 @@ export const FILTERS: { key: FilterKey; label: string }[] = [
 
 export const GAMES: GameItem[] = [
   {
+    id: 'happy-match', name: '快乐大消除', genre: '解压', category: 'casual',
+    orient: 'portrait', orientLabel: '竖屏', size: '744 KB', version: '1.0.0',
+    tagline: '萌宠三消 · 云端冒险', desc: '乘热气球穿梭云端浮空岛，交换萌宠、连击爆破，挑战关卡。',
+    icon: './game-icons/happy-match.svg', cover: './game-icons/happy-match-cover.svg',
+    featured: false, controls: '滑动交换 · 三消闯关', scoreUnit: '分'
+  },
+  {
     id: 'ink-blade',
     name: '水墨剑客',
     genre: '动作',

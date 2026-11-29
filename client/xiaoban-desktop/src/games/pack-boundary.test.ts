@@ -9,7 +9,7 @@ const packs = Object.keys(html).map(f => f.slice(prefix.length).split('/')[0]).s
 
 describe('self-contained desktop game packs', () => {
   it('finds all nine shared packs', () => {
-    expect(packs).toEqual(['block-puzzle', 'dusk-glider', 'ink-blade', 'jade-gomoku', 'mbti', 'merge-2048', 'pro-cube', 'snake-arena', 'water-sort']);
+    expect(packs).toEqual(['block-puzzle', 'dusk-glider', 'happy-match', 'ink-blade', 'jade-gomoku', 'mbti', 'merge-2048', 'pro-cube', 'snake-arena', 'water-sort']);
   });
 
   it.each(packs)('%s index.html only references files inside its own directory', id => {
