@@ -217,100 +217,39 @@
     return '';
   }
 
-  const NOVELTY_VOICES = ['eddy', 'flo', 'grandma', 'grandpa', 'reed', 'rocko', 'sandy', 'shelley'];
-  let cachedZhVoices = [];
-  let activeUtterance = null;
-  let speakDelayId = null;
+  // ===== Offline Pre-Synthesized Edge Neural TTS Audio Player =====
+  const voiceAudio = new Audio();
+  voiceAudio.preload = 'auto';
 
-  function isNoveltyVoice(name) {
-    const low = (name || '').toLowerCase();
-    return NOVELTY_VOICES.some(w => low.includes(w));
+  function stopVoicePlayback() {
+    try {
+      voiceAudio.pause();
+      voiceAudio.currentTime = 0;
+    } catch (_) {}
+    voiceToast.classList.remove('show');
   }
 
-  function scoreZhVoice(v) {
-    const name = v.name || '';
-    const lang = (v.lang || '').replace('_', '-');
-    let score = 0;
-    if (/^zh-CN/i.test(lang)) score += 40;
-    else if (/^zh-Hans/i.test(lang)) score += 36;
-    else if (/^zh-TW/i.test(lang)) score += 22;
-    else if (/^zh/i.test(lang)) score += 12;
-    if (isNoveltyVoice(name)) score -= 120;
-    if (/natural|neural|premium|enhanced|siri/i.test(name)) score += 35;
-    if (/ting-?ting|婷婷|xiaoxiao|晓晓|yunxi|云希|xiaoyi|晓伊|google 普通话|meijia|美佳|lili/i.test(name)) score += 30;
-    if (v.default) score += 5;
-    return score;
-  }
-
-  function refreshZhVoices() {
-    if (!('speechSynthesis' in window)) return [];
-    const all = window.speechSynthesis.getVoices() || [];
-    const zh = all
-      .filter(v => /^zh/i.test(v.lang || '') || /chinese|中文|普通话|婷婷|美佳/i.test(v.name || ''))
-      .sort((a, b) => scoreZhVoice(b) - scoreZhVoice(a));
-    cachedZhVoices = zh;
-
-    const sel = document.getElementById('selectVoiceName');
-    if (sel) {
-      const clean = zh.filter(v => !isNoveltyVoice(v.name));
-      const list = clean.length ? clean : zh;
-      sel.innerHTML = '<option value="auto">自动优选（自然中文）</option>';
-      list.forEach(v => {
-        const opt = document.createElement('option');
-        opt.value = v.name;
-        opt.textContent = v.name.replace(/ \(Chinese.*\)/i, '');
-        sel.appendChild(opt);
-      });
-      sel.value = list.some(v => v.name === state.voiceName) ? state.voiceName : 'auto';
+  function speakVoice(clipKey, captionText) {
+    if (!state.voiceOn || !clipKey) return;
+    if (captionText) {
+      voiceToastText.textContent = captionText;
+      voiceToast.classList.add('show');
+      clearTimeout(toastHideId);
+      toastHideId = setTimeout(() => voiceToast.classList.remove('show'), 3800);
     }
-    return zh;
-  }
-
-  if ('speechSynthesis' in window) {
-    refreshZhVoices();
-    window.speechSynthesis.onvoiceschanged = refreshZhVoices;
-  }
-
-  function pickZhVoice() {
-    const list = cachedZhVoices.length ? cachedZhVoices : refreshZhVoices();
-    if (!list.length) return null;
-    if (state.voiceName && state.voiceName !== 'auto') {
-      const exact = list.find(v => v.name === state.voiceName);
-      if (exact) return exact;
-    }
-    return list[0];
-  }
-
-  function speakVoice(text, interrupt = true) {
-    if (!state.voiceOn || !text) return;
-    voiceToastText.textContent = text;
-    voiceToast.classList.add('show');
-    clearTimeout(toastHideId);
-    toastHideId = setTimeout(() => voiceToast.classList.remove('show'), 3600);
-
-    if ('speechSynthesis' in window) {
-      try {
-        clearTimeout(speakDelayId);
-        if (interrupt) window.speechSynthesis.cancel();
-        const run = () => {
-          const utter = new SpeechSynthesisUtterance(text);
-          const zhVoice = pickZhVoice();
-          utter.lang = zhVoice?.lang || 'zh-CN';
-          if (zhVoice) utter.voice = zhVoice;
-          utter.rate = state.voiceRate;
-          utter.pitch = state.voiceStyle === 'lively' ? 1.04 : 1.0;
-          activeUtterance = utter;
-          utter.onend = () => { if (activeUtterance === utter) activeUtterance = null; };
-          utter.onerror = () => { if (activeUtterance === utter) activeUtterance = null; };
-          window.speechSynthesis.speak(utter);
-        };
-        if (interrupt) {
-          speakDelayId = setTimeout(run, 45);
-        } else {
-          run();
-        }
-      } catch (_) {}
-    }
+    const style = ['gentle', 'concise', 'lively'].includes(state.voiceStyle) ? state.voiceStyle : 'gentle';
+    const audioSrc = `audio/${style}/${clipKey}.mp3`;
+    try {
+      voiceAudio.pause();
+      voiceAudio.src = audioSrc;
+      voiceAudio.currentTime = 0;
+      voiceAudio.playbackRate = state.voiceRate;
+      if ('preservesPitch' in voiceAudio) voiceAudio.preservesPitch = true;
+      const playPromise = voiceAudio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {});
+      }
+    } catch (_) {}
   }
 
   // ===== Math & Procedural Egg Renderer =====
@@ -779,8 +718,10 @@
     timerStatusPill.innerHTML = `当前：<strong>${curMeta.name}</strong> → 目标：${targetMeta.name}`;
 
     if (state.voiceStage && progress > 0.04 && progress < 0.96 && curMeta.name !== state.lastSpokenStage) {
-      if (['温泉蛋', '溏心蛋', '沙心蛋'].includes(curMeta.name) && curMeta.name !== targetMeta.name) {
-        speakVoice(getStyledPhrase('stage', { name: curMeta.name }));
+      const stageClipMap = { '温泉蛋': 'stage_onsen', '溏心蛋': 'stage_soft', '沙心蛋': 'stage_sandy' };
+      const clip = stageClipMap[curMeta.name];
+      if (clip && curMeta.name !== targetMeta.name) {
+        speakVoice(clip, getStyledPhrase('stage', { name: curMeta.name }));
       }
       state.lastSpokenStage = curMeta.name;
     }
@@ -788,12 +729,12 @@
     const elapsedMin = Math.floor(elapsed / 60);
     if (state.voiceEveryMin && elapsedMin > state.lastSpokenMin && state.remainingSeconds > 15) {
       state.lastSpokenMin = elapsedMin;
-      speakVoice(getStyledPhrase('minute', { min: elapsedMin, dur: formatSpokenDuration(state.remainingSeconds) }));
+      speakVoice('minute', getStyledPhrase('minute', { min: elapsedMin, dur: formatSpokenDuration(state.remainingSeconds) }));
     }
 
     if (state.voiceTenSec && !state.spokeTenSec && state.totalSeconds > 15 && state.remainingSeconds <= 10 && state.remainingSeconds > 2) {
       state.spokeTenSec = true;
-      speakVoice(getStyledPhrase('tenSec'));
+      speakVoice('ten_sec', getStyledPhrase('tenSec'));
     }
 
     chronoProgress.setAttribute('stroke-dashoffset', (CIRCUMFERENCE * (1 - progress)).toFixed(2));
@@ -828,7 +769,7 @@
         hapticNotify('success');
         if (state.voiceStartDone) {
           const targetMeta = getDonenessMeta(state.doneness);
-          speakVoice(getStyledPhrase('done', { name: targetMeta.name }));
+          speakVoice('done', getStyledPhrase('done', { name: targetMeta.name }));
         }
         showScreen('done', false);
       } else {
@@ -865,7 +806,7 @@
     state.iceSeconds = 30;
     state.iceEndAt = Date.now() + 30000;
     btnIceBath.textContent = '00:30';
-    if (state.voiceStartDone) speakVoice(getStyledPhrase('iceStart'));
+    if (state.voiceStartDone) speakVoice('ice_start', getStyledPhrase('iceStart'));
     state.iceId = setInterval(() => {
       state.iceSeconds = Math.max(0, Math.ceil((state.iceEndAt - Date.now()) / 1000));
       if (state.iceSeconds <= 0) {
@@ -874,7 +815,7 @@
         btnIceBath.textContent = '已过冷水 ✓';
         playChime();
         hapticNotify('success');
-        if (state.voiceStartDone) speakVoice(getStyledPhrase('iceDone'));
+        if (state.voiceStartDone) speakVoice('ice_done', getStyledPhrase('iceDone'));
       } else {
         btnIceBath.textContent = `00:${String(state.iceSeconds).padStart(2, '0')}`;
       }
@@ -956,10 +897,7 @@
     state.voiceOn = !state.voiceOn;
     syncVoiceUI();
     savePrefs();
-    if (!state.voiceOn && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      voiceToast.classList.remove('show');
-    }
+    if (!state.voiceOn) stopVoicePlayback();
   });
 
   document.querySelectorAll('#voiceDetailGroup .ios-switch').forEach(sw => {
@@ -1012,7 +950,7 @@
       savePrefs();
     }
     const meta = getDonenessMeta(state.doneness || 54);
-    speakVoice(getStyledPhrase('done', { name: meta.name }));
+    speakVoice('done', getStyledPhrase('done', { name: meta.name }));
   });
 
   // ===== Main Interaction Bindings =====
@@ -1081,7 +1019,7 @@
     startTimerLoop();
     if (state.voiceStartDone) {
       const meta = getDonenessMeta(state.doneness);
-      speakVoice(getStyledPhrase('start', { name: meta.name, dur: formatSpokenDuration(state.totalSeconds) }));
+      speakVoice('start', getStyledPhrase('start', { name: meta.name, dur: formatSpokenDuration(state.totalSeconds) }));
     }
   });
 
