@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "runtimeProtocol": 2,
+  "kind": "game",
+  "id": "happy-match",
+  "name": "快乐大消除",
+  "description": "阳光萌宠三消，乘热气球穿梭云端浮空岛，连击爆破与全特效组合解压畅玩。",
+  "version": "1.0.0",
+  "category": "casual",
+  "entry": "index.html",
+  "icon": "icon.svg",
+  "cover": "cover.svg",
+  "orientation": "portrait",
+  "input": ["touch", "mouse", "keyboard"],
+  "capabilities": ["haptics", "share"],
+  "intents": ["快乐大消除", "消消乐", "三消", "萌宠消除"]
+}

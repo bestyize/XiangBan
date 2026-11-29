@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="快乐大消除">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF8A2B"/>
+      <stop offset="0.55" stop-color="#FFB93F"/>
+      <stop offset="1" stop-color="#FFE06A"/>
+    </linearGradient>
+    <radialGradient id="fur" cx="0.4" cy="0.3" r="0.85">
+      <stop offset="0" stop-color="#FF8F74"/>
+      <stop offset="0.55" stop-color="#F2533F"/>
+      <stop offset="1" stop-color="#D93A33"/>
+    </radialGradient>
+    <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFBEF"/>
+      <stop offset="1" stop-color="#FFE9C4"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="blush" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF6F8E" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FF6F8E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="star" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FFF3B0"/>
+    </radialGradient>
+    <clipPath id="badge"><rect x="8" y="8" width="240" height="240" rx="58"/></clipPath>
+    <filter id="drop" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#9A2A10" flood-opacity="0.35"/>
+    </filter>
+    <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+
+  <!-- badge -->
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="url(#bg)"/>
+  <g clip-path="url(#badge)">
+    <circle cx="60" cy="40" r="90" fill="#FFF1A8" opacity="0.35"/>
+    <ellipse cx="128" cy="-10" rx="170" ry="100" fill="url(#gloss)"/>
+    <ellipse cx="128" cy="262" rx="150" ry="40" fill="#E86A12" opacity="0.28"/>
+  </g>
+  <rect x="9.5" y="9.5" width="237" height="237" rx="56.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="3"/>
+
+  <!-- fox -->
+  <g filter="url(#drop)">
+    <path d="M128 216 C80 216 44 188 44 150 C44 130 52 114 62 102 L56 54 C56 46 64 42 70 46 L110 72 C120 70 136 70 146 72 L186 46 C192 42 200 46 200 54 L194 102 C204 114 212 130 212 150 C212 188 176 216 128 216 Z" fill="url(#fur)"/>
+  </g>
+  <!-- inner ears -->
+  <path d="M68 62 L100 82 C86 88 74 98 68 108 Z" fill="#FFD9B8"/>
+  <path d="M188 62 L156 82 C170 88 182 98 188 108 Z" fill="#FFD9B8"/>
+  <!-- cream cheek fur -->
+  <path d="M128 216 C176 216 212 188 212 150 C192 152 172 160 154 172 C144 179 136 186 128 186 C120 186 112 179 102 172 C84 160 64 152 44 150 C44 188 80 216 128 216 Z" fill="url(#cream)"/>
+  <path d="M44 150 C54 140 70 142 84 150 C74 156 64 160 56 170 C48 164 44 158 44 150 Z" fill="url(#cream)"/>
+  <path d="M212 150 C202 140 186 142 172 150 C182 156 192 160 200 170 C208 164 212 158 212 150 Z" fill="url(#cream)"/>
+  <!-- forehead blaze -->
+  <path d="M128 78 C140 96 150 116 128 136 C106 116 116 96 128 78 Z" fill="#FF9B7D" opacity="0.55"/>
+  <!-- jelly highlights -->
+  <ellipse cx="96" cy="92" rx="30" ry="12" fill="#FFFFFF" opacity="0.5" transform="rotate(-18 96 92)"/>
+  <ellipse cx="72" cy="66" rx="5" ry="9" fill="#FFFFFF" opacity="0.55" transform="rotate(-20 72 66)"/>
+
+  <!-- cheeks -->
+  <ellipse cx="72" cy="168" rx="20" ry="13" fill="url(#blush)"/>
+  <ellipse cx="184" cy="168" rx="20" ry="13" fill="url(#blush)"/>
+
+  <!-- eyes -->
+  <ellipse cx="94" cy="142" rx="13" ry="17" fill="#3A1E1A"/>
+  <ellipse cx="162" cy="142" rx="13" ry="17" fill="#3A1E1A"/>
+  <circle cx="99" cy="135" r="6" fill="#FFFFFF"/>
+  <circle cx="167" cy="135" r="6" fill="#FFFFFF"/>
+  <circle cx="90" cy="149" r="2.8" fill="#FFFFFF" opacity="0.9"/>
+  <circle cx="158" cy="149" r="2.8" fill="#FFFFFF" opacity="0.9"/>
+
+  <!-- nose and mouth -->
+  <path d="M120 168 C120 163 136 163 136 168 C136 173 131 176 128 177 C125 176 120 173 120 168 Z" fill="#3A1E1A"/>
+  <ellipse cx="126" cy="166" rx="3" ry="1.6" fill="#FFFFFF" opacity="0.7"/>
+  <path d="M128 177 L128 183 M128 183 C124 190 115 190 111 184 M128 183 C132 190 141 190 145 184" fill="none" stroke="#3A1E1A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- sparkles -->
+  <path d="M214 62 Q214 62 214 40 Q214 62 236 62 Q214 62 214 84 Q214 62 192 62 Q214 62 214 40 Z" fill="url(#star)" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M44 198 Q44 198 44 182 Q44 198 60 198 Q44 198 44 214 Q44 198 28 198 Q44 198 44 182 Z" fill="url(#star)" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8fd3f4">
+<title>快乐大消除</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./game.css">
+<script type="module" src="./game.js"></script>
+</head>
+<body>
+
+<!-- SVG sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="gStar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3a0"/><stop offset="0.55" stop-color="#ffc83a"/><stop offset="1" stop-color="#f29a14"/>
+    </linearGradient>
+    <linearGradient id="gWood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9b472"/><stop offset="1" stop-color="#b9783a"/>
+    </linearGradient>
+  </defs>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.4l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.2 6.2 20.3l1.1-6.5L2.6 9.2l6.5-.9z" fill="url(#gStar)" stroke="#c9780a" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.4 8.9l2.6-4.2" stroke="#fffbe0" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9.5h3.6L12.5 5v14l-4.9-4.5H4z" fill="#fff6e0" stroke="#6b3f1d" stroke-width="1.6" stroke-linejoin="round"/><path class="wave" d="M16 8.6a5 5 0 010 6.8M18.6 6a8.6 8.6 0 010 12" fill="none" stroke="#6b3f1d" stroke-width="1.8" stroke-linecap="round"/><path class="slash" d="M4 4l16 16" stroke="#d9453b" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><path d="M8.6 9.2a3.5 3.5 0 116.2 2.2c-.9 1-2.3 1.5-2.3 3.1" fill="none" stroke="#6b3f1d" stroke-width="2.2" stroke-linecap="round"/><circle cx="12.5" cy="18.4" r="1.4" fill="#6b3f1d"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M3.5 6.5l5.3-2.2 6.4 2.2 5.3-2.2v13.2l-5.3 2.2-6.4-2.2-5.3 2.2z" fill="#fff6e0" stroke="#6b3f1d" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.8 4.3v13.2M15.2 6.5v13.2" stroke="#6b3f1d" stroke-width="1.4"/><circle cx="12" cy="11.5" r="1.6" fill="#e0533f"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.6 11.4L12 4l8.4 7.4" fill="none" stroke="#6b3f1d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10.4V19.5h4.2v-5h3.6v5H18V10.4L12 5.2z" fill="#fff6e0" stroke="#6b3f1d" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="#6b3f1d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.6" fill="#fff6e0" stroke="#6b3f1d" stroke-width="1.6"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.6" fill="#fff6e0" stroke="#6b3f1d" stroke-width="1.6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="#6b3f1d" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2.2-5.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19.4 4.4v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6.5" cy="12" r="2.4" fill="currentColor"/><circle cx="17.5" cy="6" r="2.4" fill="currentColor"/><circle cx="17.5" cy="18" r="2.4" fill="currentColor"/><path d="M8.6 10.9l6.8-3.7M8.6 13.1l6.8 3.7" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-ice" viewBox="0 0 24 24"><path d="M12 2.5l8 5v9l-8 5-8-5v-9z" fill="#e4f6ff" stroke="#6bb6dc" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.5v11M7 9.2l10 5.6M17 9.2L7 14.8" stroke="#8fcbe8" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-hammer" viewBox="0 0 48 48"><rect x="21" y="19" width="7" height="24" rx="3" transform="rotate(32 24.5 31)" fill="url(#gWood)" stroke="#6b3f1d" stroke-width="2"/><rect x="8" y="8" width="26" height="14" rx="4" transform="rotate(32 21 15)" fill="#f2d9a8" stroke="#6b3f1d" stroke-width="2"/><rect x="11" y="10" width="7" height="10" rx="2" transform="rotate(32 14.5 15)" fill="#e0533f" stroke="#6b3f1d" stroke-width="1.6"/><path d="M14 11l8-1.5" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7" transform="rotate(32 21 15)"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 48 48"><g stroke="#6b3f1d" stroke-width="2" stroke-linejoin="round"><path d="M24 24L24 6c7 0 12 5 12 12z" fill="#ff6f5e"/><path d="M24 24L42 24c0 7-5 12-12 12z" fill="#ffc83a"/><path d="M24 24L24 42c-7 0-12-5-12-12z" fill="#4fd18b"/><path d="M24 24L6 24c0-7 5-12 12-12z" fill="#4aa8f0"/></g><circle cx="24" cy="24" r="3.4" fill="#fff6e0" stroke="#6b3f1d" stroke-width="2"/><path d="M24 27.4V44" stroke="#6b3f1d" stroke-width="2.6" stroke-linecap="round" opacity="0"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 48 48"><path d="M7 30a17 17 0 0134 0" fill="none" stroke="#e0533f" stroke-width="4.4" stroke-linecap="round"/><path d="M12 30a12 12 0 0124 0" fill="none" stroke="#ffc83a" stroke-width="4.4" stroke-linecap="round"/><path d="M17 30a7 7 0 0114 0" fill="none" stroke="#4aa8f0" stroke-width="4.4" stroke-linecap="round"/><path d="M13 38h22M31 34l4 4-4 4M17 34l-4 4 4 4" fill="none" stroke="#6b3f1d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 200 80"><path d="M30 68a22 22 0 010-44 28 28 0 0152-6 24 24 0 0138 10 20 20 0 010 40z" fill="#fff"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="3" fill="#cfd8e3" stroke="#7d8da1" stroke-width="1.6"/><path d="M8 10.5V8a4 4 0 018 0v2.5" fill="none" stroke="#7d8da1" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+
+<div id="app" class="app">
+  <div class="stage">
+
+    <!-- ============ Screen 1: Home ============ -->
+    <section id="viewHome" class="view view-scenic active" aria-label="首页">
+      <div class="home-topbar top-row">
+        <button id="btnHomeMute" class="wood-btn" type="button" aria-label="音效开关"><svg class="ic"><use href="#i-vol"/></svg></button>
+        <button id="btnHomeHelp" class="wood-btn" type="button" aria-label="玩法说明"><svg class="ic"><use href="#i-help"/></svg></button>
+      </div>
+
+      <div class="home-body">
+        <div class="title-wrap">
+          <svg class="twinkle t1" viewBox="0 0 24 24"><use href="#i-star"/></svg>
+          <svg class="twinkle t2" viewBox="0 0 24 24"><use href="#i-star"/></svg>
+          <svg class="twinkle t3" viewBox="0 0 24 24"><use href="#i-star"/></svg>
+          <h1 class="title-plaque"><span>快乐大消除</span></h1>
+          <p class="title-badge">阳光冰屋派对 · 精选单关</p>
+        </div>
+
+        <div class="pet-parade" aria-hidden="true">
+          <img class="pet p1" src="./assets/pet-owl.svg" alt="">
+          <img class="pet p2" src="./assets/pet-frog.svg" alt="">
+          <img class="pet p3" src="./assets/pet-fox.png" alt="">
+          <img class="pet p4" src="./assets/pet-hippo.png" alt="">
+          <img class="pet p5" src="./assets/pet-chick.svg" alt="">
+        </div>
+
+        <div class="level-card">
+          <div class="level-card-head">
+            <span id="homeLevelTitle" class="level-card-title">本关挑战 · 25 步</span>
+            <span id="homeStars" class="stars-row" aria-label="星级">
+              <svg class="ic-star"><use href="#i-star"/></svg><svg class="ic-star"><use href="#i-star"/></svg><svg class="ic-star"><use href="#i-star"/></svg>
+            </span>
+          </div>
+          <div class="goal-chips">
+            <span class="goal-chip"><svg class="ic-chip"><use href="#i-ice"/></svg>清冰 ×18</span>
+            <span class="goal-chip"><img src="./assets/pet-fox.png" alt="">×14</span>
+            <span class="goal-chip"><img src="./assets/pet-chick.svg" alt="">×14</span>
+          </div>
+          <div class="best-row">最高分 <b id="homeBestScore" class="num">0</b></div>
+        </div>
+      </div>
+
+      <div class="home-actions">
+        <button id="btnHomePlay" class="cta cta-green" type="button"><svg class="ic"><use href="#i-play"/></svg><span>开始消除</span></button>
+        <button id="btnHomeIsland" class="cta cta-cream" type="button">云端浮空岛选关</button>
+      </div>
+    </section>
+
+    <!-- ============ Screen 2: Island ============ -->
+    <section id="viewIsland" class="view view-sky" aria-label="选关">
+      <div class="sky-clouds" aria-hidden="true">
+        <svg class="cloud c1"><use href="#i-cloud"/></svg>
+        <svg class="cloud c2"><use href="#i-cloud"/></svg>
+        <svg class="cloud c3"><use href="#i-cloud"/></svg>
+        <svg class="cloud c4"><use href="#i-cloud"/></svg>
+      </div>
+
+      <div class="map-topbar top-row">
+        <div class="star-pill"><svg class="ic-star"><use href="#i-star"/></svg><b id="islandStarTotal" class="num">7 / 15</b></div>
+        <div class="top-actions">
+          <button id="btnOpenAtlas" class="wood-btn" type="button" aria-label="云海航图"><svg class="ic"><use href="#i-map"/></svg></button>
+          <button id="btnIslandHome" class="wood-btn" type="button" aria-label="回到首页"><svg class="ic"><use href="#i-home"/></svg></button>
+        </div>
+      </div>
+
+      <div class="island-title-chip">
+        <b>第 1 岛 · 阳光野餐丘</b>
+        <span>集齐星星 · 乘热气球飞往下一座云岛</span>
+      </div>
+
+      <div class="island2-teaser"><svg class="ic-lock"><use href="#i-lock"/></svg>第 2 岛 · 莓果冰屋湾 · 10★ 启航</div>
+
+      <div id="islandDiorama" class="diorama-stage">
+        <svg class="diorama-art" viewBox="0 0 400 460" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <linearGradient id="gGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9be36a"/><stop offset="1" stop-color="#5fbf4a"/></linearGradient>
+            <linearGradient id="gClay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d98a52"/><stop offset="1" stop-color="#a4562d"/></linearGradient>
+            <linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fe3ff"/><stop offset="1" stop-color="#4fb4e8"/></linearGradient>
+          </defs>
+          <ellipse cx="200" cy="440" rx="110" ry="10" fill="#2a6fa8" opacity=".18"/>
+          <!-- underside rock -->
+          <path d="M30 250c0 70 60 120 100 150 20 14 30 30 70 36 40-6 50-22 70-36 40-30 100-80 100-150z" fill="url(#gClay)"/>
+          <path d="M80 300c20 10 30 30 24 56M170 330c6 20 0 40-10 60M260 310c-10 20-4 44 6 62" fill="none" stroke="#8a4524" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+          <!-- waterfall -->
+          <path d="M298 262c4 40 4 80 0 120" stroke="url(#gWater)" stroke-width="16" stroke-linecap="round" fill="none" class="fall"/>
+          <path d="M294 270v100M302 274v96" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7" class="fall"/>
+          <!-- top grass -->
+          <path d="M20 240c0-70 80-120 180-120s180 50 180 120c0 22-30 36-70 42-60 10-160 10-220 0-40-6-70-20-70-42z" fill="url(#gGrass)"/>
+          <path d="M20 240c10 24 40 34 70 40 60 10 160 10 220 0 40-6 60-16 70-40-10 14-40 24-70 28-60 8-160 8-220 0-30-4-60-14-70-28z" fill="#4aa63c"/>
+          <!-- pond -->
+          <ellipse cx="270" cy="228" rx="42" ry="14" fill="url(#gWater)" stroke="#fff" stroke-width="3" opacity=".95"/>
+          <path d="M250 228q10-4 20 0M274 230q8-3 16 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7" stroke-linecap="round"/>
+          <!-- cobble path -->
+          <path d="M88 232C130 210 150 196 190 188s70-8 130-60" fill="none" stroke="#f3dcae" stroke-width="16" stroke-linecap="round" opacity=".95"/>
+          <path d="M88 232C130 210 150 196 190 188s70-8 130-60" fill="none" stroke="#d9b87c" stroke-width="2" stroke-dasharray="2 12" stroke-linecap="round"/>
+          <!-- trees -->
+          <g><rect x="46" y="170" width="6" height="18" rx="2" fill="#8a5a2c"/><circle cx="49" cy="164" r="17" fill="#3fae4a"/><circle cx="43" cy="158" r="7" fill="#6fd16a" opacity=".7"/></g>
+          <g><rect x="330" y="156" width="6" height="18" rx="2" fill="#8a5a2c"/><circle cx="333" cy="150" r="15" fill="#3fae4a"/><circle cx="328" cy="145" r="6" fill="#6fd16a" opacity=".7"/></g>
+          <g><rect x="114" y="132" width="5" height="14" rx="2" fill="#8a5a2c"/><circle cx="116" cy="127" r="12" fill="#46b850"/></g>
+          <!-- flowers -->
+          <g fill="#ff7aa8"><circle cx="120" cy="248" r="4"/><circle cx="212" cy="262" r="4"/></g>
+          <g fill="#ffd84a"><circle cx="150" cy="256" r="4"/><circle cx="316" cy="248" r="4"/></g>
+          <g fill="#fff"><circle cx="62" cy="228" r="3.5"/><circle cx="244" cy="258" r="3.5"/></g>
+        </svg>
+
+        <button class="level-node" data-lv="1" type="button" aria-label="第 1 关" style="left:22%;top:64%"><span class="node-num">1</span><span class="node-stars"></span></button>
+        <button class="level-node" data-lv="2" type="button" aria-label="第 2 关" style="left:36%;top:47%"><span class="node-num">2</span><span class="node-stars"></span></button>
+        <button class="level-node" data-lv="3" type="button" aria-label="第 3 关" style="left:60%;top:53%"><span class="node-num">3</span><span class="node-stars"></span></button>
+        <button class="level-node" data-lv="4" type="button" aria-label="第 4 关" style="left:76%;top:37%"><span class="node-num">4</span><span class="node-stars"></span></button>
+        <button class="level-node" data-lv="5" type="button" aria-label="第 5 关" style="left:44%;top:27%"><span class="node-num">5</span><span class="node-stars"></span></button>
+
+        <div id="foxBalloon" class="fox-balloon" style="left:22%;top:64%" aria-hidden="true">
+          <svg class="balloon-envelope" viewBox="0 0 80 90">
+            <path d="M40 4C16 4 6 24 8 40c2 16 16 28 32 34 16-6 30-18 32-34C74 24 64 4 40 4z" fill="#ff6f5e" stroke="#6b3f1d" stroke-width="2.4"/>
+            <path d="M40 4c-12 10-16 30-8 70M40 4c12 10 16 30 8 70" fill="none" stroke="#fff6e0" stroke-width="9" opacity=".95"/>
+            <path d="M40 4c-12 10-16 30-8 70M40 4c12 10 16 30 8 70" fill="none" stroke="#6b3f1d" stroke-width="1.4" opacity=".35"/>
+            <path d="M14 30c4-12 12-18 22-20" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".6"/>
+            <path d="M32 74l-4 8M48 74l4 8" stroke="#6b3f1d" stroke-width="2"/>
+          </svg>
+          <span class="balloon-basket"><img src="./assets/pet-fox.png" alt=""></span>
+        </div>
+      </div>
+
+      <div class="launch-dock">
+        <div class="dock-info">
+          <span id="dockLvPill" class="dock-pill">第 3 关</span>
+          <b id="dockLvName" class="dock-name">蜂蜜冰屋</b>
+          <span class="dock-meta"><span id="dockMoves" class="num">25 步</span><span id="dockGoals" class="dock-goals"></span></span>
+        </div>
+        <button id="btnDockGo" class="cta cta-green cta-sm" type="button">立刻出发</button>
+        <div class="chapter-rail" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+      </div>
+    </section>
+
+    <!-- ============ Screen 3: Atlas ============ -->
+    <section id="viewAtlas" class="view view-sky" aria-label="云海航图">
+      <div class="sky-clouds" aria-hidden="true">
+        <svg class="cloud c1"><use href="#i-cloud"/></svg>
+        <svg class="cloud c3"><use href="#i-cloud"/></svg>
+        <svg class="cloud c4"><use href="#i-cloud"/></svg>
+      </div>
+      <div class="atlas-topbar top-row">
+        <button id="btnAtlasBack" class="wood-btn" type="button" aria-label="返回浮空岛"><svg class="ic"><use href="#i-back"/></svg></button>
+        <h2 class="atlas-title">云海航图</h2>
+        <div class="star-pill"><svg class="ic-star"><use href="#i-star"/></svg><b id="atlasStarTotal" class="num">7 / 15</b></div>
+      </div>
+
+      <div class="atlas-route">
+        <svg class="route-line" preserveAspectRatio="none" viewBox="0 0 10 100" aria-hidden="true"><path d="M5 2V98" stroke="#fff" stroke-width="1.2" stroke-dasharray="2.6 3" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke"/></svg>
+
+        <article class="island-card locked i4">
+          <img src="./assets/pet-bird.svg" alt="">
+          <div class="island-info"><span class="island-no">第 4 岛</span><b>星光云端塔</b><span class="island-sub">敬请期待</span></div>
+          <svg class="ic-lock"><use href="#i-lock"/></svg>
+        </article>
+        <article class="island-card locked i3">
+          <img src="./assets/pet-chick.svg" alt="">
+          <div class="island-info"><span class="island-no">第 3 岛</span><b>蜂蜜风车镇</b><span class="island-sub">敬请期待</span></div>
+          <svg class="ic-lock"><use href="#i-lock"/></svg>
+        </article>
+        <article class="island-card locked i2">
+          <img src="./assets/pet-hippo.png" alt="">
+          <div class="island-info"><span class="island-no">第 2 岛</span><b>莓果冰屋湾</b><span class="island-sub">10★ 启航</span></div>
+          <svg class="ic-lock"><use href="#i-lock"/></svg>
+        </article>
+        <article class="island-card active i1">
+          <img src="./assets/pet-fox.png" alt="">
+          <div class="island-info">
+            <span class="island-no">第 1 岛</span><b>阳光野餐丘</b>
+            <div class="progress"><i id="atlasIsland1Bar"></i></div>
+            <span id="atlasIsland1Text" class="island-sub num">7 / 15 ★</span>
+          </div>
+          <button id="btnEnterIsland1" class="cta cta-green cta-sm" type="button">进入</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ Screen 4: Play ============ -->
+    <section id="viewPlay" class="view view-scenic" aria-label="游戏">
+      <div class="game-hud">
+        <div class="hud-top-row top-row">
+          <div id="hudGoals" class="hud-goals"></div>
+          <div id="movesMedallion" class="moves-medallion"><b id="movesNum" class="num">25</b><span class="moves-label">步数</span></div>
+          <div class="hud-actions">
+            <button id="btnPause" class="wood-btn" type="button" aria-label="暂停"><svg class="ic"><use href="#i-pause"/></svg></button>
+            <button id="btnPlayMute" class="wood-btn" type="button" aria-label="音效开关"><svg class="ic"><use href="#i-vol"/></svg></button>
+          </div>
+        </div>
+        <div class="score-strip">
+          <b id="hudScore" class="num hud-score">0</b>
+          <div class="star-track">
+            <div class="star-bar"><i id="starFill"></i></div>
+            <svg id="starPin1" class="star-pin p1"><use href="#i-star"/></svg>
+            <svg id="starPin2" class="star-pin p2"><use href="#i-star"/></svg>
+            <svg id="starPin3" class="star-pin p3"><use href="#i-star"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="board-stage">
+        <div class="board-frame">
+          <div class="board-inner">
+            <div id="boardWrap" class="board-wrap">
+              <div id="boardCells" class="board-cells"></div>
+              <div id="boardTiles" class="board-tiles"></div>
+              <div id="boardFx" class="board-fx"><div id="comboCallout" class="combo-callout" hidden></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dock-zone">
+        <div id="boosterTip" class="booster-tip" hidden></div>
+        <div class="booster-dock">
+          <button id="btnBoosterHammer" class="booster" type="button" aria-label="锤子"><svg class="bi"><use href="#i-hammer"/></svg><span id="badgeHammer" class="badge">0</span></button>
+          <button id="btnBoosterShuffle" class="booster" type="button" aria-label="洗牌"><svg class="bi"><use href="#i-shuffle"/></svg><span id="badgeShuffle" class="badge">0</span></button>
+          <button id="btnBoosterSwap" class="booster" type="button" aria-label="彩虹换位"><svg class="bi"><use href="#i-swap"/></svg><span id="badgeSwap" class="badge">0</span></button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ============ Overlays ============ -->
+  <div id="flyLayer" class="fly-layer" aria-hidden="true"></div>
+
+  <div id="sheetPrep" class="overlay sheet-overlay" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="prep-sheet" role="dialog" aria-modal="true" aria-labelledby="prepTitle">
+      <div class="sheet-grip"></div>
+      <span id="prepBadge" class="prep-badge">第 3 关</span>
+      <h3 id="prepTitle" class="sheet-title">蜂蜜冰屋</h3>
+      <p id="prepSub" class="sheet-sub">25 步内完成目标</p>
+      <div id="prepGoals" class="prep-goals"></div>
+      <div class="sheet-actions">
+        <button id="btnPrepClose" class="cta cta-cream" type="button">返回</button>
+        <button id="btnPrepStart" class="cta cta-green" type="button">开始</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalPause" class="overlay modal-overlay" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <h3 id="pauseTitle" class="modal-title">暂停</h3>
+      <div class="modal-stack">
+        <button id="btnResume" class="cta cta-green" type="button">继续游戏</button>
+        <button id="btnRestart" class="cta cta-cream" type="button"><svg class="ic"><use href="#i-retry"/></svg>重新开始</button>
+        <button id="btnPauseMute" class="cta cta-cream" type="button"><svg class="ic"><use href="#i-vol"/></svg>音效</button>
+        <button id="btnPauseIsland" class="cta cta-cream" type="button">回到浮空岛</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalVictory" class="overlay modal-overlay" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="modal-card victory" role="dialog" aria-modal="true" aria-labelledby="victoryTitle">
+      <h3 id="victoryTitle" class="modal-title">过关啦!</h3>
+      <div id="victoryStars" class="victory-stars">
+        <svg class="vs s1"><use href="#i-star"/></svg>
+        <svg class="vs s2"><use href="#i-star"/></svg>
+        <svg class="vs s3"><use href="#i-star"/></svg>
+      </div>
+      <span id="victoryNewBest" class="new-best" hidden>新纪录</span>
+      <div class="victory-score"><span>得分</span><b id="victoryScore" class="num">0</b></div>
+      <div id="victoryBonusRow" class="bonus-row" hidden>剩余 <b id="victoryBonusMoves" class="num">0</b> 步 · 奖励 <b id="victoryBonusPts" class="num">+0</b></div>
+      <div class="modal-stack">
+        <button id="btnVictoryIsland" class="cta cta-green" type="button">回到浮空岛</button>
+        <div class="row2">
+          <button id="btnVictoryReplay" class="cta cta-cream" type="button"><svg class="ic"><use href="#i-retry"/></svg>再玩一次</button>
+          <button id="btnVictoryShare" class="cta cta-cream" type="button"><svg class="ic"><use href="#i-share"/></svg>分享</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalDefeat" class="overlay modal-overlay" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="modal-card defeat" role="dialog" aria-modal="true" aria-labelledby="defeatTitle">
+      <h3 id="defeatTitle" class="modal-title">步数用完了</h3>
+      <p class="modal-text"><span id="defeatRemain">还差一点点</span></p>
+      <div class="modal-stack">
+        <button id="btnDefeatRetry" class="cta cta-green" type="button"><svg class="ic"><use href="#i-retry"/></svg>再试一次</button>
+        <button id="btnDefeatIsland" class="cta cta-cream" type="button">回到浮空岛</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalHelp" class="overlay modal-overlay" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="modal-card help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <h3 id="helpTitle" class="modal-title">玩法说明</h3>
+      <ul class="help-list">
+        <li><b>交换</b>点选或滑动相邻小伙伴,三个相同即可消除。</li>
+        <li><b>清冰</b>消除冰上或相邻的方块,击碎全部冰块。</li>
+        <li><b>收集</b>消除目标小伙伴,在步数内完成全部目标。</li>
+      </ul>
+      <h4 class="help-sub">特殊组合</h4>
+      <ul class="help-list">
+        <li><b>四连</b>生成条纹,消除整行或整列。</li>
+        <li><b>L / T 形</b>生成炸弹,爆炸清除周围区域。</li>
+        <li><b>五连</b>生成彩虹鸟,清除同色全部小伙伴。</li>
+        <li><b>特效相交</b>两个特效交换,威力叠加。</li>
+      </ul>
+      <button id="btnHelpClose" class="cta cta-green" type="button">知道了</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</div>
+</body>
+</html>
