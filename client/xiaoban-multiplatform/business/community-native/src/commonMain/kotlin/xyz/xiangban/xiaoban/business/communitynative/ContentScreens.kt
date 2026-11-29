@@ -498,6 +498,11 @@ fun TopicDetailScreen(env: CommunityEnv, id: Long, back: () -> Unit, open: (Rout
         Column(Modifier.fillMaxSize()) {
             if (state !is Load.Ready<*>) ScreenBar("帖子", onBack = back)
             LoadBox(state, loader::reload) { (topic, body) ->
+                val workLoader = rememberLoader(env, listOf(topic.id, topic.bodyHtml, session.accountId)) {
+                    env.forum.topicExperience(topic.bodyHtml)
+                }
+                val workState by workLoader.state.collectAsState()
+                val work = (workState as? Load.Ready)?.value
                 val images = remember(topic.images) { topic.images.filter(String::isNotBlank).map(env.forum::imageUrl).distinct() }
                 DetailAuthorBar(topic.author.nickname, back, onShare = { share = true },
                     onAuthor = { open(Route.User(topic.author.uid)) }, avatar = { TopicAuthorAvatar(env, topic.author, 30.dp) }) {
@@ -515,6 +520,16 @@ fun TopicDetailScreen(env: CommunityEnv, id: Long, back: () -> Unit, open: (Rout
                         DetailGallery(images, topic.title)
                         DetailBody(hasDots = images.size > 1) {
                             DetailHeading(topic.title)
+                            if (work != null) {
+                                val label = if (work.kind == "game") "试玩游戏" else "打开应用"
+                                if (env.platform?.communityGamesSupported == true && env.config.runtimeV2) {
+                                    GameTrialButton(env, work.id, work.version, open, label = label, detailPrimary = true)
+                                } else {
+                                    webPageRoute(env.forum.imageUrl("/create/run/${work.id}/${work.version}"))?.let { launch ->
+                                        DetailPrimaryCta(label, XIcons.PlaySolid, onClick = { open(launch) })
+                                    }
+                                }
+                            }
                             if (topic.pinned || topic.help != null) {
                                 Row(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     verticalAlignment = Alignment.CenterVertically) {
@@ -549,7 +564,7 @@ fun TopicDetailScreen(env: CommunityEnv, id: Long, back: () -> Unit, open: (Rout
                             ) { DialogNotice("尚未发放的悬赏积分将退还。") }
                             RichBody(body.blocks, fontSize = XType.DetailBody.fontSize, lineHeight = XType.DetailBody.lineHeight,
                                 galleryImages = images)
-                            LinkedWorkCards(env, body.linkedWorks, open)
+                            LinkedWorkCards(env, body.linkedWorks, open, primaryWork = work)
                             ForumAttachments(env, topic.attachments, open)
                             topic.help?.takeIf { it.bounty > 0 }?.let { Text("悬赏 ${it.bounty} 分", Modifier.padding(top = 12.dp), style = XType.Secondary, fontWeight = FontWeight.SemiBold, color = Amber) }
                             topic.poll?.let { PollView(env, topic, it, open) { msg -> toast = msg } }

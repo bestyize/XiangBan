@@ -188,18 +188,23 @@ suspend fun openCommunityWork(
 
 /** Links in the first post are resolved through public pack metadata, just like structured reply cards. */
 @Composable
-internal fun LinkedWorkCards(env: CommunityEnv, ids: List<Long>, open: ((Route) -> Unit)?) {
+internal fun LinkedWorkCards(env: CommunityEnv, ids: List<Long>, open: ((Route) -> Unit)?, primaryWork: Pack? = null) {
     ids.forEach { id ->
-        val loader = rememberLoader(env, "linked-work-$id") { env.forum.pack(id) }
-        val state by loader.state.collectAsState()
-        val pack = (state as? Load.Ready)?.value
+        val primary = primaryWork?.takeIf { it.id == id }
+        val pack = primary ?: run {
+            val loader = rememberLoader(env, "linked-work-$id") { env.forum.pack(id) }
+            val state by loader.state.collectAsState()
+            (state as? Load.Ready)?.value
+        }
         if (pack != null && pack.status == "published") WhiteCard(Modifier.padding(top = 10.dp), padding = 12.dp) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val showDetails = { if (open != null) open(Route.Pack(id)) else env.platform?.openUrl(env.forum.packUrl(id)) }
                 Cover(pack.coverUrl, pack.id, Modifier.size(64.dp).clickable { showDetails() })
                 Column(Modifier.weight(1f)) {
                     Text(pack.title, Modifier.clickable { showDetails() }, style = XType.Body, fontWeight = FontWeight.Medium)
-                    if (pack.kind == "game" || pack.kind == "app") {
+                    if (primary != null) {
+                        LinkText("查看作品", { showDetails() }, Modifier.padding(top = 6.dp))
+                    } else if (pack.kind == "game" || pack.kind == "app") {
                         GameTrialButton(env, id, open = open, modifier = Modifier.padding(top = 6.dp), label = if (pack.kind == "game") "试玩" else "体验")
                     } else {
                         LinkText("查看${kindLabel(pack.kind)}", { showDetails() }, Modifier.padding(top = 6.dp))

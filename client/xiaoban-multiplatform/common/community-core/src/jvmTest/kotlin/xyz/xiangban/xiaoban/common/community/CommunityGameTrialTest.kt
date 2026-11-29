@@ -65,6 +65,43 @@ class CommunityGameTrialTest {
         val html = """<a href="/packs/55">game</a><a href='https://chat.xiangban.xyz/packs/55'>duplicate</a><a href='https://evil.example/packs/3'>external</a><a href='/packs/2?token=secret'>query</a><a href='/packs/6'>next</a>"""
         assertEquals(listOf(55L,6L), linkedCommunityPacks(html,CommunityConfig()))
     }
+
+    @Test fun `topic primary button recognizes current and legacy standalone work links`() {
+        val config = CommunityConfig()
+        assertEquals(TopicExperienceLink.PackId(60), topicExperienceLink(
+            """<p><a href="https://chat.xiangban.xyz/packs/60"><strong>收盘别问</strong></a></p>""", config))
+        assertEquals(TopicExperienceLink.PackId(58), topicExperienceLink(
+            """<p><a href="/packs/58">查看作品</a></p>""", config))
+        assertEquals(TopicExperienceLink.FeaturedApp("egg-timer"), topicExperienceLink(
+            """<p><a href="https://res.xiangban.xyz/builtin-games/egg-timer/index.html">打开完美煮蛋</a></p>""", config))
+        assertNull(topicExperienceLink("""<p>参考 <a href="/packs/58">万磁搜</a></p>""", config))
+        assertNull(topicExperienceLink("""<p><a href="/packs/58">一个</a>和<a href="/packs/60">另一个</a></p>""", config))
+        assertNull(topicExperienceLink("""<p><a href="https://other.example/builtin-games/egg-timer/index.html">外部作品</a></p>""", config))
+    }
+
+    @Test fun `topic experience resolves a legacy entry even without a native runtime`() = runTest {
+        val server = FakeServer()
+        val api = ForumApi(server.client, CommunityConfig()) { null }
+        server.on("/api/packs?kind=app&page=1&featured=true",
+            body = """{"items":[{"id":61,"kind":"app","slug":"egg-timer","title":"完美煮蛋"}]}""")
+        server.on("/api/packs/61", body = """{"id":61,"kind":"app","title":"完美煮蛋","version":2,"versions":[{"version":1},{"version":2,"manifest":{"runtimeProtocol":2}}]}""")
+        val work = api.topicExperience("""<p><a href="https://res.xiangban.xyz/builtin-games/egg-timer/index.html">打开完美煮蛋</a></p>""")
+        assertEquals(61L, work?.id)
+        assertEquals(2, work?.version)
+        assertEquals(listOf("1,2", "1,2"), server.requests.map { it.headers["X-Xiaoban-Runtime"] })
+        server.client.close()
+    }
+
+    @Test fun `topic experience requires the current version to be published and runnable`() = runTest {
+        val server = FakeServer()
+        val api = ForumApi(server.client, CommunityConfig()) { null }
+        server.on("/api/packs/55", body = """{"id":55,"kind":"game","title":"旧游戏","version":2,"versions":[{"version":1,"manifest":{"runtimeProtocol":2}},{"version":2,"manifest":{"runtimeProtocol":1}}]}""")
+        server.on("/api/packs/56", body = """{"id":56,"kind":"app","title":"已下架","status":"removed","versions":[{"version":1,"manifest":{"runtimeProtocol":2}}]}""")
+        assertNull(api.topicExperience("""<p><a href="/packs/55">旧游戏</a></p>"""))
+        assertNull(api.topicExperience("""<p><a href="/packs/56">已下架</a></p>"""))
+        server.client.close()
+    }
+
     @Test fun `game collection keeps pack identity and real paging`() = runTest {
         val server = FakeServer(); val api = ContentSocialApi(server.client,CommunityConfig()) { "access" }
         server.on("/api/me/content-bookmarks?kind=game&page=2", body = """{"items":[{"kind":"pack","id":55,"created_at":"now","content":{"id":55,"title":"Game","kind":"game"}}],"page":2,"page_size":20,"total":45}""")

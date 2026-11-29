@@ -24,9 +24,10 @@ import kotlinx.serialization.serializer
 private val ProjectReadmePath = Regex("projects/[a-f0-9]{64}[.]json")
 
 /** 论坛接口（只读浏览 + 登录态相关的几项）。需要登录的请求带上 [token]，公开内容没登录也能看。 */
-class ForumApi(private val client: HttpClient, config: CommunityConfig, private val token: suspend () -> String?) {
+class ForumApi(private val client: HttpClient, private val config: CommunityConfig, private val token: suspend () -> String?) {
     private val http = JsonHttp(client, config.forumBase)
-    private val packHttp = if (config.runtimeV2) JsonHttp(client, config.forumBase, mapOf("X-Xiaoban-Runtime" to "1,2")) else http
+    private val runtimePackHttp = JsonHttp(client, config.forumBase, mapOf("X-Xiaoban-Runtime" to "1,2"))
+    private val packHttp = if (config.runtimeV2) runtimePackHttp else http
     private val site = config.forumBase.trimEnd('/')
     private val resourceBase = config.resourceBase.trimEnd('/')
     private val resourceHttp = JsonHttp(client, resourceBase)
@@ -38,15 +39,18 @@ class ForumApi(private val client: HttpClient, config: CommunityConfig, private 
             .let { if (it.isEmpty()) "" else "?$it" }
 
     private suspend inline fun <reified T> get(path: String): T = http.send(HttpMethod.Get, path, serializer<T>(), token = token())
-    private suspend inline fun <reified T> getPack(path: String): T = packHttp.send(HttpMethod.Get, path, serializer<T>(), token = token())
+    private suspend inline fun <reified T> getPack(path: String, source: JsonHttp = packHttp): T =
+        source.send(HttpMethod.Get, path, serializer<T>(), token = token())
 
     // ── 内容 ──
     suspend fun packs(kind: String? = null, sort: String? = null, q: String? = null, page: Int = 1, tag: String? = null, following: Boolean = false, featured: Boolean = false): Page<Pack> =
         getPack("/api/packs${query("kind" to kind, "sort" to sort, "q" to q, "page" to page, "tag" to tag, "following" to following.takeIf { it }, "featured" to featured.takeIf { it })}")
 
     /** The public tool catalog can load while the account session is being restored. */
-    suspend fun featuredTools(): List<Pack> =
-        packHttp.send(HttpMethod.Get, "/api/packs?kind=app&page=1&featured=true", serializer<Page<Pack>>()).items
+    suspend fun featuredTools(): List<Pack> = featuredTools(packHttp)
+
+    private suspend fun featuredTools(source: JsonHttp): List<Pack> =
+        source.send(HttpMethod.Get, "/api/packs?kind=app&page=1&featured=true", serializer<Page<Pack>>()).items
 
     /** 与网页创意页共用公开目录，读取不依赖账号恢复。 */
     suspend fun featuredIdeas(): List<FeaturedIdea> =
@@ -88,6 +92,16 @@ class ForumApi(private val client: HttpClient, config: CommunityConfig, private 
     suspend fun project(slug: String): Project = get("/api/projects/${slug.encodeURLParameter()}")
 
     // ── 讨论 ──
+    /** A discussion can use the web player on platforms without a native V2 runtime. */
+    suspend fun topicExperience(bodyHtml: String): Pack? {
+        val id = when (val link = topicExperienceLink(bodyHtml, config)) {
+            is TopicExperienceLink.PackId -> link.id
+            is TopicExperienceLink.FeaturedApp -> featuredTools(runtimePackHttp).firstOrNull { it.slug == link.slug }?.id
+            null -> return null
+        } ?: return null
+        return getPack<Pack>("/api/packs/$id", runtimePackHttp).takeIf { it.id == id && it.isPublishedRuntimeV2() }
+    }
+
     /** [category] 可以用逗号同时指定几个；[home] 为 false 时连不上首页的板块（如闲聊灌水）也包含在内。 */
     suspend fun topics(
         sort: String = "latest",
