@@ -49,7 +49,12 @@ function createEggView(setupCanvas, shellButton, drawCutaway) {
 
     cooking.value = Math.round(amount * 4) / 400;
     const whiteSet = THREE.MathUtils.smoothstep(cooking.value, 0.03, 0.51);
-    white.color.setRGB(0.55 + 0.43 * whiteSet, 0.46 + 0.50 * whiteSet, 0.30 + 0.60 * whiteSet);
+    // Lift the cooked white into the filmic highlight range while keeping its directional shading.
+    white.color.setRGB(
+      0.55 + 0.45 * whiteSet,
+      0.46 + 0.40 * whiteSet,
+      0.30 + 0.36 * whiteSet
+    ).multiplyScalar(1 + 1.4 * whiteSet);
     white.opacity = 0.52 + 0.48 * whiteSet;
     white.roughness = 0.16 + 0.36 * whiteSet;
     yolk.scale.z = 0.43 - 0.29 * THREE.MathUtils.smoothstep(cooking.value, 0.35, 1);
