@@ -31,7 +31,7 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
-include(":androidApp")
+include(":androidApp", ":apkTemplate")
 include(":shell")
 include(":common:webview")
 include(":common:share")

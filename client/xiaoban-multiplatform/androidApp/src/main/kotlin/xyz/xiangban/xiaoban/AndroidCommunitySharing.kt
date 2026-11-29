@@ -260,6 +260,11 @@ class CommunitySharingPlatform(private val delegate: PlatformActions, private va
             check(image.asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it))
         }
 
+    override val offlineApkExport: xyz.xiangban.xiaoban.business.communitynative.OfflineApkExport =
+        xyz.xiangban.xiaoban.apkexport.AndroidOfflineApkExport(activity) { file, mime ->
+            saveFile(file.name, mime, download = true) { out -> file.inputStream().use { it.copyTo(out) } }
+        }
+
     override val forumDownloadSupported = true
 
     override suspend fun saveForumDownload(filename: String, bytes: ByteArray): CommunityPosterResult =
