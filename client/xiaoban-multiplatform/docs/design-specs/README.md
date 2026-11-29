@@ -36,5 +36,6 @@
 | [动态壁纸 · 雨窗天光与画廊重设计](prototypes/live-wallpapers-redesign.html) | 设计评审中 | 协议 2 动态壁纸小程序重设计（6 画板总览 + 单机试玩 + 全屏壁纸 + 390/360px + 深浅色 + 6 套主题色）：画廊首页与「雨窗天光」WebGL 实时雨滴折射/触控拭雾壁纸，含暮雨/晴岚/梅雨/霓虹夜/微雪 5 套天光氛围、桌面/锁屏模拟预览与双槽位切换。[本机预览](http://127.0.0.1:1455/client/xiaoban-multiplatform/docs/design-specs/prototypes/live-wallpapers-redesign.html) |
 | [万磁搜](prototypes/torrent-search.html) | 已合入（V2，`wancisou` v2.0.0） | V2 改版已完整合入独立应用包：暖中性纸面与顶部绯红柔光弧线、深绯墨 Hero 卡与 4 格场景入口、可点击 11 站点矩阵、两色语义结果卡、绯红浅底一键直复制、双段式 BTIH 磁力与带定位副标来源 BottomSheet、新版 16:9 封面预览（独立应用包 `assets/app-packs/wancisou/` v2.0.0）。[本机预览](http://127.0.0.1:1421/prototypes/torrent-search.html) · [线上应用](https://res.xiangban.xyz/builtin-games/wancisou/index.html) |
 | [收盘别问](prototypes/shoupan-biewen.html) | 概念试玩 | 390×800 竖屏 H5 单页，100 个真实创业板交易日、可横滑真实日 K、提前收手结算与带二维码 PNG 海报（尚未合入内置应用包）。[本机预览](http://127.0.0.1:1421/prototypes/shoupan-biewen.html) |
+| [完美煮蛋 · 煮蛋计时器](prototypes/egg-timer.html) | 设计评审中 | 协议 2 实用煮蛋计时小程序交互原型（支持交互模式与三屏总览切换）：对齐 V2 右上角 48×48dp 透明竖三点宿主菜单与 20px 顶圆角底部弹层，含从 00:00 生蛋起算的写实同心熟化切面滑动条、大小/温度/下锅方式动态算时、煮制页实时渐变熟化圆环（20× 加速预览）、可配置中文语音播报（4 时机 / 3 风格 / 3 语速 / 试听）及出锅 30s 过冷水计时。 |
 
 单独预览本目录：在仓库根运行 `python3 -m http.server 1421 --bind 127.0.0.1 --directory client/xiaoban-multiplatform/docs/design-specs`，或直接通过总导航 `python3 docs/design-preview/serve.py --open` 访问。

@@ -1,0 +1,3003 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>完美煮蛋 · 微信小程序高保真交互设计稿</title>
+<style>
+  :root {
+    --studio-bg: #F3F1ED;
+    --studio-bg-2: #E7E4DE;
+    --app-bg: #FAF7F2;
+    --card-bg: rgba(255, 255, 255, 0.88);
+    --card-border: rgba(29, 34, 40, 0.065);
+    --ink-1: #1D2228;
+    --ink-2: #606872;
+    --ink-3: #969FA8;
+    --amber-1: #FFB424;
+    --amber-2: #FF7A18;
+    --amber-deep: #E56500;
+    --ice-blue: #0EA5E9;
+    --pill-track: rgba(29, 34, 40, 0.065);
+    --shadow-phone: 0 34px 80px rgba(24, 30, 38, 0.18), 0 8px 24px rgba(24, 30, 38, 0.08);
+    --shadow-soft: 0 10px 28px rgba(24, 30, 38, 0.05);
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: var(--font-sans);
+    background:
+      radial-gradient(1080px 660px at 16% 10%, rgba(255, 253, 250, 0.96), transparent 64%),
+      radial-gradient(860px 600px at 88% 86%, rgba(222, 232, 240, 0.55), transparent 65%),
+      linear-gradient(145deg, var(--studio-bg), var(--studio-bg-2));
+    color: var(--ink-1);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 20px 48px;
+    overflow-x: hidden;
+  }
+
+  /* Top Studio Toolbar */
+  .studio-bar {
+    width: 100%;
+    max-width: 1240px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding: 12px 18px;
+    border-radius: 18px;
+    background: rgba(255, 253, 249, 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 10px 30px rgba(66, 48, 22, 0.06);
+    flex-wrap: wrap;
+  }
+
+  .studio-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .studio-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #FFFDF8, #F4E6CE);
+    border: 1px solid rgba(217, 130, 14, 0.18);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 10px rgba(217, 130, 14, 0.14);
+  }
+
+  .studio-title h1 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink-1);
+  }
+
+  .studio-title p {
+    font-size: 12px;
+    color: var(--ink-2);
+    margin-top: 1px;
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    background: rgba(110, 88, 56, 0.09);
+    padding: 4px;
+    border-radius: 12px;
+    gap: 4px;
+  }
+
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.22s cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .mode-btn.active {
+    background: #FFFFFF;
+    color: var(--ink-1);
+    box-shadow: 0 2px 8px rgba(48, 34, 16, 0.10);
+  }
+
+  .studio-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sound-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--card-border);
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 7px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .sound-toggle:hover { background: #FFF; color: var(--ink-1); }
+  .sound-toggle.on { color: var(--amber-deep); border-color: rgba(245, 138, 7, 0.32); background: rgba(255, 245, 224, 0.85); }
+
+  /* Stage Layouts */
+  .stage-interactive {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 44px;
+    width: 100%;
+    max-width: 1120px;
+    flex-wrap: wrap;
+  }
+
+  .stage-board {
+    display: none;
+    width: 100%;
+    max-width: 1260px;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  body.board-mode .stage-interactive { display: none; }
+  body.board-mode .stage-board { display: flex; }
+
+  .board-row {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+
+  .board-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .board-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: rgba(255, 253, 249, 0.78);
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(138, 108, 62, 0.12);
+  }
+
+  .board-label span {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--amber-deep);
+    background: rgba(255, 184, 46, 0.22);
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  /* iPhone 16 Pro Natural Titanium Frame */
+  .phone-shell {
+    position: relative;
+    width: 374px;
+    height: 786px;
+    border-radius: 54px;
+    padding: 11px;
+    background: linear-gradient(145deg, #D8D1C7 0%, #ABA296 36%, #CFC7BC 70%, #9E9588 100%);
+    box-shadow: var(--shadow-phone), inset 0 1px 2px rgba(255,255,255,0.75);
+    flex-shrink: 0;
+  }
+
+  .phone-shell.compact {
+    transform: scale(0.92);
+    transform-origin: top center;
+    margin-bottom: -56px;
+  }
+
+  .phone-bezel {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 44px;
+    background: #171513;
+    padding: 5px;
+    overflow: hidden;
+  }
+
+  .phone-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 39px;
+    background:
+      radial-gradient(320px 260px at 50% 22%, rgba(255, 214, 150, 0.28), transparent 72%),
+      linear-gradient(180deg, #FFFFFF 0%, #FAF7F2 100%);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+
+  /* Status Bar + Dynamic Island */
+  .status-bar {
+    height: 46px;
+    padding: 12px 26px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-1);
+    position: relative;
+    z-index: 20;
+    flex-shrink: 0;
+  }
+
+  .dynamic-island {
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    transform: translateX(-50%);
+    width: 106px;
+    height: 28px;
+    border-radius: 18px;
+    background: #11100F;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+  }
+
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* Xiaoban V2 (Protocol 2) Mini-App Navigation Bar */
+  .wx-nav {
+    height: 48px;
+    padding: 0 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 15;
+    flex-shrink: 0;
+  }
+
+  /* Subpage back button: 48×48dp touch area, transparent bg, 20dp chevron */
+  .wx-back {
+    position: absolute;
+    left: 4px;
+    top: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--ink-1);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, background 0.16s ease;
+  }
+
+  .wx-back.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .wx-back:active { background: rgba(29, 34, 40, 0.06); }
+
+  /* In-app voice settings entry (clears 48×48 right host menu by >= 8px) */
+  .wx-voice-btn {
+    position: absolute;
+    left: 14px;
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(29, 34, 40, 0.09);
+    background: rgba(255, 255, 255, 0.80);
+    color: var(--ink-2);
+    font-size: 11.5px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .wx-voice-btn:hover { background: #FFFFFF; color: var(--ink-1); }
+  .wx-voice-btn.on { color: var(--amber-deep); border-color: rgba(255, 122, 24, 0.25); background: rgba(255, 245, 232, 0.88); }
+  .wx-voice-btn.shifted { left: 52px; }
+
+  .wx-title {
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 600;
+    color: var(--ink-1);
+  }
+
+  /* Xiaoban V2 Host Menu: 48×48dp touch rect, transparent bg, no border, 16dp vertical 3 dots with subtle shadow */
+  .xb-host-menu {
+    position: absolute;
+    right: 4px;
+    top: 0;
+    width: 48px;
+    height: 48px;
+    border: none;
+    background: transparent;
+    color: #3A4048;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: background 0.16s ease, opacity 0.16s ease;
+  }
+
+  .xb-host-menu:active { background: rgba(29, 34, 40, 0.06); }
+
+  .xb-host-menu svg {
+    width: 16px;
+    height: 16px;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.14));
+  }
+
+  /* Host Menu Action Sheet Grid */
+  .host-app-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 2px 14px;
+  }
+
+  .host-app-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #FFFDF8, #F4E6CE);
+    border: 1px solid rgba(217, 130, 14, 0.18);
+    display: grid;
+    place-items: center;
+  }
+
+  .host-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 8px 0 16px;
+  }
+
+  .host-act-btn {
+    border: none;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+
+  .host-act-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: #F4F3F0;
+    color: var(--ink-1);
+    display: grid;
+    place-items: center;
+    transition: background 0.15s ease;
+  }
+
+  .host-act-btn:hover .host-act-icon { background: #EAE7E1; }
+
+  .host-exit-btn {
+    width: 100%;
+    height: 46px;
+    border: none;
+    border-top: 0.5px solid rgba(29, 34, 40, 0.09);
+    background: transparent;
+    color: var(--ink-1);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  /* Screens Container */
+  .screens-wrap {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .app-screen {
+    position: absolute;
+    inset: 0;
+    padding: 6px 20px 26px;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+    pointer-events: none;
+    transition: opacity 0.34s cubic-bezier(.22, 1, .36, 1), transform 0.34s cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .app-screen.active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  /* Screen 1: Setup & Doneness Slider */
+  .egg-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 0 6px;
+    flex: 1;
+    min-height: 226px;
+  }
+
+  .egg-ambient-glow {
+    position: absolute;
+    width: 196px;
+    height: 196px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 174, 38, 0.28) 0%, rgba(255, 174, 38, 0) 72%);
+    filter: blur(10px);
+    transition: background 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+  }
+
+  .egg-canvas-wrap {
+    position: relative;
+    width: 210px;
+    height: 204px;
+    display: grid;
+    place-items: center;
+    transition: transform 0.22s cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .egg-canvas-wrap.wobble {
+    transform: scale(1.028) rotate(-1.1deg);
+  }
+
+  .egg-canvas {
+    width: 210px;
+    height: 204px;
+    display: block;
+  }
+
+  .time-readout-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 2px;
+  }
+
+  .time-pill {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 6px 17px;
+    border-radius: 999px;
+    background: #1D2228;
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
+    box-shadow: 0 8px 20px rgba(29, 34, 40, 0.18);
+  }
+
+  .time-pill small {
+    font-size: 11px;
+    font-weight: 400;
+    color: rgba(255, 246, 232, 0.7);
+  }
+
+  .doneness-caption {
+    margin-top: 7px;
+    font-size: 12px;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .doneness-tag {
+    font-weight: 600;
+    color: var(--amber-deep);
+  }
+
+  /* Precision Ruler Slider Card */
+  .slider-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    padding: 15px 16px 13px;
+    box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255,255,255,0.9);
+    margin-bottom: 11px;
+  }
+
+  .ruler-ticks {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    height: 14px;
+    padding: 0 8px;
+    margin-bottom: 6px;
+  }
+
+  .ruler-tick {
+    width: 1.5px;
+    height: 6px;
+    border-radius: 2px;
+    background: rgba(138, 108, 62, 0.22);
+    transition: background 0.18s ease, height 0.18s ease;
+  }
+
+  .ruler-tick.major {
+    height: 12px;
+    width: 2px;
+    background: rgba(138, 108, 62, 0.42);
+  }
+
+  .ruler-tick.passed {
+    background: rgba(245, 138, 7, 0.65);
+  }
+
+  .slider-track-wrap {
+    position: relative;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    padding: 0 2px;
+  }
+
+  .slider-bg {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(138, 108, 62, 0.13);
+    box-shadow: inset 0 1px 3px rgba(68, 48, 22, 0.12);
+    overflow: hidden;
+  }
+
+  .slider-fill {
+    height: 100%;
+    width: 38%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #FF7A00 0%, #FFB82E 65%, #FFE07A 100%);
+  }
+
+  input[type="range"].egg-slider {
+    position: relative;
+    z-index: 4;
+    width: 100%;
+    height: 28px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    cursor: grab;
+    outline: none;
+  }
+
+  input[type="range"].egg-slider:active { cursor: grabbing; }
+
+  input[type="range"].egg-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #FFF5E2 58%, #F0D2A2 100%);
+    border: 2.5px solid #FF9C1A;
+    box-shadow: 0 4px 12px rgba(245, 138, 7, 0.36), 0 0 0 4px rgba(255, 184, 46, 0.18);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input[type="range"].egg-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.08);
+    box-shadow: 0 5px 15px rgba(245, 138, 7, 0.45), 0 0 0 6px rgba(255, 184, 46, 0.24);
+  }
+
+  .slider-labels {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    margin-top: 6px;
+    text-align: center;
+  }
+
+  .cta-primary:disabled {
+    opacity: 0.52;
+    cursor: not-allowed;
+    filter: grayscale(0.25);
+    box-shadow: none;
+    transform: none;
+  }
+
+  .timer-sub {
+    margin-top: 4px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .slider-label-btn {
+    border: none;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-3);
+    cursor: pointer;
+    padding: 3px 0;
+    transition: color 0.2s ease, transform 0.2s ease;
+  }
+
+  .slider-label-btn.active {
+    color: var(--ink-1);
+    font-weight: 600;
+  }
+
+  /* Parameters Card */
+  .params-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255,255,255,0.9);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 13px;
+  }
+
+  .param-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .param-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .seg-control {
+    position: relative;
+    display: grid;
+    background: var(--pill-track);
+    border-radius: 999px;
+    padding: 3px;
+    box-shadow: inset 0 1px 2px rgba(68, 48, 22, 0.08);
+  }
+
+  .seg-control.cols-3 { grid-template-columns: repeat(3, 1fr); width: 174px; }
+  .seg-control.cols-2 { grid-template-columns: repeat(2, 1fr); width: 174px; }
+
+  .seg-indicator {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(68, 48, 22, 0.12);
+    transition: transform 0.26s cubic-bezier(.22, 1, .36, 1);
+    pointer-events: none;
+  }
+
+  .seg-control.cols-3 .seg-indicator { width: calc((100% - 6px) / 3); }
+  .seg-control.cols-2 .seg-indicator { width: calc((100% - 6px) / 2); }
+
+  .seg-btn {
+    position: relative;
+    z-index: 2;
+    border: none;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-2);
+    padding: 6px 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+
+  .seg-btn.active {
+    color: var(--ink-1);
+    font-weight: 600;
+  }
+
+  /* Primary CTA Button */
+  .cta-primary {
+    width: 100%;
+    height: 52px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #FFAE1E 0%, #FF7A18 100%);
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    box-shadow:
+      0 12px 24px rgba(255, 122, 24, 0.28),
+      inset 0 1px 1px rgba(255, 255, 255, 0.38);
+    transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  /* Voice Broadcast Toast inside Phone */
+  .voice-toast {
+    position: absolute;
+    top: 94px;
+    left: 16px;
+    right: 16px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 14px;
+    border-radius: 16px;
+    background: rgba(29, 34, 40, 0.90);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #FFFFFF;
+    font-size: 12px;
+    line-height: 1.45;
+    box-shadow: 0 10px 26px rgba(24, 30, 38, 0.22);
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+    pointer-events: none;
+    transition: opacity 0.26s ease, transform 0.26s cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .voice-toast.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .voice-bars {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  .voice-bars i {
+    display: block;
+    width: 2.5px;
+    height: 6px;
+    border-radius: 2px;
+    background: #FFB424;
+    animation: vBar 0.7s ease-in-out infinite;
+  }
+  .voice-bars i:nth-child(2) { animation-delay: 0.15s; height: 12px; }
+  .voice-bars i:nth-child(3) { animation-delay: 0.30s; height: 8px; }
+
+  @keyframes vBar {
+    0%, 100% { transform: scaleY(0.5); }
+    50% { transform: scaleY(1.25); }
+  }
+
+  /* Native-style Voice Settings Bottom Sheet */
+  .sheet-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    background: rgba(20, 24, 30, 0.34);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    display: flex;
+    align-items: flex-end;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s ease;
+  }
+
+  .sheet-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sheet-panel {
+    width: 100%;
+    background: #FFFFFF;
+    border-radius: 20px 20px 0 0;
+    padding: 10px 18px 26px;
+    box-shadow: 0 -14px 36px rgba(20, 24, 30, 0.16);
+    transform: translateY(100%);
+    transition: transform 0.30s cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .sheet-overlay.open .sheet-panel {
+    transform: translateY(0);
+  }
+
+  .sheet-grabber {
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(29, 34, 40, 0.14);
+    margin: 0 auto 12px;
+  }
+
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .sheet-head h3 {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--ink-1);
+  }
+
+  .sheet-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(29, 34, 40, 0.06);
+    color: var(--ink-2);
+    font-size: 15px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  .sheet-section {
+    background: #F8F7F4;
+    border: 1px solid rgba(29, 34, 40, 0.05);
+    border-radius: 16px;
+    padding: 4px 12px;
+    margin-bottom: 11px;
+    transition: opacity 0.2s ease;
+  }
+
+  .sheet-section.muted {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  .sheet-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(29, 34, 40, 0.05);
+    font-size: 13px;
+    color: var(--ink-1);
+  }
+
+  .sheet-row:last-child { border-bottom: none; }
+
+  .sheet-row small {
+    display: block;
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-top: 1px;
+  }
+
+  /* iOS Switch */
+  .ios-switch {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    border: none;
+    background: rgba(29, 34, 40, 0.16);
+    cursor: pointer;
+    transition: background 0.22s ease;
+    flex-shrink: 0;
+  }
+
+  .ios-switch::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.16);
+    transition: transform 0.22s cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .ios-switch.on { background: #FF8A18; }
+  .ios-switch.on::after { transform: translateX(18px); }
+
+  .sheet-seg-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--ink-1);
+    border-bottom: 1px solid rgba(29, 34, 40, 0.05);
+  }
+
+  .sheet-seg-row:last-child { border-bottom: none; }
+
+  .sheet-seg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: rgba(29, 34, 40, 0.07);
+    padding: 2.5px;
+    border-radius: 999px;
+    width: 196px;
+  }
+
+  .sheet-seg button {
+    border: none;
+    background: transparent;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    padding: 5px 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .sheet-seg button.active {
+    background: #FFFFFF;
+    color: var(--ink-1);
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(29, 34, 40, 0.10);
+  }
+
+  .sheet-test-btn {
+    width: 100%;
+    height: 42px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 122, 24, 0.28);
+    background: linear-gradient(180deg, #FFF7EC 0%, #FFEBD4 100%);
+    color: var(--amber-deep);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+
+  .sheet-test-btn:active { transform: scale(0.98); }
+
+  .cta-primary:hover { filter: brightness(1.03); transform: translateY(-1px); }
+  .cta-primary:active { transform: scale(0.98); }
+
+  /* Screen 2: Active Boiling Countdown */
+  .timer-hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .timer-readout-top {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .chrono-digits {
+    font-size: 40px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-1);
+    line-height: 1.05;
+  }
+
+  .chrono-wrap {
+    position: relative;
+    width: 238px;
+    height: 238px;
+    display: grid;
+    place-items: center;
+  }
+
+  .chrono-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .chrono-inner {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .timer-egg-stage {
+    position: relative;
+    width: 152px;
+    height: 148px;
+    display: grid;
+    place-items: center;
+  }
+
+  .simmer-glow {
+    position: absolute;
+    width: 136px;
+    height: 136px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 184, 46, 0.24) 0%, rgba(255, 184, 46, 0) 72%);
+    animation: simmerPulse 2.4s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .paused .simmer-glow { animation-play-state: paused !important; }
+
+  @keyframes simmerPulse {
+    0%, 100% { transform: scale(0.95); opacity: 0.55; }
+    50% { transform: scale(1.08); opacity: 1; }
+  }
+
+  .timer-bubbles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .live-stage-pill {
+    margin-top: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-2);
+    background: rgba(255, 255, 255, 0.80);
+    border: 1px solid rgba(138, 108, 62, 0.12);
+    padding: 5px 14px;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(68, 48, 22, 0.05);
+  }
+
+  .live-stage-pill strong {
+    color: var(--amber-deep);
+    font-weight: 600;
+  }
+
+  .preview-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .fast-forward-btn.active {
+    color: var(--amber-deep);
+    font-weight: 600;
+  }
+
+  .pot-vignette {
+    position: relative;
+    width: 84px;
+    height: 62px;
+    margin: 10px 0 8px;
+    display: grid;
+    place-items: center;
+  }
+
+  .pot-egg-bob {
+    animation: eggBob 2.2s ease-in-out infinite;
+    transform-origin: center;
+  }
+
+  .paused .pot-egg-bob,
+  .paused .bubble { animation-play-state: paused !important; }
+
+  @keyframes eggBob {
+    0%, 100% { transform: translateY(0px) rotate(-2deg); }
+    50% { transform: translateY(-4px) rotate(2.5deg); }
+  }
+
+  .bubble {
+    animation: riseBubble 1.8s ease-in infinite;
+    opacity: 0;
+  }
+  .bubble.b2 { animation-delay: 0.55s; animation-duration: 1.5s; }
+  .bubble.b3 { animation-delay: 1.1s; animation-duration: 2.0s; }
+  .bubble.b4 { animation-delay: 0.25s; animation-duration: 1.65s; }
+
+  @keyframes riseBubble {
+    0% { transform: translateY(10px) scale(0.6); opacity: 0; }
+    30% { opacity: 0.85; }
+    100% { transform: translateY(-20px) scale(1.1); opacity: 0; }
+  }
+
+  .status-pill {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-2);
+    background: rgba(255, 255, 255, 0.76);
+    border: 1px solid rgba(138, 108, 62, 0.12);
+    padding: 5px 12px;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(68, 48, 22, 0.05);
+  }
+
+  /* Stepper */
+  .stepper {
+    width: 100%;
+    padding: 0 18px;
+    margin: 18px 0 22px;
+  }
+
+  .stepper-track {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .stepper-line {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 50%;
+    height: 2px;
+    background: rgba(138, 108, 62, 0.16);
+    transform: translateY(-50%);
+    z-index: 1;
+  }
+
+  .stepper-line-fill {
+    height: 100%;
+    width: 50%;
+    background: linear-gradient(90deg, #FFB82E, #F58A07);
+    transition: width 0.4s ease;
+  }
+
+  .step-dot {
+    position: relative;
+    z-index: 2;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #EFE7DA;
+    border: 2px solid rgba(138, 108, 62, 0.28);
+    transition: all 0.3s ease;
+  }
+
+  .step-dot.done {
+    background: #F59611;
+    border-color: #F59611;
+  }
+
+  .step-dot.active {
+    background: #FFF;
+    border: 3px solid #F59611;
+    box-shadow: 0 0 0 5px rgba(245, 150, 17, 0.20);
+  }
+
+  .stepper-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  .stepper-labels span.active {
+    color: var(--ink-1);
+    font-weight: 600;
+  }
+
+  .timer-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .btn-soft {
+    height: 50px;
+    border-radius: 999px;
+    border: 1px solid rgba(138, 108, 62, 0.16);
+    background: rgba(255, 255, 255, 0.82);
+    color: var(--ink-1);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 6px 16px rgba(68, 48, 22, 0.06);
+    transition: all 0.18s ease;
+  }
+
+  .btn-soft:hover { background: #FFF; transform: translateY(-1px); }
+  .btn-soft:active { transform: scale(0.98); }
+
+  .btn-soft.warm {
+    background: linear-gradient(180deg, #FFF5E4 0%, #FDE8C7 100%);
+    border-color: rgba(245, 138, 7, 0.28);
+    color: #9A4D00;
+  }
+
+  .fast-forward-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-3);
+    font-size: 12px;
+    padding: 6px;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+
+  .fast-forward-btn:hover { color: var(--amber-deep); }
+
+  /* Screen 3: Done & Ice Bath */
+  .done-hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .sparkle {
+    position: absolute;
+    color: #F59E0B;
+    animation: twinkle 2.4s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .sparkle.s1 { top: 28px; left: 56px; animation-delay: 0s; }
+  .sparkle.s2 { top: 52px; right: 54px; animation-delay: 0.7s; }
+  .sparkle.s3 { bottom: 92px; left: 44px; animation-delay: 1.3s; }
+
+  @keyframes twinkle {
+    0%, 100% { transform: scale(0.8) rotate(0deg); opacity: 0.4; }
+    50% { transform: scale(1.18) rotate(18deg); opacity: 1; }
+  }
+
+  .done-badge {
+    margin-top: 6px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: #2C221A;
+    color: #FFFBF4;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    box-shadow: 0 8px 18px rgba(44, 34, 26, 0.18);
+  }
+
+  .done-sub {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+
+  .tip-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255,255,255,0.9);
+  }
+
+  .tip-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #EAF6FF, #D6EEFF);
+    color: #1976D2;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .tip-text {
+    flex: 1;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink-1);
+  }
+
+  .ice-btn {
+    border: none;
+    background: #E8F4FD;
+    color: #0D65B5;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    transition: all 0.2s ease;
+  }
+
+  .ice-btn:hover { background: #D4EBFC; }
+
+  .text-link-btn {
+    margin-top: 10px;
+    width: 100%;
+    height: 36px;
+    border: none;
+    background: transparent;
+    color: var(--amber-deep);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Home Indicator */
+  .home-indicator {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 124px;
+    height: 4.5px;
+    border-radius: 999px;
+    background: rgba(38, 30, 22, 0.22);
+    z-index: 30;
+  }
+
+  /* Side Design Spec Panel (Interactive Mode) */
+  .spec-panel {
+    width: 360px;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 8px;
+  }
+
+  .spec-card {
+    background: rgba(255, 253, 249, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 22px;
+    padding: 18px 20px;
+    box-shadow: 0 12px 32px rgba(66, 48, 22, 0.06);
+  }
+
+  .spec-card h2 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-1);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .spec-card h2 span {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-3);
+  }
+
+  .spec-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  .spec-list li strong {
+    color: var(--ink-1);
+    font-weight: 600;
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .swatch {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--ink-2);
+  }
+
+  .swatch-dot {
+    height: 36px;
+    border-radius: 11px;
+    border: 1px solid rgba(38, 30, 22, 0.08);
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.5);
+  }
+
+  .quick-jump {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .jump-btn {
+    border: 1px solid var(--card-border);
+    background: rgba(255,255,255,0.85);
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 9px 6px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .jump-btn.active {
+    background: #2C221A;
+    color: #FFFBF4;
+    border-color: #2C221A;
+  }
+
+  @media (max-width: 820px) {
+    .phone-shell { transform: scale(0.92); transform-origin: top center; }
+    .spec-panel { width: 350px; margin-top: -36px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Studio Header Bar -->
+  <header class="studio-bar">
+    <div class="studio-title">
+      <div class="studio-logo" aria-hidden="true">
+        <svg width="20" height="22" viewBox="0 0 24 28" fill="none">
+          <path d="M12 1.5C6.8 1.5 2.5 10.6 2.5 17.5C2.5 22.8 6.75 26.5 12 26.5C17.25 26.5 21.5 22.8 21.5 17.5C21.5 10.6 17.2 1.5 12 1.5Z" fill="#FFFDF9" stroke="#D9B88C" stroke-width="1.2"/>
+          <circle cx="12" cy="17" r="5.6" fill="url(#logoYolk)"/>
+          <circle cx="10.2" cy="15.2" r="1.5" fill="rgba(255,255,255,0.75)"/>
+          <defs>
+            <radialGradient id="logoYolk" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#FFD04D"/>
+              <stop offset="55%" stop-color="#FF9B1A"/>
+              <stop offset="100%" stop-color="#E86A00"/>
+            </radialGradient>
+          </defs>
+        </svg>
+      </div>
+      <div>
+        <h1>完美煮蛋 · 小伴 V2 小程序高保真设计稿</h1>
+        <p>对齐协议 2 宿主菜单规范 · 实时熟度渐变 · 可配置语音播报</p>
+      </div>
+    </div>
+
+    <div class="mode-switch" role="tablist">
+      <button class="mode-btn active" id="btnModeInteractive" type="button">交互原型模式</button>
+      <button class="mode-btn" id="btnModeBoard" type="button">三屏设计稿总览</button>
+    </div>
+
+    <div class="studio-actions">
+      <button class="sound-toggle on" id="btnVoice" type="button" title="打开语音播报设置面板">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <span id="voiceLabel">语音设置 · 开</span>
+      </button>
+      <button class="sound-toggle on" id="btnSound" type="button" title="切换刻度与出锅音效">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <span id="soundLabel">触感音效 开</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MODE 1: Interactive Single Phone + Design Notes -->
+  <main class="stage-interactive">
+    <div class="phone-shell">
+      <div class="phone-bezel">
+        <div class="phone-screen" id="liveScreen">
+          <!-- iOS Status Bar -->
+          <div class="status-bar">
+            <span>9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="status-icons">
+              <svg width="15" height="11" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="2.5" width="3" height="9.5" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+              <svg width="21" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.75" y="0.75" width="20.5" height="10.5" rx="3" stroke="currentColor" stroke-width="1.3"/><rect x="2.6" y="2.6" width="16.8" height="6.8" rx="1.6" fill="currentColor"/><path d="M22.8 4V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <!-- WeChat Mini-Program Header -->
+          <div class="wx-nav">
+            <button class="wx-back" id="wxBackBtn" type="button" aria-label="返回">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button class="wx-voice-btn on" id="wxVoiceBtn" type="button" title="语音播报设置">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              <span id="wxVoiceBtnText">语音</span>
+            </button>
+            <div class="wx-title" id="wxNavTitle">完美煮蛋</div>
+            <!-- V2 Protocol Host Menu: 48×48dp transparent touch area, 16dp vertical 3 dots, no border -->
+            <button class="xb-host-menu" id="xbHostMenuBtn" type="button" aria-label="更多操作" title="小伴 V2 宿主菜单（48×48dp）">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="3" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13" r="1.5"/></svg>
+            </button>
+          </div>
+
+          <!-- Live Voice Broadcast Toast -->
+          <div class="voice-toast" id="voiceToast" aria-live="polite">
+            <span class="voice-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span id="voiceToastText">语音播报就绪</span>
+          </div>
+
+          <div class="screens-wrap">
+            <!-- SCREEN 1: SETUP -->
+            <section class="app-screen active" id="screenSetup">
+              <div class="egg-stage">
+                <div class="egg-ambient-glow" id="eggGlow"></div>
+                <div class="egg-canvas-wrap" id="eggWrap">
+                  <canvas id="liveEggCanvas" class="egg-canvas" width="420" height="408" aria-label="写实鸡蛋熟度切面预览"></canvas>
+                </div>
+
+                <div class="time-readout-row">
+                  <div class="time-pill">
+                    <span id="estTime">06:30</span>
+                    <small>预计</small>
+                  </div>
+                </div>
+                <div class="doneness-caption">
+                  <span class="doneness-tag" id="donenessName">溏心蛋</span>
+                  <span>·</span>
+                  <span id="donenessDesc">蛋白嫩滑，蛋黄如蜂蜜般微流</span>
+                </div>
+              </div>
+
+              <!-- Precision Slider Card -->
+              <div class="slider-card">
+                <div class="ruler-ticks" id="rulerTicks"></div>
+                <div class="slider-track-wrap">
+                  <div class="slider-bg">
+                    <div class="slider-fill" id="sliderFill"></div>
+                  </div>
+                  <input type="range" min="0" max="100" value="54" class="egg-slider" id="donenessSlider" aria-label="鸡蛋成熟度" />
+                </div>
+                <div class="slider-labels" id="sliderLabels">
+                  <button type="button" class="slider-label-btn" data-val="0">生蛋</button>
+                  <button type="button" class="slider-label-btn" data-val="36">温泉蛋</button>
+                  <button type="button" class="slider-label-btn active" data-val="54">溏心蛋</button>
+                  <button type="button" class="slider-label-btn" data-val="74">沙心蛋</button>
+                  <button type="button" class="slider-label-btn" data-val="96">全熟蛋</button>
+                </div>
+              </div>
+
+              <!-- Parameters Card -->
+              <div class="params-card">
+                <div class="param-row">
+                  <span class="param-name">鸡蛋大小</span>
+                  <div class="seg-control cols-3" data-group="size">
+                    <div class="seg-indicator" style="transform: translateX(100%);"></div>
+                    <button type="button" class="seg-btn" data-val="small">小</button>
+                    <button type="button" class="seg-btn active" data-val="medium">中</button>
+                    <button type="button" class="seg-btn" data-val="large">大</button>
+                  </div>
+                </div>
+                <div class="param-row">
+                  <span class="param-name">初始温度</span>
+                  <div class="seg-control cols-2" data-group="temp">
+                    <div class="seg-indicator" style="transform: translateX(0%);"></div>
+                    <button type="button" class="seg-btn active" data-val="fridge">冷藏</button>
+                    <button type="button" class="seg-btn" data-val="room">常温</button>
+                  </div>
+                </div>
+                <div class="param-row">
+                  <span class="param-name">下锅方式</span>
+                  <div class="seg-control cols-2" data-group="water">
+                    <div class="seg-indicator" style="transform: translateX(0%);"></div>
+                    <button type="button" class="seg-btn active" data-val="boiling">沸水下锅</button>
+                    <button type="button" class="seg-btn" data-val="cold">冷水下锅</button>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" class="cta-primary" id="btnStartBoil">
+                <span>开始煮蛋</span>
+              </button>
+            </section>
+
+            <!-- SCREEN 2: COUNTDOWN -->
+            <section class="app-screen" id="screenTimer">
+              <div class="timer-hero">
+                <div class="timer-readout-top">
+                  <div class="chrono-digits" id="timerDigits">06:30</div>
+                  <div class="timer-sub" id="timerElapsed">已煮 00:00 / 目标 06:30</div>
+                </div>
+
+                <div class="chrono-wrap" id="chronoWrap">
+                  <svg class="chrono-svg" viewBox="0 0 266 266">
+                    <defs>
+                      <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FFD152"/>
+                        <stop offset="55%" stop-color="#FF9914"/>
+                        <stop offset="100%" stop-color="#F07100"/>
+                      </linearGradient>
+                    </defs>
+                    <g id="chronoTicks"></g>
+                    <circle cx="133" cy="133" r="102" stroke="rgba(138,108,62,0.12)" stroke-width="8" fill="none"/>
+                    <circle id="chronoProgress" cx="133" cy="133" r="102" stroke="url(#ringGrad)" stroke-width="8" stroke-linecap="round" fill="none" stroke-dasharray="640.88" stroke-dashoffset="640.88"/>
+                  </svg>
+
+                  <div class="chrono-inner">
+                    <div class="timer-egg-stage">
+                      <div class="simmer-glow"></div>
+                      <canvas id="timerEggCanvas" class="egg-canvas" width="420" height="408" style="width:148px; height:144px; position:relative; z-index:2;" aria-label="实时煮制熟度渐变"></canvas>
+                      <svg class="timer-bubbles" viewBox="0 0 152 148" fill="none">
+                        <circle class="bubble b1" cx="34" cy="112" r="3.2" fill="rgba(255,255,255,0.82)" stroke="rgba(245,176,65,0.45)" stroke-width="0.8"/>
+                        <circle class="bubble b2" cx="118" cy="106" r="2.6" fill="rgba(255,255,255,0.82)" stroke="rgba(245,176,65,0.45)" stroke-width="0.8"/>
+                        <circle class="bubble b3" cx="44" cy="124" r="2.2" fill="rgba(255,255,255,0.75)"/>
+                        <circle class="bubble b4" cx="110" cy="120" r="3.0" fill="rgba(255,255,255,0.80)" stroke="rgba(245,176,65,0.4)" stroke-width="0.8"/>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="live-stage-pill" id="timerStatusPill">当前：<strong>生蛋</strong> → 目标：溏心蛋</div>
+
+                <div class="stepper" style="margin: 14px 0 14px;">
+                  <div class="stepper-track">
+                    <div class="stepper-line"><div class="stepper-line-fill" id="stepFill" style="width: 0%;"></div></div>
+                    <div class="step-dot active" id="stepStartDot"></div>
+                    <div class="step-dot" id="stepMidDot"></div>
+                    <div class="step-dot" id="stepEndDot"></div>
+                  </div>
+                  <div class="stepper-labels">
+                    <span class="active" id="stepStartLbl">下锅</span>
+                    <span id="stepMidLbl">煮制中</span>
+                    <span id="stepEndLbl">过冷水</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="timer-controls">
+                <button type="button" class="btn-soft" id="btnReset">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                  重置
+                </button>
+                <button type="button" class="btn-soft warm" id="btnPause">
+                  <svg id="pauseIcon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/></svg>
+                  <span id="pauseText">暂停</span>
+                </button>
+              </div>
+              <div class="preview-row">
+                <button type="button" class="fast-forward-btn" id="btnSpeedPreview">⏩ 20× 加速看渐变</button>
+                <button type="button" class="fast-forward-btn" id="btnFastForward">⚡ 跳至最后 3 秒</button>
+              </div>
+            </section>
+
+            <!-- SCREEN 3: DONE -->
+            <section class="app-screen" id="screenDone">
+              <div class="done-hero">
+                <svg class="sparkle s1" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+                <svg class="sparkle s2" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+                <svg class="sparkle s3" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+
+                <div class="egg-ambient-glow" style="opacity: 0.9;"></div>
+                <div style="width:200px; height:196px; display:grid; place-items:center;">
+                  <canvas id="doneEggCanvas" class="egg-canvas" width="420" height="408" style="width:200px; height:194px;"></canvas>
+                </div>
+                <div class="done-badge" id="doneBadge">溏心蛋已就绪</div>
+                <div class="done-sub" id="doneSub">蛋白嫩滑，蛋黄如蜂蜜般微流</div>
+              </div>
+
+              <div class="tip-card">
+                <div class="tip-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                </div>
+                <div class="tip-text">立即捞出过冷水 30 秒，更好剥壳且防止余温变老</div>
+                <button type="button" class="ice-btn" id="btnIceBath">30s 计时</button>
+              </div>
+
+              <button type="button" class="cta-primary" id="btnFinish">完成</button>
+              <button type="button" class="text-link-btn" id="btnAgain">再来一锅</button>
+            </section>
+          </div>
+
+          <!-- Voice Settings Bottom Sheet -->
+          <div class="sheet-overlay" id="voiceSheetOverlay">
+            <div class="sheet-panel" role="dialog" aria-label="语音播报设置">
+              <div class="sheet-grabber"></div>
+              <div class="sheet-head">
+                <h3>语音播报设置</h3>
+                <button type="button" class="sheet-close" id="btnCloseSheet" aria-label="关闭">×</button>
+              </div>
+
+              <div class="sheet-section">
+                <div class="sheet-row">
+                  <div><strong>开启语音播报</strong><small>煮蛋关键节点自动中文语音提示</small></div>
+                  <button type="button" class="ios-switch on" id="swVoiceMaster" aria-pressed="true"></button>
+                </div>
+              </div>
+
+              <div class="sheet-section" id="voiceDetailGroup">
+                <div class="sheet-row">
+                  <div>开始与出锅提醒<small>下锅、煮好出锅及过冷水完成</small></div>
+                  <button type="button" class="ios-switch on" data-vopt="voiceStartDone" aria-pressed="true"></button>
+                </div>
+                <div class="sheet-row">
+                  <div>熟度阶段播报<small>跨越温泉蛋 / 溏心蛋 / 沙心蛋时提示</small></div>
+                  <button type="button" class="ios-switch on" data-vopt="voiceStage" aria-pressed="true"></button>
+                </div>
+                <div class="sheet-row">
+                  <div>出锅前 10 秒预警<small>提前提醒准备冷水防余温变老</small></div>
+                  <button type="button" class="ios-switch on" data-vopt="voiceTenSec" aria-pressed="true"></button>
+                </div>
+                <div class="sheet-row">
+                  <div>每分钟整点报时<small>煮制中每过 1 分钟播报剩余时长</small></div>
+                  <button type="button" class="ios-switch" data-vopt="voiceEveryMin" aria-pressed="false"></button>
+                </div>
+              </div>
+
+              <div class="sheet-section" id="voiceStyleGroup">
+                <div class="sheet-seg-row">
+                  <span>播报风格</span>
+                  <div class="sheet-seg" id="segVoiceStyle">
+                    <button type="button" class="active" data-val="gentle">温柔贴心</button>
+                    <button type="button" data-val="concise">简洁干练</button>
+                    <button type="button" data-val="lively">元气活泼</button>
+                  </div>
+                </div>
+                <div class="sheet-seg-row">
+                  <span>播报语速</span>
+                  <div class="sheet-seg" id="segVoiceRate">
+                    <button type="button" data-val="0.86">慢速</button>
+                    <button type="button" class="active" data-val="1.04">标准</button>
+                    <button type="button" data-val="1.22">较快</button>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" class="sheet-test-btn" id="btnTestVoice">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                试听当前语音
+              </button>
+            </div>
+          </div>
+
+          <!-- Xiaoban V2 Host Menu Bottom Sheet -->
+          <div class="sheet-overlay" id="hostMenuOverlay">
+            <div class="sheet-panel" style="padding-bottom: 14px;" role="dialog" aria-label="小伴宿主菜单">
+              <div class="sheet-grabber"></div>
+              <div class="host-app-meta">
+                <div class="host-app-icon" aria-hidden="true">
+                  <svg width="18" height="20" viewBox="0 0 24 28" fill="none"><path d="M12 1.5C6.8 1.5 2.5 10.6 2.5 17.5C2.5 22.8 6.75 26.5 12 26.5C17.25 26.5 21.5 22.8 21.5 17.5C21.5 10.6 17.2 1.5 12 1.5Z" fill="#FFFDF9" stroke="#D9B88C" stroke-width="1.2"/><circle cx="12" cy="17" r="5.6" fill="#FF9818"/></svg>
+                </div>
+                <div>
+                  <div style="font-size:15px;font-weight:600;color:var(--ink-1);">完美煮蛋</div>
+                  <div style="font-size:11.5px;color:var(--ink-3);">小伴应用 · 协议 2</div>
+                </div>
+              </div>
+              <div class="host-actions-grid">
+                <button type="button" class="host-act-btn" id="hostRestartBtn">
+                  <span class="host-act-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span>
+                  <span>重新开始</span>
+                </button>
+                <button type="button" class="host-act-btn" id="hostFavBtn">
+                  <span class="host-act-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+                  <span>收藏</span>
+                </button>
+                <button type="button" class="host-act-btn" id="hostShareBtn">
+                  <span class="host-act-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></span>
+                  <span>分享</span>
+                </button>
+              </div>
+              <button type="button" class="host-exit-btn" id="hostExitBtn">退出</button>
+            </div>
+          </div>
+
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side Design Spec & Quick Preview Controls -->
+    <aside class="spec-panel">
+      <div class="spec-card">
+        <h2>快速切换页面状态 <span>3 Screens</span></h2>
+        <div class="quick-jump">
+          <button type="button" class="jump-btn active" data-screen="setup">01 熟度调节</button>
+          <button type="button" class="jump-btn" data-screen="timer">02 煮制计时</button>
+          <button type="button" class="jump-btn" data-screen="done">03 完美出锅</button>
+        </div>
+      </div>
+
+      <div class="spec-card">
+        <h2>写实鸡蛋渲染细节 <span>Canvas Physics</span></h2>
+        <ul class="spec-list">
+          <li><strong>由外向内同心熟化：</strong>还原真实煮蛋热传导规律——外圈蛋黄先凝固成哑光金黄，中心保留半透明蜜糖流心，随拖动逐步收拢。</li>
+          <li><strong>真实材质肌理：</strong>温泉/溏心阶段呈现饱满润泽的液态柔光与蜜糖光泽，沙心/全熟阶段切换为像素级粉糯微颗粒、切面碎屑与底部气室微凹。</li>
+          <li><strong>动态柔光反射：</strong>拖动滑动条或在蛋面悬停移动鼠标，蛋黄表面的柔光箱高光会随视角微动。</li>
+        </ul>
+      </div>
+
+      <div class="spec-card">
+        <h2>色彩规范 <span>Design Tokens</span></h2>
+        <div class="swatches">
+          <div class="swatch">
+            <div class="swatch-dot" style="background:#FAF7F2;"></div>
+            <strong>晨雾白</strong>
+            <span>#FAF7F2</span>
+          </div>
+          <div class="swatch">
+            <div class="swatch-dot" style="background:#1D2228;"></div>
+            <strong>墨岩灰</strong>
+            <span>#1D2228</span>
+          </div>
+          <div class="swatch">
+            <div class="swatch-dot" style="background:#FF7A18;"></div>
+            <strong>溏心橙</strong>
+            <span>#FF7A18</span>
+          </div>
+          <div class="swatch">
+            <div class="swatch-dot" style="background:#0EA5E9;"></div>
+            <strong>冷水蓝</strong>
+            <span>#0EA5E9</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- MODE 2: Three-Screen Overview Design Board -->
+  <section class="stage-board" id="stageBoard">
+    <div class="board-row" id="boardRow"></div>
+  </section>
+
+<script>
+(() => {
+  // ===== State =====
+  const state = {
+    doneness: 54, // 0..100 (0 = 00:00 生蛋)
+    size: 'medium', // small | medium | large
+    temp: 'fridge', // fridge | room
+    water: 'boiling', // boiling | cold
+    screen: 'setup', // setup | timer | done
+    soundOn: true,
+    voiceOn: true,
+    voiceStartDone: true,
+    voiceStage: true,
+    voiceTenSec: true,
+    voiceEveryMin: false,
+    voiceStyle: 'gentle', // gentle | concise | lively
+    voiceRate: 1.04,
+    totalSeconds: 390,
+    remainingSeconds: 390,
+    paused: false,
+    speedMultiplier: 1,
+    lastSpokenStage: '',
+    lastSpokenMin: 0,
+    spokeTenSec: false,
+    timerId: null,
+    iceSeconds: 30,
+    iceId: null,
+    lastTickBucket: -1,
+    lightOffsetX: 0,
+    lightOffsetY: 0
+  };
+
+  // ===== Web Audio Tactile Feedback =====
+  let audioCtx = null;
+  function getAudio() {
+    if (!state.soundOn) return null;
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playTick() {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(920, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(380, ctx.currentTime + 0.025);
+    gain.gain.setValueAtTime(0.035, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.028);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.03);
+  }
+
+  function playChime() {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const t = ctx.currentTime + i * 0.11;
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.09, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.6);
+    });
+  }
+
+  // ===== Chinese Voice Broadcast (Web Speech API + Visual Toast) =====
+  const voiceToast = document.getElementById('voiceToast');
+  const voiceToastText = document.getElementById('voiceToastText');
+  let toastHideId = null;
+
+  function formatSpokenDuration(sec) {
+    const s = Math.max(0, Math.round(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    if (m === 0) return `${r}秒`;
+    if (r === 0) return `${m}分钟`;
+    return `${m}分${r}秒`;
+  }
+
+  function getStyledPhrase(type, info = {}) {
+    const s = state.voiceStyle;
+    if (type === 'start') {
+      if (s === 'concise') return `开始煮${info.name}，时长${info.dur}`;
+      if (s === 'lively') return `开煮啦！目标${info.name}，全程${info.dur}，小火微沸刚刚好！`;
+      return `开始煮${info.name}，预计${info.dur}，请保持中小火微沸`;
+    }
+    if (type === 'stage') {
+      if (s === 'concise') return `当前${info.name}`;
+      if (s === 'lively') return `进度更新，已经煮到${info.name}状态啦！`;
+      return `已进入${info.name}阶段`;
+    }
+    if (type === 'minute') {
+      if (s === 'concise') return `剩余${info.dur}`;
+      if (s === 'lively') return `已经煮了${info.min}分钟，还剩${info.dur}就能出锅啦！`;
+      return `已煮${info.min}分钟，距离出锅还有${info.dur}`;
+    }
+    if (type === 'tenSec') {
+      if (s === 'concise') return '剩余 10 秒，准备冷水';
+      if (s === 'lively') return '倒数 10 秒啦！快准备好冷水迎接出锅！';
+      return '还有 10 秒即将出锅，请准备冷水';
+    }
+    if (type === 'done') {
+      if (s === 'concise') return `${info.name}完成，立即过冷水 30 秒`;
+      if (s === 'lively') return `叮咚！完美${info.name}出锅啦，快冲冷水 30 秒锁住口感！`;
+      return `${info.name}煮好啦，请立即捞出过冷水 30 秒，更好剥壳且防变老`;
+    }
+    if (type === 'iceStart') {
+      return s === 'concise' ? '过冷水 30 秒开始' : '开始过冷水 30 秒';
+    }
+    if (type === 'iceDone') {
+      if (s === 'concise') return '过冷水完成';
+      if (s === 'lively') return '冰爽完成！快剥壳品尝你的完美水煮蛋吧！';
+      return '过冷水完成，现在可以剥壳享用啦';
+    }
+    return '';
+  }
+
+  function speakVoice(text, interrupt = true) {
+    if (!state.voiceOn || !text) return;
+    if (voiceToast && voiceToastText) {
+      voiceToastText.textContent = text;
+      voiceToast.classList.add('show');
+      clearTimeout(toastHideId);
+      toastHideId = setTimeout(() => voiceToast.classList.remove('show'), 3600);
+    }
+    if ('speechSynthesis' in window) {
+      try {
+        if (interrupt) window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-CN';
+        utter.rate = state.voiceRate;
+        utter.pitch = state.voiceStyle === 'lively' ? 1.1 : (state.voiceStyle === 'concise' ? 0.96 : 1.02);
+        const voices = window.speechSynthesis.getVoices();
+        const zhVoice = voices.find(v => /zh[-_]CN/i.test(v.lang)) || voices.find(v => /^zh/i.test(v.lang));
+        if (zhVoice) utter.voice = zhVoice;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+  }
+
+  // ===== Math & Color Helpers =====
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+
+  function lerpRGB(c1, c2, t, alpha = 1) {
+    const r = Math.round(lerp(c1[0], c2[0], t));
+    const g = Math.round(lerp(c1[1], c2[1], t));
+    const b = Math.round(lerp(c1[2], c2[2], t));
+    return alpha < 1 ? `rgba(${r},${g},${b},${alpha.toFixed(3)})` : `rgb(${r},${g},${b})`;
+  }
+
+  // Seeded PRNG for deterministic realistic yolk grain & crumbs
+  function mulberry32(seed) {
+    return function() {
+      let t = (seed += 0x6D2B79F5);
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Pre-generate ultra-clean sunlit velvet micro-texture for cooked yolk (bright & appetizing, no dark specks)
+  const crumbTex = document.createElement('canvas');
+  crumbTex.width = 220;
+  crumbTex.height = 220;
+  (() => {
+    const c = crumbTex.getContext('2d');
+    const img = c.createImageData(220, 220);
+    const d = img.data;
+    const rand = mulberry32(20261129);
+    for (let y = 0; y < 220; y++) {
+      for (let x = 0; x < 220; x++) {
+        const idx = (y * 220 + x) * 4;
+        const v = rand() * 0.6 + rand() * 0.4;
+        if (v > 0.62) {
+          // Soft sunlit cream highlight grain
+          d[idx] = 255; d[idx + 1] = 252; d[idx + 2] = 220;
+          d[idx + 3] = Math.round((v - 0.62) * 185);
+        } else if (v < 0.34) {
+          // Gentle warm golden micro-velvet (never muddy brown)
+          d[idx] = 238; d[idx + 1] = 194; d[idx + 2] = 68;
+          d[idx + 3] = Math.round((0.34 - v) * 95);
+        } else {
+          d[idx + 3] = 0;
+        }
+      }
+    }
+    c.putImageData(img, 0, 0);
+
+    // Subtle soft fluffy velvet highlights
+    const r2 = mulberry32(99173);
+    for (let i = 0; i < 90; i++) {
+      const ang = r2() * Math.PI * 2;
+      const dist = Math.sqrt(r2()) * 90;
+      const px = 110 + Math.cos(ang) * dist;
+      const py = 110 + Math.sin(ang) * dist;
+      const rad = 0.8 + r2() * 1.8;
+      c.fillStyle = r2() > 0.38 ? 'rgba(255, 253, 228, 0.34)' : 'rgba(244, 200, 74, 0.18)';
+      c.beginPath();
+      c.ellipse(px, py, rad, rad * (0.6 + r2() * 0.5), r2() * Math.PI, 0, Math.PI * 2);
+      c.fill();
+    }
+  })();
+
+  // Organic egg silhouette path helper
+  function traceEggPath(ctx, cx, cy, rx, ry, bottomFlatten = 0.028) {
+    ctx.beginPath();
+    const steps = 96;
+    for (let i = 0; i <= steps; i++) {
+      const a = (i / steps) * Math.PI * 2 - Math.PI / 2;
+      const cosA = Math.cos(a);
+      const sinA = Math.sin(a);
+      const taper = sinA < 0
+        ? 1 - 0.21 * Math.pow(-sinA, 1.35)
+        : 1 + 0.045 * Math.sin(sinA * Math.PI);
+      let x = cx + cosA * rx * taper;
+      let y = cy + sinA * ry;
+      if (sinA > 0.84) {
+        const flat = smoothstep(0.84, 1.0, sinA);
+        y -= flat * ry * bottomFlatten;
+      }
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  }
+
+  // ===== Clean, Luminous Studio-Lit Boiled Egg Renderer =====
+  function drawRealisticEgg(canvas, donenessVal, lx = 0, ly = 0) {
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+    const t = clamp(donenessVal / 100, 0, 1);
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+
+    const cx = W * 0.5;
+    const cy = H * 0.49;
+    const rx = W * 0.315;
+    const ry = H * 0.41;
+
+    // 1. Clean Soft Studio Floating Shadow
+    ctx.save();
+    ctx.translate(10, 18);
+    ctx.filter = 'blur(20px)';
+    traceEggPath(ctx, cx, cy, rx * 0.96, ry * 0.95, 0.025);
+    ctx.fillStyle = 'rgba(92, 74, 52, 0.12)';
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(3, 6);
+    ctx.filter = 'blur(6px)';
+    traceEggPath(ctx, cx, cy, rx * 0.96, ry * 0.95, 0.025);
+    ctx.fillStyle = 'rgba(92, 74, 52, 0.08)';
+    ctx.fill();
+    ctx.restore();
+
+    // 2. 3D Outer Porcelain Egg White Body (pure snowy white -> soft pearl edge, zero muddy brown)
+    const whiteCooked = smoothstep(0.0, 0.32, t);
+    traceEggPath(ctx, cx, cy, rx, ry, 0.028);
+    const bodyGrad = ctx.createRadialGradient(
+      cx - rx * 0.42, cy - ry * 0.40, rx * 0.14,
+      cx + rx * 0.14, cy + ry * 0.18, ry * 1.22
+    );
+    bodyGrad.addColorStop(0, `rgba(255, 255, 255, ${lerp(0.76, 1.0, whiteCooked).toFixed(3)})`);
+    bodyGrad.addColorStop(0.62, `rgba(253, 252, 250, ${lerp(0.66, 1.0, whiteCooked).toFixed(3)})`);
+    bodyGrad.addColorStop(0.88, `rgba(243, 240, 234, ${lerp(0.72, 1.0, whiteCooked).toFixed(3)})`);
+    bodyGrad.addColorStop(1, `rgba(232, 227, 219, ${lerp(0.78, 1.0, whiteCooked).toFixed(3)})`);
+    ctx.fillStyle = bodyGrad;
+    ctx.fill();
+
+    // 3. Clean Knife-Sliced Albumen Cut Face
+    ctx.save();
+    traceEggPath(ctx, cx - 2.2, cy - 2.2, rx * 0.945, ry * 0.945, 0.024);
+    const cutAlpha = lerp(0.62, 1.0, whiteCooked);
+    const cutGrad = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
+    cutGrad.addColorStop(0, `rgba(255, 255, 255, ${cutAlpha.toFixed(3)})`);
+    cutGrad.addColorStop(0.58, `rgba(254, 253, 251, ${cutAlpha.toFixed(3)})`);
+    cutGrad.addColorStop(1, `rgba(247, 244, 239, ${cutAlpha.toFixed(3)})`);
+    ctx.fillStyle = cutGrad;
+    ctx.fill();
+
+    ctx.clip();
+
+    // Crisp silky top-left specular gleam on pure white albumen
+    const whiteSheen = lerp(0.85, 0.35, smoothstep(0.0, 0.8, t));
+    const sheenGrad = ctx.createRadialGradient(
+      cx - rx * 0.40 + lx * 7, cy - ry * 0.44 + ly * 7, 4,
+      cx - rx * 0.35, cy - ry * 0.36, rx * 0.78
+    );
+    sheenGrad.addColorStop(0, `rgba(255, 255, 255, ${whiteSheen.toFixed(3)})`);
+    sheenGrad.addColorStop(0.55, `rgba(255, 255, 255, ${(whiteSheen * 0.30).toFixed(3)})`);
+    sheenGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = sheenGrad;
+    ctx.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
+
+    // Subtle clean yolk cavity edge (delicate soft depth, no dirty brown halo)
+    const yx = cx + 0.5;
+    const yy = cy + ry * 0.21;
+    const yR = rx * 0.645;
+
+    const cavGrad = ctx.createRadialGradient(yx + 2.5, yy + 3.5, yR * 0.88, yx, yy, yR * 1.06);
+    cavGrad.addColorStop(0, 'rgba(210, 170, 96, 0.18)');
+    cavGrad.addColorStop(0.75, 'rgba(232, 208, 162, 0.08)');
+    cavGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = cavGrad;
+    ctx.beginPath();
+    ctx.arc(yx, yy, yR * 1.07, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 4. LUMINOUS, CLEAN CONCENTRIC YOLK
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(yx, yy, yR, 0, Math.PI * 2);
+    ctx.clip();
+
+    // Clean, vibrant, sunlit yolk palette (saturated warm orange -> bright marigold -> sunny buttercup yellow)
+    const outerLight = t < 0.58
+      ? lerpRGB([255, 190, 48], [255, 224, 96], t / 0.58)
+      : lerpRGB([255, 224, 96], [255, 245, 172], (t - 0.58) / 0.42);
+    const outerMid = t < 0.58
+      ? lerpRGB([255, 138, 12], [255, 198, 48], t / 0.58)
+      : lerpRGB([255, 198, 48], [253, 226, 108], (t - 0.58) / 0.42);
+    const outerEdge = t < 0.58
+      ? lerpRGB([238, 94, 0], [244, 168, 22], t / 0.58)
+      : lerpRGB([244, 168, 22], [240, 202, 74], (t - 0.58) / 0.42);
+
+    const yolkBaseGrad = ctx.createRadialGradient(
+      yx - yR * 0.28 + lx * 5, yy - yR * 0.30 + ly * 5, yR * 0.08,
+      yx, yy, yR * 1.04
+    );
+    yolkBaseGrad.addColorStop(0, outerLight);
+    yolkBaseGrad.addColorStop(0.66, outerMid);
+    yolkBaseGrad.addColorStop(1, outerEdge);
+    ctx.fillStyle = yolkBaseGrad;
+    ctx.fillRect(yx - yR - 2, yy - yR - 2, yR * 2 + 4, yR * 2 + 4);
+
+    // Delicate sunlit velvet grain on cooked outer zone
+    const crumbOp = smoothstep(0.42, 0.92, t) * 0.68;
+    if (crumbOp > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = crumbOp;
+      ctx.drawImage(crumbTex, yx - yR - 6, yy - yR - 6, yR * 2 + 12, yR * 2 + 12);
+      ctx.restore();
+    }
+
+    // Inner Translucent Honey-Amber Liquid / Jammy Core (shrinks cleanly from outside in)
+    const jammyPresence = 1 - smoothstep(0.24, 0.86, t);
+    if (jammyPresence > 0.01) {
+      const coreRadius = yR * lerp(0.18, 1.02, Math.pow(jammyPresence, 0.72));
+      const coreGrad = ctx.createRadialGradient(
+        yx - coreRadius * 0.22 + lx * 4, yy - coreRadius * 0.24 + ly * 4, coreRadius * 0.06,
+        yx, yy, coreRadius
+      );
+      const c0 = lerpRGB([255, 174, 28], [255, 162, 24], t);
+      const c1 = lerpRGB([255, 114, 4], [248, 124, 10], t);
+      const c2 = lerpRGB([232, 78, 0], [245, 152, 22], t);
+
+      coreGrad.addColorStop(0, c0);
+      coreGrad.addColorStop(0.62, c1);
+      coreGrad.addColorStop(0.88, c2);
+      coreGrad.addColorStop(1, 'rgba(255, 174, 32, 0)');
+
+      ctx.save();
+      ctx.globalAlpha = smoothstep(0.0, 0.25, jammyPresence);
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath();
+      ctx.arc(yx, yy, coreRadius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Soft warm 3D volume shading (saturated amber-gold rim, never muddy brown)
+    const domeShadow = ctx.createRadialGradient(yx - yR * 0.34, yy - yR * 0.34, yR * 0.22, yx, yy, yR * 1.02);
+    domeShadow.addColorStop(0, 'rgba(255, 255, 246, 0.16)');
+    domeShadow.addColorStop(0.72, 'rgba(255, 255, 255, 0)');
+    domeShadow.addColorStop(1, `rgba(214, 112, 0, ${lerp(0.20, 0.08, t).toFixed(3)})`);
+    ctx.fillStyle = domeShadow;
+    ctx.fillRect(yx - yR, yy - yR, yR * 2, yR * 2);
+
+    // Crystal-Clear Studio Softbox Specular Reflection on Wet Yolk
+    const glossAmt = 1 - smoothstep(0.10, 0.74, t);
+    if (glossAmt > 0.01) {
+      ctx.save();
+      const gx = yx - yR * 0.34 + lx * 7;
+      const gy = yy - yR * 0.34 + ly * 7;
+
+      ctx.translate(gx, gy);
+      ctx.rotate(-0.56);
+      const specGrad = ctx.createLinearGradient(0, -14, 0, 14);
+      specGrad.addColorStop(0, `rgba(255, 255, 255, ${(0.88 * glossAmt).toFixed(3)})`);
+      specGrad.addColorStop(0.55, `rgba(255, 252, 238, ${(0.42 * glossAmt).toFixed(3)})`);
+      specGrad.addColorStop(1, 'rgba(255, 252, 238, 0)');
+      ctx.fillStyle = specGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, yR * 0.30, yR * 0.145, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = `rgba(255, 255, 255, ${(0.95 * glossAmt).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.ellipse(-yR * 0.18, yR * 0.14, yR * 0.072, yR * 0.045, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Clean bright golden bottom bounce glow
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 240, 178, ${(0.48 * glossAmt).toFixed(3)})`;
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.filter = 'blur(2px)';
+      ctx.beginPath();
+      ctx.arc(yx, yy, yR * 0.80, 0.28, 1.38);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.restore(); // end yolk clip
+    ctx.restore(); // end albumen cut clip
+
+    // 5. Crisp Pure-White Cut-Face Bevel Highlight
+    ctx.save();
+    traceEggPath(ctx, cx - 2.2, cy - 2.2, rx * 0.945, ry * 0.945, 0.024);
+    const rimGrad = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
+    rimGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+    rimGrad.addColorStop(0.50, 'rgba(255, 255, 255, 0.35)');
+    rimGrad.addColorStop(1, 'rgba(222, 214, 202, 0.28)');
+    ctx.strokeStyle = rimGrad;
+    ctx.lineWidth = 2.0;
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  // ===== Helpers =====
+  function formatTime(sec) {
+    const s = Math.max(0, Math.round(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  function getDonenessMeta(val) {
+    if (val === 0) return { name: '生蛋', desc: '蛋清透明未凝固，向右拖动选择熟度', idx: 0 };
+    if (val < 24) return { name: '初凝蛋', desc: '蛋白边缘开始泛白，蛋黄完全液态', idx: 0 };
+    if (val < 46) return { name: '温泉蛋', desc: '蛋白半凝如嫩豆腐，蛋黄完全流心', idx: 1 };
+    if (val < 66) return { name: '溏心蛋', desc: '蛋白嫩滑，蛋黄如蜂蜜般润泽', idx: 2 };
+    if (val < 86) return { name: '沙心蛋', desc: '外圈绵密起沙，中心微润不噎口', idx: 3 };
+    return { name: '全熟蛋', desc: '蛋黄彻底凝固，蓬松香糯好切片', idx: 4 };
+  }
+
+  function computeSeconds() {
+    if (state.doneness === 0) return 0;
+    let base = (state.doneness / 100) * 720;
+    const factor = Math.min(1, state.doneness / 25);
+    if (state.size === 'small') base -= 35 * factor;
+    if (state.size === 'large') base += 40 * factor;
+    if (state.temp === 'room') base -= 45 * factor;
+    if (state.water === 'cold') base += 120 * factor;
+    return Math.max(5, Math.round(base / 5) * 5);
+  }
+
+  // ===== Build Precision Ticks =====
+  const rulerTicks = document.getElementById('rulerTicks');
+  const tickCount = 31;
+  for (let i = 0; i < tickCount; i++) {
+    const el = document.createElement('div');
+    const isMajor = i === 0 || i === 10 || i === 20 || i === 30;
+    el.className = 'ruler-tick' + (isMajor ? ' major' : '');
+    rulerTicks.appendChild(el);
+  }
+
+  const chronoTicks = document.getElementById('chronoTicks');
+  for (let i = 0; i < 60; i++) {
+    const angle = (i / 60) * 360;
+    const isMajor = i % 5 === 0;
+    const r1 = isMajor ? 115 : 118;
+    const r2 = 124;
+    const rad = (angle * Math.PI) / 180;
+    const x1 = 133 + r1 * Math.cos(rad);
+    const y1 = 133 + r1 * Math.sin(rad);
+    const x2 = 133 + r2 * Math.cos(rad);
+    const y2 = 133 + r2 * Math.sin(rad);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', x1.toFixed(1));
+    line.setAttribute('y1', y1.toFixed(1));
+    line.setAttribute('x2', x2.toFixed(1));
+    line.setAttribute('y2', y2.toFixed(1));
+    line.setAttribute('stroke', isMajor ? 'rgba(138,108,62,0.40)' : 'rgba(138,108,62,0.18)');
+    line.setAttribute('stroke-width', isMajor ? '1.6' : '1.1');
+    line.setAttribute('stroke-linecap', 'round');
+    chronoTicks.appendChild(line);
+  }
+
+  // ===== Update Egg Visual & Readouts =====
+  const slider = document.getElementById('donenessSlider');
+  const sliderFill = document.getElementById('sliderFill');
+  const estTime = document.getElementById('estTime');
+  const donenessName = document.getElementById('donenessName');
+  const donenessDesc = document.getElementById('donenessDesc');
+  const eggWrap = document.getElementById('eggWrap');
+  const eggGlow = document.getElementById('eggGlow');
+  const liveEggCanvas = document.getElementById('liveEggCanvas');
+  const doneEggCanvas = document.getElementById('doneEggCanvas');
+
+  let wobbleTimer = null;
+
+  function renderSetup(triggerWobble = false) {
+    const t = state.doneness / 100;
+    slider.value = state.doneness;
+    sliderFill.style.width = `${Math.max(4, state.doneness)}%`;
+
+    const tickEls = rulerTicks.children;
+    for (let i = 0; i < tickEls.length; i++) {
+      tickEls[i].classList.toggle('passed', (i / (tickEls.length - 1)) * 100 <= state.doneness);
+    }
+
+    drawRealisticEgg(liveEggCanvas, state.doneness, state.lightOffsetX, state.lightOffsetY);
+    eggGlow.style.opacity = lerp(1, 0.42, t).toFixed(2);
+
+    const meta = getDonenessMeta(state.doneness);
+    donenessName.textContent = meta.name;
+    donenessDesc.textContent = meta.desc;
+
+    document.querySelectorAll('#sliderLabels .slider-label-btn').forEach((btn, idx) => {
+      btn.classList.toggle('active', idx === meta.idx);
+    });
+
+    state.totalSeconds = computeSeconds();
+    estTime.textContent = formatTime(state.totalSeconds);
+    const startBtn = document.getElementById('btnStartBoil');
+    if (startBtn) {
+      startBtn.disabled = state.totalSeconds === 0;
+      startBtn.querySelector('span').textContent = state.totalSeconds === 0 ? '请先拖动选择熟度' : '开始煮蛋';
+    }
+
+    if (triggerWobble) {
+      eggWrap.classList.add('wobble');
+      clearTimeout(wobbleTimer);
+      wobbleTimer = setTimeout(() => eggWrap.classList.remove('wobble'), 160);
+    }
+  }
+
+  // Subtle interactive studio-light glint when hovering over the egg
+  eggWrap.addEventListener('pointermove', (e) => {
+    const rect = eggWrap.getBoundingClientRect();
+    state.lightOffsetX = clamp(((e.clientX - rect.left) / rect.width - 0.5) * 2, -1, 1);
+    state.lightOffsetY = clamp(((e.clientY - rect.top) / rect.height - 0.5) * 2, -1, 1);
+    drawRealisticEgg(liveEggCanvas, state.doneness, state.lightOffsetX, state.lightOffsetY);
+  });
+
+  eggWrap.addEventListener('pointerleave', () => {
+    state.lightOffsetX = 0;
+    state.lightOffsetY = 0;
+    drawRealisticEgg(liveEggCanvas, state.doneness, 0, 0);
+  });
+
+  slider.addEventListener('input', (e) => {
+    state.doneness = Number(e.target.value);
+    state.lightOffsetX = (state.doneness / 100 - 0.5) * 0.7;
+    const bucket = Math.floor(state.doneness / 5);
+    if (bucket !== state.lastTickBucket) {
+      state.lastTickBucket = bucket;
+      playTick();
+    }
+    renderSetup(true);
+  });
+
+  document.querySelectorAll('#sliderLabels .slider-label-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.doneness = Number(btn.dataset.val);
+      playTick();
+      renderSetup(true);
+    });
+  });
+
+  // Segmented Controls
+  document.querySelectorAll('.seg-control').forEach((ctrl) => {
+    const group = ctrl.dataset.group;
+    const btns = Array.from(ctrl.querySelectorAll('.seg-btn'));
+    const indicator = ctrl.querySelector('.seg-indicator');
+    btns.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        btns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        indicator.style.transform = `translateX(${idx * 100}%)`;
+        state[group] = btn.dataset.val;
+        playTick();
+        renderSetup(false);
+      });
+    });
+  });
+
+  // ===== Navigation & Timer Logic =====
+  const screens = {
+    setup: document.getElementById('screenSetup'),
+    timer: document.getElementById('screenTimer'),
+    done: document.getElementById('screenDone')
+  };
+  const wxNavTitle = document.getElementById('wxNavTitle');
+  const wxBackBtn = document.getElementById('wxBackBtn');
+  const timerDigits = document.getElementById('timerDigits');
+  const timerElapsed = document.getElementById('timerElapsed');
+  const timerEggCanvas = document.getElementById('timerEggCanvas');
+  const chronoProgress = document.getElementById('chronoProgress');
+  const timerStatusPill = document.getElementById('timerStatusPill');
+  const chronoWrap = document.getElementById('chronoWrap');
+  const pauseText = document.getElementById('pauseText');
+  const pauseIcon = document.getElementById('pauseIcon');
+  const stepFill = document.getElementById('stepFill');
+  const stepStartDot = document.getElementById('stepStartDot');
+  const stepMidDot = document.getElementById('stepMidDot');
+  const stepEndDot = document.getElementById('stepEndDot');
+  const stepStartLbl = document.getElementById('stepStartLbl');
+  const stepMidLbl = document.getElementById('stepMidLbl');
+  const stepEndLbl = document.getElementById('stepEndLbl');
+  const btnSpeedPreview = document.getElementById('btnSpeedPreview');
+
+  const CIRCUMFERENCE = 2 * Math.PI * 102;
+
+  function setSpeedMultiplier(mult) {
+    state.speedMultiplier = mult;
+    btnSpeedPreview.classList.toggle('active', mult > 1);
+    btnSpeedPreview.textContent = mult > 1 ? '⏩ 20× 加速中（点击恢复）' : '⏩ 20× 加速看渐变';
+  }
+
+  function showScreen(name) {
+    state.screen = name;
+    Object.entries(screens).forEach(([k, el]) => el.classList.toggle('active', k === name));
+    document.querySelectorAll('.jump-btn').forEach(b => b.classList.toggle('active', b.dataset.screen === name));
+
+    const wxVoiceBtnEl = document.getElementById('wxVoiceBtn');
+    if (name === 'setup') {
+      wxNavTitle.textContent = '完美煮蛋';
+      wxBackBtn.classList.remove('visible');
+      if (wxVoiceBtnEl) wxVoiceBtnEl.classList.remove('shifted');
+      stopTimer();
+      stopIceTimer();
+      setSpeedMultiplier(1);
+    } else if (name === 'timer') {
+      wxNavTitle.textContent = '正在煮蛋';
+      wxBackBtn.classList.add('visible');
+      if (wxVoiceBtnEl) wxVoiceBtnEl.classList.add('shifted');
+      if (!state.timerId && state.remainingSeconds <= 0) {
+        state.remainingSeconds = state.totalSeconds;
+      }
+      updateTimerUI();
+      if (!state.timerId && !state.paused) startTimerLoop();
+    } else if (name === 'done') {
+      wxNavTitle.textContent = '完美出锅';
+      wxBackBtn.classList.add('visible');
+      if (wxVoiceBtnEl) wxVoiceBtnEl.classList.add('shifted');
+      stopTimer();
+      setSpeedMultiplier(1);
+      const meta = getDonenessMeta(state.doneness);
+      document.getElementById('doneBadge').textContent = `${meta.name}已就绪`;
+      document.getElementById('doneSub').textContent = meta.desc;
+      drawRealisticEgg(doneEggCanvas, state.doneness, 0.15, -0.1);
+    }
+  }
+
+  function updateTimerUI() {
+    timerDigits.textContent = formatTime(state.remainingSeconds);
+    const elapsed = Math.max(0, state.totalSeconds - state.remainingSeconds);
+    const progress = state.totalSeconds > 0 ? clamp(elapsed / state.totalSeconds, 0, 1) : 0;
+    timerElapsed.textContent = `已煮 ${formatTime(elapsed)} / 目标 ${formatTime(state.totalSeconds)}`;
+
+    // Live egg cross-section gradually cooks from 0 (生蛋) to target doneness
+    const currentDoneness = progress * state.doneness;
+    const shimmerX = Math.sin(progress * Math.PI * 6) * 0.22;
+    drawRealisticEgg(timerEggCanvas, currentDoneness, shimmerX, -0.08);
+
+    const curMeta = getDonenessMeta(Math.round(currentDoneness));
+    const targetMeta = getDonenessMeta(state.doneness);
+    timerStatusPill.innerHTML = `当前：<strong>${curMeta.name}</strong> → 目标：${targetMeta.name}`;
+
+    // 1) Voice broadcast when crossing major cooking milestones
+    if (state.voiceStage && progress > 0.04 && progress < 0.96 && curMeta.name !== state.lastSpokenStage) {
+      if (['温泉蛋', '溏心蛋', '沙心蛋'].includes(curMeta.name) && curMeta.name !== targetMeta.name) {
+        speakVoice(getStyledPhrase('stage', { name: curMeta.name }));
+      }
+      state.lastSpokenStage = curMeta.name;
+    }
+
+    // 2) Optional per-minute spoken chime
+    const elapsedMin = Math.floor(elapsed / 60);
+    if (state.voiceEveryMin && elapsedMin > state.lastSpokenMin && state.remainingSeconds > 15) {
+      state.lastSpokenMin = elapsedMin;
+      speakVoice(getStyledPhrase('minute', { min: elapsedMin, dur: formatSpokenDuration(state.remainingSeconds) }));
+    }
+
+    // 3) Last 10 seconds heads-up
+    if (state.voiceTenSec && !state.spokeTenSec && state.totalSeconds > 15 && state.remainingSeconds <= 10 && state.remainingSeconds > 2) {
+      state.spokeTenSec = true;
+      speakVoice(getStyledPhrase('tenSec'));
+    }
+
+    // Circular ring & 3-step progress bar both start at 0% and grow forward to 100%
+    const offset = CIRCUMFERENCE * (1 - progress);
+    chronoProgress.setAttribute('stroke-dashoffset', offset.toFixed(2));
+    stepFill.style.width = `${(progress * 100).toFixed(1)}%`;
+
+    stepStartDot.className = progress === 0 ? 'step-dot active' : 'step-dot done';
+    stepMidDot.className = progress === 0 ? 'step-dot' : (progress < 1 ? 'step-dot active' : 'step-dot done');
+    stepEndDot.className = progress >= 1 ? 'step-dot active' : 'step-dot';
+
+    stepStartLbl.classList.toggle('active', progress === 0);
+    stepMidLbl.classList.toggle('active', progress > 0 && progress < 1);
+    stepEndLbl.classList.toggle('active', progress >= 1);
+  }
+
+  function startTimerLoop() {
+    stopTimer();
+    state.paused = false;
+    chronoWrap.classList.remove('paused');
+    pauseText.textContent = '暂停';
+    pauseIcon.innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/>';
+
+    state.timerId = setInterval(() => {
+      if (state.paused) return;
+      state.remainingSeconds -= 0.05 * state.speedMultiplier;
+      if (state.remainingSeconds <= 0) {
+        state.remainingSeconds = 0;
+        updateTimerUI();
+        stopTimer();
+        playChime();
+        if (state.voiceStartDone) {
+          const targetMeta = getDonenessMeta(state.doneness);
+          speakVoice(getStyledPhrase('done', { name: targetMeta.name }));
+        }
+        showScreen('done');
+      } else {
+        updateTimerUI();
+      }
+    }, 50);
+  }
+
+  function stopTimer() {
+    if (state.timerId) {
+      clearInterval(state.timerId);
+      state.timerId = null;
+    }
+  }
+
+  document.getElementById('btnStartBoil').addEventListener('click', () => {
+    playTick();
+    state.totalSeconds = computeSeconds();
+    state.remainingSeconds = state.totalSeconds;
+    state.paused = false;
+    state.lastSpokenStage = '生蛋';
+    state.lastSpokenMin = 0;
+    state.spokeTenSec = false;
+    setSpeedMultiplier(1);
+    showScreen('timer');
+    startTimerLoop();
+    if (state.voiceStartDone) {
+      const meta = getDonenessMeta(state.doneness);
+      speakVoice(getStyledPhrase('start', { name: meta.name, dur: formatSpokenDuration(state.totalSeconds) }));
+    }
+  });
+
+  document.getElementById('btnPause').addEventListener('click', () => {
+    playTick();
+    state.paused = !state.paused;
+    chronoWrap.classList.toggle('paused', state.paused);
+    if (state.paused) {
+      pauseText.textContent = '继续';
+      pauseIcon.innerHTML = '<polygon points="7,4 20,12 7,20"/>';
+    } else {
+      pauseText.textContent = '暂停';
+      pauseIcon.innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/>';
+      if (!state.timerId) startTimerLoop();
+    }
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    playTick();
+    state.remainingSeconds = state.totalSeconds;
+    updateTimerUI();
+  });
+
+  btnSpeedPreview.addEventListener('click', () => {
+    playTick();
+    setSpeedMultiplier(state.speedMultiplier > 1 ? 1 : 20);
+    if (state.paused) {
+      state.paused = false;
+      chronoWrap.classList.remove('paused');
+      pauseText.textContent = '暂停';
+      pauseIcon.innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/>';
+    }
+    if (!state.timerId) startTimerLoop();
+  });
+
+  document.getElementById('btnFastForward').addEventListener('click', () => {
+    playTick();
+    setSpeedMultiplier(1);
+    state.remainingSeconds = 3;
+    state.paused = false;
+    chronoWrap.classList.remove('paused');
+    updateTimerUI();
+    if (!state.timerId) startTimerLoop();
+  });
+
+  wxBackBtn.addEventListener('click', () => { playTick(); showScreen('setup'); });
+  document.getElementById('btnFinish').addEventListener('click', () => { playTick(); showScreen('setup'); });
+  document.getElementById('btnAgain').addEventListener('click', () => {
+    playTick();
+    state.remainingSeconds = state.totalSeconds;
+    showScreen('timer');
+    startTimerLoop();
+  });
+
+  // Ice Bath 30s Mini Timer
+  const btnIceBath = document.getElementById('btnIceBath');
+  function stopIceTimer() {
+    if (state.iceId) {
+      clearInterval(state.iceId);
+      state.iceId = null;
+    }
+    state.iceSeconds = 30;
+    btnIceBath.textContent = '30s 计时';
+  }
+
+  btnIceBath.addEventListener('click', () => {
+    playTick();
+    if (state.iceId) {
+      stopIceTimer();
+      return;
+    }
+    state.iceSeconds = 30;
+    btnIceBath.textContent = '00:30';
+    if (state.voiceStartDone) speakVoice(getStyledPhrase('iceStart'));
+    state.iceId = setInterval(() => {
+      state.iceSeconds -= 1;
+      if (state.iceSeconds <= 0) {
+        clearInterval(state.iceId);
+        state.iceId = null;
+        btnIceBath.textContent = '已过冷水 ✓';
+        playChime();
+        if (state.voiceStartDone) speakVoice(getStyledPhrase('iceDone'));
+      } else {
+        btnIceBath.textContent = `00:${String(state.iceSeconds).padStart(2, '0')}`;
+      }
+    }, 1000);
+  });
+
+  // Side Spec Quick Jump
+  document.querySelectorAll('.jump-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      playTick();
+      const target = btn.dataset.screen;
+      if (target === 'timer' && !state.timerId) {
+        if (state.doneness === 0) { state.doneness = 54; renderSetup(false); }
+        state.totalSeconds = computeSeconds();
+        state.remainingSeconds = state.totalSeconds;
+        state.lastSpokenStage = '生蛋';
+        state.lastSpokenMin = 0;
+        state.spokeTenSec = false;
+      }
+      showScreen(target);
+    });
+  });
+
+  // ===== Voice Settings Bottom Sheet Logic =====
+  const btnVoice = document.getElementById('btnVoice');
+  const voiceLabel = document.getElementById('voiceLabel');
+  const wxVoiceBtn = document.getElementById('wxVoiceBtn');
+  const wxVoiceBtnText = document.getElementById('wxVoiceBtnText');
+  const voiceSheetOverlay = document.getElementById('voiceSheetOverlay');
+  const btnCloseSheet = document.getElementById('btnCloseSheet');
+  const swVoiceMaster = document.getElementById('swVoiceMaster');
+  const voiceDetailGroup = document.getElementById('voiceDetailGroup');
+  const voiceStyleGroup = document.getElementById('voiceStyleGroup');
+
+  function syncVoiceIndicators() {
+    btnVoice.classList.toggle('on', state.voiceOn);
+    voiceLabel.textContent = state.voiceOn ? '语音设置 · 开' : '语音设置 · 关';
+    wxVoiceBtn.classList.toggle('on', state.voiceOn);
+    wxVoiceBtnText.textContent = state.voiceOn ? '语音' : '静音';
+    swVoiceMaster.classList.toggle('on', state.voiceOn);
+    swVoiceMaster.setAttribute('aria-pressed', String(state.voiceOn));
+    voiceDetailGroup.classList.toggle('muted', !state.voiceOn);
+    voiceStyleGroup.classList.toggle('muted', !state.voiceOn);
+  }
+
+  function openVoiceSheet() {
+    playTick();
+    if (document.body.classList.contains('board-mode')) {
+      document.body.classList.remove('board-mode');
+      btnModeInteractive.classList.add('active');
+      btnModeBoard.classList.remove('active');
+    }
+    voiceSheetOverlay.classList.add('open');
+  }
+
+  function closeVoiceSheet() {
+    voiceSheetOverlay.classList.remove('open');
+  }
+
+  btnVoice.addEventListener('click', openVoiceSheet);
+  wxVoiceBtn.addEventListener('click', openVoiceSheet);
+  btnCloseSheet.addEventListener('click', closeVoiceSheet);
+  voiceSheetOverlay.addEventListener('click', (e) => {
+    if (e.target === voiceSheetOverlay) closeVoiceSheet();
+  });
+
+  swVoiceMaster.addEventListener('click', () => {
+    playTick();
+    state.voiceOn = !state.voiceOn;
+    syncVoiceIndicators();
+    if (!state.voiceOn && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      voiceToast.classList.remove('show');
+    }
+  });
+
+  document.querySelectorAll('#voiceDetailGroup .ios-switch').forEach((sw) => {
+    sw.addEventListener('click', () => {
+      playTick();
+      const key = sw.dataset.vopt;
+      state[key] = !state[key];
+      sw.classList.toggle('on', state[key]);
+      sw.setAttribute('aria-pressed', String(state[key]));
+    });
+  });
+
+  document.querySelectorAll('#segVoiceStyle button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      playTick();
+      document.querySelectorAll('#segVoiceStyle button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.voiceStyle = btn.dataset.val;
+    });
+  });
+
+  document.querySelectorAll('#segVoiceRate button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      playTick();
+      document.querySelectorAll('#segVoiceRate button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.voiceRate = Number(btn.dataset.val);
+    });
+  });
+
+  document.getElementById('btnTestVoice').addEventListener('click', () => {
+    playTick();
+    if (!state.voiceOn) {
+      state.voiceOn = true;
+      syncVoiceIndicators();
+    }
+    const meta = getDonenessMeta(state.doneness || 54);
+    speakVoice(getStyledPhrase('done', { name: meta.name }));
+  });
+
+  // ===== Xiaoban V2 Host Menu (⋮) Sheet Logic =====
+  const hostMenuOverlay = document.getElementById('hostMenuOverlay');
+  document.getElementById('xbHostMenuBtn').addEventListener('click', () => {
+    playTick();
+    hostMenuOverlay.classList.add('open');
+  });
+  hostMenuOverlay.addEventListener('click', (e) => {
+    if (e.target === hostMenuOverlay) hostMenuOverlay.classList.remove('open');
+  });
+  document.getElementById('hostRestartBtn').addEventListener('click', () => {
+    playTick();
+    hostMenuOverlay.classList.remove('open');
+    state.doneness = 54;
+    renderSetup(false);
+    showScreen('setup');
+  });
+  document.getElementById('hostFavBtn').addEventListener('click', () => {
+    playTick();
+    hostMenuOverlay.classList.remove('open');
+    if (voiceToast && voiceToastText) {
+      voiceToastText.textContent = '已收藏「完美煮蛋」';
+      voiceToast.classList.add('show');
+      clearTimeout(toastHideId);
+      toastHideId = setTimeout(() => voiceToast.classList.remove('show'), 2200);
+    }
+  });
+  document.getElementById('hostShareBtn').addEventListener('click', () => {
+    playTick();
+    hostMenuOverlay.classList.remove('open');
+    if (voiceToast && voiceToastText) {
+      voiceToastText.textContent = '已生成「完美煮蛋」分享卡片';
+      voiceToast.classList.add('show');
+      clearTimeout(toastHideId);
+      toastHideId = setTimeout(() => voiceToast.classList.remove('show'), 2200);
+    }
+  });
+  document.getElementById('hostExitBtn').addEventListener('click', () => {
+    playTick();
+    hostMenuOverlay.classList.remove('open');
+    showScreen('setup');
+  });
+
+  // Sound Toggle
+  const btnSound = document.getElementById('btnSound');
+  const soundLabel = document.getElementById('soundLabel');
+  btnSound.addEventListener('click', () => {
+    state.soundOn = !state.soundOn;
+    btnSound.classList.toggle('on', state.soundOn);
+    soundLabel.textContent = state.soundOn ? '触感音效 开' : '触感音效 关';
+    if (state.soundOn) playTick();
+  });
+
+  // ===== Studio Mode Switch (Interactive vs 3-Screen Board) =====
+  const btnModeInteractive = document.getElementById('btnModeInteractive');
+  const btnModeBoard = document.getElementById('btnModeBoard');
+  const boardRow = document.getElementById('boardRow');
+
+  function buildBoardSnapshots() {
+    boardRow.innerHTML = '';
+    const defs = [
+      { key: 'setup', num: '01', title: '熟度选择与参数配置', nav: '完美煮蛋', back: false },
+      { key: 'timer', num: '02', title: '精密倒计时与阶段追踪', nav: '正在煮蛋', back: true },
+      { key: 'done',  num: '03', title: '出锅提醒与过冷水引导', nav: '完美出锅', back: true }
+    ];
+
+    defs.forEach((d) => {
+      const col = document.createElement('div');
+      col.className = 'board-col';
+      col.innerHTML = `<div class="board-label"><span>${d.num}</span>${d.title}</div>`;
+
+      const phoneClone = document.querySelector('.stage-interactive .phone-shell').cloneNode(true);
+      phoneClone.classList.add('compact');
+      phoneClone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+      phoneClone.querySelector('.wx-title').textContent = d.nav;
+      const back = phoneClone.querySelector('.wx-back');
+      back.classList.toggle('visible', d.back);
+
+      const allScreens = phoneClone.querySelectorAll('.app-screen');
+      allScreens.forEach((s, i) => {
+        const match = (d.key === 'setup' && i === 0) || (d.key === 'timer' && i === 1) || (d.key === 'done' && i === 2);
+        s.classList.toggle('active', match);
+      });
+
+      // Redraw cloned canvases (cloneNode does not copy canvas bitmap pixels)
+      phoneClone.querySelectorAll('canvas.egg-canvas').forEach((cvs) => {
+        const val = d.key === 'timer' ? 0 : state.doneness;
+        drawRealisticEgg(cvs, val, 0.1, -0.1);
+      });
+
+      if (d.key === 'timer') {
+        const tSec = state.totalSeconds || 390;
+        const digits = phoneClone.querySelector('.chrono-digits');
+        if (digits) digits.textContent = formatTime(tSec);
+        const sub = phoneClone.querySelector('.timer-sub');
+        if (sub) sub.textContent = `已煮 00:00 / 目标 ${formatTime(tSec)}`;
+        const ring = phoneClone.querySelector('circle[stroke-dasharray]');
+        if (ring) ring.setAttribute('stroke-dashoffset', CIRCUMFERENCE.toFixed(1));
+        const fill = phoneClone.querySelector('.stepper-line-fill');
+        if (fill) fill.style.width = '0%';
+      }
+
+      col.appendChild(phoneClone);
+      boardRow.appendChild(col);
+    });
+  }
+
+  btnModeInteractive.addEventListener('click', () => {
+    document.body.classList.remove('board-mode');
+    btnModeInteractive.classList.add('active');
+    btnModeBoard.classList.remove('active');
+  });
+
+  btnModeBoard.addEventListener('click', () => {
+    buildBoardSnapshots();
+    document.body.classList.add('board-mode');
+    btnModeBoard.classList.add('active');
+    btnModeInteractive.classList.remove('active');
+  });
+
+  // Init
+  renderSetup(false);
+})();
+</script>
+</body>
+</html>

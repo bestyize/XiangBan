@@ -6,7 +6,7 @@
 
 ## 总体设计稿导航网页（推荐入口）
 
-[小伴全端设计稿总导航](index.html) 统一收录 **手机版、网页版、桌面版、小游戏与小程序** 四大分类共 46 个设计稿模块/状态入口（39 份独立原型，其中社区详情页按作品/帖子/开源三态拆出、桌面 UI 升级画布按 5 大模块拆出直达；已剔除被替代旧稿、冗余静态 PDF/ZIP 归档及已淘汰老样式对照），支持关键词检索、模块与落地状态筛选、快捷预设跳转、深浅色切换与内置工作台即时预览。
+[小伴全端设计稿总导航](index.html) 统一收录 **手机版、网页版、桌面版、小游戏与小程序** 四大分类共 47 个设计稿模块/状态入口（40 份独立原型，其中社区详情页按作品/帖子/开源三态拆出、桌面 UI 升级画布按 5 大模块拆出直达；已剔除被替代旧稿、冗余静态 PDF/ZIP 归档及已淘汰老样式对照），支持关键词检索、模块与落地状态筛选、快捷预设跳转、深浅色切换与内置工作台即时预览。
 
 在仓库根目录一键启动统一预览服务（自动映射桌面 UI 升级画布的 `/_blob/` 图片资源）：
 
@@ -108,3 +108,4 @@ npm --prefix client/xiaoban-desktop run dev
 | [动态壁纸 · 雨窗天光与画廊重设计](../../client/xiaoban-multiplatform/docs/design-specs/prototypes/live-wallpapers-redesign.html) | 实用小程序 | 设计评审中 | 协议 2 动态壁纸小程序重设计（6 画板总览 + 单机试玩 + 全屏壁纸 + 390/360px + 深浅色 + 6 套主题色）：画廊首页与「雨窗天光」WebGL 实时雨滴折射/触控拭雾壁纸，含暮雨/晴岚/梅雨/霓虹夜/微雪 5 套天光氛围、桌面/锁屏模拟预览与双槽位独立切换（[本地预览](http://127.0.0.1:1455/client/xiaoban-multiplatform/docs/design-specs/prototypes/live-wallpapers-redesign.html)） |
 | [万磁搜](../../client/xiaoban-multiplatform/docs/design-specs/prototypes/torrent-search.html) | 实用小程序 | 已合入（V2，`wancisou` v2.0.0） | V2 改版已完整合入独立应用包（暖中性纸面与顶部绯红柔光弧线、深绯墨 Hero 卡与 4 格场景入口、可点击 11 站点矩阵、两色语义结果卡、绯红浅底一键直复制、双段式 BTIH 磁力弹层与带定位副标来源弹层、新版 16:9 封面预览；独立应用包 `assets/app-packs/wancisou/` v2.0.0） · [线上应用](https://res.xiangban.xyz/builtin-games/wancisou/index.html) |
 | [收盘别问](../../client/xiaoban-multiplatform/docs/design-specs/prototypes/shoupan-biewen.html) | 休闲小游戏 | 概念试玩 | 390×800 竖屏 H5 单页，100 个真实创业板交易日、可横滑 K 线、提前收手结算与带二维码的 PNG 成绩海报（尚未合入内置应用包） |
+| [完美煮蛋 · 煮蛋计时器](../../client/xiaoban-multiplatform/docs/design-specs/prototypes/egg-timer.html) | 实用小程序 | 设计评审中 | 协议 2 实用煮蛋计时小程序交互原型（支持交互模式与三屏总览切换）：对齐 V2 右上角 48×48dp 透明竖三点宿主菜单与 20px 顶圆角底部弹层，含从 00:00 生蛋起算的写实同心熟化切面滑动条、大小/温度/下锅方式动态算时、煮制页实时渐变熟化圆环（20× 加速预览）、可配置中文语音播报（4 时机 / 3 风格 / 3 语速 / 试听）及出锅 30s 过冷水计时 |
