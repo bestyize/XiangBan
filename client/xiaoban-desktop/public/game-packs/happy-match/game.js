@@ -12,7 +12,7 @@ const MAX_PLAYABLE = 3;
 const OVERLAYS = ['sheetPrep', 'modalPause', 'modalHelp', 'modalVictory', 'modalDefeat'];
 const HISTORY_OVERLAYS = ['sheetPrep', 'modalPause', 'modalHelp'];
 
-let save = { bestScores: {}, bestStars: {}, unlockedLevel: 3, muted: false };
+let save = { bestScores: {}, bestStars: {}, unlockedLevel: 3, muted: false, musicEnabled: true, sfxEnabled: true };
 let selectedLevel = 3;
 let currentView = 'home';
 let state = null;
@@ -64,6 +64,7 @@ function goView(name) {
   hideAllOverlays();
   if (name !== 'play') leavePlay();
   showView(name);
+  if (name !== 'play') audio.setScene('menu');
   if (name === 'home') refreshHome();
   if (name === 'island') refreshIsland();
   if (name === 'atlas') refreshAtlas();
@@ -99,6 +100,7 @@ window.addEventListener('popstate', (e) => {
   if (view !== 'play' && currentView === 'play') leavePlay();
   if (view !== currentView) {
     showView(view);
+    if (view !== 'play') audio.setScene('menu');
     if (view === 'home') refreshHome();
     if (view === 'island') refreshIsland();
     if (view === 'atlas') refreshAtlas();
@@ -107,15 +109,57 @@ window.addEventListener('popstate', (e) => {
 });
 
 /* ---------- 存档与静音 ---------- */
+function syncAudioUi() {
+  const m = audio.isMuted();
+  const music = audio.isMusicEnabled();
+  const sfx = audio.isSfxEnabled();
+  const allOff = m || (!music && !sfx);
+  for (const id of ['btnHomeMute', 'btnPlayMute']) $(id).classList.toggle('muted', allOff);
+  const musicOn = music && !m;
+  const sfxOn = sfx && !m;
+  const bm = $('btnPauseMusic');
+  const bs = $('btnPauseSfx');
+  bm.textContent = `背景音乐：${musicOn ? '开' : '关'}`;
+  bs.textContent = `音效语音：${sfxOn ? '开' : '关'}`;
+  bm.classList.toggle('off', !musicOn);
+  bs.classList.toggle('off', !sfxOn);
+  bm.setAttribute('aria-pressed', String(musicOn));
+  bs.setAttribute('aria-pressed', String(sfxOn));
+}
+function persistAudio() {
+  save.muted = audio.isMuted();
+  save.musicEnabled = audio.isMusicEnabled();
+  save.sfxEnabled = audio.isSfxEnabled();
+  host.saveState(save);
+}
 function syncMute() {
-  const m = !!save.muted;
-  audio.setMuted(m);
-  for (const id of ['btnHomeMute', 'btnPlayMute', 'btnPauseMute']) $(id).classList.toggle('muted', m);
+  const hasNew = save.musicEnabled !== undefined || save.sfxEnabled !== undefined;
+  audio.setMusicEnabled(hasNew ? save.musicEnabled !== false : true);
+  audio.setSfxEnabled(hasNew ? save.sfxEnabled !== false : true);
+  audio.setMuted(!!save.muted);
+  syncAudioUi();
 }
 function toggleMute() {
-  save.muted = !save.muted;
-  syncMute();
-  host.saveState(save);
+  audio.setMuted(!audio.isMuted());
+  // 从静音恢复时若两路都关，打开两路，避免“取消静音仍无声”
+  if (!audio.isMuted() && !audio.isMusicEnabled() && !audio.isSfxEnabled()) {
+    audio.setMusicEnabled(true);
+    audio.setSfxEnabled(true);
+  }
+  syncAudioUi();
+  persistAudio();
+}
+function toggleMusic() {
+  if (audio.isMuted()) { audio.setMuted(false); audio.setMusicEnabled(true); audio.setSfxEnabled(false); }
+  else audio.setMusicEnabled(!audio.isMusicEnabled());
+  syncAudioUi();
+  persistAudio();
+}
+function toggleSfx() {
+  if (audio.isMuted()) { audio.setMuted(false); audio.setSfxEnabled(true); audio.setMusicEnabled(false); }
+  else audio.setSfxEnabled(!audio.isSfxEnabled());
+  syncAudioUi();
+  persistAudio();
 }
 
 /* ---------- 首页 / 岛屿 / 图鉴 ---------- */
@@ -172,7 +216,7 @@ function refreshAtlas() {
 function selectNode(lv) {
   if (lv === selectedLevel) { openPrep(); return; }
   selectedLevel = lv;
-  audio.playTap();
+  audio.playChime();
   refreshIsland();
 }
 
@@ -279,6 +323,10 @@ function startLevel(lv) {
   showView('play');
   if (!wasPlay) pushNav('play');
   host.gameStart();
+  audio.resetMatchVoiceGuards();
+  audio.setScene('battle');
+  audio.setBattleMood('normal');
+  setTimeout(() => { if (currentView === 'play' && state?.status === 'playing') audio.playVoice('voice-start'); }, 600);
   resetHint();
 }
 
@@ -492,13 +540,39 @@ function finishSync() {
 }
 
 /* ---------- 回合处理 ---------- */
-async function afterTurn(res, alive) {
+function iceRemaining() {
+  return state ? getRemainingGoals(state).filter((g) => g.kind === 'ice').reduce((n, g) => n + g.remaining, 0) : 0;
+}
+
+const DUAL_FX = ['cross', 'cross-3', 'mega-bomb', 'bird-transform', 'bird-bird', 'rainbow'];
+function announceSettledWave(steps, iceBefore) {
+  let maxCombo = 0;
+  let hadBird = false;
+  let hadDualSpecial = false;
+  for (const step of steps || []) {
+    maxCombo = Math.max(maxCombo, step.combo || 0);
+    const fx = step.fxEvents || step.fx || [];
+    if (fx.some((e) => typeof e.type === 'string' && (e.type.includes('bird') || e.type.includes('rainbow')))) hadBird = true;
+    if ((step.spawnedSpecials || []).some((t) => t.special === 'bird')) hadBird = true;
+    if ((step.cleared || []).some((t) => t.special === 'bird')) hadBird = true;
+    if (fx.some((e) => DUAL_FX.includes(e.type))) hadDualSpecial = true;
+  }
+  const iceCleared = iceBefore > 0 && iceRemaining() === 0;
+  audio.announceWave({ maxCombo, hadBird, hadDualSpecial, iceCleared });
+  if (state.status === 'playing' && state.movesLeft <= 5) {
+    audio.setBattleMood('urgent');
+    if (state.movesLeft === 5) audio.playVoice('voice-low-moves');
+  }
+}
+
+async function afterTurn(res, alive, iceBefore = 0) {
   if (res.shuffled) {
     toast('无可消除组合，已自动魔法洗牌！');
     syncTiles();
     await sleep(300);
     if (!alive()) return;
   }
+  announceSettledWave(res.steps, iceBefore);
   if (res.status === 'won') await handleWin(alive);
   else if (res.status === 'lost') handleLoss();
   else { busy = false; resetHint(); }
@@ -525,6 +599,7 @@ async function handleSwap(r1, c1, r2, c2) {
   const force = activeBooster === 'swap';
   await sleep(140);
   if (!alive()) return;
+  const iceBefore = iceRemaining();
   const res = trySwap(state, r1, c1, r2, c2, force);
   if (!res.ok) {
     posOf(ea, r1, c1);
@@ -548,7 +623,7 @@ async function handleSwap(r1, c1, r2, c2) {
   await runSteps(res.steps, alive);
   if (!alive()) return;
   finishSync();
-  await afterTurn(res, alive);
+  await afterTurn(res, alive, iceBefore);
 }
 
 async function handleHammer(r, c) {
@@ -556,6 +631,7 @@ async function handleHammer(r, c) {
   const sess = session;
   const alive = () => sess === session;
   activeBooster = null;
+  const iceBefore = iceRemaining();
   const res = useHammer(state, r, c);
   renderBoosters();
   if (!res.ok) { audio.playInvalid(); return; }
@@ -564,7 +640,7 @@ async function handleHammer(r, c) {
   await runSteps(res.steps, alive);
   if (!alive()) return;
   finishSync();
-  await afterTurn(res, alive);
+  await afterTurn(res, alive, iceBefore);
 }
 
 async function handleShuffle() {
@@ -600,6 +676,8 @@ async function handleWin(alive) {
   let bonus = null;
   const lv = state.levelId;
   if (state.movesLeft > 0) {
+    audio.setBattleMood('bonus');
+    audio.playVoice('voice-bonus');
     toast('BONUS TIME! 剩余步数化作特效');
     await sleep(500);
     if (!alive()) return;
@@ -623,7 +701,9 @@ async function handleWin(alive) {
   save.unlockedLevel = Math.max(save.unlockedLevel, Math.min(lv + 1, MAX_PLAYABLE));
   host.saveState(save);
   host.gameResult(state.score);
+  audio.setScene('none');
   audio.playWin();
+  if (stars >= 3) setTimeout(() => { if (alive()) audio.playVoice('voice-win'); }, 350);
   launchConfetti($('flyLayer'));
   $('victoryScore').textContent = String(state.score);
   $('victoryNewBest').hidden = !isBest;
@@ -645,7 +725,10 @@ async function handleWin(alive) {
 
 function handleLoss() {
   host.gameResult(state.score);
+  audio.setScene('none');
   audio.playLose();
+  const sess = session;
+  setTimeout(() => { if (sess === session) audio.playVoice('voice-retry'); }, 350);
   const rem = getRemainingGoals(state).map((g) => `${g.kind === 'ice' ? '冰块' : PET_NAME[g.pet]}×${g.remaining}`);
   $('defeatRemain').textContent = rem.length ? `还差 ${rem.join('、')}` : '';
   $('modalDefeat').hidden = false;
@@ -746,7 +829,8 @@ function bind(id, fn) { $(id).addEventListener('click', fn); }
 
 bind('btnHomeMute', toggleMute);
 bind('btnPlayMute', toggleMute);
-bind('btnPauseMute', toggleMute);
+bind('btnPauseMusic', toggleMusic);
+bind('btnPauseSfx', toggleSfx);
 bind('btnHomeHelp', () => openOverlay('modalHelp'));
 bind('btnHelpClose', () => closeOverlay('modalHelp'));
 bind('btnHomePlay', () => { audio.playTap(); startLevel(3); });
@@ -793,18 +877,29 @@ function unlockAudio() {
   if (unlocked) return;
   unlocked = true;
   audio.unlock();
+  audio.preloadVoices();
+  audio.setScene(currentView === 'play' ? 'battle' : 'menu');
   for (const t of ['pointerup', 'touchend', 'keydown']) window.removeEventListener(t, unlockAudio, true);
 }
 for (const t of ['pointerup', 'touchend', 'keydown']) window.addEventListener(t, unlockAudio, true);
 
-host.on('show', () => audio.unlock());
+// 暂停弹窗开关（含 history 返回、点遮罩关闭等所有路径）
+new MutationObserver(() => audio.setPaused(!$('modalPause').hidden))
+  .observe($('modalPause'), { attributes: true, attributeFilter: ['hidden'] });
+
+host.on('show', () => { audio.onShow(); audio.unlock(); });
 host.on('hide', () => {
+  audio.onHide();
   if (currentView === 'play' && state?.status === 'playing' && !isOpen('modalPause') && !isOpen('modalVictory') && !isOpen('modalDefeat')) openOverlay('modalPause');
 });
 
 (async function init() {
   const loaded = await host.loadState();
   save = { bestScores: {}, bestStars: {}, unlockedLevel: 3, muted: false, ...(loaded || {}) };
+  if (!loaded || (loaded.musicEnabled === undefined && loaded.sfxEnabled === undefined)) {
+    delete save.musicEnabled;
+    delete save.sfxEnabled;
+  }
   selectedLevel = 3;
   syncMute();
   hideAllOverlays();
