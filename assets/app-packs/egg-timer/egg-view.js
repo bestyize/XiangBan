@@ -1,10 +1,10 @@
 /* RealWorldBuilder's chicken egg, with a longitudinal cut for the cooking preview. */
-function createEggView(setupCanvas, shellButton, drawFallback, drawCartoon) {
+function createEggView(setupCanvas, shellButton, drawCutaway) {
   'use strict';
 
   const surface = document.createElement('canvas');
   const viewTools = shellButton.parentElement;
-  const rotateHint = document.getElementById('eggRotateHint');
+  const setupWrap = setupCanvas.parentElement;
   const homeYaw = -0.69;
   const homePitch = 0.19;
   let yaw = homeYaw, pitch = homePitch;
@@ -21,18 +21,14 @@ function createEggView(setupCanvas, shellButton, drawFallback, drawCartoon) {
   function paint() {
     frame = 0;
     if (!target) return;
-    const cartoon = style === 'cartoon';
-    const useModel = !cartoon && egg && !lost;
-    viewTools.hidden = target !== setupCanvas || (!cartoon && !useModel);
-    rotateHint.hidden = !useModel;
-    shellButton.textContent = whole ? '看切面' : '看整蛋';
-
-    if (!useModel) {
+    if (style !== 'realistic' || !egg || lost) {
       if (surface.isConnected) surface.replaceWith(target);
-      if (cartoon) drawCartoon(target, amount, whole);
-      else drawFallback(target, amount, lightX, lightY);
+      viewTools.hidden = true;
+      drawCutaway(target, amount, lightX, lightY);
       return;
     }
+    viewTools.hidden = target !== setupCanvas;
+    shellButton.textContent = whole ? '看切面' : '看整蛋';
 
     if (!surface.isConnected) {
       surface.className = target.className + ' egg-model';
@@ -51,7 +47,7 @@ function createEggView(setupCanvas, shellButton, drawFallback, drawCartoon) {
     camera.left = -camera.right;
     camera.updateProjectionMatrix();
 
-    cooking.value = amount / 100;
+    cooking.value = Math.round(amount * 4) / 400;
     const whiteSet = THREE.MathUtils.smoothstep(cooking.value, 0.03, 0.51);
     white.color.setRGB(0.55 + 0.43 * whiteSet, 0.46 + 0.50 * whiteSet, 0.30 + 0.60 * whiteSet);
     white.opacity = 0.52 + 0.48 * whiteSet;
@@ -196,6 +192,7 @@ function createEggView(setupCanvas, shellButton, drawFallback, drawCartoon) {
   function setStyle(value) {
     if (style === value) return;
     style = value;
+    setupWrap.dataset.eggStyle = value;
     drag = null;
     if (value === 'realistic' && !started) {
       started = true;
@@ -205,24 +202,24 @@ function createEggView(setupCanvas, shellButton, drawFallback, drawCartoon) {
   }
 
   function showEgg(canvas, value, lx = 0, ly = 0) {
-    const next = Math.round(value * 4) / 4;
-    if (canvas !== target) {
+    const changedCanvas = canvas !== target;
+    const changedModelStep = Math.round(value * 4) !== Math.round(amount * 4);
+    if (changedCanvas) {
       if (canvas.closest('.screen[hidden]')) return;
       if (surface.isConnected) surface.replaceWith(target);
       target = canvas;
       whole = false;
       home();
       drag = null;
-    } else if (amount === next && (style === 'cartoon' || (egg && !lost))) {
-      return;
-    } else if (whole && amount !== next) {
+    } else if (whole && changedModelStep) {
       whole = false;
       home();
     }
-    amount = next;
+    amount = value;
     lightX = lx;
     lightY = ly;
-    redraw();
+    // The 2D cutaway uses fractional progress and responds to light movement alone.
+    if (changedCanvas || changedModelStep || style !== 'realistic' || !egg || lost) redraw();
   }
 
   return { showEgg, setStyle };

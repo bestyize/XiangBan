@@ -334,6 +334,7 @@ button, input { font: inherit; color: inherit; }
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.egg-canvas-wrap[data-egg-style="cartoon"] { width: clamp(176px, 46vw, 214px); }
 .egg-canvas-wrap.wobble { transform: scale(1.028) rotate(-1.1deg); }
 
 .egg-canvas {
@@ -367,7 +368,6 @@ button, input { font: inherit; color: inherit; }
 .egg-shell-toggle {
   position: relative;
   pointer-events: auto;
-  margin-inline-start: auto;
   padding: 7px 11px;
   border: 1px solid var(--card-border);
   border-radius: 999px;

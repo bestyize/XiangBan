@@ -255,7 +255,7 @@
     } catch (_) {}
   }
 
-  // Canvas fallback while the model loads or when WebGL is unavailable.
+  // Original 2D cutaway, also used while the 3D model is unavailable.
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const smoothstep = (e0, e1, x) => {
@@ -336,75 +336,6 @@
       else ctx.lineTo(x, y);
     }
     ctx.closePath();
-  }
-
-  function drawCartoonEgg(canvas, doneness, whole) {
-    const ctx = canvas.getContext('2d');
-    const cooked = clamp(doneness / 100, 0, 1);
-    const ink = '#614334';
-
-    function oval(x, y, rx, ry, color, tilt = 0) {
-      ctx.beginPath();
-      ctx.ellipse(x, y, rx, ry, tilt, 0, Math.PI * 2);
-      ctx.fillStyle = color;
-      ctx.fill();
-    }
-
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.save();
-    ctx.scale(canvas.width / 420, canvas.height / 408);
-    oval(213, 371, 84, 9, 'rgba(124, 82, 44, 0.13)');
-    ctx.translate(210, 193);
-    ctx.rotate(whole ? -0.16 : 0.08);
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-    ctx.lineWidth = 6;
-    ctx.strokeStyle = ink;
-    traceEggPath(ctx, 0, 0, 132, 162);
-    ctx.fillStyle = whole ? '#E3AA78' : '#E8C09C';
-    ctx.fill();
-    ctx.stroke();
-
-    if (whole) {
-      ctx.save();
-      ctx.clip();
-      traceEggPath(ctx, -12, -9, 132, 159);
-      ctx.fillStyle = '#F4C793';
-      ctx.fill();
-      ctx.restore();
-      oval(-57, -82, 10, 24, '#FFF0D8', 0.55);
-      oval(-73, -53, 5, 6, '#FFF0D8');
-    } else {
-      traceEggPath(ctx, -4, -5, 125, 153);
-      ctx.fillStyle = lerpRGB([244, 226, 187], [255, 250, 230], smoothstep(0, 0.48, cooked));
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#B78B67';
-      ctx.stroke();
-      ctx.translate(-3, 24);
-      oval(0, 4, 80, 77, '#D49D57');
-      oval(0, 0, 80, 76, lerpRGB([255, 177, 61], [255, 218, 108], cooked));
-      ctx.strokeStyle = '#AD692D';
-      ctx.lineWidth = 4;
-      ctx.stroke();
-      const jam = 1 - smoothstep(0.14, 0.9, cooked);
-      if (jam > 0) oval(0, 1, 68 * jam, 62 * jam, '#FF9A39');
-      oval(-32, -44, 15, 6, '#FFF3BF', -0.42);
-    }
-
-    // The face sits on the selected surface, leaving the yolk's cooked rim visible.
-    const faceY = whole ? 26 : 8;
-    for (const side of [-1, 1]) {
-      oval(side * 26, faceY, 5, 8, ink);
-      oval(side * 40, faceY + 11, 8, 4, '#ED996F');
-    }
-    ctx.beginPath();
-    ctx.moveTo(-9, faceY + 10);
-    ctx.quadraticCurveTo(0, faceY + 22, 9, faceY + 10);
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = ink;
-    ctx.stroke();
-    ctx.restore();
   }
 
   function drawRealisticEgg(canvas, donenessVal, lx = 0, ly = 0) {
@@ -676,7 +607,7 @@
   const timerEggCanvas = document.getElementById('timerEggCanvas');
   const doneEggCanvas = document.getElementById('doneEggCanvas');
   const eggStylePicker = document.getElementById('eggStylePicker');
-  const { showEgg, setStyle } = createEggView(liveEggCanvas, document.getElementById('eggShellToggle'), drawRealisticEgg, drawCartoonEgg);
+  const { showEgg, setStyle } = createEggView(liveEggCanvas, document.getElementById('eggShellToggle'), drawRealisticEgg);
   eggStylePicker.addEventListener('change', event => {
     state.eggStyle = event.target.value;
     setStyle(state.eggStyle);
@@ -757,7 +688,7 @@
     }
 
     if (name === 'setup') {
-      showEgg(liveEggCanvas, state.doneness);
+      showEgg(liveEggCanvas, state.doneness, state.lightOffsetX, state.lightOffsetY);
       navTitle.textContent = '完美煮蛋';
       navBackBtn.hidden = true;
       navVoiceBtn.classList.remove('shifted');
