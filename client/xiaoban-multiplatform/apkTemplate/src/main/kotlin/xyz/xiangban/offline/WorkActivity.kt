@@ -4,10 +4,14 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.res.Configuration
+import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -15,7 +19,13 @@ import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.PopupMenu
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.JavaScriptReplyProxy
+import androidx.webkit.ScriptHandler
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import org.json.JSONObject
@@ -27,6 +37,8 @@ import kotlin.math.roundToInt
 class WorkActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var root: FrameLayout
+    private var runtimeInfo: JSONObject? = null
+    private var bridgeScript: ScriptHandler? = null
     private var document: JavaScriptReplyProxy? = null
     private var visible = false
     private var ready = false
@@ -49,16 +61,18 @@ class WorkActivity : Activity() {
         }
         val manifest = assets.open("work/manifest.json").bufferedReader().use { JSONObject(it.readText()) }
         isGame = manifest.getString("kind") == "game"
-        root = FrameLayout(this)
-        root.setOnApplyWindowInsetsListener { view, insets ->
-            @Suppress("DEPRECATION")
-            view.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop, insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
-            insets
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        if (Build.VERSION.SDK_INT >= 28) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
         }
+        root = FrameLayout(this)
         web = WebView(this)
         root.addView(web, FrameLayout.LayoutParams(-1, -1))
-        val menu = Button(this).apply {
-            text = "···"
+        val menu = Button(this, null, android.R.attr.borderlessButtonStyle).apply {
+            text = "⋮"
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16f)
             contentDescription = "作品菜单"
             setPadding(0, 0, 0, 0)
             minHeight = 0
@@ -70,10 +84,8 @@ class WorkActivity : Activity() {
                 }.show()
             }
         }
-        root.addView(menu, FrameLayout.LayoutParams(dp(48), dp(32), Gravity.TOP or Gravity.RIGHT).apply {
-            topMargin = dp(8); rightMargin = dp(8)
-        })
-        setContentView(root)
+        val menuLayout = FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP or Gravity.RIGHT)
+        root.addView(menu, menuLayout)
         web.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -98,16 +110,71 @@ class WorkActivity : Activity() {
             }
         }
         val bridge = assets.open("bridge.js").bufferedReader().use { it.readText() }
-            .replace("__XB_INITIAL_INFO__", info().toString()).replace("__XB_CAPABILITIES__", "[]")
-        WebViewCompat.addDocumentStartJavaScript(web, bridge, setOf(origin))
+            .replace("__XB_CAPABILITIES__", "[]")
         WebViewCompat.addWebMessageListener(web, "xbNative", setOf(origin)) { _, message, source, mainFrame, reply ->
             if (mainFrame && source.toString().trimEnd('/') == origin) message.data?.let { receive(it, reply) }
         }
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, ::back)
         }
-        web.loadUrl("$origin/${manifest.getString("entry")}")
-        web.postDelayed(timeout, 10_000)
+        val entryUrl = "$origin/${manifest.getString("entry")}"
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            val safe = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val menuRight = safe.right + dp(8)
+            if (menuLayout.topMargin != safe.top || menuLayout.rightMargin != menuRight) {
+                menuLayout.topMargin = safe.top
+                menuLayout.rightMargin = menuRight
+                menu.layoutParams = menuLayout
+            }
+            val previous = runtimeInfo
+            val next = info(safe, menuLayout)
+            if (previous?.toString() != next.toString()) {
+                runtimeInfo = next
+                val dark = next.getString("theme") == "dark"
+                menu.setTextColor(if (dark) Color.WHITE else Color.DKGRAY)
+                menu.setShadowLayer(dp(1).toFloat(), 0f, 0f, if (dark) Color.DKGRAY else Color.WHITE)
+                // Each new document can read the current geometry in its first inline script.
+                bridgeScript?.remove()
+                bridgeScript = WebViewCompat.addDocumentStartJavaScript(
+                    web, bridge.replace("__XB_INITIAL_INFO__", next.toString()), setOf(origin),
+                )
+                if (previous == null) {
+                    web.loadUrl(entryUrl)
+                    web.postDelayed(timeout, 10_000)
+                } else {
+                    if (previous.getString("orientation") != next.getString("orientation")) event("orientation", next.getString("orientation"))
+                    if (previous.getString("theme") != next.getString("theme")) event("theme", next.getString("theme"))
+                    if (previous.getJSONObject("safeArea").toString() != next.getJSONObject("safeArea").toString() ||
+                        previous.getJSONObject("capsule").toString() != next.getJSONObject("capsule").toString()) {
+                        event("safearea", JSONObject().put("safeArea", next.getJSONObject("safeArea")).put("capsule", next.getJSONObject("capsule")))
+                    }
+                }
+            }
+            insets
+        }
+        setContentView(root)
+        updateSystemBars()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun updateSystemBars() {
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= 28) window.navigationBarDividerColor = Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
+        val config = resources.configuration
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            val light = config.uiMode and Configuration.UI_MODE_NIGHT_MASK != Configuration.UI_MODE_NIGHT_YES
+            isAppearanceLightStatusBars = light
+            isAppearanceLightNavigationBars = light
+            if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) hide(WindowInsetsCompat.Type.systemBars())
+            else show(WindowInsetsCompat.Type.systemBars())
+        }
+        ViewCompat.requestApplyInsets(root)
     }
 
     private fun assetPath(url: Uri): String? {
@@ -128,16 +195,17 @@ class WorkActivity : Activity() {
         else -> URLConnection.guessContentTypeFromName(path) ?: "application/octet-stream"
     }
 
-    private fun info(): JSONObject {
+    private fun info(safe: Insets, menu: FrameLayout.LayoutParams): JSONObject {
         val cfg = resources.configuration
         val scale = resources.displayMetrics.density
         return JSONObject().put("platform", "android").put("sdkVersion", 2)
             .put("orientation", if (cfg.orientation == Configuration.ORIENTATION_LANDSCAPE) "landscape" else "portrait")
             .put("theme", if (cfg.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES) "dark" else "light")
             .put("locale", cfg.locales[0].toLanguageTag()).put("query", JSONObject()).put("legacySave", JSONObject.NULL)
-            .put("safeArea", JSONObject().put("top", 0).put("right", 0).put("bottom", 0).put("left", 0))
-            .put("capsule", JSONObject().put("top", dp(8) / scale).put("right", dp(8) / scale)
-                .put("width", dp(48) / scale).put("height", dp(32) / scale))
+            .put("safeArea", JSONObject().put("top", safe.top / scale).put("right", safe.right / scale)
+                .put("bottom", safe.bottom / scale).put("left", safe.left / scale))
+            .put("capsule", JSONObject().put("top", menu.topMargin / scale).put("right", menu.rightMargin / scale)
+                .put("width", menu.width / scale).put("height", menu.height / scale))
     }
 
     private fun receive(payload: String, reply: JavaScriptReplyProxy) {
@@ -152,7 +220,7 @@ class WorkActivity : Activity() {
             reply.postMessage(msg.toString())
         }
         when (val method = call.optString("method")) {
-            "document.connect" -> { document = reply; result(JSONObject().put("info", info())); if (visible) event("show") }
+            "document.connect" -> { document = reply; result(JSONObject().put("info", runtimeInfo)); if (visible) event("show") }
             "ready" -> { ready = true; web.removeCallbacks(timeout); result() }
             "document.error" -> { result(); if (!ready) fail("作品启动时出错") }
             "exit" -> { result(); closeWork() }
@@ -174,14 +242,16 @@ class WorkActivity : Activity() {
     private fun event(name: String, data: Any = JSONObject.NULL) =
         document?.postMessage(envelope("event").put("name", name).put("data", data).toString())
 
-    override fun onResume() { super.onResume(); visible = true; event("show") }
+    override fun onResume() {
+        super.onResume()
+        if (::root.isInitialized) updateSystemBars()
+        visible = true
+        event("show")
+    }
     override fun onPause() { if (visible) event("hide"); visible = false; super.onPause() }
     override fun onConfigurationChanged(config: Configuration) {
         super.onConfigurationChanged(config)
-        val value = info()
-        event("orientation", value.getString("orientation"))
-        event("theme", value.getString("theme"))
-        event("safearea", value)
+        if (::root.isInitialized) updateSystemBars()
     }
     @Deprecated("System back also handles work history")
     override fun onBackPressed() = back()
@@ -202,6 +272,7 @@ class WorkActivity : Activity() {
     }
     override fun onDestroy() {
         document = null
+        bridgeScript?.remove()
         if (::web.isInitialized) {
             web.removeCallbacks(timeout)
             (web.parent as? ViewGroup)?.removeView(web)

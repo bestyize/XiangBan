@@ -9,6 +9,7 @@
         <receiver android:name="androidx.profileinstaller.ProfileInstallReceiver" tools:node="remove" />
         <activity android:name="xyz.xiangban.offline.WorkActivity" android:exported="true"
             android:screenOrientation="portrait" android:enableOnBackInvokedCallback="true"
+            android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
