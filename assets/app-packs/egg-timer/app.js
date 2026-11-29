@@ -223,8 +223,10 @@
   // ===== Offline Pre-Synthesized Edge Neural TTS Audio Player =====
   const voiceAudio = new Audio();
   voiceAudio.preload = 'auto';
+  let voiceRequest = 0;
 
   function stopVoicePlayback() {
+    voiceRequest++;
     try {
       voiceAudio.pause();
       voiceAudio.currentTime = 0;
@@ -232,7 +234,7 @@
     voiceToast.classList.remove('show');
   }
 
-  function speakVoice(clipKey, captionText) {
+  async function speakVoice(clipKey, captionText) {
     if (!state.voiceOn || !clipKey) return;
     if (captionText) {
       voiceToastText.textContent = captionText;
@@ -242,16 +244,25 @@
     }
     const style = ['gentle', 'concise', 'lively'].includes(state.voiceStyle) ? state.voiceStyle : 'gentle';
     const audioSrc = `audio/${style}/${clipKey}.mp3`;
+    const request = ++voiceRequest;
     try {
       voiceAudio.pause();
-      voiceAudio.src = audioSrc;
+      const response = await fetch(audioSrc);
+      if (!response.ok) return;
+      const clip = await response.blob();
+      // A data URL also plays in WebKit's isolated ZIP frame.
+      const source = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(clip);
+      });
+      if (request !== voiceRequest) return;
+      voiceAudio.src = source;
       voiceAudio.currentTime = 0;
       voiceAudio.playbackRate = state.voiceRate;
       if ('preservesPitch' in voiceAudio) voiceAudio.preservesPitch = true;
-      const playPromise = voiceAudio.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {});
-      }
+      await voiceAudio.play();
     } catch (_) {}
   }
 

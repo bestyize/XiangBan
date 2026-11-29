@@ -5,7 +5,7 @@
   "id": "egg-timer",
   "name": "完美煮蛋",
   "description": "切换原版鸡蛋切面与仿真 3D 鸡蛋，滑动预览熟度，按大小、温度与下锅方式精准计时，支持语音播报与过冷水提醒。",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "category": "tool",
   "entry": "index.html",
   "icon": "icon.svg",

@@ -97,7 +97,7 @@ function createEggView(setupCanvas, shellButton, drawCutaway) {
     };
   }
 
-  function initialize() {
+  async function initialize() {
     if (!window.THREE?.GLTFLoader) return;
     try {
       renderer = new THREE.WebGLRenderer({ canvas: surface, alpha: true, antialias: true, powerPreference: 'low-power' });
@@ -118,7 +118,14 @@ function createEggView(setupCanvas, shellButton, drawCutaway) {
       console.warn('3D 鸡蛋暂不可用', error);
       return;
     }
-    new THREE.GLTFLoader().load('models/chicken-egg.glb', ({ scene: model }) => {
+    try {
+      // The plaza player resolves package-relative fetch requests inside the ZIP.
+      const response = await fetch('models/chicken-egg.glb');
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const bytes = await response.arrayBuffer();
+      const { scene: model } = await new Promise((resolve, reject) => {
+        new THREE.GLTFLoader().parse(bytes, 'models/', resolve, reject);
+      });
       cover = model.getObjectByName('ShellCover');
       const albumen = model.getObjectByName('Albumen');
       yolk = model.getObjectByName('Yolk');
@@ -132,10 +139,10 @@ function createEggView(setupCanvas, shellButton, drawCutaway) {
       scene.add(model);
       egg = model;
       redraw();
-    }, undefined, error => {
+    } catch (error) {
       renderer.dispose();
       console.warn('鸡蛋模型载入失败', error);
-    });
+    }
   }
 
   surface.tabIndex = 0;
