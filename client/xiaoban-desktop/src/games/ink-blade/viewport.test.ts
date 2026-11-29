@@ -3,9 +3,10 @@ import { runInNewContext } from 'node:vm'
 import { describe, expect, it } from 'vitest'
 
 type Bounds = { left: number; right: number }
-type Frame = { min: number; max: number; safeMin: number; safeMax: number }
+type Frame = { min: number; max: number; safeMin: number; safeMax: number; holdMin: number; holdMax: number }
 interface Viewport {
   combatFrame(player: Bounds, opponents: Bounds[], width: number, left: number, right: number, marginLeft: number, marginRight: number): Frame
+  stepCamera(x: number, target: number, frame: Frame | null, dt: number, rate: number): number
 }
 const context: { XiabanInkViewport?: Viewport } = {}
 runInNewContext(readFileSync(new URL('../../../public/game-packs/ink-blade/viewport.js', import.meta.url), 'utf8'), context)
@@ -46,5 +47,20 @@ describe('ink blade touch combat framing', () => {
     const center = clamp(1470, safeMin, safeMax)
     expect(projected(near, center).left).toBeGreaterThanOrEqual(left)
     expect(projected(player, center).right).toBeLessThanOrEqual(width - right)
+  })
+
+  it('eases toward a distant opponent instead of snapping the camera', () => {
+    const width = 640, left = 157, right = 162, marginLeft = 10, marginRight = 16
+    const player = { left: 1980, right: 2020 }
+    const enemy = { left: 2460, right: 2500 }
+    const framed = viewport.combatFrame(player, [enemy], width, left, right, marginLeft, marginRight)
+    expect(framed.holdMin).toBe(player.right - width / 2 + marginRight)
+    expect(framed.holdMax).toBe(player.left + width / 2 - marginLeft)
+    expect(framed.min).toBeGreaterThan(framed.holdMin)
+    const camera = 2062
+    const target = clamp(camera, framed.safeMin, framed.safeMax)
+    const next = viewport.stepCamera(camera, target, framed, 1 / 60, 5.5)
+    expect(next - camera).toBeGreaterThan(0)
+    expect(next - camera).toBeLessThan(20)
   })
 })

@@ -2140,9 +2140,8 @@
     let target = cameraTarget()
     const combatFrame = touchUI && !controls.hidden ? frameTouchCombat() : null
     if (combatFrame) target = Math.max(combatFrame.safeMin, Math.min(combatFrame.safeMax, target))
-    camera.x += (target - camera.x) * (1 - Math.exp(-dt * (phase === 'welcome' ? 1.2 : 5.5)))
-    // Smooth the camera within the interval that keeps the framed fighters on screen.
-    if (combatFrame) camera.x = Math.max(combatFrame.min, Math.min(combatFrame.max, camera.x))
+    // Opponents ease into view. Only the player is held on screen this frame.
+    camera.x = viewport.stepCamera(camera.x, target, combatFrame, dt, phase === 'welcome' ? 1.2 : 5.5)
     const P = k * dpr
     const amount = reducedMotion ? 0 : fx.shake
     const cam = {

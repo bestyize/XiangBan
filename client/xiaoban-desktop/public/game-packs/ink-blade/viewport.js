@@ -32,6 +32,10 @@
     const half = width / 2
     let min = player.right - half + marginRight
     let max = player.left + half - marginLeft
+    // Instant rail: only the player. A distant foe can still fit in min/max, but
+    // snapping the camera onto that interval reads as a teleport in the corner.
+    const holdMin = min
+    const holdMax = max
 
     for (const foe of opponents) {
       const a = Math.max(min, foe.right - half + marginRight)
@@ -51,8 +55,17 @@
     } else {
       safeMin = min; safeMax = max
     }
-    return { min, max, safeMin, safeMax }
+    return { min, max, safeMin, safeMax, holdMin, holdMax }
   }
 
-  globalThis.XiabanInkViewport = { layout, transform, point, safeArea, combatFrame }
+  /** Ease toward target, then keep only the player inside the screen margin. */
+  function stepCamera(x, target, frame, dt, rate) {
+    let next = x + (target - x) * (1 - Math.exp(-dt * rate))
+    if (!frame) return next
+    const lo = Math.min(frame.holdMin, frame.holdMax)
+    const hi = Math.max(frame.holdMin, frame.holdMax)
+    return Math.max(lo, Math.min(hi, next))
+  }
+
+  globalThis.XiabanInkViewport = { layout, transform, point, safeArea, combatFrame, stepCamera }
 })()
