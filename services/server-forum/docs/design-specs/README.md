@@ -2,6 +2,14 @@
 
 全端统一浏览入口见[小伴设计稿总导航](../../../../docs/design-preview/index.html)（仓库根运行 `python3 docs/design-preview/serve.py --open`）。
 
+## 联系我们页面设计稿（PC + 移动 H5）
+
+[联系我们页面设计稿](prototypes/web-contact-redesign.html) 覆盖社区 `/contact` 页的微信公众号、QQ 群和微信群。PC 端采用三栏渠道卡片，移动 H5 采用 390px 单列布局。原型复用仓库中的二维码素材，支持主题色、深浅色、设备视图以及二维码缺失、过期和加载失败状态切换。
+
+- [在线预览](https://res.xiangban.xyz/files/design-preview/web-contact-redesign.html) · [本地 PC + H5 预览](http://127.0.0.1:1455/services/server-forum/docs/design-specs/prototypes/web-contact-redesign.html)
+
+---
+
 ## 管理后台 UI 重设计稿（现代极简运营工作台 · PC / 平板 / 移动）
 
 [社区管理后台 UI 重设计稿](prototypes/admin-redesign.html) 针对现有 `/admin` 后台 23 个平铺导航项与视觉割裂问题进行全面重构：在 100% 兼容原有路由与后端接口的前提下，将侧栏收口为 **4 大域 × 12 个清晰入口**（工作台 / 审核与治理 / 内容运营 / 系统）并新增 `⌘K` 全局命令面板；将「概览」升级为带 KPI 环比、跨模块待办行动中心与采集健康灯的决策视口；将「举报 / 作品举报 / 待审队列」聚合为左侧队列 + 右侧一站式处置的主从审核中心；将帖子行尾 6 控件与发现页长表单收口为侧滑抽屉，彻底淘汰原生 `window.prompt/confirm` 与用户行内常驻禁言框；完整支持 6 套小伴官方主题色、日夜模式与 PC/平板/手机抽屉导航预览。

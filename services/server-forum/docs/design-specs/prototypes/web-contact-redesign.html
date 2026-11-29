@@ -1,0 +1,1298 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>超级小伴社区网页版 · 联系我们（PC + 手机 H5）</title>
+<style>
+* { box-sizing: border-box; }
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body {
+  margin: 0;
+  background: #ebedf0;
+  color: #1f2024;
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  transition: background .22s ease, color .22s ease;
+}
+body.studio-dark { background: #0c0d10; color: #eceef2; }
+button, input { border: 0; background: none; font: inherit; color: inherit; padding: 0; }
+button, a { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+a { color: inherit; text-decoration: none; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent, #e3203c); outline-offset: 2px; }
+h1, h2, h3, h4, p, figure { margin: 0; }
+svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ─── Studio Bar ─── */
+.studio-bar {
+  position: sticky;
+  top: 0;
+  z-index: 120;
+  background: rgba(255, 255, 255, .92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(0, 0, 0, .07);
+  padding: 10px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+body.studio-dark .studio-bar {
+  background: rgba(18, 19, 23, .92);
+  border-bottom-color: rgba(255, 255, 255, .08);
+}
+.sb-left, .sb-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.sb-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+.sb-brand-dot { width: 22px; height: 22px; border-radius: 7px; background: #e3203c; color: #fff; display: grid; place-items: center; }
+.sb-brand-dot svg { width: 13px; height: 13px; }
+.sb-tag { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 99px; background: rgba(0,0,0,.06); color: #666; }
+body.studio-dark .sb-tag { background: rgba(255,255,255,.09); color: #9ca0aa; }
+
+.seg { display: inline-flex; align-items: center; padding: 3px; border-radius: 10px; background: rgba(0,0,0,.055); gap: 2px; }
+body.studio-dark .seg { background: rgba(255,255,255,.08); }
+.seg button { height: 28px; padding: 0 11px; border-radius: 7px; font-size: 12px; color: #5c6068; transition: background .15s, color .15s; white-space: nowrap; }
+body.studio-dark .seg button { color: #a1a5b0; }
+.seg button.active { background: #ffffff; color: #1c1d21; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.09); }
+body.studio-dark .seg button.active { background: #2a2c33; color: #f4f5f8; }
+
+.swatches { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 10px; background: rgba(0,0,0,.055); }
+body.studio-dark .swatches { background: rgba(255,255,255,.08); }
+.swatch { width: 14px; height: 14px; border-radius: 50%; position: relative; transition: transform .14s; }
+.swatch:hover { transform: scale(1.15); }
+.swatch.active::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 1.5px solid currentColor; }
+
+.pill-btn {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 500;
+  background: rgba(255,255,255,.86);
+  color: #32343a;
+  border: 1px solid rgba(0,0,0,.08);
+}
+body.studio-dark .pill-btn { background: #1e2026; color: #dce0e8; border-color: rgba(255,255,255,.1); }
+
+/* ─── Stage Layout ─── */
+.stage {
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 20px 20px 44px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 24px;
+}
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 4px 10px;
+  min-height: 26px;
+}
+.pane-head h2 { font-size: 13.5px; font-weight: 650; display: inline-flex; align-items: center; gap: 8px; }
+.pane-head span.hint { font-size: 11.5px; color: #757982; }
+body.studio-dark .pane-head span.hint { color: #8f939e; }
+
+.pc-pane { flex: 1 1 880px; max-width: 1080px; min-width: 0; }
+.h5-pane { width: 390px; flex: none; }
+body[data-device="desktop"] .h5-pane { display: none; }
+body[data-device="mobile"] .pc-pane { display: none; }
+
+/* ─── Design Tokens (Shared by PC & H5 Containers) ─── */
+.ui-scope {
+  --paper: #fafafa;
+  --surface: #ffffff;
+  --ink: #222222;
+  --ink2: #666666;
+  --ink3: #9a9a9a;
+  --hairline: #ededed;
+  --fill: #f2f2f2;
+  --line: #e4e4e4;
+  --ring: rgba(0, 0, 0, .06);
+  --accent: #e3203c;
+  --accent-soft: #fff3f4;
+  --accent-ink: #e3203c;
+  --success: #2fa36b;
+  --success-soft: #eaf6f0;
+  --warn: #b26a00;
+  --warn-soft: #fdf3e3;
+  --danger: #e3203c;
+  --danger-soft: #fff3f4;
+  --card-shadow: 0 1px 2px rgba(15, 20, 30, .03);
+  color: var(--ink);
+}
+.ui-scope.dark {
+  --paper: #111111;
+  --surface: #1c1c1e;
+  --ink: #ececec;
+  --ink2: #9a9aa0;
+  --ink3: #6e6e73;
+  --hairline: #2a2a2d;
+  --fill: #2c2c2e;
+  --line: #363639;
+  --ring: rgba(255, 255, 255, .10);
+  --success: #45be83;
+  --success-soft: #1a3126;
+  --warn: #f0b65a;
+  --warn-soft: #362916;
+  --danger: #ff6369;
+  --danger-soft: #361e22;
+  --card-shadow: none;
+}
+
+/* ─── Browser Frame (PC Web) ─── */
+.browser {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--paper);
+  border: 1px solid rgba(0,0,0,.08);
+  box-shadow: 0 22px 54px rgba(15, 20, 30, .10);
+  min-height: 780px;
+  display: flex;
+  flex-direction: column;
+}
+.browser.dark {
+  border-color: rgba(255,255,255,.08);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+}
+.browser-chrome {
+  height: 36px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--hairline);
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+.traffic { display: inline-flex; gap: 6px; }
+.traffic i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.url-pill {
+  flex: 1;
+  max-width: 420px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--paper);
+  border: 0.5px solid var(--hairline);
+  padding: 0 10px;
+  font-size: 11.5px;
+  color: var(--ink3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.url-pill svg { width: 11px; height: 11px; }
+
+.pc-shell {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 204px minmax(0, 1fr);
+  min-height: 744px;
+}
+.pc-rail {
+  background: var(--surface);
+  border-right: 1px solid var(--hairline);
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pc-logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 10px 14px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.pc-logo-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+}
+.pc-logo-mark svg { width: 16px; height: 16px; }
+.rail-item {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink2);
+  transition: background .14s, color .14s;
+  text-align: left;
+}
+.rail-item:hover { background: var(--paper); color: var(--ink); }
+.rail-item.active { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.rail-item svg { width: 18px; height: 18px; stroke-width: 1.8; }
+.rail-sep { height: 1px; background: var(--hairline); margin: 8px 10px; }
+.rail-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--hairline); display: flex; flex-direction: column; gap: 2px; }
+
+.pc-right {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--paper);
+}
+.pc-topbar {
+  height: 54px;
+  padding: 0 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex: none;
+}
+.pc-search {
+  width: 260px;
+  height: 34px;
+  border-radius: 99px;
+  background: var(--fill);
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink3);
+  font-size: 13px;
+}
+.pc-search svg { width: 15px; height: 15px; }
+.pc-top-actions { display: flex; align-items: center; gap: 8px; }
+.pc-icon-btn {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--ink2);
+  transition: background .14s, color .14s;
+}
+.pc-icon-btn:hover { background: var(--fill); color: var(--ink); }
+.pc-icon-btn svg { width: 18px; height: 18px; }
+.pc-publish-btn {
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.pc-publish-btn svg { width: 14px; height: 14px; stroke-width: 2.2; }
+.pc-top-av {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--ring);
+}
+.pc-top-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.pc-main {
+  flex: 1;
+  padding: 28px 26px 36px;
+  overflow-y: auto;
+}
+.pc-container { max-width: 960px; margin: 0 auto; }
+
+/* ─── Contact Page Header ─── */
+.pc-contact-head {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.pc-contact-head h1 {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.pc-contact-head p {
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: var(--ink2);
+}
+
+/* ─── 3-Column Contact Grid (PC) ─── */
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+.contact-card {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.channel-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-bottom: 16px;
+  min-height: 68px;
+}
+.channel-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--fill);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.channel-ico svg { width: 19px; height: 19px; }
+.channel-meta { flex: 1; min-width: 0; }
+.channel-title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.channel-title-row h2 {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.channel-name {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.channel-sub {
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}
+.channel-sub b {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-chip {
+  flex: none;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 99px;
+  font-size: 11px;
+  line-height: 20px;
+  font-weight: 550;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.status-chip .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.status-chip.warn { background: var(--warn-soft); color: var(--warn); }
+.status-chip.muted { background: var(--fill); color: var(--ink3); }
+.status-chip.danger { background: var(--danger-soft); color: var(--danger); }
+
+/* QR Well & Status States */
+.qr-well {
+  flex: 1;
+  border-radius: 12px;
+  background: var(--paper);
+  border: 0.5px solid var(--hairline);
+  padding: 18px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 244px;
+}
+.qr-frame {
+  width: min(100%, 172px);
+  aspect-ratio: 1;
+  padding: 9px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, .06);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.ui-scope.dark .qr-frame { border-color: rgba(255, 255, 255, .08); }
+.qr-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+}
+.qr-caption {
+  margin-top: 12px;
+  min-height: 38px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+}
+.qr-hint {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink2);
+}
+.qr-expire {
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--ink3);
+  font-variant-numeric: tabular-nums;
+}
+
+.qr-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 6px;
+}
+.qr-state-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 0.5px solid var(--hairline);
+  color: var(--ink3);
+  display: grid;
+  place-items: center;
+  margin-bottom: 2px;
+}
+.qr-state-ico.warn { background: var(--warn-soft); border-color: transparent; color: var(--warn); }
+.qr-state-ico.danger { background: var(--danger-soft); border-color: transparent; color: var(--danger); }
+.qr-state-ico svg { width: 20px; height: 20px; }
+.qr-state-title {
+  font-size: 13.5px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.qr-state-desc {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--ink3);
+  max-width: 196px;
+}
+
+/* Action Buttons */
+.channel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.channel-actions:empty { display: none; }
+
+.c-btn {
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 550;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--fill);
+  color: var(--ink);
+  transition: background .14s, opacity .14s, color .14s;
+  white-space: nowrap;
+}
+.c-btn:hover { background: var(--line); }
+.c-btn svg { width: 14px; height: 14px; }
+.c-btn.primary {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.c-btn.primary:hover { opacity: .88; background: var(--accent-soft); }
+.c-btn.solid {
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+.c-btn.solid:hover { opacity: .9; background: var(--accent); }
+.c-btn.retry {
+  margin-top: 4px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 99px;
+  font-size: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink2);
+}
+.c-btn.retry:hover { background: var(--fill); color: var(--ink); }
+
+.contact-foot-note {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--ink2);
+}
+.contact-foot-note span { display: inline-flex; align-items: center; gap: 7px; }
+.contact-foot-note svg { width: 15px; height: 15px; color: var(--ink3); }
+
+/* ─── Phone Frame (Mobile H5 · 390px) ─── */
+.phone {
+  position: relative;
+  width: 390px;
+  height: 780px;
+  border-radius: 38px;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 6px solid #ffffff;
+  box-shadow: 0 22px 58px rgba(15, 18, 25, .11), 0 0 0 1px rgba(0,0,0,.06);
+  isolation: isolate;
+}
+.phone.dark {
+  border-color: #242428;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255,255,255,.07);
+}
+.status-bar {
+  height: 34px;
+  flex: none;
+  padding: 9px 22px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--surface);
+}
+.status-right { display: flex; align-items: center; gap: 6px; }
+.status-right svg { width: 14px; height: 14px; }
+.bat { display: inline-flex; align-items: center; padding: 1.5px; width: 22px; height: 11px; border: 1.2px solid currentColor; border-radius: 3px; position: relative; }
+.bat::before { content: ""; display: block; width: 78%; height: 100%; border-radius: 1.5px; background: var(--ink); }
+.bat::after { content: ""; position: absolute; right: -3px; top: 2.5px; width: 2px; height: 4px; border-radius: 1px; background: currentColor; opacity: .5; }
+
+.h5-appbar {
+  height: 46px;
+  flex: none;
+  padding: 0 8px;
+  background: var(--surface);
+  border-bottom: 0.5px solid var(--hairline);
+  display: grid;
+  grid-template-columns: 76px 1fr 76px;
+  align-items: center;
+}
+.h5-appbar h3 {
+  text-align: center;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.h5-bar-left { display: flex; align-items: center; }
+.h5-bar-right { display: flex; align-items: center; justify-content: flex-end; }
+.icon-tap {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  transition: background .14s;
+}
+.icon-tap:hover { background: var(--fill); }
+.icon-tap svg { width: 20px; height: 20px; stroke-width: 1.75; }
+
+.h5-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  padding: 12px 14px 20px;
+}
+.h5-body::-webkit-scrollbar { display: none; }
+
+.h5-tip {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 0.5px solid var(--hairline);
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--ink2);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.h5-tip svg { width: 15px; height: 15px; color: var(--ink3); margin-top: 1px; }
+
+.h5-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.phone .contact-card {
+  padding: 16px;
+}
+.phone .channel-top {
+  min-height: 0;
+  margin-bottom: 12px;
+}
+.phone .qr-well {
+  min-height: 214px;
+  padding: 16px 12px 12px;
+}
+.phone .qr-frame {
+  width: 172px;
+}
+.phone .qr-caption {
+  min-height: 0;
+}
+.phone .channel-actions {
+  margin-top: 12px;
+}
+.phone .c-btn {
+  flex: 1 1 auto;
+  min-height: 44px;
+  font-size: 13.5px;
+}
+
+.home-bar { flex: none; height: 16px; background: var(--paper); display: grid; place-items: center; }
+.home-bar::after { content: ""; width: 112px; height: 4px; border-radius: 99px; background: var(--ink); opacity: .18; }
+
+/* Floating Toast */
+.toast-msg {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translate(-50%, 8px);
+  padding: 8px 15px;
+  border-radius: 99px;
+  background: rgba(24, 24, 28, .92);
+  color: #fff;
+  font-size: 12.5px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s, transform .18s;
+  z-index: 60;
+}
+.ui-scope.dark .toast-msg { background: rgba(240, 240, 244, .94); color: #161618; }
+.toast-msg.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 960px) {
+  .pc-shell { grid-template-columns: 1fr; }
+  .pc-rail { display: none; }
+  .contact-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-device="both">
+
+<header class="studio-bar">
+  <div class="sb-left">
+    <span class="sb-brand">
+      <span class="sb-brand-dot"><svg viewBox="0 0 24 24"><path d="M12 3l1.7 5.2L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7z"/></svg></span>
+      <span>超级小伴社区 · 联系我们</span>
+      <span class="sb-tag">PC + H5 同屏</span>
+    </span>
+    <div class="seg" role="group" aria-label="渠道状态场景">
+      <button class="active" data-scene="normal">默认示例</button>
+      <button data-scene="invite">含加群链接</button>
+      <button data-scene="expired">微信群过期</button>
+      <button data-scene="abnormal">异常三态</button>
+    </div>
+  </div>
+  <div class="sb-right">
+    <div class="seg" role="group" aria-label="设备视图">
+      <button class="active" data-device="both">PC + H5</button>
+      <button data-device="desktop">仅 PC</button>
+      <button data-device="mobile">仅 H5</button>
+    </div>
+    <div class="swatches" id="swatches" role="group" aria-label="主题色"></div>
+    <button class="pill-btn" id="toggle-dark">深色模式</button>
+  </div>
+</header>
+
+<main class="stage">
+  <section class="pc-pane">
+    <div class="pane-head">
+      <h2>PC 端网页（chat.xiangban.xyz/contact）</h2>
+      <span class="hint">社区左导轨 + 精简顶栏 · 三栏渠道卡片 · 复用仓库真实二维码</span>
+    </div>
+    <div class="browser ui-scope" id="pc-root"></div>
+  </section>
+
+  <section class="h5-pane">
+    <div class="pane-head">
+      <h2>手机网页 H5（390px）</h2>
+      <span class="hint">居中标题与返回区 · 390px 单列卡片</span>
+    </div>
+    <div class="phone ui-scope" id="h5-root"></div>
+  </section>
+</main>
+
+<script>
+const ACCENTS = [
+  { id: 'red',      name: '小伴红', light: { btn: '#e3203c', soft: '#fff3f4', ink: '#e3203c' }, dark: { btn: '#ee4b5f', soft: '#3a2225', ink: '#ff8c91' } },
+  { id: 'green',    name: '薄荷绿', light: { btn: '#2e8b5e', soft: '#e3f2e9', ink: '#1e6a45' }, dark: { btn: '#34a36d', soft: '#1d3328', ink: '#72d6a2' } },
+  { id: 'blue',     name: '海湾蓝', light: { btn: '#2f6fdb', soft: '#e6eefc', ink: '#1d53ae' }, dark: { btn: '#3b7be8', soft: '#1e2a42', ink: '#8db6ff' } },
+  { id: 'purple',   name: '暮紫',   light: { btn: '#7152d8', soft: '#ede8fc', ink: '#5537b8' }, dark: { btn: '#8466e6', soft: '#2a2342', ink: '#bba8ff' } },
+  { id: 'amber',    name: '琥珀',   light: { btn: '#a8640c', soft: '#faeedb', ink: '#87500a' }, dark: { btn: '#c27a1a', soft: '#3a2c17', ink: '#f0b65a' } },
+  { id: 'graphite', name: '石墨',   light: { btn: '#2b2b30', soft: '#e9e9ec', ink: '#2b2b30' }, dark: { btn: '#636368', soft: '#3a3a3d', ink: '#e5e5ea' } },
+];
+
+const svgUri = (m) => 'data:image/svg+xml;utf8,' + encodeURIComponent(m.trim());
+
+const AVATAR_SELF = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c9956b"/><stop offset="48%" stop-color="#dfba91"/><stop offset="100%" stop-color="#5d4d44"/></linearGradient></defs><rect width="128" height="128" fill="url(#sky)"/><g fill="#453d3b" opacity="0.72"><polygon points="10,96 24,38 38,96"/><polygon points="30,96 46,28 62,96"/><polygon points="64,96 80,32 96,96"/><polygon points="88,96 104,42 120,96"/></g><g fill="#2b2626"><polygon points="-4,114 14,44 32,114"/><polygon points="18,118 36,52 54,118"/><polygon points="74,118 92,46 110,118"/><polygon points="96,118 114,56 132,118"/></g><path d="M0 102 Q64 90 128 104 L128 128 L0 128 Z" fill="#dcd6d0" opacity="0.88"/><g transform="translate(36,80)"><rect x="6" y="16" width="44" height="22" rx="1.5" fill="#4f3629"/><polygon points="0,18 28,0 56,18" fill="#3a2820"/><rect x="23" y="23" width="10" height="15" rx="1" fill="#2e1d15"/><rect x="11" y="22" width="7" height="7" rx="1" fill="#f7c873"/><rect x="38" y="22" width="7" height="7" rx="1" fill="#f7c873"/></g></svg>`);
+
+const ICONS = {
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  spark: '<path d="M12 3l1.7 5.2L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7z"/>',
+  home: '<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/>',
+  discuss: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  compass: '<circle cx="12" cy="12" r="8.5"/><polygon points="15.8 8.2 13.7 13.7 8.2 15.8 10.3 10.3 15.8 8.2"/>',
+  apps: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>',
+  user: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5.2 19.8c.9-3.4 3.4-5.3 6.8-5.3s5.9 1.9 6.8 5.3"/>',
+  folder: '<path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>',
+  bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  back: '<path d="M15 6l-6 6 6 6"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  download: '<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 19h16"/>',
+  external: '<path d="M14 5h5v5"/><path d="M10 14L19 5"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/>',
+  refresh: '<path d="M20 11a8 8 0 1 0 2 5.3"/><polyline points="20 4 20 11 13 11"/>',
+  chatGroup: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+  official: '<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 3V6z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/>',
+  qq: '<circle cx="12" cy="10" r="5.5"/><path d="M6.5 18.5c1.4-2.2 3.3-3.2 5.5-3.2s4.1 1 5.5 3.2"/><circle cx="10.2" cy="9.5" r=".7" fill="currentColor" stroke="none"/><circle cx="13.8" cy="9.5" r=".7" fill="currentColor" stroke="none"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a3.5 3.5 0 0 1 0 6.74"/>',
+  qrOff: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM3 3l18 18"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".8" fill="currentColor" stroke="none"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor" stroke="none"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>',
+  wifi: '<path d="M5 12.6a10 10 0 0 1 14 0"/><path d="M8.5 16.1a5 5 0 0 1 7 0"/><circle cx="12" cy="19.3" r=".9" fill="currentColor" stroke="none"/>',
+  signal: '<path d="M4 18v-2M8 18v-5M12 18v-8M16 18v-11"/>',
+};
+const icon = (name, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+
+/* 同步自 services/server-forum/web/src/api/contact.ts 与 src/handlers/contact.rs */
+const CHANNELS = [
+  {
+    key: 'wechat-official',
+    title: '微信公众号',
+    icon: 'official',
+    nameField: 'wechatOfficialName',
+    qrField: 'wechatOfficialQr',
+    qrSrc: '../../../assets/contact/wechat-official.webp',
+    downloadName: 'xiaoban-wechat-official-qr.webp',
+    hint: '用微信扫一扫关注',
+  },
+  {
+    key: 'qq-group',
+    title: 'QQ 群',
+    icon: 'qq',
+    nameField: 'qqGroupName',
+    qrField: 'qqGroupQr',
+    qrSrc: '../../../assets/contact/qq-group.webp',
+    downloadName: 'xiaoban-qq-group-qr.webp',
+    hint: '用 QQ 扫一扫加群',
+  },
+  {
+    key: 'wechat-group',
+    title: '微信群',
+    icon: 'users',
+    nameField: 'wechatGroupName',
+    qrField: 'wechatGroupQr',
+    qrSrc: '../../../assets/contact/wechat-group.webp',
+    downloadName: 'xiaoban-wechat-group-qr.webp',
+    hint: '用微信扫一扫入群',
+  },
+];
+
+/* 真实默认资料来自 services/server-forum/src/handlers/contact.rs；未配置的加群链接按缺省处理 */
+const SCENES = {
+  normal: {
+    label: '默认示例',
+    contact: {
+      wechatOfficialName: '从来不想',
+      wechatOfficialQr: true,
+      qqGroupName: '小伴产品交流群',
+      qqGroupNumber: '1136181862',
+      qqGroupInviteUrl: '',
+      qqGroupQr: true,
+      wechatGroupName: '从来不想',
+      wechatGroupQr: true,
+      wechatGroupExpiresOn: '2026-11-21',
+    },
+    failed: [],
+  },
+  invite: {
+    label: '含加群链接',
+    contact: {
+      wechatOfficialName: '从来不想',
+      wechatOfficialQr: true,
+      qqGroupName: '小伴产品交流群',
+      qqGroupNumber: '1136181862',
+      qqGroupInviteUrl: '#qq-group-invite-preview',
+      qqGroupQr: true,
+      wechatGroupName: '从来不想',
+      wechatGroupQr: true,
+      wechatGroupExpiresOn: '2026-11-21',
+    },
+    failed: [],
+  },
+  expired: {
+    label: '微信群过期',
+    contact: {
+      wechatOfficialName: '从来不想',
+      wechatOfficialQr: true,
+      qqGroupName: '小伴产品交流群',
+      qqGroupNumber: '1136181862',
+      qqGroupInviteUrl: '',
+      qqGroupQr: true,
+      wechatGroupName: '从来不想',
+      wechatGroupQr: false,
+      wechatGroupExpiresOn: '2026-11-21',
+    },
+    failed: [],
+  },
+  abnormal: {
+    label: '异常三态',
+    contact: {
+      wechatOfficialName: '',
+      wechatOfficialQr: false,
+      qqGroupName: '小伴产品交流群',
+      qqGroupNumber: '1136181862',
+      qqGroupInviteUrl: '',
+      qqGroupQr: true,
+      wechatGroupName: '从来不想',
+      wechatGroupQr: false,
+      wechatGroupExpiresOn: '2026-11-21',
+    },
+    failed: ['qq-group'],
+  },
+};
+
+const dateFormat = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+const state = {
+  scene: 'normal',
+  device: 'both',
+  accent: 'red',
+  dark: false,
+  failedImages: new Set(),
+};
+
+function syncSceneFailures() {
+  state.failedImages = new Set(SCENES[state.scene].failed);
+}
+
+function formatExpireDate(iso) {
+  if (!iso) return '';
+  return dateFormat.format(new Date(iso + 'T00:00:00Z'));
+}
+
+function buildChannelCard(scope, ch, contact) {
+  const name = contact[ch.nameField];
+  const hasQr = Boolean(contact[ch.qrField]);
+  const isFailed = hasQr && state.failedImages.has(ch.key);
+  const isExpired = ch.key === 'wechat-group' && !hasQr && Boolean(contact.wechatGroupExpiresOn);
+  const isMissing = !hasQr && !isExpired;
+  const qrVisible = hasQr && !isFailed;
+
+  let badgeHtml = '';
+  if (isExpired) {
+    badgeHtml = '<span class="status-chip warn"><i class="dot"></i>已过期</span>';
+  } else if (isFailed) {
+    badgeHtml = '<span class="status-chip danger"><i class="dot"></i>加载失败</span>';
+  } else if (isMissing) {
+    badgeHtml = '<span class="status-chip muted">未提供</span>';
+  }
+
+  let bodyHtml = '';
+  if (qrVisible) {
+    const expireText = ch.key === 'wechat-group' && contact.wechatGroupExpiresOn
+      ? `<time class="qr-expire" datetime="${contact.wechatGroupExpiresOn}">${formatExpireDate(contact.wechatGroupExpiresOn)}前有效</time>`
+      : '';
+    bodyHtml = `
+      <figure class="qr-well">
+        <div class="qr-frame">
+          <img
+            src="${ch.qrSrc}"
+            alt="${ch.title}二维码"
+            width="180"
+            height="180"
+            loading="lazy"
+            data-qr-img="${ch.key}"
+          >
+        </div>
+        <figcaption class="qr-caption">
+          <span class="qr-hint">${ch.hint}</span>
+          ${expireText}
+        </figcaption>
+      </figure>
+    `;
+  } else if (isFailed) {
+    bodyHtml = `
+      <div class="qr-well" role="status">
+        <div class="qr-state">
+          <span class="qr-state-ico danger">${icon('alert')}</span>
+          <span class="qr-state-title">二维码暂时无法加载</span>
+          <span class="qr-state-desc">请检查网络后重试，或直接使用下方群号与链接。</span>
+          <button type="button" class="c-btn retry" data-retry-qr="${scope}:${ch.key}">${icon('refresh')}<span>重新加载</span></button>
+        </div>
+      </div>
+    `;
+  } else if (isExpired) {
+    bodyHtml = `
+      <div class="qr-well" role="status">
+        <div class="qr-state">
+          <span class="qr-state-ico warn">${icon('clock')}</span>
+          <span class="qr-state-title">群二维码已过期，等待更新。</span>
+          <span class="qr-state-desc">有效期截至 ${formatExpireDate(contact.wechatGroupExpiresOn)}，可先关注公众号或加入 QQ 群。</span>
+        </div>
+      </div>
+    `;
+  } else {
+    bodyHtml = `
+      <div class="qr-well" role="status">
+        <div class="qr-state">
+          <span class="qr-state-ico">${icon('qrOff')}</span>
+          <span class="qr-state-title">二维码暂未提供</span>
+          <span class="qr-state-desc">该渠道暂未配置公开资料，稍后再来查看。</span>
+        </div>
+      </div>
+    `;
+  }
+
+  const actions = [];
+  if (ch.key === 'wechat-official' && contact.wechatOfficialName) {
+    actions.push(
+      `<button type="button" class="c-btn" data-copy="${scope}:${contact.wechatOfficialName}:公众号名称">${icon('copy')}<span>复制名称</span></button>`
+    );
+  }
+  if (ch.key === 'qq-group') {
+    if (contact.qqGroupNumber) {
+      actions.push(
+        `<button type="button" class="c-btn" data-copy="${scope}:${contact.qqGroupNumber}:QQ 群号">${icon('copy')}<span>复制群号</span></button>`
+      );
+    }
+    if (contact.qqGroupInviteUrl) {
+      actions.push(
+        `<a class="c-btn primary" href="${contact.qqGroupInviteUrl}" data-invite-link="${scope}">${icon('external')}<span>打开加群链接</span></a>`
+      );
+    }
+  }
+  if (qrVisible) {
+    actions.push(
+      `<a class="c-btn" href="${ch.qrSrc}" download="${ch.downloadName}" aria-label="保存${ch.title}二维码" data-save-qr="${scope}:${ch.title}">${icon('download')}<span>保存二维码</span></a>`
+    );
+  }
+
+  return `
+    <section class="contact-card" aria-labelledby="${scope}-${ch.key}">
+      <header class="channel-top">
+        <span class="channel-ico">${icon(ch.icon)}</span>
+        <div class="channel-meta">
+          <div class="channel-title-row">
+            <h2 id="${scope}-${ch.key}">${ch.title}</h2>
+            ${badgeHtml}
+          </div>
+          ${name ? `<p class="channel-name">${name}</p>` : ''}
+          ${ch.key === 'qq-group' && contact.qqGroupNumber ? `<p class="channel-sub">群号 <b>${contact.qqGroupNumber}</b></p>` : ''}
+        </div>
+      </header>
+      ${bodyHtml}
+      <div class="channel-actions">${actions.join('')}</div>
+    </section>
+  `;
+}
+
+function renderPc() {
+  const contact = SCENES[state.scene].contact;
+  const cards = CHANNELS.map(ch => buildChannelCard('pc', ch, contact)).join('');
+
+  return `
+    <div class="browser-chrome">
+      <span class="traffic"><i></i><i></i><i></i></span>
+      <span class="url-pill">${icon('lock')}<span>chat.xiangban.xyz/contact</span></span>
+    </div>
+    <div class="pc-shell">
+      <aside class="pc-rail" aria-label="社区主导航">
+        <div class="pc-logo">
+          <span class="pc-logo-mark">${icon('spark')}</span>
+          <span>超级小伴</span>
+        </div>
+        <button class="rail-item" data-toast="pc:前往社区首页">${icon('home')}<span>首页</span></button>
+        <button class="rail-item" data-toast="pc:前往讨论区">${icon('discuss')}<span>讨论</span></button>
+        <button class="rail-item" data-toast="pc:前往资源广场">${icon('compass')}<span>资源</span></button>
+        <button class="rail-item" data-toast="pc:前往应用广场">${icon('apps')}<span>应用</span></button>
+        <div class="rail-sep"></div>
+        <button class="rail-item" data-toast="pc:前往「我的」">${icon('user')}<span>我的</span></button>
+        <button class="rail-item" data-toast="pc:前往「我的作品」">${icon('folder')}<span>我的作品</span></button>
+        <button class="rail-item" data-toast="pc:前往「通知」">${icon('bell')}<span>通知</span></button>
+        <div class="rail-foot">
+          <button class="rail-item active" aria-current="page">${icon('chatGroup')}<span>联系我们</span></button>
+          <button class="rail-item" data-toast="pc:打开「账号与外观设置」">${icon('gear')}<span>设置</span></button>
+        </div>
+      </aside>
+
+      <div class="pc-right">
+        <header class="pc-topbar">
+          <button class="pc-search" data-toast="pc:聚焦站内搜索">${icon('search')}<span>搜索帖子、作品、用户…</span></button>
+          <div class="pc-top-actions">
+            <button class="pc-publish-btn" data-toast="pc:打开发帖 / 发布作品弹窗">${icon('plus')}<span>发布</span></button>
+            <button class="pc-icon-btn" aria-label="通知" data-toast="pc:打开通知列表">${icon('bell')}</button>
+            <button class="pc-icon-btn" aria-label="切换深浅色" data-toggle-dark-inner="1">${icon(state.dark ? 'sun' : 'moon')}</button>
+            <button class="pc-top-av" aria-label="个人主页" data-toast="pc:打开个人主页"><img src="${AVATAR_SELF}" alt="用户头像"></button>
+          </div>
+        </header>
+
+        <div class="pc-main">
+          <div class="pc-container">
+            <header class="pc-contact-head">
+              <div>
+                <h1>联系我们</h1>
+                <p>关注官方公众号获取版本更新，或加入社区交流群与创作者讨论反馈。</p>
+              </div>
+            </header>
+
+            <div class="contact-grid">${cards}</div>
+
+            <div class="contact-foot-note">
+              <span>${icon('info')}使用手机微信或 QQ 扫一扫即可关注与加群；未配置的链接或过期二维码会自动以缺省状态呈现。</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="toast-msg" id="toast-pc" role="status" aria-live="polite"></div>
+  `;
+}
+
+function renderH5() {
+  const contact = SCENES[state.scene].contact;
+  const cards = CHANNELS.map(ch => buildChannelCard('h5', ch, contact)).join('');
+
+  return `
+    <div class="status-bar">
+      <span>20:00</span>
+      <div class="status-right">${icon('signal')}${icon('wifi')}<span class="bat"></span></div>
+    </div>
+    <header class="h5-appbar">
+      <div class="h5-bar-left">
+        <button class="icon-tap" aria-label="返回" data-toast="h5:返回上一页">${icon('back')}</button>
+      </div>
+      <h3>联系我们</h3>
+      <div class="h5-bar-right">
+        <button class="icon-tap" aria-label="切换深浅色" data-toggle-dark-inner="1">${icon(state.dark ? 'sun' : 'moon')}</button>
+      </div>
+    </header>
+    <div class="h5-body">
+      <p class="h5-tip">${icon('info')}<span>可长按二维码保存到相册，再用微信或 QQ 的扫一扫识别。</span></p>
+      <div class="h5-stack">${cards}</div>
+    </div>
+    <div class="home-bar"></div>
+    <div class="toast-msg" id="toast-h5" role="status" aria-live="polite"></div>
+  `;
+}
+
+function applyAccent() {
+  const preset = ACCENTS.find(a => a.id === state.accent) || ACCENTS[0];
+  const palette = state.dark ? preset.dark : preset.light;
+  document.querySelectorAll('.ui-scope').forEach(el => {
+    el.classList.toggle('dark', state.dark);
+    el.style.setProperty('--accent', palette.btn);
+    el.style.setProperty('--accent-soft', palette.soft);
+    el.style.setProperty('--accent-ink', palette.ink);
+  });
+}
+
+const toastTimers = {};
+function showToast(scope, msg) {
+  const el = document.getElementById('toast-' + scope);
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimers[scope]);
+  toastTimers[scope] = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+async function copyText(scope, text, label) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    showToast(scope, `已复制${label}：${text}`);
+  } catch {
+    showToast(scope, '复制失败，请选中文字后复制');
+  }
+}
+
+function bindImageErrors() {
+  document.querySelectorAll('img[data-qr-img]').forEach(img => {
+    img.addEventListener('error', () => {
+      const key = img.dataset.qrImg;
+      if (!state.failedImages.has(key)) {
+        state.failedImages.add(key);
+        render();
+      }
+    }, { once: true });
+  });
+}
+
+function render() {
+  document.body.classList.toggle('studio-dark', state.dark);
+  document.body.dataset.device = state.device;
+  document.querySelectorAll('[data-scene]').forEach(b => b.classList.toggle('active', b.dataset.scene === state.scene));
+  document.querySelectorAll('button[data-device]').forEach(b => b.classList.toggle('active', b.dataset.device === state.device));
+  document.getElementById('toggle-dark').textContent = state.dark ? '浅色模式' : '深色模式';
+  document.getElementById('pc-root').innerHTML = renderPc();
+  document.getElementById('h5-root').innerHTML = renderH5();
+  applyAccent();
+  bindImageErrors();
+}
+
+/* URL 参数支持 */
+const params = new URLSearchParams(location.search);
+if (SCENES[params.get('scene')]) state.scene = params.get('scene');
+if (['both', 'desktop', 'mobile'].includes(params.get('device'))) state.device = params.get('device');
+if (params.get('theme') === 'dark') state.dark = true;
+if (ACCENTS.some(a => a.id === params.get('accent'))) state.accent = params.get('accent');
+syncSceneFailures();
+
+/* 6 套官方主题色选择器 */
+const sw = document.getElementById('swatches');
+ACCENTS.forEach(a => {
+  const b = document.createElement('button');
+  b.className = 'swatch' + (a.id === state.accent ? ' active' : '');
+  b.style.background = a.light.btn;
+  b.style.color = a.light.btn;
+  b.title = a.name;
+  b.setAttribute('aria-label', `主题色：${a.name}`);
+  b.addEventListener('click', () => {
+    state.accent = a.id;
+    sw.querySelectorAll('.swatch').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    applyAccent();
+  });
+  sw.appendChild(b);
+});
+
+document.addEventListener('click', (e) => {
+  const sc = e.target.closest('[data-scene]');
+  if (sc) {
+    state.scene = sc.dataset.scene;
+    syncSceneFailures();
+    render();
+    return;
+  }
+
+  const dv = e.target.closest('button[data-device]');
+  if (dv) {
+    state.device = dv.dataset.device;
+    render();
+    return;
+  }
+
+  if (e.target.closest('#toggle-dark') || e.target.closest('[data-toggle-dark-inner]')) {
+    state.dark = !state.dark;
+    render();
+    return;
+  }
+
+  const cp = e.target.closest('[data-copy]');
+  if (cp) {
+    const [scope, text, label] = cp.dataset.copy.split(':');
+    void copyText(scope, text, label);
+    return;
+  }
+
+  const inv = e.target.closest('[data-invite-link]');
+  if (inv) {
+    e.preventDefault();
+    showToast(inv.dataset.inviteLink, '演示态：打开后台配置的 HTTPS QQ 加群链接');
+    return;
+  }
+
+  const sv = e.target.closest('[data-save-qr]');
+  if (sv) {
+    const [scope, title] = sv.dataset.saveQr.split(':');
+    showToast(scope, `正在保存${title}二维码`);
+    return;
+  }
+
+  const rt = e.target.closest('[data-retry-qr]');
+  if (rt) {
+    const [scope, key] = rt.dataset.retryQr.split(':');
+    state.failedImages.delete(key);
+    render();
+    showToast(scope, '已重新加载二维码');
+    return;
+  }
+
+  const tb = e.target.closest('[data-toast]');
+  if (tb) {
+    const [scope, msg] = tb.dataset.toast.split(':');
+    showToast(scope, msg);
+  }
+});
+
+render();
+</script>
+</body>
+</html>
