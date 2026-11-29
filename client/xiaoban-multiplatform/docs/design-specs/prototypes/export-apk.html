@@ -1,0 +1,2856 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>小伴手机版 ·「导出 APK」交互设计稿</title>
+<style>
+* { box-sizing: border-box; }
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+body {
+  margin: 0;
+  background: #f2f3f5;
+  color: #18191c;
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  transition: background .25s ease, color .25s ease;
+}
+body.studio-dark { background: #0a0a0c; color: #ededf0; }
+button, input { border: 0; background: none; font: inherit; color: inherit; padding: 0; }
+button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: not-allowed; }
+button:focus-visible, input:focus-visible { outline: 2px solid #e3203c; outline-offset: 2px; }
+h1, h2, h3, h4, h5, p, figure { margin: 0; }
+svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+code {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  font-size: 11.5px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--fill);
+  color: var(--ink);
+}
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* ─── Studio Shell ─── */
+.studio { max-width: 1340px; margin: 0 auto; padding: 26px 22px 72px; }
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  margin-bottom: 28px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(0, 0, 0, .06);
+}
+body.studio-dark .topbar { border-bottom-color: rgba(255, 255, 255, .07); }
+.title-block h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.025em; }
+.title-block p { margin-top: 4px; font-size: 12.5px; color: #6e717a; }
+body.studio-dark .title-block p { color: #8e919b; }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mode-seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 11px;
+  background: rgba(0, 0, 0, .055);
+  gap: 2px;
+}
+body.studio-dark .mode-seg { background: rgba(255, 255, 255, .07); }
+.mode-seg button {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #5e616a;
+  transition: all .16s ease;
+}
+body.studio-dark .mode-seg button { color: #9fa2ac; }
+.mode-seg button.active {
+  background: #ffffff;
+  color: #16171a;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+}
+body.studio-dark .mode-seg button.active { background: #292a30; color: #f5f5f7; }
+
+.swatches { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 11px; background: rgba(0, 0, 0, .05); }
+body.studio-dark .swatches { background: rgba(255, 255, 255, .06); }
+.swatch { width: 14px; height: 14px; border-radius: 50%; position: relative; transition: transform .15s; }
+.swatch:hover { transform: scale(1.16); }
+.swatch.active::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 1.5px solid currentColor; }
+
+.pill-btn {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  background: rgba(255, 255, 255, .9);
+  color: #2c2e34;
+  border: 1px solid rgba(0, 0, 0, .06);
+  transition: background .15s;
+}
+.pill-btn:hover { background: #ffffff; }
+body.studio-dark .pill-btn { background: #1a1b1f; color: #dcdee4; border-color: rgba(255, 255, 255, .08); }
+body.studio-dark .pill-btn:hover { background: #23242a; }
+
+/* ─── Multi-Board Grid ─── */
+.boards { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 34px 28px; }
+.board { width: 390px; flex: none; transition: width .22s ease; }
+body.compact .board { width: 360px; }
+.board-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 6px 12px; min-height: 26px; }
+.board-head h2 {
+  font-size: 13.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.board-num {
+  font-size: 11px;
+  font-weight: 600;
+  color: #878a94;
+  font-variant-numeric: tabular-nums;
+}
+.board-mini-seg { display: inline-flex; padding: 2px; border-radius: 8px; background: rgba(0, 0, 0, .055); gap: 2px; }
+body.studio-dark .board-mini-seg { background: rgba(255, 255, 255, .07); }
+.board-mini-seg button { height: 22px; padding: 0 9px; border-radius: 6px; font-size: 11px; color: #666970; transition: all .14s; }
+body.studio-dark .board-mini-seg button { color: #9ea1ab; }
+.board-mini-seg button.active { background: #fff; color: #18191c; font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, .07); }
+body.studio-dark .board-mini-seg button.active { background: #2b2c32; color: #f4f4f7; }
+
+/* ─── Single Interactive Stage ─── */
+.interactive-stage { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 32px; }
+.demo-panel {
+  width: 348px;
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid rgba(0, 0, 0, .055);
+  box-shadow: 0 8px 28px rgba(15, 18, 25, .04);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+body.studio-dark .demo-panel { background: #151619; border-color: rgba(255, 255, 255, .07); box-shadow: none; }
+.demo-panel h3 { font-size: 14.5px; font-weight: 650; letter-spacing: -0.01em; }
+.demo-panel p.sub { font-size: 12px; color: #6e717a; line-height: 1.6; }
+body.studio-dark .demo-panel p.sub { color: #8e919b; }
+.scenario-list { display: flex; flex-direction: column; gap: 5px; }
+.scenario-btn {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: #f6f7f9;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #24262b;
+  transition: all .14s;
+}
+body.studio-dark .scenario-btn { background: #1e1f24; color: #e2e4ea; }
+.scenario-btn:hover { background: #eceef2; }
+body.studio-dark .scenario-btn:hover { background: #272830; }
+.scenario-btn.active { background: #1c1d21; color: #ffffff; }
+body.studio-dark .scenario-btn.active { background: #ededf2; color: #141518; }
+.scenario-btn span.tag { font-size: 11px; opacity: .65; font-weight: 400; }
+
+/* ─── Global Spec Card ─── */
+.spec-card {
+  margin: 44px auto 0;
+  max-width: 1226px;
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid rgba(0, 0, 0, .055);
+  padding: 20px 22px;
+}
+body.studio-dark .spec-card { background: #151619; border-color: rgba(255, 255, 255, .07); }
+.spec-card h3 { font-size: 14px; font-weight: 650; margin-bottom: 14px; letter-spacing: -0.01em; }
+.spec-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.spec-item { padding: 14px 15px; border-radius: 13px; background: #f7f8fa; }
+body.studio-dark .spec-item { background: #1d1e23; }
+.spec-item strong { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+.spec-item p { font-size: 12px; line-height: 1.62; color: #666972; }
+body.studio-dark .spec-item p { color: #9699a3; }
+@media (max-width: 980px) { .spec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .spec-grid { grid-template-columns: 1fr; } }
+
+/* ─── Phone Tokens (docs/product/手机端设计规范.md) ─── */
+.phone {
+  --paper: #fafafa;
+  --surface: #ffffff;
+  --elevated: #ffffff;
+  --ink: #1d1e20;
+  --ink2: #60636b;
+  --ink3: #979aa3;
+  --hairline: rgba(0, 0, 0, .065);
+  --fill: #f3f3f5;
+  --fill-hover: #eaecef;
+  --line: #e2e3e7;
+  --accent: #e3203c;
+  --accent-hi: #f24b63;
+  --accent-soft: #fff3f4;
+  --accent-soft-line: #f5c7cd;
+  --accent-ink: #e3203c;
+  --success: #299b63;
+  --warn: #c77c0a;
+  --danger: #e3203c;
+  --scrim: rgba(12, 13, 18, .46);
+  --sheet-shadow: 0 -10px 36px rgba(10, 12, 18, .12);
+
+  position: relative;
+  height: 800px;
+  border-radius: 40px;
+  background: var(--surface);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 6px solid #ffffff;
+  box-shadow: 0 24px 64px rgba(15, 18, 25, .10), 0 2px 8px rgba(15, 18, 25, .04), 0 0 0 1px rgba(0, 0, 0, .055);
+  isolation: isolate;
+}
+.phone.dark {
+  --paper: #121214;
+  --surface: #1b1b1e;
+  --elevated: #252529;
+  --ink: #f0f0f3;
+  --ink2: #9b9da6;
+  --ink3: #6c6e76;
+  --hairline: rgba(255, 255, 255, .08);
+  --fill: #27272b;
+  --fill-hover: #313136;
+  --line: #36363c;
+  --success: #42bd81;
+  --warn: #f0b454;
+  --danger: #ff6268;
+  --scrim: rgba(0, 0, 0, .64);
+  --sheet-shadow: 0 -12px 40px rgba(0, 0, 0, .58);
+
+  border-color: #222328;
+  box-shadow: 0 28px 68px rgba(0, 0, 0, .58), 0 0 0 1px rgba(255, 255, 255, .07);
+}
+
+/* Status Bar */
+.status-bar {
+  height: 36px;
+  flex: none;
+  padding: 10px 22px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface);
+  z-index: 2;
+}
+.status-right { display: flex; align-items: center; gap: 6px; }
+.status-right svg { width: 14px; height: 14px; stroke-width: 1.9; }
+.bat { display: inline-flex; align-items: center; padding: 1.5px; width: 22px; height: 11px; border: 1.2px solid currentColor; border-radius: 3px; position: relative; }
+.bat::before { content: ""; display: block; width: 78%; height: 100%; border-radius: 1.5px; background: var(--ink); }
+.bat::after { content: ""; position: absolute; right: -3px; top: 2.5px; width: 2px; height: 4px; border-radius: 1px; background: currentColor; opacity: .5; }
+
+/* ─── Existing Work Detail Page Backdrop (AppPostContent faithful) ─── */
+.detail-nav {
+  height: 48px;
+  flex: none;
+  padding: 0 8px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.detail-nav-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.nav-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  transition: background .15s;
+}
+.nav-btn:hover { background: var(--fill); }
+.nav-btn svg { width: 19px; height: 19px; }
+.nav-author { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.avatar-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(145deg, #4b7d54, #7fb071);
+}
+.nav-author-name { font-size: 15px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.author-self-tag {
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: var(--fill);
+  color: var(--ink2);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.detail-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--surface);
+  scrollbar-width: none;
+}
+.detail-scroll::-webkit-scrollbar { display: none; }
+.detail-gallery { width: 100%; height: 224px; background: var(--fill); overflow: hidden; }
+.detail-gallery svg { width: 100%; height: 100%; stroke: none; display: block; }
+.detail-body { padding: 14px 16px 20px; }
+.detail-title { font-size: 20px; line-height: 28px; font-weight: 700; color: var(--ink); letter-spacing: -0.015em; margin-bottom: 10px; }
+
+.detail-primary-cta {
+  width: 100%;
+  height: 46px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-hi));
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  box-shadow: 0 6px 18px rgba(227, 32, 60, .22);
+  transition: opacity .15s;
+}
+.detail-primary-cta:hover { opacity: .94; }
+.detail-primary-cta svg { width: 15px; height: 15px; fill: currentColor; stroke: none; }
+
+.detail-desc { font-size: 15px; line-height: 24px; color: var(--ink); }
+.detail-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.hash-tag { font-size: 13px; color: #2554a3; font-weight: 500; }
+.phone.dark .hash-tag { color: #7fb2ff; }
+
+.info-strip {
+  margin-top: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--fill);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  transition: background .14s;
+}
+.info-strip:hover { background: var(--fill-hover); }
+.strip-badge {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, .055);
+  color: var(--ink2);
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.phone.dark .strip-badge { background: rgba(255, 255, 255, .09); }
+.strip-badge svg { width: 12px; height: 12px; }
+.strip-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.strip-sub { font-size: 11.5px; color: var(--ink3); font-weight: 400; white-space: nowrap; }
+.strip-chev { width: 14px; height: 14px; color: var(--ink3); }
+
+.detail-meta { margin-top: 12px; font-size: 12px; color: var(--ink3); }
+.detail-divider { height: 0.5px; background: var(--hairline); margin: 16px 0 12px; }
+.comment-head { font-size: 14px; font-weight: 650; color: var(--ink); margin-bottom: 10px; }
+.comment-row { display: flex; gap: 10px; margin-bottom: 12px; }
+.comment-av { width: 28px; height: 28px; border-radius: 50%; background: var(--fill); color: var(--ink2); display: grid; place-items: center; font-size: 11px; font-weight: 600; flex: none; }
+.comment-name { font-size: 12.5px; font-weight: 600; color: var(--ink2); }
+.comment-txt { margin-top: 2px; font-size: 13.5px; line-height: 20px; color: var(--ink); }
+
+.detail-foot {
+  flex: none;
+  height: 54px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border-top: 0.5px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fake-input {
+  flex: 1;
+  height: 36px;
+  border-radius: 99px;
+  background: var(--fill);
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  color: var(--ink3);
+}
+.foot-icons { display: flex; align-items: center; gap: 14px; color: var(--ink2); }
+.foot-icon-btn { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink2); }
+.foot-icon-btn svg { width: 18px; height: 18px; }
+.home-bar-base { flex: none; height: 16px; background: var(--surface); display: grid; place-items: center; }
+.home-bar-base::after { content: ""; width: 108px; height: 4px; border-radius: 99px; background: var(--ink); opacity: .16; }
+
+/* ─── Elevated BottomSheet Modal (20px top radius, airy typography, zero box-stacking) ─── */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: var(--scrim);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  animation: fadeIn .18s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheetUp { from { transform: translateY(22px); opacity: .82; } to { transform: translateY(0); opacity: 1; } }
+@keyframes pulseSoft { 0%, 100% { transform: scale(1); opacity: .5; } 50% { transform: scale(1.06); opacity: .2; } }
+
+.apk-sheet {
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  box-shadow: var(--sheet-shadow);
+  max-height: 82%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: sheetUp .26s cubic-bezier(.22, 1, .36, 1);
+}
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--line);
+  margin: 8px auto 2px;
+  flex: none;
+}
+.sheet-header {
+  flex: none;
+  padding: 8px 14px 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sheet-head-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.sheet-head-left h4 { font-size: 17px; line-height: 23px; font-weight: 650; letter-spacing: -0.015em; color: var(--ink); }
+.sheet-head-sub { font-size: 12px; color: var(--ink3); margin-top: 2px; }
+.sheet-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--fill);
+  display: grid;
+  place-items: center;
+  color: var(--ink2);
+  flex: none;
+  transition: background .14s, color .14s;
+}
+.sheet-icon-btn.ghost { background: transparent; margin-left: -6px; }
+.sheet-icon-btn:hover { background: var(--fill-hover); color: var(--ink); }
+.sheet-icon-btn svg { width: 16px; height: 16px; stroke-width: 2; }
+
+.sheet-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 20px 18px;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.sheet-scroll::-webkit-scrollbar { display: none; }
+
+.sheet-footer {
+  flex: none;
+  padding: 12px 20px 6px;
+  background: var(--surface);
+  border-top: 0.5px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sheet-home-bar { height: 16px; flex: none; display: grid; place-items: center; background: var(--surface); }
+.sheet-home-bar::after { content: ""; width: 108px; height: 4px; border-radius: 99px; background: var(--ink); opacity: .16; }
+
+/* ─── Section Rhythm (Hairline-separated, airy, restrained) ─── */
+.sec-sep { height: 0.5px; background: var(--hairline); margin: 16px 0; flex: none; }
+.sec-sep.tight { margin: 12px 0; }
+.sec-eyebrow {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink3);
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+/* ─── Focal Hero Identity Card (The ONE tinted surface in config sheets) ─── */
+.hero-id-card {
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  padding: 14px;
+}
+.hero-id-top { display: flex; align-items: center; gap: 14px; }
+.app-icon-picker {
+  width: 60px;
+  height: 60px;
+  border-radius: 15px;
+  flex: none;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .09), inset 0 0 0 0.5px rgba(0, 0, 0, .08);
+  transition: transform .14s;
+}
+.app-icon-picker:active { transform: scale(.96); }
+.app-icon-picker svg.ico-art { width: 100%; height: 100%; stroke: none; display: block; }
+.app-icon-edit-pip {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(20, 21, 26, .74);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid rgba(255, 255, 255, .85);
+}
+.app-icon-edit-pip svg { width: 10px; height: 10px; stroke-width: 2.2; }
+
+.name-edit-col { flex: 1; min-width: 0; }
+.name-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 2px;
+  transition: border-color .15s;
+}
+.name-input-wrap:focus-within { border-bottom-color: var(--accent); }
+.name-input {
+  width: 100%;
+  font-size: 16.5px;
+  line-height: 22px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.name-input:focus { outline: none; }
+.name-edit-ico { width: 13px; height: 13px; color: var(--ink3); flex: none; }
+.hero-id-meta {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--ink3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.hero-id-meta .sep { opacity: .45; }
+
+.icon-presets {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 0.5px solid var(--hairline);
+}
+.preset-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid transparent;
+  transition: transform .12s;
+}
+.preset-btn.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.preset-btn svg { width: 100%; height: 100%; stroke: none; display: block; }
+.preset-upload {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  font-size: 12px;
+  color: var(--ink2);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+.preset-upload svg { width: 14px; height: 14px; }
+
+/* ─── Clean Setting Row + Recessed Neutral Segmented Control ─── */
+.prop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+.prop-row + .prop-row {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 0.5px solid var(--hairline);
+}
+.prop-l { min-width: 0; }
+.prop-title { font-size: 14px; font-weight: 550; color: var(--ink); }
+.prop-sub { font-size: 11.5px; color: var(--ink3); margin-top: 1px; }
+.prop-val { font-size: 13px; color: var(--ink2); font-weight: 500; text-align: right; white-space: nowrap; }
+.prop-val.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: var(--ink3); }
+
+/* Elevated neutral thumb segmented control (keeps solid red strictly for primary CTA) */
+.seg-ctrl {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--fill);
+  gap: 2px;
+  flex: none;
+}
+.seg-ctrl button {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 7.5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink2);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all .16s ease;
+}
+.seg-ctrl button svg { width: 13px; height: 13px; }
+.seg-ctrl button.active {
+  background: var(--elevated);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .09);
+}
+
+/* ─── Spec §4.1.1 Neutral Status Pill (6px Semantic Dot) ─── */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 99px;
+  background: var(--fill);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.status-pill.outline { background: var(--surface); border: 1px solid var(--hairline); }
+.s-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+.s-dot.ok { background: var(--success); }
+.s-dot.warn { background: var(--warn); }
+.s-dot.err { background: var(--danger); }
+.s-dot.muted { background: var(--ink3); }
+
+/* ─── Expandable Compatibility Strip ─── */
+.check-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 0;
+  text-align: left;
+}
+.check-trigger-l { display: flex; align-items: center; gap: 8px; }
+.check-trigger-l strong { font-size: 14px; font-weight: 600; color: var(--ink); }
+.check-trigger-r { display: inline-flex; align-items: center; gap: 6px; }
+.check-trigger-r svg.chev { width: 14px; height: 14px; color: var(--ink3); transition: transform .18s ease; }
+.check-trigger.open svg.chev { transform: rotate(90deg); }
+
+.check-detail-list {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.check-row-dot { width: 16px; height: 18px; display: grid; place-items: center; flex: none; }
+.check-row-body { flex: 1; min-width: 0; }
+.check-row-title { font-weight: 600; color: var(--ink); }
+.check-row-desc { font-size: 12px; line-height: 17.5px; color: var(--ink2); margin-top: 2px; }
+
+/* Architectural Left-Bar Callout (for warnings, blockers, failure diagnostics) */
+.callout {
+  position: relative;
+  padding: 10px 12px 10px 14px;
+  border-radius: 12px;
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  overflow: hidden;
+}
+.callout::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--ink3);
+}
+.callout.err::before { background: var(--danger); }
+.callout.warn::before { background: var(--warn); }
+.callout.ok::before { background: var(--success); }
+.callout-title { font-size: 13px; font-weight: 650; color: var(--ink); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.callout-desc { margin-top: 4px; font-size: 12px; line-height: 18.5px; color: var(--ink2); }
+.callout-next { margin-top: 6px; font-size: 11.5px; line-height: 17px; color: var(--ink3); }
+.callout-next strong { color: var(--ink2); font-weight: 600; }
+
+/* Subtle Inline Footnote */
+.quiet-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--ink3);
+}
+.quiet-note svg { width: 14px; height: 14px; color: var(--ink3); margin-top: 2px; }
+.quiet-note strong { color: var(--ink2); font-weight: 600; }
+
+/* Subtle Interactive Row (Backup / Restore entry) */
+.action-row {
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 13px;
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  transition: background .14s;
+}
+.action-row:hover { background: var(--fill); }
+.action-row-l { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.action-row-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  display: grid;
+  place-items: center;
+  color: var(--ink2);
+  flex: none;
+}
+.action-row-ico svg { width: 15px; height: 15px; }
+.action-row-t { font-size: 13px; font-weight: 600; color: var(--ink); }
+.action-row-s { font-size: 11.5px; color: var(--ink3); margin-top: 1px; }
+.action-row svg.chev { width: 15px; height: 15px; color: var(--ink3); }
+
+/* ─── Build Progress Hero (Precision Circular Ring around App Icon) ─── */
+.build-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 10px 0 6px;
+}
+.ring-stage {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+}
+.ring-halo {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid var(--accent-soft-line);
+  animation: pulseSoft 2.4s ease-in-out infinite;
+}
+.ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 92px;
+  height: 92px;
+  transform: rotate(-90deg);
+}
+.ring-track { stroke: var(--fill); stroke-width: 3.2; }
+.ring-arc {
+  stroke: var(--accent);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  transition: stroke-dashoffset .4s cubic-bezier(.22, 1, .36, 1);
+}
+.ring-app-ico {
+  width: 58px;
+  height: 58px;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .10);
+}
+.ring-app-ico svg { width: 100%; height: 100%; stroke: none; display: block; }
+.build-pct { margin-top: 12px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.build-status-txt { margin-top: 2px; font-size: 12.5px; color: var(--ink2); }
+
+/* Precision Vertical Timeline Stepper */
+.stepper { display: flex; flex-direction: column; padding: 4px 2px; }
+.step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  position: relative;
+  padding-bottom: 16px;
+}
+.step-item:last-child { padding-bottom: 0; }
+.step-item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 9.5px;
+  top: 22px;
+  bottom: 2px;
+  width: 1px;
+  background: var(--hairline);
+}
+.step-item.done:not(:last-child)::before { background: var(--success); opacity: .35; }
+.step-node {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-top: 1px;
+  position: relative;
+  z-index: 1;
+}
+.step-node.done { background: var(--success); color: #fff; }
+.step-node.done svg { width: 11px; height: 11px; stroke-width: 2.6; }
+.step-node.running { background: var(--surface); border: 2px solid var(--accent); }
+.step-node.running::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.step-node.wait { background: var(--surface); border: 1.5px solid var(--line); }
+.step-node.fail { background: var(--danger); color: #fff; }
+.step-node.fail svg { width: 11px; height: 11px; stroke-width: 2.6; }
+.step-content { flex: 1; min-width: 0; }
+.step-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.step-title { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.step-item.wait .step-title { color: var(--ink3); font-weight: 500; }
+.step-state { font-size: 11.5px; color: var(--ink3); }
+.step-item.running .step-state { color: var(--accent-ink); font-weight: 550; }
+.step-item.fail .step-state { color: var(--danger); font-weight: 550; }
+.step-desc { font-size: 12px; color: var(--ink2); margin-top: 2px; line-height: 17px; }
+.step-item.wait .step-desc { color: var(--ink3); }
+
+/* ─── Success Showcase Hero ─── */
+.success-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 12px 6px 6px;
+  position: relative;
+}
+.success-glow {
+  position: absolute;
+  top: -8px;
+  width: 140px;
+  height: 100px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(41, 155, 99, .14) 0%, rgba(41, 155, 99, 0) 72%);
+  pointer-events: none;
+}
+.success-ico-wrap { position: relative; width: 68px; height: 68px; }
+.success-ico {
+  width: 68px;
+  height: 68px;
+  border-radius: 17px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .11), inset 0 0 0 0.5px rgba(0, 0, 0, .08);
+}
+.success-ico svg { width: 100%; height: 100%; stroke: none; display: block; }
+.success-check {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--success);
+  color: #fff;
+  border: 2.5px solid var(--surface);
+  display: grid;
+  place-items: center;
+}
+.success-check svg { width: 12px; height: 12px; stroke-width: 2.8; }
+.success-name { margin-top: 12px; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.success-meta { margin-top: 4px; font-size: 12.5px; color: var(--ink2); display: flex; align-items: center; gap: 6px; }
+.success-meta .dot { opacity: .4; }
+
+/* Unified 3-Segment Verification Bar */
+.verify-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-radius: 13px;
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  overflow: hidden;
+  margin-top: 14px;
+}
+.verify-seg {
+  padding: 10px 6px;
+  text-align: center;
+  position: relative;
+}
+.verify-seg + .verify-seg::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 0.5px;
+  background: var(--hairline);
+}
+.verify-seg .vt { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: var(--ink); }
+.verify-seg .vs { margin-top: 2px; font-size: 10.5px; color: var(--ink3); }
+
+/* Missing Signature Top Emblem */
+.emblem-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 6px 8px 4px;
+}
+.emblem-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  display: grid;
+  place-items: center;
+  color: var(--danger);
+}
+.emblem-circle svg { width: 23px; height: 23px; }
+.emblem-hero h5 { margin-top: 11px; font-size: 16px; font-weight: 650; color: var(--ink); }
+.emblem-hero p { margin-top: 5px; font-size: 12.5px; line-height: 19px; color: var(--ink2); max-width: 296px; }
+
+/* Preserved Config Compact Pill Strip */
+.preserved-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mini-chip {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 99px;
+  background: var(--fill);
+  color: var(--ink2);
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Backup / Restore Form Inputs */
+.form-field { display: flex; flex-direction: column; gap: 6px; }
+.form-field label { font-size: 12px; font-weight: 600; color: var(--ink2); }
+.text-input {
+  width: 100%;
+  height: 42px;
+  padding: 0 13px;
+  border-radius: 11px;
+  background: var(--fill);
+  color: var(--ink);
+  font-size: 14px;
+  transition: box-shadow .15s, background .15s;
+}
+.text-input:focus { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--accent); outline: none; }
+.file-pick-box {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 13px;
+  border: 1px dashed var(--line);
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  transition: border-color .15s, background .15s;
+}
+.file-pick-box:hover { background: var(--fill); }
+.file-pick-box.picked { border-style: solid; border-color: var(--success); }
+.file-pick-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  display: grid;
+  place-items: center;
+  color: var(--ink2);
+  flex: none;
+}
+.file-pick-box.picked .file-pick-ico { color: var(--success); border-color: rgba(41, 155, 99, .3); }
+.file-pick-ico svg { width: 17px; height: 17px; }
+
+/* ─── Buttons (Spec §4 & §4.1.1: At most ONE solid accent CTA per screen) ─── */
+.btn-primary {
+  width: 100%;
+  height: 46px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: filter .14s, transform .1s, opacity .14s;
+}
+.btn-primary:hover:not(:disabled) { filter: brightness(.95); }
+.btn-primary:active:not(:disabled) { transform: scale(.99); }
+.btn-primary:disabled { opacity: .36; }
+.btn-primary svg { width: 16px; height: 16px; }
+
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn-secondary {
+  width: 100%;
+  height: 42px;
+  border-radius: 99px;
+  background: var(--fill);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background .14s;
+}
+.btn-secondary:hover:not(:disabled) { background: var(--fill-hover); }
+.btn-secondary:disabled { opacity: .45; }
+.btn-secondary svg { width: 15px; height: 15px; }
+
+.btn-outline {
+  width: 100%;
+  height: 42px;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 550;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background .14s;
+}
+.btn-outline:hover { background: var(--paper); }
+.btn-outline svg { width: 15px; height: 15px; }
+
+.btn-ghost {
+  width: 100%;
+  height: 36px;
+  border-radius: 99px;
+  color: var(--ink2);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-ghost:hover { background: var(--fill); color: var(--ink); }
+
+/* ─── Centered 24px Confirm Dialog (Spec §4.1.1) ─── */
+.dialog-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: rgba(16, 17, 22, .42);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  animation: fadeIn .16s ease;
+}
+.phone.dark .dialog-mask { background: rgba(0, 0, 0, .66); }
+.dialog-card {
+  width: 100%;
+  max-width: 316px;
+  border-radius: 24px;
+  background: var(--surface);
+  padding: 22px 20px 14px;
+  box-shadow: 0 20px 56px rgba(10, 12, 18, .22);
+}
+.dialog-card h4 { font-size: 17px; line-height: 24px; font-weight: 650; color: var(--ink); letter-spacing: -0.01em; }
+.dialog-card p { margin-top: 8px; font-size: 13.5px; line-height: 20px; color: var(--ink2); }
+.dialog-meta-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  font-size: 12px;
+  color: var(--ink2);
+  line-height: 19px;
+}
+.dialog-btns { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+.dialog-primary {
+  width: 100%;
+  height: 44px;
+  border-radius: 99px;
+  font-size: 15px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+}
+.dialog-primary.accent { background: var(--accent); color: #fff; }
+.dialog-cancel {
+  width: 100%;
+  height: 40px;
+  border-radius: 99px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink2);
+  display: grid;
+  place-items: center;
+}
+.dialog-cancel:hover { background: var(--fill); }
+
+/* Existing V2 Share Sheet (preserved intact) */
+.share-sheet {
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  box-shadow: var(--sheet-shadow);
+  padding-top: 8px;
+  animation: sheetUp .22s cubic-bezier(.22, 1, .36, 1);
+}
+.ctx-card {
+  margin: 4px 16px 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ctx-thumb { width: 42px; height: 42px; border-radius: 10px; overflow: hidden; flex: none; }
+.ctx-thumb svg { width: 100%; height: 100%; stroke: none; display: block; }
+.ctx-info { flex: 1; min-width: 0; }
+.ctx-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+.ctx-sub { font-size: 12px; color: var(--ink3); margin-top: 2px; }
+.action-rail { display: flex; gap: 10px; padding: 2px 16px 10px; overflow-x: auto; scrollbar-width: none; }
+.action-rail::-webkit-scrollbar { display: none; }
+.action-item { flex: none; width: 66px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.action-tile { width: 52px; height: 52px; border-radius: 16px; background: var(--fill); color: var(--ink); display: grid; place-items: center; }
+.action-tile svg { width: 21px; height: 21px; }
+.action-label { font-size: 11.5px; color: var(--ink2); white-space: nowrap; }
+.sheet-cancel-band { margin-top: 8px; border-top: 6px solid var(--paper); }
+.sheet-cancel { width: 100%; height: 46px; font-size: 15px; font-weight: 500; color: var(--ink2); display: grid; place-items: center; }
+
+/* Toast */
+.phone-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 34px;
+  transform: translate(-50%, 8px);
+  z-index: 60;
+  padding: 8px 14px;
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .14);
+  font-size: 12.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  max-width: calc(100% - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.phone-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 440px) {
+  .studio { padding: 14px 10px 44px; }
+  .board { width: 100%; max-width: 390px; }
+  .phone { height: 760px; border-radius: 32px; border-width: 4px; }
+}
+</style>
+</head>
+<body>
+<div class="studio">
+  <header class="topbar">
+    <div class="title-block">
+      <h1>小伴手机版 ·「导出 APK」设计稿</h1>
+      <p>沿用现有作品详情页 · 底部模态弹窗单流完成 · 以《晴日农场》覆盖全部 7 个核心状态</p>
+    </div>
+    <div class="controls">
+      <div class="mode-seg" role="group" aria-label="视图模式">
+        <button class="active" data-view-mode="overview">全状态总览 (7)</button>
+        <button data-view-mode="demo">单机交互演示</button>
+      </div>
+      <div class="swatches" role="group" aria-label="主题色" id="swatches"></div>
+      <button class="pill-btn" id="toggle-width">390 → 360</button>
+      <button class="pill-btn" id="toggle-dark">深色模式</button>
+    </div>
+  </header>
+
+  <main id="stage"></main>
+
+  <section class="spec-card" aria-label="全局规则与首版边界">
+    <h3>全局设计原则与首版范围</h3>
+    <div class="spec-grid">
+      <div class="spec-item">
+        <strong>保留现有作品详情页</strong>
+        <p>严格沿用 <code>AppPostContent</code> 结构，仅在「做一个我的版本」下方新增「导出 APK」入口条；右上角原有 V2 分享方式不变。</p>
+      </div>
+      <div class="spec-item">
+        <strong>三层验证清晰分离</strong>
+        <p>「兼容性检查通过」「本机验签通过」「真机运行验证」三者独立表达、互不替代；仅在验签通过后提示「APK 已生成」。</p>
+      </div>
+      <div class="spec-item">
+        <strong>发布身份与存档边界</strong>
+        <p>加密备份仅含包名、签名与版本记录，不展示私钥、不含游戏存档；覆盖安装保留独立 App 存档，小伴旧存档不自动迁入。</p>
+      </div>
+      <div class="spec-item">
+        <strong>首版不包含的能力</strong>
+        <p>不包含云构建、AAB、应用商店上架、批量导出、静默安装（试装由 Android 系统确认）或小伴存档迁移。</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const ACCENTS = [
+  { id: 'red',      name: '小伴红', light: { btn: '#e3203c', hi: '#f24b63', soft: '#fff3f4', line: '#f5c7cd', ink: '#e3203c' }, dark: { btn: '#ee4b5f', hi: '#ff6e7f', soft: '#3a2225', line: '#5a2b33', ink: '#ff8c91' } },
+  { id: 'green',    name: '薄荷绿', light: { btn: '#2e8b5e', hi: '#41a676', soft: '#e3f2e9', line: '#c4e3d0', ink: '#1e6a45' }, dark: { btn: '#34a36d', hi: '#48be84', soft: '#1d3328', line: '#2d4f3d', ink: '#72d6a2' } },
+  { id: 'blue',     name: '海湾蓝', light: { btn: '#2f6fdb', hi: '#4c88ed', soft: '#e6eefc', line: '#c5d8f8', ink: '#1d53ae' }, dark: { btn: '#3b7be8', hi: '#5a94f5', soft: '#1e2a42', line: '#2f456b', ink: '#8db6ff' } },
+  { id: 'purple',   name: '暮紫',   light: { btn: '#7152d8', hi: '#8c6ee8', soft: '#ede8fc', line: '#d4c8f7', ink: '#5537b8' }, dark: { btn: '#8466e6', hi: '#9e84f2', soft: '#2a2342', line: '#423669', ink: '#bba8ff' } },
+  { id: 'amber',    name: '琥珀',   light: { btn: '#a8640c', hi: '#c77c1c', soft: '#faeedb', line: '#ecd4af', ink: '#87500a' }, dark: { btn: '#c27a1a', hi: '#db9330', soft: '#3a2c17', line: '#5a4424', ink: '#f0b65a' } },
+  { id: 'graphite', name: '石墨',   light: { btn: '#2b2b30', hi: '#44444c', soft: '#e9e9ec', line: '#d3d3d8', ink: '#2b2b30' }, dark: { btn: '#636368', hi: '#7c7c82', soft: '#3a3a3d', line: '#505055', ink: '#e5e5ea' } },
+];
+
+const ICONS = {
+  back: '<path d="M15 6l-6 6 6 6"/>',
+  close: '<path d="M18 6L6 18M6 6l12 12"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  share: '<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',
+  shareNodes: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/>',
+  playSolid: '<polygon points="7 4.5 19.5 12 7 19.5 7 4.5"/>',
+  pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  pkg: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
+  shieldCheck: '<path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><polyline points="9 12 11 14 15 10"/>',
+  key: '<circle cx="8.5" cy="15" r="3.5"/><path d="M11 12.5L19 4.5M16 7.5l2.5 2.5M13.5 10l2 2"/>',
+  keyOff: '<circle cx="8.5" cy="15" r="3.5"/><path d="M11 12.5L19 4.5M16 7.5l2.5 2.5"/><line x1="4" y1="4" x2="20" y2="20"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>',
+  download: '<path d="M12 4v11M7.5 11.5L12 16l4.5-4.5"/><path d="M4.5 19.5h15"/>',
+  upload: '<path d="M12 16V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4.5 19.5h15"/>',
+  phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><line x1="10.5" y1="18" x2="13.5" y2="18"/>',
+  phoneLand: '<rect x="2.5" y="6.5" width="19" height="11" rx="2.5"/><line x1="18" y1="10.5" x2="18" y2="13.5"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  x: '<path d="M18 6L6 18M6 6l12 12"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
+  alert: '<circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12.5"/><circle cx="12" cy="16.2" r=".7" fill="currentColor" stroke="none"/>',
+  heart: '<path d="M12 20s-7.5-4.6-9.2-8.7C1.5 8 3.6 5 6.8 5c1.9 0 3.4 1 4.2 2.3C11.8 6 13.3 5 15.2 5c3.2 0 5.3 3 4 6.3C19.5 15.4 12 20 12 20z"/>',
+  star: '<polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.8 12 17.8 6.2 20.8 7.3 14.4 2.6 9.8 9.1 8.9 12 3"/>',
+  msg: '<path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L4 20.5l1-4.3A8.5 8.5 0 1 1 21 12z"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L10.9 5"/><path d="M14 11a5 5 0 0 0-7.07 0L4.8 13.12a5 5 0 0 0 7.07 7.07L13.1 19"/>',
+  card: '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8.5h8M8 12h5"/><circle cx="15" cy="15.5" r="1.4"/>',
+  sparkles: '<path d="M12 3l1.7 5.1L18.8 9.8l-5.1 1.7L12 16.6l-1.7-5.1-5.1-1.7 5.1-1.7z"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M12 3a13.5 13.5 0 0 1 3.4 9 13.5 13.5 0 0 1-3.4 9 13.5 13.5 0 0 1-3.4-9A13.5 13.5 0 0 1 12 3z"/>',
+  image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.5"/><path d="M20.5 16l-5-5-6 6-2.5-2.5L3.5 18"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/>',
+  wifi: '<path d="M5 12.6a10 10 0 0 1 14 0"/><path d="M8.5 16.1a5 5 0 0 1 7 0"/><circle cx="12" cy="19.3" r=".9" fill="currentColor" stroke="none"/>',
+  signal: '<path d="M4 18v-2M8 18v-5M12 18v-8M16 18v-11"/>',
+};
+const ico = (n, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+
+/* ─── Refined Editorial Illustration: Sunny Farm ─── */
+const FARM_COVER_SVG = `
+<svg viewBox="0 0 390 224" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="skyWarm" x1="0" y1="0" x2=".3" y2="1">
+      <stop offset="0%" stop-color="#87c8ec"/>
+      <stop offset="52%" stop-color="#cbe7d4"/>
+      <stop offset="100%" stop-color="#f8eed4"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff4c4" stop-opacity="1"/>
+      <stop offset="45%" stop-color="#ffe082" stop-opacity=".48"/>
+      <stop offset="100%" stop-color="#ffe082" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="farHill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9cc688"/>
+      <stop offset="100%" stop-color="#76a868"/>
+    </linearGradient>
+    <linearGradient id="midHill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7ab464"/>
+      <stop offset="100%" stop-color="#538b47"/>
+    </linearGradient>
+    <linearGradient id="nearHill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#619c4f"/>
+      <stop offset="100%" stop-color="#3e7236"/>
+    </linearGradient>
+  </defs>
+  <rect width="390" height="224" fill="url(#skyWarm)"/>
+  <circle cx="310" cy="58" r="62" fill="url(#sunGlow)"/>
+  <circle cx="310" cy="58" r="20" fill="#fff3c4"/>
+  <g fill="#ffffff" opacity=".72">
+    <ellipse cx="78" cy="46" rx="34" ry="11"/><ellipse cx="104" cy="43" rx="22" ry="10"/>
+    <ellipse cx="212" cy="58" rx="28" ry="9"/><ellipse cx="232" cy="55" rx="18" ry="8"/>
+  </g>
+  <path d="M0 132 Q95 96 205 122 T390 110 L390 224 L0 224 Z" fill="url(#farHill)"/>
+  <path d="M0 152 Q125 118 245 148 T390 138 L390 224 L0 224 Z" fill="url(#midHill)"/>
+  <path d="M0 176 Q145 148 275 174 T390 168 L390 224 L0 224 Z" fill="url(#nearHill)"/>
+  <!-- Silo & Barn -->
+  <g transform="translate(58,84)">
+    <rect x="64" y="16" width="18" height="48" rx="9" fill="#e9e1d2"/>
+    <path d="M64 25 Q73 14 82 25" fill="#b44339"/>
+    <polygon points="34,2 70,27 -2,27" fill="#9c2f29"/>
+    <rect x="4" y="27" width="60" height="42" rx="2" fill="#ce463d"/>
+    <rect x="23" y="42" width="22" height="27" fill="#75211c"/>
+    <path d="M23 42 L45 69 M45 42 L23 69" stroke="#f3d8cc" stroke-width="1.8"/>
+    <rect x="29" y="31" width="10" height="7" rx="1.2" fill="#fff1c7"/>
+  </g>
+  <!-- Wooden Fence -->
+  <g stroke="#e6d6bc" stroke-width="2" opacity=".88">
+    <line x1="152" y1="146" x2="256" y2="146"/>
+    <line x1="152" y1="153" x2="256" y2="153"/>
+    <line x1="164" y1="141" x2="164" y2="160"/>
+    <line x1="192" y1="141" x2="192" y2="160"/>
+    <line x1="220" y1="141" x2="220" y2="160"/>
+    <line x1="248" y1="141" x2="248" y2="160"/>
+  </g>
+  <!-- Windmill -->
+  <g transform="translate(278,76)">
+    <polygon points="10,20 18,20 23,66 5,66" fill="#f5efe3"/>
+    <circle cx="14" cy="22" r="4" fill="#c44438"/>
+    <g stroke="#dfd3be" stroke-width="2.8" stroke-linecap="round">
+      <line x1="14" y1="22" x2="14" y2="1"/><line x1="14" y1="22" x2="35" y2="22"/>
+      <line x1="14" y1="22" x2="14" y2="43"/><line x1="14" y1="22" x2="-7" y2="22"/>
+    </g>
+  </g>
+  <!-- Sunflowers & Crop rows -->
+  <g transform="translate(172,162)">
+    <ellipse cx="38" cy="24" rx="28" ry="10" fill="#6f4a2e" opacity=".85"/>
+    <ellipse cx="104" cy="28" rx="30" ry="10" fill="#6f4a2e" opacity=".85"/>
+    <ellipse cx="164" cy="18" rx="24" ry="9" fill="#6f4a2e" opacity=".85"/>
+    <circle cx="28" cy="18" r="5.5" fill="#f7b933"/><circle cx="44" cy="19" r="5" fill="#f7b933"/>
+    <circle cx="94" cy="21" r="6" fill="#e85848"/><circle cx="112" cy="22" r="5.5" fill="#e85848"/>
+    <circle cx="162" cy="12" r="5.5" fill="#ffd449"/>
+  </g>
+</svg>`;
+
+const APP_ICONS = [
+  {
+    id: 'farm',
+    name: '默认图标',
+    svg: `<svg class="ico-art" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="fi1" x1="0" y1="0" x2=".3" y2="1"><stop offset="0%" stop-color="#87c8ec"/><stop offset="55%" stop-color="#cce7d2"/><stop offset="100%" stop-color="#f7ecd1"/></linearGradient>
+      </defs>
+      <rect width="64" height="64" fill="url(#fi1)"/>
+      <circle cx="48" cy="16" r="6.5" fill="#fff0b8"/>
+      <path d="M0 40 Q24 31 64 42 L64 64 L0 64 Z" fill="#5b994c"/>
+      <path d="M0 49 Q30 42 64 51 L64 64 L0 64 Z" fill="#427939"/>
+      <polygon points="32,17 48,29 16,29" fill="#9c2f29"/>
+      <rect x="19" y="29" width="26" height="19" rx="2" fill="#d4473e"/>
+      <rect x="27" y="36" width="10" height="12" fill="#75211c"/>
+    </svg>`,
+  },
+  {
+    id: 'sunflower',
+    name: '向日葵',
+    svg: `<svg class="ico-art" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="sfBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fdf4d7"/><stop offset="100%" stop-color="#f5e3b3"/></linearGradient></defs>
+      <rect width="64" height="64" fill="url(#sfBg)"/>
+      <rect x="29.5" y="35" width="5" height="21" rx="2.5" fill="#4f964a"/>
+      <circle cx="32" cy="27" r="13.5" fill="#f5b324"/>
+      <circle cx="32" cy="27" r="7.5" fill="#6b4226"/>
+    </svg>`,
+  },
+  {
+    id: 'carrot',
+    name: '丰收萝卜',
+    svg: `<svg class="ico-art" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="crBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#edf6ea"/><stop offset="100%" stop-color="#d5e9cf"/></linearGradient></defs>
+      <rect width="64" height="64" fill="url(#crBg)"/>
+      <path d="M32 14 C28 20 26 24 32 24 C38 24 36 20 32 14 Z" fill="#3f9649"/>
+      <path d="M24 18 C24 23 28 25 32 24" stroke="#3f9649" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M40 18 C40 23 36 25 32 24" stroke="#3f9649" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M23 24 L41 24 L34 52 C33 54 31 54 30 52 Z" fill="#ed782b"/>
+    </svg>`,
+  },
+];
+
+/* ─── Global State ─── */
+const state = {
+  viewMode: 'overview', // 'overview' | 'demo'
+  accent: 'red',
+  dark: false,
+  compact: false,
+  b1: { name: '晴日农场', iconId: 'farm', orientation: 'portrait', editingIcon: false, checkMode: 'pass', checkOpen: false },
+  b2: { name: '晴日农场', iconId: 'farm', orientation: 'portrait', editingIcon: false, subView: 'main', pwd: '' },
+  b3: { passedOpen: false },
+  b4: { step: 2, progress: 64, askCancel: false },
+  b5: { installDialog: false, saved: false },
+  b6: { reason: 'space' }, // space | verify
+  b7: { subView: 'missing', filePicked: false, pwd: '', restored: false },
+  demo: {
+    hasHistory: false,
+    missingKey: false,
+    blockCheck: false,
+    warnCheck: false,
+    failNextBuild: false,
+    layer: 'none', // none | v2share | apk
+    apkView: 'config', // config | blocked | building | success | failed | missing | backup | restore
+    name: '晴日农场',
+    iconId: 'farm',
+    orientation: 'portrait',
+    editingIcon: false,
+    checkOpen: false,
+    passedOpen: false,
+    buildStep: 0,
+    buildProgress: 0,
+    askCancel: false,
+    installDialog: false,
+    filePicked: false,
+    pwd: '',
+    versionName: '1.0.0',
+    versionCode: 1,
+    saved: false,
+  },
+};
+
+let demoTimer = null;
+
+const getIconSvg = (id) => (APP_ICONS.find(x => x.id === id) || APP_ICONS[0]).svg;
+
+function renderStatusBar() {
+  return `
+    <div class="status-bar">
+      <span>20:35</span>
+      <div class="status-right">${ico('signal')}${ico('wifi')}<span class="bat"></span></div>
+    </div>
+  `;
+}
+
+/* Existing Work Detail Page (AppPostContent faithful — zero redesign, only adding Export APK strip) */
+function renderWorkDetailBackdrop(key, { hasHistory = false, interactive = false } = {}) {
+  const exportSub = hasHistory ? '已发布 v1.0.0 · 可更新' : '本机离线打包';
+  return `
+    ${renderStatusBar()}
+    <div class="detail-nav">
+      <div class="detail-nav-left">
+        <button class="nav-btn" data-toast="${key}:返回我的作品" aria-label="返回">${ico('back')}</button>
+        <div class="nav-author">
+          <div class="avatar-dot">农</div>
+          <span class="nav-author-name">read</span>
+          <span class="author-self-tag">作者</span>
+        </div>
+      </div>
+      <button class="nav-btn" ${interactive ? 'data-demo-open="v2share"' : `data-toast="${key}:原有 V2 分享方式继续保留"`} aria-label="分享">${ico('share')}</button>
+    </div>
+    <div class="detail-scroll">
+      <div class="detail-gallery">${FARM_COVER_SVG}</div>
+      <div class="detail-body">
+        <h3 class="detail-title">晴日农场</h3>
+        <button class="detail-primary-cta" data-toast="${key}:在小伴内试玩《晴日农场》">${ico('playSolid')}<span>试玩游戏</span></button>
+        <p class="detail-desc">轻松治愈的竖屏农场小游戏，支持播种、浇水、收获与图鉴收集，完全离线可玩，自动保存本地进度。</p>
+        <div class="detail-tags">
+          <span class="hash-tag">#模拟经营</span>
+          <span class="hash-tag">#离线可玩</span>
+          <span class="hash-tag">#协议2</span>
+        </div>
+        <button class="info-strip" data-toast="${key}:打开「做一个我的版本」改编面板">
+          <span class="strip-badge">${ico('pen')} 创作</span>
+          <span class="strip-text"><span>做一个我的版本</span></span>
+          ${ico('chev', 'strip-chev')}
+        </button>
+        <button class="info-strip" ${interactive ? 'data-demo-open="apk"' : `data-toast="${key}:已打开「导出 APK」底部弹窗"`}>
+          <span class="strip-badge">${ico('pkg')} 导出</span>
+          <span class="strip-text">
+            <span>导出 APK</span>
+            <span class="strip-sub">${exportSub}</span>
+          </span>
+          ${ico('chev', 'strip-chev')}
+        </button>
+        <div class="detail-meta">2026-11-28 · 游戏 · 竖屏 · 128 人玩过</div>
+        <div class="detail-divider"></div>
+        <div class="comment-head">全部评论 3</div>
+        <div class="comment-row">
+          <div class="comment-av">青</div>
+          <div>
+            <div class="comment-name">青柠</div>
+            <div class="comment-txt">画风很舒服，种向日葵上头了！希望能发给没装小伴的室友直接玩。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="detail-foot">
+      <div class="fake-input">说点什么…</div>
+      <div class="foot-icons">
+        <span class="foot-icon-btn">${ico('heart')} 26</span>
+        <span class="foot-icon-btn">${ico('star')} 14</span>
+        <span class="foot-icon-btn">${ico('msg')} 3</span>
+      </div>
+    </div>
+    <div class="home-bar-base"></div>
+  `;
+}
+
+function renderV2ShareSheet(key) {
+  const actions = [
+    { id: 'sys', icon: 'shareNodes', label: '系统分享' },
+    { id: 'link', icon: 'link', label: '复制链接' },
+    { id: 'card', icon: 'card', label: '分享卡片' },
+    { id: 'ai', icon: 'sparkles', label: '问问小伴' },
+    { id: 'web', icon: 'globe', label: '浏览器打开' },
+  ];
+  return `
+    <div class="scrim" data-demo-close="1">
+      <div class="share-sheet" role="dialog" aria-label="分享作品">
+        <div class="sheet-handle"></div>
+        <div class="ctx-card">
+          <div class="ctx-thumb">${getIconSvg('farm')}</div>
+          <div class="ctx-info">
+            <div class="ctx-title">晴日农场</div>
+            <div class="ctx-sub">原有 V2 分享方式继续保留 · 公开链接可试玩</div>
+          </div>
+        </div>
+        <div class="action-rail">
+          ${actions.map(a => `
+            <button class="action-item" data-toast="${key}:已执行原有 V2「${a.label}」">
+              <span class="action-tile">${ico(a.icon)}</span>
+              <span class="action-label">${a.label}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div class="sheet-cancel-band">
+          <button class="sheet-cancel" data-demo-close="1">取消</button>
+          <div class="sheet-home-bar"></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ─── Hero App Preview & Inline Editor ─── */
+function renderHeroIdentity(prefix, cfg, subtitle) {
+  return `
+    <div class="hero-id-card">
+      <div class="hero-id-top">
+        <button class="app-icon-picker" data-toggle-icon="${prefix}" aria-label="修改应用图标" title="点击更换图标">
+          ${getIconSvg(cfg.iconId)}
+          <span class="app-icon-edit-pip">${ico('pen')}</span>
+        </button>
+        <div class="name-edit-col">
+          <div class="name-input-wrap">
+            <input class="name-input" type="text" maxlength="20" value="${cfg.name}" data-name-input="${prefix}" aria-label="应用名称">
+            ${ico('pen', 'name-edit-ico')}
+          </div>
+          <div class="hero-id-meta tnum">
+            <span>${subtitle}</span>
+          </div>
+        </div>
+      </div>
+      ${cfg.editingIcon ? `
+        <div class="icon-presets">
+          ${APP_ICONS.map(ic => `
+            <button class="preset-btn ${cfg.iconId === ic.id ? 'active' : ''}" data-pick-icon="${prefix}:${ic.id}" title="${ic.name}">
+              ${ic.svg}
+            </button>
+          `).join('')}
+          <button class="preset-upload" data-toast="${prefix}:已模拟从相册选择图标">${ico('image')}<span>相册</span></button>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function renderOrientationRow(prefix, orientation) {
+  return `
+    <div class="prop-row">
+      <div class="prop-l">
+        <div class="prop-title">屏幕方向</div>
+        <div class="prop-sub">仅用于本次 APK，不改动原作品</div>
+      </div>
+      <div class="seg-ctrl" role="group" aria-label="横竖屏">
+        <button class="${orientation === 'portrait' ? 'active' : ''}" data-set-orient="${prefix}:portrait">${ico('phone')}<span>竖屏</span></button>
+        <button class="${orientation === 'landscape' ? 'active' : ''}" data-set-orient="${prefix}:landscape">${ico('phoneLand')}<span>横屏</span></button>
+      </div>
+    </div>
+  `;
+}
+
+/* 01 · First Export */
+function renderFirstExportSheet(prefix, cfg, { isDemo = false } = {}) {
+  const isWarn = cfg.checkMode === 'warn';
+  const open = cfg.checkOpen || isWarn;
+  return `
+    <div class="scrim" ${isDemo ? 'data-demo-close="1"' : ''}>
+      <div class="apk-sheet" role="dialog" aria-label="导出 APK">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div class="sheet-head-left">
+            <div>
+              <h4>导出 APK</h4>
+              <div class="sheet-head-sub">基于当前已保存版本 · 本机离线打包</div>
+            </div>
+          </div>
+          <button class="sheet-icon-btn" ${isDemo ? 'data-demo-close="1"' : `data-toast="${prefix}:关闭弹窗返回作品详情"`} aria-label="关闭">${ico('close')}</button>
+        </div>
+
+        <div class="sheet-scroll">
+          ${renderHeroIdentity(prefix, cfg, '自动分配包名 · v1.0.0 (1)')}
+
+          <div class="sec-sep"></div>
+
+          ${renderOrientationRow(prefix, cfg.orientation)}
+
+          <div class="sec-sep"></div>
+
+          <button class="check-trigger ${open ? 'open' : ''}" data-toggle-check="${prefix}">
+            <span class="check-trigger-l"><strong>兼容性检查</strong></span>
+            <span class="check-trigger-r">
+              <span class="status-pill"><i class="s-dot ${isWarn ? 'warn' : 'ok'}"></i>${isWarn ? '有提示 · 可生成' : '可生成'}</span>
+              ${ico('chev', 'chev')}
+            </span>
+          </button>
+
+          ${open ? `
+            <div class="check-detail-list">
+              ${isWarn ? `
+                <div class="callout warn">
+                  <div class="callout-title">1 项非阻断提示</div>
+                  <div class="callout-desc">检测到外链字体 <code>fonts.gstatic.com</code>，离线时将自动回退系统字体，不影响游玩。</div>
+                </div>
+              ` : ''}
+              <div class="check-row">
+                <span class="check-row-dot"><i class="s-dot ok"></i></span>
+                <div class="check-row-body">
+                  <div class="check-row-title">入口、素材与文件限制</div>
+                  <div class="check-row-desc">index.html 完整 · 24 个本地文件（5.1 MB）· 触控与本地存档可用</div>
+                </div>
+              </div>
+              <div class="check-row">
+                <span class="check-row-dot"><i class="s-dot ok"></i></span>
+                <div class="check-row-body">
+                  <div class="check-row-title">离线能力与独立壳边界</div>
+                  <div class="check-row-desc">无强联网依赖，未调用宿主专属接口</div>
+                </div>
+              </div>
+            </div>
+          ` : `
+            <div style="margin-top:6px;font-size:12px;color:var(--ink3)">入口、24 项本地素材与离线运行边界均已通过</div>
+          `}
+
+          <div class="sec-sep"></div>
+
+          <div class="prop-row" style="min-height:30px">
+            <span class="prop-sub">自动分配包名</span>
+            <span class="prop-val mono">xyz.xiangban.app.sunnyfarm</span>
+          </div>
+          <div class="quiet-note" style="margin-top:10px">
+            ${ico('lock')}
+            <span>全程本机离线封包与签名，不上传作品；小伴内旧存档不会自动打进 APK。</span>
+          </div>
+        </div>
+
+        <div class="sheet-footer">
+          <button class="btn-primary" ${isDemo ? 'data-demo-build="1"' : `data-toast="${prefix}:开始本机离线打包「${cfg.name}」"`}>
+            ${ico('pkg')}<span>生成 APK</span>
+          </button>
+        </div>
+        <div class="sheet-home-bar"></div>
+      </div>
+    </div>
+  `;
+}
+
+/* 02 · Re-export (Update Package) */
+function renderReexportSheet(prefix, cfg, { isDemo = false } = {}) {
+  if (cfg.subView === 'backup') {
+    return renderIdentityBackupSheet(prefix, cfg, { isDemo, from: 'reexport' });
+  }
+  const prevVer = isDemo ? `v${cfg.versionName} (${cfg.versionCode})` : 'v1.0.0 (1)';
+  const nextVer = isDemo ? `v${cfg.versionName.replace(/(\d+)$/, m => Number(m) + 1)} (${cfg.versionCode + 1})` : 'v1.0.1 (2)';
+  return `
+    <div class="scrim" ${isDemo ? 'data-demo-close="1"' : ''}>
+      <div class="apk-sheet" role="dialog" aria-label="生成更新包">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div class="sheet-head-left">
+            <div>
+              <h4>导出 APK</h4>
+              <div class="sheet-head-sub">沿用原包名与本机签名 · 自动递增版本</div>
+            </div>
+          </div>
+          <button class="sheet-icon-btn" ${isDemo ? 'data-demo-close="1"' : `data-toast="${prefix}:关闭弹窗返回作品详情"`} aria-label="关闭">${ico('close')}</button>
+        </div>
+
+        <div class="sheet-scroll">
+          ${renderHeroIdentity(prefix, cfg, `${prevVer} → ${nextVer}`)}
+
+          <div class="callout ok" style="margin-top:12px">
+            <div class="callout-title">
+              <span>覆盖安装保留独立 App 存档</span>
+              <span class="status-pill outline" style="height:20px;font-size:11px"><i class="s-dot ok"></i>签名就绪</span>
+            </div>
+            <div class="callout-desc">将自动沿用 <code>xyz.xiangban.app.sunnyfarm</code> 与原签名，无需手动填写；小伴内旧存档不自动迁入。</div>
+          </div>
+
+          <div class="sec-sep"></div>
+
+          ${renderOrientationRow(prefix, cfg.orientation)}
+
+          <div class="prop-row">
+            <div class="prop-l"><div class="prop-title">兼容性检查</div></div>
+            <span class="status-pill"><i class="s-dot ok"></i>可生成</span>
+          </div>
+
+          <div class="sec-sep tight"></div>
+
+          <button class="action-row" data-open-backup="${prefix}">
+            <div class="action-row-l">
+              <span class="action-row-ico">${ico('key')}</span>
+              <div>
+                <div class="action-row-t">加密备份发布身份</div>
+                <div class="action-row-s">含包名、签名与版本记录 · 不含游戏存档</div>
+              </div>
+            </div>
+            ${ico('chev', 'chev')}
+          </button>
+        </div>
+
+        <div class="sheet-footer">
+          <button class="btn-primary" ${isDemo ? 'data-demo-build="1"' : `data-toast="${prefix}:开始生成更新包 ${nextVer}"`}>
+            ${ico('pkg')}<span>生成更新包</span>
+          </button>
+        </div>
+        <div class="sheet-home-bar"></div>
+      </div>
+    </div>
+  `;
+}
+
+/* 03 · Check Blocked */
+function renderBlockedSheet(prefix, { passedOpen = false } = {}, { isDemo = false } = {}) {
+  return `
+    <div class="scrim" ${isDemo ? 'data-demo-close="1"' : ''}>
+      <div class="apk-sheet" role="dialog" aria-label="兼容性检查未通过">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div class="sheet-head-left">
+            <div>
+              <h4>兼容性检查未通过</h4>
+              <div class="sheet-head-sub">需先修复 2 项阻断问题，才能生成独立 APK</div>
+            </div>
+          </div>
+          <button class="sheet-icon-btn" ${isDemo ? 'data-demo-close="1"' : `data-toast="${prefix}:关闭弹窗"`} aria-label="关闭">${ico('close')}</button>
+        </div>
+
+        <div class="sheet-scroll">
+          <div class="sec-eyebrow">
+            <span>必须修复 (2)</span>
+            <span class="status-pill"><i class="s-dot err"></i>已阻断</span>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="callout err">
+              <div class="callout-title">存在强联网依赖</div>
+              <div class="callout-desc">启动时请求 <code>/api/farm/weather</code> 且无离线兜底，首版独立运行壳仅支持离线运行。</div>
+              <div class="callout-next"><strong>下一步：</strong>改为本地天气模拟，或补充离线默认数据。</div>
+            </div>
+            <div class="callout err">
+              <div class="callout-title">调用了独立壳不支持的能力</div>
+              <div class="callout-desc">检测到 <code>xiaoban.community.leaderboard</code>，该接口仅在小伴宿主内可用。</div>
+              <div class="callout-next"><strong>下一步：</strong>移除社区排行榜调用，或改用本机最高分记录。</div>
+            </div>
+          </div>
+
+          <div class="sec-sep"></div>
+
+          <div class="sec-eyebrow">
+            <span>有提示 · 仍可生成 (1)</span>
+            <span class="status-pill"><i class="s-dot warn"></i>建议优化</span>
+          </div>
+          <div class="callout warn">
+            <div class="callout-title">背景音频体积偏大</div>
+            <div class="callout-desc"><code>audio/farm_bgm.wav</code> 占 4.8 MB，建议转为 OGG/MP3 以减小安装包体积。</div>
+          </div>
+
+          <div class="sec-sep"></div>
+
+          <button class="check-trigger ${passedOpen ? 'open' : ''}" data-toggle-passed="${prefix}">
+            <span class="check-trigger-l"><strong style="font-size:13px;color:var(--ink2)">已通过项 (3)</strong></span>
+            <span class="check-trigger-r">
+              <span class="status-pill"><i class="s-dot ok"></i>入口 / 素材 / 体积</span>
+              ${ico('chev', 'chev')}
+            </span>
+          </button>
+          ${passedOpen ? `
+            <div class="check-detail-list">
+              <div class="check-row"><span class="check-row-dot"><i class="s-dot ok"></i></span><div class="check-row-body"><div class="check-row-desc">作品入口 index.html 完整 · 24 项素材引用正常 · 包体 11.2 MB（上限 50 MB）</div></div></div>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="sheet-footer">
+          <button class="btn-primary" ${isDemo ? 'data-demo-fix="1"' : `data-toast="${prefix}:返回对话修复《晴日农场》阻断项"`}>
+            ${ico('pen')}<span>去修改作品</span>
+          </button>
+          <button class="btn-secondary" ${isDemo ? 'data-demo-recheck="1"' : `data-toast="${prefix}:正在重新执行本地兼容性检查…"`}>
+            ${ico('refresh')}<span>重新检查</span>
+          </button>
+        </div>
+        <div class="sheet-home-bar"></div>
+      </div>
+    </div>
+  `;
+}
+
+/* 04 · Packaging In Progress (Precision Circular Ring + Hairline Stepper + Cancel Confirm) */
+function renderBuildingSheet(prefix, { step, progress, askCancel, name, iconId = 'farm' }) {
+  const stages = [
+    { title: '兼容性检查', sub: '入口、素材与离线边界已通过' },
+    { title: '本地资源封包', sub: '写入作品素材、图标与屏幕方向配置' },
+    { title: '本机密钥签名', sub: '使用本机发布身份对 APK 签名' },
+    { title: '安装包验签', sub: '校验签名完整性与包体结构' },
+  ];
+  const r = 42;
+  const circ = 2 * Math.PI * r;
+  const offset = circ * (1 - progress / 100);
+
+  return `
+    <div class="scrim" data-ask-cancel="${prefix}">
+      <div class="apk-sheet" role="dialog" aria-label="正在本地打包">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div class="sheet-head-left">
+            <div>
+              <h4>正在生成 APK</h4>
+              <div class="sheet-head-sub">纯本机离线处理 · 不上传作品</div>
+            </div>
+          </div>
+          <button class="sheet-icon-btn" data-ask-cancel="${prefix}" aria-label="关闭">${ico('close')}</button>
+        </div>
+
+        <div class="sheet-scroll">
+          <div class="build-hero">
+            <div class="ring-stage">
+              <div class="ring-halo"></div>
+              <svg class="ring-svg" viewBox="0 0 92 92" aria-hidden="true">
+                <circle class="ring-track" cx="46" cy="46" r="${r}"/>
+                <circle class="ring-arc" cx="46" cy="46" r="${r}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"/>
+              </svg>
+              <div class="ring-app-ico">${getIconSvg(iconId)}</div>
+            </div>
+            <div class="build-pct tnum">${progress}%</div>
+            <div class="build-status-txt">${name} · ${stages[Math.min(step, 3)].title}…</div>
+          </div>
+
+          <div class="sec-sep"></div>
+
+          <div class="stepper">
+            ${stages.map((s, idx) => {
+              const st = idx < step ? 'done' : idx === step ? 'running' : 'wait';
+              return `
+                <div class="step-item ${st}">
+                  <span class="step-node ${st}">${st === 'done' ? ico('check') : ''}</span>
+                  <div class="step-content">
+                    <div class="step-head">
+                      <span class="step-title">${s.title}</span>
+                      <span class="step-state">${st === 'done' ? '已完成' : st === 'running' ? '进行中' : '等待'}</span>
+                    </div>
+                    <div class="step-desc">${s.sub}</div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="sheet-footer">
+          <button class="btn-primary" disabled><span>打包中，请勿离开…</span></button>
+          <button class="btn-ghost" data-ask-cancel="${prefix}">取消打包</button>
+        </div>
+        <div class="sheet-home-bar"></div>
+      </div>
+    </div>
+    ${askCancel ? `
+      <div class="dialog-mask" data-cancel-keep="${prefix}">
+        <div class="dialog-card" role="alertdialog" aria-modal="true" aria-label="取消打包确认">
+          <h4>正在打包，确定取消吗？</h4>
+          <p>取消后将中止当前本机封包并清理临时文件，你修改的应用名称、图标与横竖屏配置会保留。</p>
+          <div class="dialog-btns">
+            <button class="dialog-primary accent" data-cancel-keep="${prefix}">继续打包</button>
+            <button class="dialog-cancel" data-cancel-confirm="${prefix}" style="color:var(--danger)">确认取消</button>
+          </div>
+        </div>
+      </div>
+    ` : ''}
+  `;
+}
+
+/* 05 · Build Success (Verified Result Showcase + 3-Layer Verification Bar) */
+function renderSuccessSheet(prefix, { name, iconId, versionLabel, orientation = 'portrait', installDialog, saved }, { isDemo = false } = {}) {
+  return `
+    <div class="scrim" ${isDemo ? 'data-demo-close="1"' : ''}>
+      <div class="apk-sheet" role="dialog" aria-label="APK 已生成">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div class="sheet-head-left">
+            <div>
+              <h4>APK 已生成</h4>
+              <div class="sheet-head-sub">已完成本机打包与签名校验</div>
+            </div>
+          </div>
+          <button class="sheet-icon-btn" ${isDemo ? 'data-demo-close="1"' : `data-toast="${prefix}:关闭弹窗返回作品详情"`} aria-label="关闭">${ico('close')}</button>
+        </div>
+
+        <div class="sheet-scroll">
+          <div class="success-hero">
+            <div class="success-glow"></div>
+            <div class="success-ico-wrap">
+              <div class="success-ico">${getIconSvg(iconId)}</div>
+              <span class="success-check">${ico('check')}</span>
+            </div>
+            <h5 class="success-name">${name}</h5>
+            <div class="success-meta tnum">
+              <span>${versionLabel}</span>
+              <span class="dot">·</span>
+              <span>6.4 MB</span>
+              <span class="dot">·</span>
+              <span>${orientation === 'landscape' ? '横屏' : '竖屏'}</span>
+            </div>
+          </div>
+
+          <div class="verify-bar" aria-label="三层验证边界">
+            <div class="verify-seg">
+              <div class="vt"><i class="s-dot ok"></i>兼容检查</div>
+              <div class="vs">已通过</div>
+            </div>
+            <div class="verify-seg">
+              <div class="vt"><i class="s-dot ok"></i>本机验签</div>
+              <div class="vs">校验通过</div>
+            </div>
+            <div class="verify-seg">
+              <div class="vt"><i class="s-dot muted"></i>真机验证</div>
+              <div class="vs">待安装自测</div>
+            </div>
+          </div>
+
+          <div class="sec-sep"></div>
+
+          <div class="prop-row" style="min-height:28px">
+            <span class="prop-sub">应用包名</span>
+            <span class="prop-val mono">xyz.xiangban.app.sunnyfarm</span>
+          </div>
+          <div class="prop-row" style="min-height:28px;border:0;padding-top:4px">
+            <span class="prop-sub">输出文件</span>
+            <span class="prop-val mono">SunnyFarm_${versionLabel.split(' ')[0]}.apk</span>
+          </div>
+
+          <div class="sec-sep tight"></div>
+
+          <button class="action-row" ${isDemo ? 'data-demo-open-backup="1"' : `data-toast="${prefix}:进入发布身份加密备份"`}>
+            <div class="action-row-l">
+              <span class="action-row-ico">${ico('key')}</span>
+              <div>
+                <div class="action-row-t">加密备份发布身份</div>
+                <div class="action-row-s">换机后恢复签名，后续覆盖安装可保留存档</div>
+              </div>
+            </div>
+            ${ico('chev', 'chev')}
+          </button>
+        </div>
+
+        <div class="sheet-footer">
+          <button class="btn-primary" data-toast="${prefix}:已唤起系统分享发送 APK（微信 / QQ / 附近分享）">
+            ${ico('shareNodes')}<span>分享 APK</span>
+          </button>
+          <div class="btn-row">
+            <button class="btn-secondary" data-save-apk="${prefix}">
+              ${ico(saved ? 'check' : 'download')}<span>${saved ? '已保存' : '保存到文件'}</span>
+            </button>
+            <button class="btn-outline" data-open-install="${prefix}">
+              ${ico('phone')}<span>本机试装</span>
+            </button>
+          </div>
+        </div>
+        <div class="sheet-home-bar"></div>
+      </div>
+    </div>
+    ${installDialog ? `
+      <div class="dialog-mask" data-close-install="${prefix}">
+        <div class="dialog-card" role="alertdialog" aria-modal="true" aria-label="系统安装确认">
+          <h4>交给 Android 系统确认安装</h4>
+          <p>小伴不会静默安装应用。接下来将拉起系统安装器，由你亲自确认安装，以便完成真机运行验证。</p>
+          <div class="dialog-meta-box tnum">
+            应用：${name} (${versionLabel})<br>
+            状态：本机验签通过 · 待真机运行验证
+          </div>
+          <div class="dialog-btns">
+            <button class="dialog-primary accent" data-confirm-install="${prefix}">前往系统安装器</button>
+            <button class="dialog-cancel" data-close-install="${prefix}">暂不安装</button>
+          </div>
+        </div>
+      </div>
+    ` : ''}
+  `;
+}
+
+/* 06 · Failure & Retry */
+function renderFailedSheet(prefix, { name, iconId, orientation, reason = 'space' }, { isDemo = false } = {}) {
+  const isSpace = reason === 'space';
+  const failStage = isSpace ? '本地资源封包失败' : '安装包验签未通过';
+  const failDetail = isSpace
+    ? '本机可用存储空间不足（当前剩余 42 MB，临时封包目录至少需要 80 MB）。清理空间后可直接重试。'
+    : '生成的安装包签名摘要与本机发布身份不匹配，已拦截输出，不会生成受损 APK。';
+  const failIdx = isSpace ? 1 : 3;
+  const stageNames = ['兼容性检查', '本地资源封包', '本机密钥签名', '安装包验签'];
+  const iconName = (APP_ICONS.find(x => x.id === iconId) || APP_ICONS[0]).name;
+
+  return `
+    <div class="scrim" ${isDemo ? 'data-demo-close="1"' : ''}>
+      <div class="apk-sheet" role="dialog" aria-label="生成失败">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div class="sheet-head-left">
+            <div>
+              <h4>生成失败</h4>
+              <div class="sheet-head-sub">当前配置已保留，无需重新填写</div>
+            </div>
+          </div>
+          <button class="sheet-icon-btn" ${isDemo ? 'data-demo-close="1"' : `data-toast="${prefix}:关闭弹窗"`} aria-label="关闭">${ico('close')}</button>
+        </div>
+
+        <div class="sheet-scroll">
+          <div class="callout err">
+            <div class="callout-title">
+              <span>${failStage}</span>
+              <span class="status-pill outline" style="height:20px;font-size:11px"><i class="s-dot err"></i>已中止</span>
+            </div>
+            <div class="callout-desc">${failDetail}</div>
+          </div>
+
+          <div class="sec-sep"></div>
+
+          <div class="stepper">
+            ${stageNames.map((title, idx) => {
+              const st = idx < failIdx ? 'done' : idx === failIdx ? 'fail' : 'wait';
+              return `
+                <div class="step-item ${st}" style="padding-bottom:12px">
+                  <span class="step-node ${st}">${st === 'done' ? ico('check') : st === 'fail' ? ico('x') : ''}</span>
+                  <div class="step-content">
+                    <div class="step-head">
+                      <span class="step-title">${title}</span>
+                      <span class="step-state">${st === 'done' ? '已通过' : st === 'fail' ? '失败' : '未执行'}</span>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="sec-sep tight"></div>
+
+          <div class="sec-eyebrow" style="margin-bottom:8px"><span>已保留配置</span></div>
+          <div class="preserved-strip">
+            <span class="mini-chip">${name}</span>
+            <span class="mini-chip">${orientation === 'landscape' ? '横屏' : '竖屏'}</span>
+            <span class="mini-chip">${iconName}</span>
+          </div>
+        </div>
+
+        <div class="sheet-footer">
+          <button class="btn-primary" ${isDemo ? 'data-demo-retry="1"' : `data-toast="${prefix}:保留配置，重新开始本机打包"`}>
+            ${ico('refresh')}<span>重试打包</span>
+          </button>
+          <button class="btn-secondary" ${isDemo ? 'data-demo-back-config="1"' : `data-toast="${prefix}:返回修改配置或修复作品"`}>
+            <span>返回修改配置</span>
+          </button>
+        </div>
+        <div class="sheet-home-bar"></div>
+      </div>
+    </div>
+  `;
+}
+
+/* 07 · Identity Backup, Missing Signature & Restore */
+function renderIdentityBackupSheet(prefix, cfg, { isDemo = false, from = 'missing' } = {}) {
+  return `
+    <div class="scrim" ${isDemo ? 'data-demo-close="1"' : ''}>
+      <div class="apk-sheet" role="dialog" aria-label="加密备份发布身份">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div class="sheet-head-left">
+            <button class="sheet-icon-btn ghost" data-identity-back="${prefix}:${from}" aria-label="返回">${ico('back')}</button>
+            <div>
+              <h4>加密备份发布身份</h4>
+              <div class="sheet-head-sub">不展示私钥 · 不包含游戏存档</div>
+            </div>
+          </div>
+          <button class="sheet-icon-btn" ${isDemo ? 'data-demo-close="1"' : `data-toast="${prefix}:关闭弹窗"`} aria-label="关闭">${ico('close')}</button>
+        </div>
+
+        <div class="sheet-scroll">
+          <div class="prop-row" style="min-height:32px">
+            <span class="prop-sub">历史包名</span>
+            <span class="prop-val mono">xyz.xiangban.app.sunnyfarm</span>
+          </div>
+          <div class="prop-row" style="min-height:32px">
+            <span class="prop-sub">版本记录</span>
+            <span class="prop-val tnum">v1.0.0 (1)</span>
+          </div>
+          <div class="prop-row" style="min-height:32px">
+            <span class="prop-sub">签名私钥</span>
+            <span class="prop-val">本机加密封装（不可见）</span>
+          </div>
+
+          <div class="sec-sep"></div>
+
+          <div class="form-field">
+            <label>设置备份加密口令（至少 6 位）</label>
+            <input class="text-input" type="password" placeholder="恢复身份时需输入此口令" value="${cfg.pwd || ''}" data-pwd-input="${prefix}">
+          </div>
+
+          <div class="quiet-note" style="margin-top:12px">
+            ${ico('alert')}
+            <span>发布身份备份<strong>不包含游戏存档</strong>，仅用于新设备继续生成可覆盖安装的更新包。口令遗忘无法找回。</span>
+          </div>
+        </div>
+
+        <div class="sheet-footer">
+          <button class="btn-primary" data-do-backup="${prefix}">
+            ${ico('download')}<span>导出加密备份 (.xbkey)</span>
+          </button>
+        </div>
+        <div class="sheet-home-bar"></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderMissingSignatureSheet(prefix, cfg, { isDemo = false } = {}) {
+  if (cfg.subView === 'backup') {
+    return renderIdentityBackupSheet(prefix, cfg, { isDemo, from: 'missing' });
+  }
+  if (cfg.subView === 'restore') {
+    return `
+      <div class="scrim" ${isDemo ? 'data-demo-close="1"' : ''}>
+        <div class="apk-sheet" role="dialog" aria-label="恢复发布身份">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <div class="sheet-head-left">
+              <button class="sheet-icon-btn ghost" data-identity-back="${prefix}:missing" aria-label="返回">${ico('back')}</button>
+              <div>
+                <h4>恢复发布身份</h4>
+                <div class="sheet-head-sub">导入加密备份 · 不展示私钥</div>
+              </div>
+            </div>
+            <button class="sheet-icon-btn" ${isDemo ? 'data-demo-close="1"' : `data-toast="${prefix}:关闭弹窗"`} aria-label="关闭">${ico('close')}</button>
+          </div>
+
+          <div class="sheet-scroll">
+            <button class="file-pick-box ${cfg.filePicked ? 'picked' : ''}" data-pick-keyfile="${prefix}">
+              <span class="file-pick-ico">${ico(cfg.filePicked ? 'check' : 'file')}</span>
+              <div style="min-width:0">
+                <div style="font-size:13.5px;font-weight:600;color:var(--ink)">${cfg.filePicked ? 'sunnyfarm-identity.xbkey' : '选择加密备份文件 (.xbkey)'}</div>
+                <div style="font-size:11.5px;color:var(--ink3);margin-top:2px">${cfg.filePicked ? '已匹配包名 xyz.xiangban.app.sunnyfarm' : '从本机文件中选择此前导出的备份'}</div>
+              </div>
+            </button>
+
+            <div class="form-field" style="margin-top:14px">
+              <label>输入备份口令</label>
+              <input class="text-input" type="password" placeholder="输入导出备份时设置的加密口令" value="${cfg.pwd || ''}" data-pwd-input="${prefix}">
+            </div>
+
+            <div class="quiet-note" style="margin-top:12px">
+              ${ico('lock')}
+              <span>解密仅在本机安全区完成，不展示私钥明文；恢复后自动续接原版本号与包名，不包含游戏存档。</span>
+            </div>
+          </div>
+
+          <div class="sheet-footer">
+            <button class="btn-primary" ${cfg.filePicked ? '' : 'disabled'} data-do-restore="${prefix}">
+              ${ico('shieldCheck')}<span>验证并恢复发布身份</span>
+            </button>
+          </div>
+          <div class="sheet-home-bar"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="scrim" ${isDemo ? 'data-demo-close="1"' : ''}>
+      <div class="apk-sheet" role="dialog" aria-label="原签名缺失">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div class="sheet-head-left">
+            <div>
+              <h4>无法生成更新包</h4>
+              <div class="sheet-head-sub">原发布签名缺失 · 已阻止覆盖风险</div>
+            </div>
+          </div>
+          <button class="sheet-icon-btn" ${isDemo ? 'data-demo-close="1"' : `data-toast="${prefix}:关闭弹窗"`} aria-label="关闭">${ico('close')}</button>
+        </div>
+
+        <div class="sheet-scroll">
+          <div class="emblem-hero">
+            <span class="emblem-circle">${ico('keyOff')}</span>
+            <h5>本机未找到原发布签名</h5>
+            <p>《晴日农场》曾发布过 v1.0.0 (1)。若换用新签名打包，将无法覆盖安装，且独立 App 内的存档会丢失。</p>
+          </div>
+
+          <div class="sec-sep"></div>
+
+          <div class="prop-row" style="min-height:30px">
+            <span class="prop-sub">历史包名</span>
+            <span class="prop-val mono">xyz.xiangban.app.sunnyfarm</span>
+          </div>
+          <div class="prop-row" style="min-height:30px">
+            <span class="prop-sub">上次发布版本</span>
+            <span class="prop-val tnum">v1.0.0 (1)</span>
+          </div>
+          <div class="prop-row" style="min-height:30px">
+            <span class="prop-sub">本机密钥状态</span>
+            <span class="status-pill"><i class="s-dot err"></i>缺失</span>
+          </div>
+
+          <div class="sec-sep tight"></div>
+
+          <div class="quiet-note">
+            ${ico('key')}
+            <span>请导入此前导出的加密备份（.xbkey）恢复发布身份。备份不含游戏存档，小伴旧存档也不会自动打进 APK。</span>
+          </div>
+        </div>
+
+        <div class="sheet-footer">
+          <button class="btn-primary" data-open-restore="${prefix}">
+            ${ico('upload')}<span>恢复发布身份</span>
+          </button>
+          <button class="btn-secondary" disabled>
+            <span>生成更新包（需先恢复签名）</span>
+          </button>
+        </div>
+        <div class="sheet-home-bar"></div>
+      </div>
+    </div>
+  `;
+}
+
+/* ─── Render All 7 Overview Boards ─── */
+function renderOverview() {
+  return `
+    <div class="boards">
+      <section class="board">
+        <div class="board-head">
+          <h2><span class="board-num">01</span>首次导出</h2>
+          <div class="board-mini-seg" role="group" aria-label="检查结果">
+            <button class="${state.b1.checkMode === 'pass' ? 'active' : ''}" data-b1-check="pass">可生成</button>
+            <button class="${state.b1.checkMode === 'warn' ? 'active' : ''}" data-b1-check="warn">有提示</button>
+          </div>
+        </div>
+        <div class="phone" id="phone-b1">
+          ${renderWorkDetailBackdrop('b1', { hasHistory: false })}
+          ${renderFirstExportSheet('b1', state.b1)}
+          <div class="phone-toast" id="toast-b1"></div>
+        </div>
+      </section>
+
+      <section class="board">
+        <div class="board-head">
+          <h2><span class="board-num">02</span>再次导出</h2>
+          <div class="board-mini-seg" role="group" aria-label="视图切换">
+            <button class="${state.b2.subView === 'main' ? 'active' : ''}" data-b2-view="main">更新包</button>
+            <button class="${state.b2.subView === 'backup' ? 'active' : ''}" data-b2-view="backup">身份备份</button>
+          </div>
+        </div>
+        <div class="phone" id="phone-b2">
+          ${renderWorkDetailBackdrop('b2', { hasHistory: true })}
+          ${renderReexportSheet('b2', state.b2)}
+          <div class="phone-toast" id="toast-b2"></div>
+        </div>
+      </section>
+
+      <section class="board">
+        <div class="board-head">
+          <h2><span class="board-num">03</span>检查阻断</h2>
+        </div>
+        <div class="phone" id="phone-b3">
+          ${renderWorkDetailBackdrop('b3', { hasHistory: false })}
+          ${renderBlockedSheet('b3', state.b3)}
+          <div class="phone-toast" id="toast-b3"></div>
+        </div>
+      </section>
+
+      <section class="board">
+        <div class="board-head">
+          <h2><span class="board-num">04</span>打包中</h2>
+          <div class="board-mini-seg" role="group" aria-label="打包态">
+            <button class="${!state.b4.askCancel ? 'active' : ''}" data-b4-mode="run">进行中</button>
+            <button class="${state.b4.askCancel ? 'active' : ''}" data-b4-mode="cancel">关闭确认</button>
+          </div>
+        </div>
+        <div class="phone" id="phone-b4">
+          ${renderWorkDetailBackdrop('b4', { hasHistory: true })}
+          ${renderBuildingSheet('b4', { ...state.b4, name: state.b1.name, iconId: state.b1.iconId })}
+          <div class="phone-toast" id="toast-b4"></div>
+        </div>
+      </section>
+
+      <section class="board">
+        <div class="board-head">
+          <h2><span class="board-num">05</span>生成成功</h2>
+          <div class="board-mini-seg" role="group" aria-label="结果态">
+            <button class="${!state.b5.installDialog ? 'active' : ''}" data-b5-mode="result">结果卡</button>
+            <button class="${state.b5.installDialog ? 'active' : ''}" data-b5-mode="install">试装确认</button>
+          </div>
+        </div>
+        <div class="phone" id="phone-b5">
+          ${renderWorkDetailBackdrop('b5', { hasHistory: true })}
+          ${renderSuccessSheet('b5', { name: state.b1.name, iconId: state.b1.iconId, orientation: state.b1.orientation, versionLabel: 'v1.0.1 (2)', installDialog: state.b5.installDialog, saved: state.b5.saved })}
+          <div class="phone-toast" id="toast-b5"></div>
+        </div>
+      </section>
+
+      <section class="board">
+        <div class="board-head">
+          <h2><span class="board-num">06</span>失败重试</h2>
+          <div class="board-mini-seg" role="group" aria-label="失败原因">
+            <button class="${state.b6.reason === 'space' ? 'active' : ''}" data-b6-reason="space">空间不足</button>
+            <button class="${state.b6.reason === 'verify' ? 'active' : ''}" data-b6-reason="verify">验签失败</button>
+          </div>
+        </div>
+        <div class="phone" id="phone-b6">
+          ${renderWorkDetailBackdrop('b6', { hasHistory: true })}
+          ${renderFailedSheet('b6', { name: state.b1.name, iconId: state.b1.iconId, orientation: state.b1.orientation, reason: state.b6.reason })}
+          <div class="phone-toast" id="toast-b6"></div>
+        </div>
+      </section>
+
+      <section class="board">
+        <div class="board-head">
+          <h2><span class="board-num">07</span>签名缺失</h2>
+          <div class="board-mini-seg" role="group" aria-label="签名状态">
+            <button class="${state.b7.subView === 'missing' ? 'active' : ''}" data-b7-view="missing">缺失阻止</button>
+            <button class="${state.b7.subView === 'restore' ? 'active' : ''}" data-b7-view="restore">导入恢复</button>
+          </div>
+        </div>
+        <div class="phone" id="phone-b7">
+          ${renderWorkDetailBackdrop('b7', { hasHistory: true })}
+          ${state.b7.restored
+            ? renderReexportSheet('b7', { name: '晴日农场', iconId: 'farm', orientation: 'portrait', editingIcon: false, subView: 'main' })
+            : renderMissingSignatureSheet('b7', state.b7)}
+          <div class="phone-toast" id="toast-b7"></div>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+/* ─── Render Single Interactive Demo Mode ─── */
+function renderDemo() {
+  const d = state.demo;
+  let overlay = '';
+  if (d.layer === 'v2share') {
+    overlay = renderV2ShareSheet('demo');
+  } else if (d.layer === 'apk') {
+    if (d.apkView === 'config') {
+      overlay = d.hasHistory
+        ? renderReexportSheet('demo', { ...d, subView: 'main' }, { isDemo: true })
+        : renderFirstExportSheet('demo', { ...d, checkMode: d.warnCheck ? 'warn' : 'pass' }, { isDemo: true });
+    } else if (d.apkView === 'blocked') {
+      overlay = renderBlockedSheet('demo', { passedOpen: d.passedOpen }, { isDemo: true });
+    } else if (d.apkView === 'building') {
+      overlay = renderBuildingSheet('demo', { step: d.buildStep, progress: d.buildProgress, askCancel: d.askCancel, name: d.name, iconId: d.iconId });
+    } else if (d.apkView === 'success') {
+      overlay = renderSuccessSheet('demo', { name: d.name, iconId: d.iconId, orientation: d.orientation, versionLabel: `v${d.versionName} (${d.versionCode})`, installDialog: d.installDialog, saved: d.saved }, { isDemo: true });
+    } else if (d.apkView === 'failed') {
+      overlay = renderFailedSheet('demo', { name: d.name, iconId: d.iconId, orientation: d.orientation, reason: 'space' }, { isDemo: true });
+    } else if (d.apkView === 'missing' || d.apkView === 'restore' || d.apkView === 'backup') {
+      overlay = renderMissingSignatureSheet('demo', { ...d, subView: d.apkView }, { isDemo: true });
+    }
+  }
+
+  const scenarios = [
+    { id: 'detail', label: '从作品详情页开始', tag: '入口体验' },
+    { id: 'first', label: '首次导出（可生成）', tag: '生成 APK' },
+    { id: 'firstWarn', label: '首次导出（有提示仍可生成）', tag: '非阻断提示' },
+    { id: 'reexport', label: '再次导出（自动递增版本）', tag: '生成更新包' },
+    { id: 'blocked', label: '模拟兼容性检查阻断', tag: '必须修复' },
+    { id: 'fail', label: '模拟打包失败与保留配置重试', tag: '失败重试' },
+    { id: 'missing', label: '模拟换机后原签名缺失', tag: '身份恢复' },
+  ];
+
+  return `
+    <div class="interactive-stage">
+      <section class="board">
+        <div class="board-head">
+          <h2>单机交互演示 ·《晴日农场》</h2>
+        </div>
+        <div class="phone" id="phone-demo">
+          ${renderWorkDetailBackdrop('demo', { hasHistory: d.hasHistory, interactive: true })}
+          ${overlay}
+          <div class="phone-toast" id="toast-demo"></div>
+        </div>
+      </section>
+
+      <aside class="demo-panel">
+        <div>
+          <h3>快速切换场景</h3>
+          <p class="sub" style="margin-top:4px">可在左侧手机直接点击「导出 APK」或右上角原 V2 分享按钮体验完整链路，也可一键切换至任意边界状态。</p>
+        </div>
+        <div class="scenario-list">
+          ${scenarios.map(s => `
+            <button class="scenario-btn" data-demo-scenario="${s.id}">
+              <span>${s.label}</span>
+              <span class="tag">${s.tag}</span>
+            </button>
+          `).join('')}
+        </div>
+        <p class="sub">打包中点击遮罩、关闭钮或「取消打包」可体验中止确认；生成成功后点「本机试装」可查看系统安装确认。</p>
+      </aside>
+    </div>
+  `;
+}
+
+function applyAccent() {
+  const preset = ACCENTS.find(a => a.id === state.accent) || ACCENTS[0];
+  const palette = state.dark ? preset.dark : preset.light;
+  document.querySelectorAll('.phone').forEach(el => {
+    el.classList.toggle('dark', state.dark);
+    el.style.setProperty('--accent', palette.btn);
+    el.style.setProperty('--accent-hi', palette.hi);
+    el.style.setProperty('--accent-soft', palette.soft);
+    el.style.setProperty('--accent-soft-line', palette.line);
+    el.style.setProperty('--accent-ink', palette.ink);
+  });
+}
+
+const toastTimers = {};
+function showToast(key, text) {
+  const el = document.getElementById('toast-' + key);
+  if (!el) return;
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(toastTimers[key]);
+  toastTimers[key] = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function render() {
+  document.body.classList.toggle('studio-dark', state.dark);
+  document.body.classList.toggle('compact', state.compact);
+  document.getElementById('stage').innerHTML = state.viewMode === 'overview' ? renderOverview() : renderDemo();
+  applyAccent();
+}
+
+function runDemoBuild() {
+  clearInterval(demoTimer);
+  const d = state.demo;
+  d.apkView = 'building';
+  d.buildStep = 0;
+  d.buildProgress = 18;
+  d.askCancel = false;
+  render();
+  const steps = [
+    { step: 1, progress: 46 },
+    { step: 2, progress: 74 },
+    { step: 3, progress: 94 },
+  ];
+  let idx = 0;
+  demoTimer = setInterval(() => {
+    if (state.demo.askCancel || state.demo.apkView !== 'building') return;
+    if (d.failNextBuild && idx === 1) {
+      clearInterval(demoTimer);
+      d.failNextBuild = false;
+      d.apkView = 'failed';
+      render();
+      return;
+    }
+    if (idx < steps.length) {
+      d.buildStep = steps[idx].step;
+      d.buildProgress = steps[idx].progress;
+      idx++;
+      render();
+    } else {
+      clearInterval(demoTimer);
+      if (d.hasHistory) {
+        d.versionCode += 1;
+        d.versionName = `1.0.${d.versionCode - 1}`;
+      } else {
+        d.hasHistory = true;
+        d.versionCode = 1;
+        d.versionName = '1.0.0';
+      }
+      d.saved = false;
+      d.apkView = 'success';
+      render();
+      showToast('demo', '验签通过，APK 已生成（模拟）');
+    }
+  }, 850);
+}
+
+/* Swatches */
+const swatchWrap = document.getElementById('swatches');
+ACCENTS.forEach(a => {
+  const btn = document.createElement('button');
+  btn.className = 'swatch' + (a.id === state.accent ? ' active' : '');
+  btn.style.background = a.light.btn;
+  btn.style.color = a.light.btn;
+  btn.title = a.name;
+  btn.setAttribute('aria-label', a.name);
+  btn.addEventListener('click', () => {
+    state.accent = a.id;
+    swatchWrap.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    applyAccent();
+  });
+  swatchWrap.appendChild(btn);
+});
+
+document.querySelectorAll('[data-view-mode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.viewMode = btn.dataset.viewMode;
+    document.querySelectorAll('[data-view-mode]').forEach(b => b.classList.toggle('active', b === btn));
+    render();
+  });
+});
+document.getElementById('toggle-width').addEventListener('click', (e) => {
+  state.compact = !state.compact;
+  e.currentTarget.textContent = state.compact ? '360 → 390' : '390 → 360';
+  document.body.classList.toggle('compact', state.compact);
+});
+document.getElementById('toggle-dark').addEventListener('click', (e) => {
+  state.dark = !state.dark;
+  e.currentTarget.textContent = state.dark ? '浅色模式' : '深色模式';
+  render();
+});
+
+document.addEventListener('input', (e) => {
+  const nameInput = e.target.closest('[data-name-input]');
+  if (nameInput) {
+    const p = nameInput.dataset.nameInput;
+    if (state[p]) state[p].name = nameInput.value;
+    return;
+  }
+  const pwdInput = e.target.closest('[data-pwd-input]');
+  if (pwdInput) {
+    const p = pwdInput.dataset.pwdInput;
+    if (state[p]) state[p].pwd = pwdInput.value;
+  }
+});
+
+document.addEventListener('click', (e) => {
+  const b1c = e.target.closest('[data-b1-check]');
+  if (b1c) { state.b1.checkMode = b1c.dataset.b1Check; render(); return; }
+
+  const b2v = e.target.closest('[data-b2-view]');
+  if (b2v) { state.b2.subView = b2v.dataset.b2View; render(); return; }
+
+  const b4m = e.target.closest('[data-b4-mode]');
+  if (b4m) { state.b4.askCancel = b4m.dataset.b4Mode === 'cancel'; render(); return; }
+
+  const b5m = e.target.closest('[data-b5-mode]');
+  if (b5m) { state.b5.installDialog = b5m.dataset.b5Mode === 'install'; render(); return; }
+
+  const b6r = e.target.closest('[data-b6-reason]');
+  if (b6r) { state.b6.reason = b6r.dataset.b6Reason; render(); return; }
+
+  const b7v = e.target.closest('[data-b7-view]');
+  if (b7v) { state.b7.restored = false; state.b7.subView = b7v.dataset.b7View; render(); return; }
+
+  const togCheck = e.target.closest('[data-toggle-check]');
+  if (togCheck) {
+    const p = togCheck.dataset.toggleCheck;
+    if (state[p]) { state[p].checkOpen = !state[p].checkOpen; render(); }
+    return;
+  }
+  const togPassed = e.target.closest('[data-toggle-passed]');
+  if (togPassed) {
+    const p = togPassed.dataset.togglePassed;
+    if (state[p]) { state[p].passedOpen = !state[p].passedOpen; render(); }
+    return;
+  }
+
+  const togIcon = e.target.closest('[data-toggle-icon]');
+  if (togIcon) {
+    const p = togIcon.dataset.toggleIcon;
+    if (state[p]) { state[p].editingIcon = !state[p].editingIcon; render(); }
+    return;
+  }
+  const pickIcon = e.target.closest('[data-pick-icon]');
+  if (pickIcon) {
+    const [p, id] = pickIcon.dataset.pickIcon.split(':');
+    if (state[p]) { state[p].iconId = id; state[p].editingIcon = false; render(); showToast(p, '已更新本次 APK 图标（不改动原作品）'); }
+    return;
+  }
+  const setOrient = e.target.closest('[data-set-orient]');
+  if (setOrient) {
+    const [p, ori] = setOrient.dataset.setOrient.split(':');
+    if (state[p]) { state[p].orientation = ori; render(); }
+    return;
+  }
+
+  const cancelKeep = e.target.closest('[data-cancel-keep]');
+  if (cancelKeep && (e.target === cancelKeep || cancelKeep.tagName === 'BUTTON')) {
+    const p = cancelKeep.dataset.cancelKeep;
+    if (state[p]) { state[p].askCancel = false; render(); }
+    return;
+  }
+  const cancelConfirm = e.target.closest('[data-cancel-confirm]');
+  if (cancelConfirm) {
+    const p = cancelConfirm.dataset.cancelConfirm;
+    if (p === 'b4') {
+      state.b4.askCancel = false;
+      render();
+      showToast('b4', '已取消打包并保留配置（总览态留在当前画板）');
+    } else if (p === 'demo') {
+      clearInterval(demoTimer);
+      state.demo.askCancel = false;
+      state.demo.apkView = 'config';
+      render();
+      showToast('demo', '已取消打包，配置已保留');
+    }
+    return;
+  }
+  const askCancel = e.target.closest('[data-ask-cancel]');
+  if (askCancel && (e.target === askCancel || askCancel.tagName === 'BUTTON')) {
+    const p = askCancel.dataset.askCancel;
+    if (state[p]) { state[p].askCancel = true; render(); }
+    return;
+  }
+
+  const saveApk = e.target.closest('[data-save-apk]');
+  if (saveApk) {
+    const p = saveApk.dataset.saveApk;
+    if (state[p]) { state[p].saved = true; render(); showToast(p, '已保存到「文件 / Download / XiaobanAPK」'); }
+    return;
+  }
+  const openInst = e.target.closest('[data-open-install]');
+  if (openInst) {
+    const p = openInst.dataset.openInstall;
+    if (state[p]) { state[p].installDialog = true; render(); }
+    return;
+  }
+  const closeInst = e.target.closest('[data-close-install]');
+  if (closeInst && (e.target === closeInst || closeInst.tagName === 'BUTTON')) {
+    const p = closeInst.dataset.closeInstall;
+    if (state[p]) { state[p].installDialog = false; render(); }
+    return;
+  }
+  const confirmInst = e.target.closest('[data-confirm-install]');
+  if (confirmInst) {
+    const p = confirmInst.dataset.confirmInstall;
+    if (state[p]) { state[p].installDialog = false; render(); showToast(p, '已拉起 Android 系统安装器（模拟）'); }
+    return;
+  }
+
+  const openBackup = e.target.closest('[data-open-backup]');
+  if (openBackup) {
+    const p = openBackup.dataset.openBackup;
+    if (p === 'b2') { state.b2.subView = 'backup'; render(); }
+    if (p === 'demo') { state.demo.apkView = 'backup'; render(); }
+    return;
+  }
+  const openRestore = e.target.closest('[data-open-restore]');
+  if (openRestore) {
+    const p = openRestore.dataset.openRestore;
+    if (p === 'b7') { state.b7.subView = 'restore'; render(); }
+    if (p === 'demo') { state.demo.apkView = 'restore'; render(); }
+    return;
+  }
+  const idBack = e.target.closest('[data-identity-back]');
+  if (idBack) {
+    const [p, target] = idBack.dataset.identityBack.split(':');
+    if (p === 'b2') { state.b2.subView = 'main'; render(); }
+    if (p === 'b7') { state.b7.subView = 'missing'; render(); }
+    if (p === 'demo') { state.demo.apkView = target === 'reexport' ? 'config' : 'missing'; render(); }
+    return;
+  }
+  const pickFile = e.target.closest('[data-pick-keyfile]');
+  if (pickFile) {
+    const p = pickFile.dataset.pickKeyfile;
+    if (state[p]) { state[p].filePicked = true; render(); showToast(p, '已选择 sunnyfarm-identity.xbkey'); }
+    return;
+  }
+  const doBackup = e.target.closest('[data-do-backup]');
+  if (doBackup) {
+    const p = doBackup.dataset.doBackup;
+    if (p === 'b2') { state.b2.subView = 'main'; render(); showToast('b2', '已生成加密备份 sunnyfarm-identity.xbkey（模拟）'); }
+    if (p === 'demo') { state.demo.apkView = 'config'; render(); showToast('demo', '已生成加密备份 sunnyfarm-identity.xbkey（模拟）'); }
+    return;
+  }
+  const doRestore = e.target.closest('[data-do-restore]');
+  if (doRestore) {
+    const p = doRestore.dataset.doRestore;
+    if (p === 'b7') {
+      state.b7.restored = true;
+      render();
+      showToast('b7', '发布身份已恢复，现可生成更新包');
+    } else if (p === 'demo') {
+      state.demo.missingKey = false;
+      state.demo.hasHistory = true;
+      state.demo.apkView = 'config';
+      render();
+      showToast('demo', '发布身份已恢复，可生成更新包');
+    }
+    return;
+  }
+
+  /* Demo Controls */
+  const demoOpen = e.target.closest('[data-demo-open]');
+  if (demoOpen) {
+    const target = demoOpen.dataset.demoOpen;
+    if (target === 'v2share') {
+      state.demo.layer = 'v2share';
+    } else {
+      state.demo.layer = 'apk';
+      if (state.demo.missingKey) state.demo.apkView = 'missing';
+      else if (state.demo.blockCheck) state.demo.apkView = 'blocked';
+      else state.demo.apkView = 'config';
+    }
+    render();
+    return;
+  }
+  const demoClose = e.target.closest('[data-demo-close]');
+  if (demoClose && (e.target === demoClose || demoClose.tagName === 'BUTTON')) {
+    clearInterval(demoTimer);
+    state.demo.layer = 'none';
+    state.demo.installDialog = false;
+    render();
+    return;
+  }
+  if (e.target.closest('[data-demo-build]') || e.target.closest('[data-demo-retry]')) {
+    runDemoBuild();
+    return;
+  }
+  if (e.target.closest('[data-demo-back-config]')) {
+    state.demo.apkView = 'config';
+    render();
+    return;
+  }
+  if (e.target.closest('[data-demo-fix]')) {
+    state.demo.blockCheck = false;
+    state.demo.layer = 'none';
+    render();
+    showToast('demo', '已模拟修复阻断项，再点「导出 APK」即可通过检查');
+    return;
+  }
+  if (e.target.closest('[data-demo-recheck]')) {
+    state.demo.blockCheck = false;
+    state.demo.apkView = 'config';
+    render();
+    showToast('demo', '重新检查通过，现可生成 APK');
+    return;
+  }
+  if (e.target.closest('[data-demo-open-backup]')) {
+    state.demo.apkView = 'backup';
+    render();
+    return;
+  }
+
+  const scen = e.target.closest('[data-demo-scenario]');
+  if (scen) {
+    clearInterval(demoTimer);
+    const id = scen.dataset.demoScenario;
+    const d = state.demo;
+    d.installDialog = false;
+    d.askCancel = false;
+    d.editingIcon = false;
+    if (id === 'detail') {
+      d.layer = 'none'; d.blockCheck = false; d.missingKey = false; d.failNextBuild = false;
+    } else if (id === 'first') {
+      d.hasHistory = false; d.warnCheck = false; d.blockCheck = false; d.missingKey = false; d.failNextBuild = false;
+      d.layer = 'apk'; d.apkView = 'config';
+    } else if (id === 'firstWarn') {
+      d.hasHistory = false; d.warnCheck = true; d.blockCheck = false; d.missingKey = false; d.failNextBuild = false;
+      d.layer = 'apk'; d.apkView = 'config';
+    } else if (id === 'reexport') {
+      d.hasHistory = true; d.warnCheck = false; d.blockCheck = false; d.missingKey = false; d.failNextBuild = false;
+      d.layer = 'apk'; d.apkView = 'config';
+    } else if (id === 'blocked') {
+      d.blockCheck = true; d.missingKey = false;
+      d.layer = 'apk'; d.apkView = 'blocked';
+    } else if (id === 'fail') {
+      d.hasHistory = true; d.failNextBuild = false;
+      d.layer = 'apk'; d.apkView = 'failed';
+    } else if (id === 'missing') {
+      d.hasHistory = true; d.missingKey = true; d.filePicked = false;
+      d.layer = 'apk'; d.apkView = 'missing';
+    }
+    render();
+    return;
+  }
+
+  const toastBtn = e.target.closest('[data-toast]');
+  if (toastBtn) {
+    const [key, msg] = toastBtn.dataset.toast.split(':');
+    showToast(key, msg);
+  }
+});
+
+render();
+</script>
+</body>
+</html>
