@@ -5,7 +5,7 @@ import { invoke, type AiConfigView } from '../../bridge.ts';
 import type { ControlStore } from '../control-types.ts';
 import type { Skill, SkillPage } from '../ai-store/catalog.ts';
 import { loadConnectorInventory, type ConnectorInventoryEntry } from '../chat/connector-inventory.ts';
-import type { BuiltinTool } from '../chat/builtin-tools.ts';
+import { shouldShowComputerUse, type BuiltinTool } from '../chat/builtin-tools.ts';
 
 type CatalogKind = 'experts' | 'skills' | 'connectors';
 type Kind = CatalogKind | 'tools';
@@ -41,6 +41,7 @@ const experts = ref<Expert[]>([]);
 const skills = ref<Skill[]>([]);
 const connectors = ref<ConnectorInventoryEntry[]>([]);
 const discovered = ref<CatalogEntry[]>([]);
+const showComputerUse = shouldShowComputerUse();
 const computerPanel = ref(false);
 const computerEnabled = ref(false);
 const computerBusy = ref(false);
@@ -213,7 +214,7 @@ function checkComputerPermissions() {
         <button type="button" class="wb-menu-item" data-testid="chat-add-tools" role="menuitem" :class="{ selected: kind === 'tools' }" @mouseenter="chooseKind('tools')" @focus="chooseKind('tools')" @click="chooseKind('tools')"><i class="wb-tile cap" aria-hidden="true"><Hammer :size="15" /></i><span>工具</span><small v-if="summary?.tools" class="wb-summary">{{ summary.tools }}</small><ChevronRight :size="14" /></button>
         <div v-if="kind === 'tools'" class="wb-menu xb-menu wb-submenu wb-builtin-tools" :class="{ 'wb-computer-panel': computerPanel }" role="group" :aria-label="computerPanel ? '电脑控制' : '工具'" @mouseenter="cancelClose">
           <template v-if="!computerPanel">
-            <div class="wb-computer-row"><button type="button" class="wb-menu-item" data-testid="chat-tool-computer" :disabled="computerBusy" @click="useTool('computer')"><Monitor :size="15" /><span>操作电脑</span></button><button type="button" class="wb-computer-manage" data-testid="chat-tool-computer-manage" aria-label="管理电脑控制" title="管理电脑控制" :disabled="computerBusy" @click="readComputer(false)"><Settings2 :size="15" /></button></div>
+            <div v-if="showComputerUse" class="wb-computer-row"><button type="button" class="wb-menu-item" data-testid="chat-tool-computer" :disabled="computerBusy" @click="useTool('computer')"><Monitor :size="15" /><span>操作电脑</span></button><button type="button" class="wb-computer-manage" data-testid="chat-tool-computer-manage" aria-label="管理电脑控制" title="管理电脑控制" :disabled="computerBusy" @click="readComputer(false)"><Settings2 :size="15" /></button></div>
             <button type="button" class="wb-menu-item" data-testid="chat-tool-design" @click="useTool('design')"><PanelsTopLeft :size="15" /><span>设计画板</span></button>
             <button type="button" class="wb-menu-item" data-testid="chat-tool-image" title="使用小伴 AI 生成图片，需要登录及可用额度" aria-description="使用小伴 AI 生成图片，需要登录及可用额度" @click="useTool('image')"><ImagePlus :size="15" /><span>生成图片</span></button>
           </template>

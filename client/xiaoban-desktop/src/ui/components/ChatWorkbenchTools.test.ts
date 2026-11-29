@@ -3,6 +3,7 @@ import { mount, flushPromises } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ChatWorkbenchTools from './ChatWorkbenchTools.vue';
 import { invoke } from '../../bridge.ts';
+import * as builtinTools from '../chat/builtin-tools.ts';
 import type { ControlStore } from '../control-types.ts';
 
 vi.mock('../../bridge.ts', async (importOriginal) => ({
@@ -10,7 +11,8 @@ vi.mock('../../bridge.ts', async (importOriginal) => ({
   invoke: vi.fn(),
 }));
 
-function setup() {
+function setup(showComputerUse = false) {
+  if (showComputerUse) vi.spyOn(builtinTools, 'shouldShowComputerUse').mockReturnValue(true);
   const store = { desktop: true, notify: vi.fn(), navigate: vi.fn() } as unknown as ControlStore;
   const wrapper = mount(ChatWorkbenchTools, {
     props: { store },
@@ -25,13 +27,16 @@ beforeEach(() => {
     return { results: [] };
   }) as typeof invoke);
 });
-afterEach(() => { vi.useRealTimers(); });
+afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); });
 
 describe('add-capability menu hover interaction', () => {
   it('selects image generation without switching or configuring the chat model', async () => {
     const { wrapper } = setup();
     await wrapper.get('[data-testid=chat-add-menu]').trigger('click');
     await wrapper.get('[data-testid=chat-add-tools]').trigger('click');
+    expect(wrapper.find('[data-testid=chat-tool-computer]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid=chat-tool-computer-manage]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid=chat-tool-design]').exists()).toBe(true);
     await wrapper.get('[data-testid=chat-tool-image]').trigger('click'); await flushPromises();
     expect(wrapper.emitted('use-tool')).toEqual([['image']]);
     expect(vi.mocked(invoke).mock.calls.some(([command]) => ['save_ai_config', 'ai_gateway_use'].includes(command))).toBe(false);
@@ -40,7 +45,7 @@ describe('add-capability menu hover interaction', () => {
   it('shows compact builtin tools and selects an enabled computer tool', async () => {
     const original = vi.mocked(invoke).getMockImplementation()!;
     vi.mocked(invoke).mockImplementation(async (command, args) => command === 'get_ai_config' ? { openComputerUse: true } as never : original(command, args));
-    const { wrapper } = setup();
+    const { wrapper } = setup(true);
     await wrapper.get('[data-testid=chat-add-menu]').trigger('click');
     await wrapper.get('[data-testid=chat-add-tools]').trigger('click');
     expect(wrapper.get('[aria-label=工具]').text()).toContain('操作电脑设计画板');
@@ -53,7 +58,7 @@ describe('add-capability menu hover interaction', () => {
   it('enables computer control in the tools menu before selecting it', async () => {
     const original = vi.mocked(invoke).getMockImplementation()!;
     vi.mocked(invoke).mockImplementation(async (command, args) => command === 'get_ai_config' ? { openComputerUse: false } as never : command === 'save_ai_preferences' ? { openComputerUse: true } as never : original(command, args));
-    const { wrapper } = setup(); const store = wrapper.props('store');
+    const { wrapper } = setup(true); const store = wrapper.props('store');
     await wrapper.get('[data-testid=chat-add-menu]').trigger('click'); await wrapper.get('[data-testid=chat-add-tools]').trigger('click');
     await wrapper.get('[data-testid=chat-tool-computer]').trigger('click'); await flushPromises();
     expect(wrapper.emitted('use-tool')).toBeUndefined();
@@ -66,7 +71,7 @@ describe('add-capability menu hover interaction', () => {
   it('manages enabled computer control and can request a permission check', async () => {
     const original = vi.mocked(invoke).getMockImplementation()!;
     vi.mocked(invoke).mockImplementation(async (command, args) => command === 'get_ai_config' ? { openComputerUse: true } as never : command === 'save_ai_preferences' ? { openComputerUse: false } as never : original(command, args));
-    const { wrapper } = setup();
+    const { wrapper } = setup(true);
     await wrapper.get('[data-testid=chat-add-menu]').trigger('click'); await wrapper.get('[data-testid=chat-add-tools]').trigger('click');
     await wrapper.get('[data-testid=chat-tool-computer-manage]').trigger('click'); await flushPromises();
     expect(wrapper.get('[data-testid=chat-computer-settings]').text()).toContain('已启用');
@@ -82,7 +87,7 @@ describe('add-capability menu hover interaction', () => {
     let finish!: (value: unknown) => void;
     const original = vi.mocked(invoke).getMockImplementation()!;
     vi.mocked(invoke).mockImplementation(async (command, args) => command === 'get_ai_config' ? { openComputerUse: false } as never : command === 'save_ai_preferences' ? new Promise(resolve => { finish = resolve; }) : original(command, args));
-    const { wrapper } = setup(); const store = wrapper.props('store');
+    const { wrapper } = setup(true); const store = wrapper.props('store');
     Object.assign(store, { chat: { draft: { text: 'first' } } });
     await wrapper.get('[data-testid=chat-add-menu]').trigger('click'); await wrapper.get('[data-testid=chat-add-tools]').trigger('click');
     await wrapper.get('[data-testid=chat-tool-computer]').trigger('click'); await flushPromises();
@@ -94,7 +99,7 @@ describe('add-capability menu hover interaction', () => {
     let finish!: (value: unknown) => void;
     const original = vi.mocked(invoke).getMockImplementation()!;
     vi.mocked(invoke).mockImplementation(async (command, args) => command === 'get_ai_config' ? new Promise(resolve => { finish = resolve; }) : original(command, args));
-    const { wrapper } = setup(); const store = wrapper.props('store');
+    const { wrapper } = setup(true); const store = wrapper.props('store');
     Object.assign(store, { chat: { draft: { text: 'first' } } });
     await wrapper.get('[data-testid=chat-add-menu]').trigger('click'); await wrapper.get('[data-testid=chat-add-tools]').trigger('click');
     await wrapper.get('[data-testid=chat-tool-computer]').trigger('click');

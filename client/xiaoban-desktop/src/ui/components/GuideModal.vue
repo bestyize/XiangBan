@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { NButton, NModal, NTabs, NTabPane, NTag } from 'naive-ui';
 import { ArrowUpRight, Check, Copy, ExternalLink, Sparkles, Wand2, Monitor, Coffee, FolderOpen, Settings2 } from 'lucide-vue-next';
 import { invoke } from '../../bridge.ts';
+import { shouldShowComputerUse } from '../chat/builtin-tools.ts';
 
 const props = defineProps<{
   show: boolean;
@@ -17,6 +18,7 @@ const emit = defineEmits<{
 
 const activeTab = ref('creation');
 const copiedIndex = ref<string | null>(null);
+const showComputerUse = shouldShowComputerUse();
 
 interface GuideCard {
   id: string;
@@ -142,14 +144,17 @@ const workspaceCards: GuideCard[] = [
     desc: 'SenseVoice Small 在本机识别语音，转成文字后再由你确认发送；回答可用 Edge-TTS 音色朗读。',
     prompt: '念一段温柔的晚安寄语给我听吧',
   },
-  {
+];
+
+if (showComputerUse) {
+  workspaceCards.push({
     id: 'w4',
     badge: '电脑控制',
     title: '操作其他应用',
     desc: '在“设置 → AI 模型”开启电脑屏幕与应用控制后，小伴可以读取窗口、点击和输入文字。',
     prompt: '帮我把浏览器里当前这个页面保存成 PDF，放到工作目录',
-  },
-];
+  });
+}
 
 function tryPrompt(text: string) {
   emit('select-prompt', text);
@@ -195,7 +200,7 @@ async function openOnlineGuide() {
       <div class="lead-icon"><Sparkles :size="20" /></div>
       <div class="lead-copy">
         <strong>不止是聊天，更是你的桌面全能管家</strong>
-        <p>小伴接入了桌面装扮与创作引擎，能直接替你写壁纸、调特效、放组件、设提醒，也能读写工作区、操作其他应用。点击任意示例即可一键填入试试。</p>
+        <p>小伴接入了桌面装扮与创作引擎，能直接替你写壁纸、调特效、放组件、设提醒，也能读写工作区<template v-if="showComputerUse">、操作其他应用</template>。点击任意示例即可一键填入试试。</p>
       </div>
     </div>
 

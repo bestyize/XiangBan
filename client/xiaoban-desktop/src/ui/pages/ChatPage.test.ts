@@ -5,6 +5,7 @@ import { NSlider } from 'naive-ui';
 import { reactive } from 'vue';
 import ChatPage from './ChatPage.vue';
 import ChatNameDialog from '../components/ChatNameDialog.vue';
+import * as builtinTools from '../chat/builtin-tools.ts';
 import { createChatStore, CONTINUE_TEXT, type ChatDeps } from '../chat/chat-store.ts';
 import type { ControlStore } from '../control-types.ts';
 import type { ApprovalRequest, ChatGroup, KernelEvent, Overview, SessionSummary, WireMessage } from '../chat/types.ts';
@@ -82,7 +83,7 @@ const startChat: Record<string, Responder> = { chat_new_session: () => summary('
 const approval = (patch: Partial<ApprovalRequest> = {}): ApprovalRequest => ({ id: 'a1', session: 's1', tool: 'shell', risk: 'exec', arguments: { command: 'ls -la' }, tainted: false, canRemember: false, ...patch });
 
 beforeEach(() => { vi.resetAllMocks(); localStorage.clear(); });
-afterEach(() => { wrapper?.unmount(); wrapper = undefined; });
+afterEach(() => { wrapper?.unmount(); wrapper = undefined; vi.restoreAllMocks(); });
 
 describe('compact task execution cards', () => {
   const plan = (complete = false) => JSON.stringify({ todos: [
@@ -162,6 +163,7 @@ describe('compact task execution cards', () => {
 
 describe('chat workbench composer actions', () => {
   it('prepares a permission check without sending or erasing the current draft', async () => {
+    vi.spyOn(builtinTools, 'shouldShowComputerUse').mockReturnValue(true);
     const h = await open({ get_ai_config: () => ({ openComputerUse: true, model: 'coding-model', activeProvider: 'demo', providers: [{ id: 'demo', name: '演示模型' }] }), chat_invocable_skills: () => [], ai_store_experts_installed: () => [], ai_store_connector_status: () => [] });
     await type('现有草稿'); await click('chat-add-menu'); await click('chat-add-tools'); await click('chat-tool-computer-manage');
     await click('chat-computer-check');
@@ -414,6 +416,12 @@ describe('the chat page before a conversation', () => {
     await click('chat-more');
     await click('chat-open-guide');
     expect(document.body.textContent).toContain('小伴桌面 · AI 玩法指南');
+    const tabs = document.querySelectorAll<HTMLElement>('.guide-modal .n-tabs-tab');
+    const workspaceTab = [...tabs].find(tab => tab.textContent?.includes('助手与多模态'));
+    workspaceTab!.click();
+    await flushPromises();
+    expect(document.body.textContent).toContain('工作区文件整理');
+    expect(document.body.textContent).not.toContain('操作其他应用');
   });
 
   it('opens long-term goals in a separate dialog and closes it without changing the chat', async () => {

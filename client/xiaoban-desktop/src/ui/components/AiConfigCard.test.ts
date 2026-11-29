@@ -4,6 +4,7 @@ import { NSelect } from 'naive-ui';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reactive } from 'vue';
 import AiConfigCard from './AiConfigCard.vue';
+import * as builtinTools from '../chat/builtin-tools.ts';
 import type { ControlStore } from '../control-types.ts';
 import type { AiConfigView } from '../../bridge.ts';
 import { invoke } from '../../bridge.ts';
@@ -89,7 +90,7 @@ const addModel = async (name: string) => { await type('ai-model', name); await c
 const expandModel = (id: string) => click(`ai-model-expand-${id}`);
 
 beforeEach(() => { vi.resetAllMocks(); });
-afterEach(() => { wrapper?.unmount(); wrapper = undefined; });
+afterEach(() => { wrapper?.unmount(); wrapper = undefined; vi.restoreAllMocks(); });
 
 describe('AI model settings card and provider templates', () => {
   it('uses the delivered catalogue and locks managed credentials while allowing manual models', async () => {
@@ -440,6 +441,7 @@ describe('fetching model list in modal', () => {
 
 describe('global preferences settings', () => {
   it('toggles open-computer-use and saves preferences', async () => {
+    vi.spyOn(builtinTools, 'shouldShowComputerUse').mockReturnValue(true);
     await open();
     expect(q('ai-open-computer-use')?.getAttribute('aria-checked')).toBe('false');
     ipc.mockResolvedValueOnce({ ...configured, openComputerUse: true } as never);
@@ -447,12 +449,14 @@ describe('global preferences settings', () => {
     expect(ipc).toHaveBeenCalledWith('save_ai_preferences', expect.objectContaining({ openComputerUse: true }));
   });
 
-  it('resets workspace folder', async () => {
-    await open({ ...configured, workspace: '/Users/me/work' });
+  it('resets the workspace without showing or saving the hidden computer control preference', async () => {
+    await open({ ...configured, workspace: '/Users/me/work', openComputerUse: true });
+    expect(q('ai-open-computer-use')).toBeNull();
+    expect(wrapper?.text()).not.toContain('启用电脑屏幕与应用控制');
     expect(q('ai-workspace')?.textContent).toBe('/Users/me/work');
-    ipc.mockResolvedValueOnce({ ...configured, workspace: '' } as never);
+    ipc.mockResolvedValueOnce({ ...configured, workspace: '', openComputerUse: true } as never);
     await click('ai-workspace-reset');
-    expect(ipc).toHaveBeenCalledWith('save_ai_preferences', expect.objectContaining({ workspace: '' }));
+    expect(ipc).toHaveBeenCalledWith('save_ai_preferences', { workspace: '', hideToolCalls: false });
     expect(q('ai-workspace')?.textContent).toBe('/data/workspace');
   });
 });

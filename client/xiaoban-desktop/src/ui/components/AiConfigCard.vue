@@ -7,6 +7,7 @@ import { GATEWAY_PROVIDER, desktop as nativeDesktop, invoke, listen, type AiConf
 import AiGatewayCard from './AiGatewayCard.vue';
 import WindowChrome from '../configuration/WindowChrome.vue';
 import { closeConfigurationWindow, dragConfigurationWindow, zoomConfigurationWindow, openModelWindow } from '../configuration/windows.ts';
+import { shouldShowComputerUse } from '../chat/builtin-tools.ts';
 import { modelFacts, modelFactsPayload, type ModelFacts } from '../model-capabilities.ts';
 import type { ControlStore } from '../control-types.ts';
 import {
@@ -65,6 +66,7 @@ const loadError = ref('');
 // Global preferences state
 const workspace = ref('');
 const hideToolCalls = ref(false);
+const showComputerUse = shouldShowComputerUse();
 const openComputerUse = ref(false);
 
 // Modal state
@@ -607,7 +609,7 @@ async function savePreferences() {
     const updated = await invoke<AiConfigView>('save_ai_preferences', {
       workspace: workspaceChanged.value ? workspace.value : null,
       hideToolCalls: hideToolCalls.value,
-      openComputerUse: openComputerUse.value,
+      ...(showComputerUse ? { openComputerUse: openComputerUse.value } : {}),
     });
     fill(updated);
   } catch (error) {
@@ -857,7 +859,7 @@ function openExternal(url?: string) {
     <div class="xb-group">
       <div class="xb-row"><div class="xb-row-text"><b>隐藏工具调用信息</b><span>回答里只保留结果，工具调用的中间卡片不再展示（不影响工具正常执行）</span></div>
         <NSwitch :value="hideToolCalls" aria-label="隐藏工具调用信息" :disabled="!store.desktop || !!busy" data-testid="ai-hide-tool-calls" @update:value="setHideToolCalls" /></div>
-      <div class="xb-row"><div class="xb-row-text"><b>启用电脑屏幕与应用控制</b><span>允许小伴操控电脑应用（点击、键入文字等，open-computer-use）。macOS 首次使用需授予辅助功能权限。</span></div>
+      <div v-if="showComputerUse" class="xb-row"><div class="xb-row-text"><b>启用电脑屏幕与应用控制</b><span>允许小伴操控电脑应用（点击、键入文字等，open-computer-use）。macOS 首次使用需授予辅助功能权限。</span></div>
         <NSwitch :value="openComputerUse" aria-label="启用电脑屏幕与应用控制" :disabled="!store.desktop || !!busy" data-testid="ai-open-computer-use" @update:value="setOpenComputerUse" /></div>
       <div class="xb-row workspace-row"><div class="xb-row-text"><b>默认工作区</b><span class="ws-path"><code data-testid="ai-workspace">{{ shownWorkspace }}</code></span>
         <span>每个对话在自己的文件夹里工作，可以在聊天输入框下方切换；这里选的会作为下一个新对话的文件夹，较早的对话也一直用它。运行命令以当前用户权限执行，请谨慎授权。</span></div>

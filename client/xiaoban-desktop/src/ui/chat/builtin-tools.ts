@@ -1,5 +1,10 @@
 export type BuiltinTool = 'computer' | 'phone' | 'design' | 'image';
 
+/** Keep the Computer Use entry points hidden until the feature is ready. */
+export function shouldShowComputerUse(): boolean {
+  return false;
+}
+
 export const builtinToolLabels: Record<BuiltinTool, string> = {
   computer: '操作电脑', phone: '操作手机', design: '设计画板', image: '生成图片',
 };
