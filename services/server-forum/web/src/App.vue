@@ -89,7 +89,7 @@ watch(() => session.loggedIn, v => {
 </script>
 <template>
   <RouterView v-if="bare" />
-  <div v-else class="site-layout" :class="{'community-layout':areaOf(route) === 'community','community-root':isCommunityRoot(route),'detail-layout':detailLayout}">
+  <div v-else class="site-layout" :class="{'community-layout':areaOf(route) === 'community','community-root':isCommunityRoot(route),'detail-layout':detailLayout,'contact-layout':route.name === 'contact'}">
     <a class="skip-link" href="#main-content">跳到正文</a>
     <AppHeader v-show="!hasOwnHeader" :section="section" :community-links="communityLinks" :search-open="searchOpen" @search="openSearch" />
     <main id="main-content" class="app-main">
@@ -214,6 +214,7 @@ html[data-theme="dark"] body:has(.site-layout) {
   .app-footer p{margin:0}.app-footer nav{gap:16px}
 }
 @media(min-width:1600px){.app-main{padding-left:40px;padding-right:40px}}
+.site-layout.contact-layout { --site-canvas-gradient: none; background-color: var(--paper); }
 .site-layout.detail-layout .app-main { max-width: 1200px; padding: 22px 28px 48px; }
 @media (width < 960px) {
   .site-layout.detail-layout {
@@ -223,6 +224,9 @@ html[data-theme="dark"] body:has(.site-layout) {
   }
   .site-layout.detail-layout::before { display: none; }
   .site-layout.detail-layout .app-main { padding: 0 0 24px; }
+  .site-layout.contact-layout { --mobile-nav-offset: 0px; }
+  .contact-layout :is(.mobile-tabbar, .app-footer) { display: none; }
+  .contact-layout .app-main { padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>

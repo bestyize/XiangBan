@@ -14,12 +14,16 @@ const titles = { community: '社区', ai: '小伴 AI', create: '应用', me: '�
 const title = computed(() => titles[areaOf(route)])
 const communityRoot = computed(() => isCommunityRoot(route))
 const detail = computed(() => !communityRoot.value)
-function back() { if (window.history.state?.back) router.back(); else router.push(areaOf(route) === 'create' ? '/create' : areaOf(route) === 'me' ? '/me' : '/') }
+const contactPage = computed(() => route.name === 'contact')
+function back() {
+  if (window.history.state?.back) router.back()
+  else router.push(contactPage.value ? '/' : areaOf(route) === 'create' ? '/create' : areaOf(route) === 'me' ? '/me' : '/')
+}
 </script>
 <template>
-  <header class="site-header" :class="{'community-header':communityRoot,'detail-header':detail}">
+  <header class="site-header" :class="{'community-header':communityRoot,'detail-header':detail,'contact-header':contactPage}">
     <div class="header-inner">
-      <button v-if="detail" class="header-icon" type="button" aria-label="返回上一页" @click="back"><AppIcon name="back" :size="20" /></button>
+      <button v-if="detail" class="header-icon header-back" type="button" aria-label="返回上一页" @click="back"><AppIcon name="back" :size="20" /></button>
       <RouterLink v-else class="header-brand" to="/" aria-label="超级小伴首页"><BrandMark /></RouterLink>
       <nav v-if="communityRoot" class="community-navigation" aria-label="社区栏目">
         <RouterLink v-for="item in communityLinks" :key="item.key" :to="item.to" class="primary-link"
@@ -27,9 +31,10 @@ function back() { if (window.history.state?.back) router.back(); else router.pus
           {{ item.label }}
         </RouterLink>
       </nav>
+      <h1 v-else-if="contactPage" class="header-context">联系我们</h1>
       <span v-else class="header-context">{{ title }}</span>
       <div class="header-actions">
-        <button class="header-icon" type="button" :aria-expanded="searchOpen" aria-haspopup="dialog" aria-label="搜索社区" @click="$emit('search')"><AppIcon name="search" :size="communityRoot ? 17 : 18" /></button>
+        <button class="header-icon header-search" type="button" :aria-expanded="searchOpen" aria-haspopup="dialog" aria-label="搜索社区" @click="$emit('search')"><AppIcon name="search" :size="communityRoot ? 17 : 18" /><span v-if="contactPage" class="contact-search-text">搜索帖子、作品、用户…</span></button>
         <RouterLink class="header-icon notification" to="/notifications" :aria-label="inbox.unread ? `通知，${inbox.unread}条未读` : '通知'"><AppIcon name="bell" :size="communityRoot ? 17 : 18" /><i v-if="inbox.unread" /></RouterLink>
         <button v-if="detail" class="header-icon theme-switch" type="button" :title="`外观：${THEME_LABEL[preference]}`" :aria-label="`外观与配色，当前${THEME_LABEL[preference]}`" @click="openAppearance"><AppIcon :name="resolved === 'dark' ? 'moon' : 'sun'" :size="20" /></button>
       </div>
@@ -66,6 +71,12 @@ function back() { if (window.history.state?.back) router.back(); else router.pus
 .notification i { position: absolute; top: 9px; right: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--brand-fill); }
 .community-header .notification i { top: 5px; right: 5px; box-shadow: 0 0 0 1.5px var(--surface); }
 .detail-header { border-bottom: 1px solid var(--line); }
+@media (width < 960px) {
+  .contact-header .header-inner { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; }
+  .contact-header .header-context { margin: 0; text-align: center; font-size: 17px; }
+  .contact-header .header-icon { width: 44px; }
+  .contact-header :is(.header-search, .notification) { display: none; }
+}
 @media (max-width: 359px) {
   .community-navigation { gap: 10px; }
 }
@@ -73,5 +84,13 @@ function back() { if (window.history.state?.back) router.back(); else router.pus
   .site-header { background: var(--surface-glass); backdrop-filter: blur(16px) saturate(150%); }
   .community-header, .header-actions { display: none; }
   .header-inner { padding-inline: 20px; }
+  .contact-header .header-inner { height: 54px; }
+  .contact-header :is(.header-back, .header-context) { display: none; }
+  .contact-header .header-actions { display: flex; width: 100%; gap: 4px; }
+  .contact-header .header-search {
+    display: flex; align-items: center; gap: 8px; width: min(280px, 100%); height: 36px;
+    margin-inline-end: auto; padding: 0 14px; border-radius: 999px;
+    background: var(--surface-2); color: var(--ink-2); font-size: 13px;
+  }
 }
 </style>
