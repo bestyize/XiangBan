@@ -1,14 +1,16 @@
 /* RealWorldBuilder's chicken egg, with a longitudinal cut for the cooking preview. */
-function createEggView(setupCanvas, shellButton, drawFallback) {
+function createEggView(setupCanvas, shellButton, drawFallback, drawCartoon) {
   'use strict';
 
   const surface = document.createElement('canvas');
   const viewTools = shellButton.parentElement;
+  const rotateHint = document.getElementById('eggRotateHint');
   const homeYaw = -0.69;
   const homePitch = 0.19;
   let yaw = homeYaw, pitch = homePitch;
   let renderer, scene, camera, egg, cover, section, white, yolk;
-  let target, amount = 0, lightX = 0, lightY = 0;
+  let target, style, started = false;
+  let amount = 0, lightX = 0, lightY = 0;
   let whole = false, lost = false, frame = 0, drag = null;
   const cooking = { value: 0 };
 
@@ -19,10 +21,16 @@ function createEggView(setupCanvas, shellButton, drawFallback) {
   function paint() {
     frame = 0;
     if (!target) return;
-    if (!egg || lost) {
+    const cartoon = style === 'cartoon';
+    const useModel = !cartoon && egg && !lost;
+    viewTools.hidden = target !== setupCanvas || (!cartoon && !useModel);
+    rotateHint.hidden = !useModel;
+    shellButton.textContent = whole ? '看切面' : '看整蛋';
+
+    if (!useModel) {
       if (surface.isConnected) surface.replaceWith(target);
-      viewTools.hidden = true;
-      drawFallback(target, amount, lightX, lightY);
+      if (cartoon) drawCartoon(target, amount, whole);
+      else drawFallback(target, amount, lightX, lightY);
       return;
     }
 
@@ -31,8 +39,6 @@ function createEggView(setupCanvas, shellButton, drawFallback) {
       surface.setAttribute('aria-label', target.getAttribute('aria-label') + '。拖动或按方向键旋转，Home 键复位。');
       target.replaceWith(surface);
     }
-    viewTools.hidden = target !== setupCanvas;
-    shellButton.textContent = whole ? '看切面' : '看整蛋';
 
     const width = surface.clientWidth, height = surface.clientHeight;
     if (!width || !height) return;
@@ -187,8 +193,18 @@ function createEggView(setupCanvas, shellButton, drawFallback) {
     redraw();
   });
 
-  initialize();
-  return function showEgg(canvas, value, lx = 0, ly = 0) {
+  function setStyle(value) {
+    if (style === value) return;
+    style = value;
+    drag = null;
+    if (value === 'realistic' && !started) {
+      started = true;
+      initialize();
+    }
+    redraw();
+  }
+
+  function showEgg(canvas, value, lx = 0, ly = 0) {
     const next = Math.round(value * 4) / 4;
     if (canvas !== target) {
       if (canvas.closest('.screen[hidden]')) return;
@@ -197,7 +213,7 @@ function createEggView(setupCanvas, shellButton, drawFallback) {
       whole = false;
       home();
       drag = null;
-    } else if (amount === next && egg && !lost) {
+    } else if (amount === next && (style === 'cartoon' || (egg && !lost))) {
       return;
     } else if (whole && amount !== next) {
       whole = false;
@@ -207,5 +223,7 @@ function createEggView(setupCanvas, shellButton, drawFallback) {
     lightX = lx;
     lightY = ly;
     redraw();
-  };
+  }
+
+  return { showEgg, setStyle };
 }

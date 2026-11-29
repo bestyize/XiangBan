@@ -6,6 +6,7 @@
 
   const state = {
     doneness: 54,          // 0..100 (0 = 00:00 生蛋)
+    eggStyle: 'realistic',
     size: 'medium',        // small | medium | large
     temp: 'fridge',        // fridge | room
     water: 'boiling',      // boiling | cold
@@ -75,6 +76,7 @@
     } catch (_) {}
 
     if (saved && typeof saved === 'object') {
+      if (['cartoon', 'realistic'].includes(saved.eggStyle)) state.eggStyle = saved.eggStyle;
       if (typeof saved.doneness === 'number') state.doneness = clamp(saved.doneness, 0, 100);
       if (['small', 'medium', 'large'].includes(saved.size)) state.size = saved.size;
       if (['fridge', 'room'].includes(saved.temp)) state.temp = saved.temp;
@@ -93,6 +95,7 @@
   function savePrefs() {
     const payload = {
       doneness: state.doneness,
+      eggStyle: state.eggStyle,
       size: state.size,
       temp: state.temp,
       water: state.water,
@@ -333,6 +336,75 @@
       else ctx.lineTo(x, y);
     }
     ctx.closePath();
+  }
+
+  function drawCartoonEgg(canvas, doneness, whole) {
+    const ctx = canvas.getContext('2d');
+    const cooked = clamp(doneness / 100, 0, 1);
+    const ink = '#614334';
+
+    function oval(x, y, rx, ry, color, tilt = 0) {
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, tilt, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.scale(canvas.width / 420, canvas.height / 408);
+    oval(213, 371, 84, 9, 'rgba(124, 82, 44, 0.13)');
+    ctx.translate(210, 193);
+    ctx.rotate(whole ? -0.16 : 0.08);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = ink;
+    traceEggPath(ctx, 0, 0, 132, 162);
+    ctx.fillStyle = whole ? '#E3AA78' : '#E8C09C';
+    ctx.fill();
+    ctx.stroke();
+
+    if (whole) {
+      ctx.save();
+      ctx.clip();
+      traceEggPath(ctx, -12, -9, 132, 159);
+      ctx.fillStyle = '#F4C793';
+      ctx.fill();
+      ctx.restore();
+      oval(-57, -82, 10, 24, '#FFF0D8', 0.55);
+      oval(-73, -53, 5, 6, '#FFF0D8');
+    } else {
+      traceEggPath(ctx, -4, -5, 125, 153);
+      ctx.fillStyle = lerpRGB([244, 226, 187], [255, 250, 230], smoothstep(0, 0.48, cooked));
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#B78B67';
+      ctx.stroke();
+      ctx.translate(-3, 24);
+      oval(0, 4, 80, 77, '#D49D57');
+      oval(0, 0, 80, 76, lerpRGB([255, 177, 61], [255, 218, 108], cooked));
+      ctx.strokeStyle = '#AD692D';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      const jam = 1 - smoothstep(0.14, 0.9, cooked);
+      if (jam > 0) oval(0, 1, 68 * jam, 62 * jam, '#FF9A39');
+      oval(-32, -44, 15, 6, '#FFF3BF', -0.42);
+    }
+
+    // The face sits on the selected surface, leaving the yolk's cooked rim visible.
+    const faceY = whole ? 26 : 8;
+    for (const side of [-1, 1]) {
+      oval(side * 26, faceY, 5, 8, ink);
+      oval(side * 40, faceY + 11, 8, 4, '#ED996F');
+    }
+    ctx.beginPath();
+    ctx.moveTo(-9, faceY + 10);
+    ctx.quadraticCurveTo(0, faceY + 22, 9, faceY + 10);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = ink;
+    ctx.stroke();
+    ctx.restore();
   }
 
   function drawRealisticEgg(canvas, donenessVal, lx = 0, ly = 0) {
@@ -603,7 +675,14 @@
   const liveEggCanvas = document.getElementById('liveEggCanvas');
   const timerEggCanvas = document.getElementById('timerEggCanvas');
   const doneEggCanvas = document.getElementById('doneEggCanvas');
-  const showEgg = createEggView(liveEggCanvas, document.getElementById('eggShellToggle'), drawRealisticEgg);
+  const eggStylePicker = document.getElementById('eggStylePicker');
+  const { showEgg, setStyle } = createEggView(liveEggCanvas, document.getElementById('eggShellToggle'), drawRealisticEgg, drawCartoonEgg);
+  eggStylePicker.addEventListener('change', event => {
+    state.eggStyle = event.target.value;
+    setStyle(state.eggStyle);
+    hapticImpact('light');
+    savePrefs();
+  });
   const btnStartBoil = document.getElementById('btnStartBoil');
 
   const timerDigits = document.getElementById('timerDigits');
@@ -1115,6 +1194,9 @@
   // ===== Boot =====
   applyHostTheme();
   loadPrefs().then(() => {
+    eggStylePicker.querySelector(`input[value="${state.eggStyle}"]`).checked = true;
+    setStyle(state.eggStyle);
+    eggStylePicker.disabled = false;
     syncSegmentedControls();
     syncVoiceUI();
     renderSetup(false);
