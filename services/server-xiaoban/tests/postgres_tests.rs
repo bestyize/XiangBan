@@ -431,6 +431,7 @@ async fn production_admin_hosts_serve_only_their_own_routes() {
     for (path, wallpaper_status, manager_status) in [
         ("/desktop", StatusCode::NOT_FOUND, StatusCode::OK),
         ("/desktop/releases", StatusCode::NOT_FOUND, StatusCode::OK),
+        ("/android/features", StatusCode::NOT_FOUND, StatusCode::OK),
         ("/ai/providers", StatusCode::NOT_FOUND, StatusCode::OK),
         ("/providers", StatusCode::OK, StatusCode::NOT_FOUND),
         ("/auth/me", StatusCode::OK, StatusCode::OK),
@@ -457,6 +458,33 @@ async fn public_call(app: &Router, path: &str) -> Reply {
     let status=response.status();let headers=response.headers().clone();
     let bytes=axum::body::to_bytes(response.into_body(),1024*1024).await.unwrap();
     Reply {status,headers,body:serde_json::from_slice(&bytes).unwrap_or(Value::Null)}
+}
+
+#[tokio::test]
+async fn android_features_default_closed_and_follow_admin_changes() {
+    use wallpaper_collect::admin::{DEFAULT_PASSWORD, DEFAULT_USERNAME};
+
+    let Some(db) = TestDb::connect().await else { return };
+    let (app, _) = build_app(&db).await;
+    let public = "/api/v1/android/features";
+    let admin = "/android/features";
+    let initial = public_call(&app, public).await;
+    assert_eq!(initial.status, StatusCode::OK);
+    assert_eq!(initial.body, json!({"offlineApkExport": false}));
+    assert_eq!(initial.headers[header::CACHE_CONTROL], "no-store");
+    let open = json!({"offlineApkExport": true});
+    assert_eq!(call(&app, "PUT", admin, None, Some(open.clone())).await.status, StatusCode::UNAUTHORIZED);
+    let cookie = session_cookie(&sign_in(&app, DEFAULT_USERNAME, DEFAULT_PASSWORD).await);
+    for enabled in [true, false] {
+        let value = json!({"offlineApkExport": enabled});
+        let result = call(&app, "PUT", admin, Some(&cookie), Some(value.clone())).await;
+        assert_eq!(result.status, StatusCode::OK);
+        assert_eq!(result.body, value);
+        assert!(call(&app, "PUT", admin, Some(&cookie), Some(json!({}))).await.status.is_client_error());
+        assert_eq!(call(&app, "GET", admin, Some(&cookie), None).await.body, value);
+        assert_eq!(public_call(&app, public).await.body, value);
+    }
+    db.cleanup().await;
 }
 
 async fn upload_package(app:&Router,cookie:Option<&str>,target:&str,name:&str,content:&[u8])->Reply{

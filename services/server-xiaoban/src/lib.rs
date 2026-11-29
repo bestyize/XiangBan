@@ -1,4 +1,5 @@
 pub mod admin;
+pub mod android_features;
 pub mod ai_providers;
 pub mod ai_plugins;
 pub mod app_packages;

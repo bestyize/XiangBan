@@ -120,8 +120,8 @@ private fun MyWorksPage(
     var filter by rememberSaveable { mutableStateOf(WorkFilter.All.name) }
     var menu by remember { mutableStateOf<OwnWork?>(null) }
     val exportEnabled = env.platform?.offlineApkExport?.enabled?.collectAsState()?.value == true
-    var restoring by remember { mutableStateOf(false) }
-    var exporting by remember { mutableStateOf<MobileGame?>(null) }
+    var restoring by remember(exportEnabled) { mutableStateOf(false) }
+    var exporting by remember(exportEnabled) { mutableStateOf<MobileGame?>(null) }
     var confirmation by remember { mutableStateOf<WorkConfirmation?>(null) }
     var busy by remember { mutableStateOf(false) }
     var actionError by remember { mutableStateOf<String?>(null) }

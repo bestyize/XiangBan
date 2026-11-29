@@ -4,6 +4,9 @@ import type { DesktopRelease } from '@/desktop'
 export const getDesktopConfig = () => request<DesktopConfig>('/desktop')
 export const saveDesktopConfig = (config: DesktopConfig) => request<DesktopConfig>('/desktop', 'PATCH', {siteUrl:config.siteUrl,introduction:config.introduction,announcements:config.announcements})
 export const listAppReleases = async () => (await request<{releases:DesktopRelease[]}>('/desktop/releases')).releases
+type AndroidFeatures = { offlineApkExport: boolean }
+export const getAndroidFeatures = () => request<AndroidFeatures>('/android/features')
+export const saveAndroidFeatures = (features: AndroidFeatures) => request<AndroidFeatures>('/android/features', 'PUT', features)
 export const saveAppRelease = (release:DesktopRelease) => request<DesktopRelease>(`/desktop/releases/${encodeURIComponent(release.version)}`, 'PUT', release)
 export const deleteAppRelease = (version:string) => request<{success:boolean}>(`/desktop/releases/${encodeURIComponent(version)}`, 'DELETE')
 export function uploadAppPackage(target:string,file:File,progress:(percent:number)=>void,signal?:AbortSignal):Promise<{id:string;url:string;fileName:string;sha256:string;bytes:number}> {

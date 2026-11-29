@@ -46,6 +46,8 @@ dependencies {
     implementation(libs.compose.animation)
     debugImplementation(libs.compose.uiTooling)
     testDebugImplementation(libs.junit)
+    testDebugImplementation(libs.kotlinx.coroutines.test)
+    testDebugImplementation(libs.ktor.client.mock)
 }
 
 android {

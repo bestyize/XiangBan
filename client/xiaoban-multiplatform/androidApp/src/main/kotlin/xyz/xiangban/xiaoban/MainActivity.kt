@@ -163,7 +163,10 @@ class MainActivity : ComponentActivity() {
         else if (savedInstanceState == null) handleIncoming(intent)
         else if (WebWorkLink.parse(intent.dataString) == null) forumPlatform.accept(intent)
         hideNavigationBar()
-        (application as XiaobanApplication).prefetchSpeechResources()
+        (application as XiaobanApplication).apply {
+            apkExportPolicy.syncWhileStarted(this@MainActivity)
+            prefetchSpeechResources()
+        }
     }
 
     override fun onStart() {

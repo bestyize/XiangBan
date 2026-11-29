@@ -22,6 +22,7 @@ use axum::{
 pub fn create_api_router(state: AppState) -> Router {
     Router::new()
         .merge(crate::ai_plugins::router())
+        .route("/api/v1/android/features", get(crate::android_features::get))
         .route("/api/v1/desktop/product", get(crate::desktop::product))
         .route("/api/v1/desktop/updates", get(crate::desktop::updates))
         .route("/api/v1/desktop/announcements", get(crate::desktop::announcements))

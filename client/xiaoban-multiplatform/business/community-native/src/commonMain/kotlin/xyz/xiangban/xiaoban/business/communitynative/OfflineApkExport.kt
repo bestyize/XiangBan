@@ -20,7 +20,6 @@ interface OfflineApkExport {
     fun lastCode(id: String): Int
     @Composable
     fun Sheet(platform: PlatformActions, game: MobileGame, restore: Boolean, dismiss: () -> Unit, edit: () -> Unit)
-    fun setEnabled(enabled: Boolean)
     suspend fun inspect(id: String): ApkExportCheck
     suspend fun photoIcon(bytes: ByteArray): ByteArray
     suspend fun build(id: String, options: ApkExportOptions, stage: suspend (String) -> Unit): ExportedApk

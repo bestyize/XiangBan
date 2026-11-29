@@ -66,6 +66,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import xyz.xiangban.xiaoban.apkexport.APK_POLICY_REFRESH_MS
 import xyz.xiangban.xiaoban.apkexport.RuntimeApkExportActivity
 import xyz.xiangban.xiaoban.business.communitynative.AppearanceMode
 import xyz.xiangban.xiaoban.business.communitynative.InMemoryPrefs
@@ -270,8 +271,10 @@ class RuntimeV2Activity : ComponentActivity() {
         val target = exportTarget ?: return
         if (!chrome.menuOpen || closing) return
         exportCheck = lifecycleScope.launch {
-            if (RuntimeApkExportActivity.available(this@RuntimeV2Activity, target)) {
-                chrome.onExportApk = { startActivity(target) }
+            while (resumed && chrome.menuOpen && !closing) {
+                val allowed = RuntimeApkExportActivity.available(this@RuntimeV2Activity, target)
+                chrome.onExportApk = if (allowed) ({ startActivity(target) }) else null
+                delay(APK_POLICY_REFRESH_MS)
             }
         }
     }
@@ -936,6 +939,7 @@ class RuntimeV2Activity : ComponentActivity() {
 
     override fun onPause() {
         resumed = false
+        exportCheck?.cancel()
         if (::chrome.isInitialized) updateVisibility()
         handler.postDelayed(pauseWebView, 500)
         super.onPause()

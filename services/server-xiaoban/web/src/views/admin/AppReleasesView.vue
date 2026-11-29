@@ -2,7 +2,8 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import Icon, { type IconName } from '@/components/Icon.vue'
 import AdminMoreMenu, { type MoreMenuItem } from '@/components/admin/AdminMoreMenu.vue'
-import { deleteAppRelease, listAppReleases, saveAppRelease, uploadAppPackage } from '@/admin/api'
+import ToggleSwitch from '@/components/admin/ToggleSwitch.vue'
+import { deleteAppRelease, getAndroidFeatures, listAppReleases, saveAndroidFeatures, saveAppRelease, uploadAppPackage } from '@/admin/api'
 import { toast } from '@/composables/toast'
 import { targets, type DesktopPackage, type DesktopRelease } from '@/desktop'
 
@@ -60,6 +61,29 @@ async function load() {
 }
 
 onMounted(load)
+
+const apkExport = ref<boolean | null>(null)
+const featureBusy = ref(false)
+const featureError = ref('')
+
+async function syncApkExport(enabled?: boolean) {
+  if (featureBusy.value) return
+  featureBusy.value = true
+  featureError.value = ''
+  try {
+    const result = enabled === undefined
+      ? await getAndroidFeatures()
+      : await saveAndroidFeatures({ offlineApkExport: enabled })
+    apkExport.value = result.offlineApkExport
+  } catch (e) {
+    apkExport.value = null
+    featureError.value = (e as Error).message
+  } finally {
+    featureBusy.value = false
+  }
+}
+
+onMounted(() => syncApkExport())
 
 function create() {
   editingVersion.value = ''
@@ -241,6 +265,20 @@ function menuFor(release: DesktopRelease): MoreMenuItem[] {
         </button>
       </div>
     </header>
+
+    <section class="xb-group" aria-label="Android 功能">
+      <div class="xb-row">
+        <div>
+          <div class="xb-row-title">Android · 导出 APK</div>
+          <div class="xb-row-meta">用户可导出自己保存在本机的协议 2 作品。断网后，最近一次放行最多有效 24 小时。</div>
+        </div>
+        <ToggleSwitch v-if="apkExport !== null" :model-value="apkExport" label="开放 Android APK 导出"
+          :disabled="featureBusy" @update:model-value="syncApkExport" />
+        <button v-else-if="featureError" type="button" class="xb-btn-ghost is-sm" @click="syncApkExport()">重新读取</button>
+        <span v-else class="xb-row-meta" role="status">正在读取…</span>
+      </div>
+      <div v-if="featureError" class="xb-alert is-danger" role="alert">{{ featureError }}</div>
+    </section>
 
     <div v-if="error && !editor" class="xb-alert is-danger" role="alert">
       <div class="xb-alert-l"><Icon name="alert" :size="15" /><span>{{ error }}</span></div>

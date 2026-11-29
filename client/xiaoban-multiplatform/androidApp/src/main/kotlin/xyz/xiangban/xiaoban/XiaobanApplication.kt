@@ -12,6 +12,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import xyz.xiangban.xiaoban.apkexport.createApkExportPolicy
 import xyz.xiangban.xiaoban.business.communitynative.defaultLinkHttpClient
 import xyz.xiangban.xiaoban.common.community.CommunityConfig
 import xyz.xiangban.xiaoban.common.community.ForumApi
@@ -21,6 +22,7 @@ class XiaobanApplication : Application() {
     val speech by lazy { AndroidLocalSpeech(this) }
     internal val toolEnvironment by lazy { AndroidToolEnvironment(this) }
     private val downloadScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    internal val apkExportPolicy by lazy { createApkExportPolicy(this, downloadScope) }
     private var prefetchStarted = false
     private var ideaPrefetch: Job? = null
 

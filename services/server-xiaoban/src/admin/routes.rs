@@ -29,6 +29,7 @@ async fn require_site(State(required): State<AdminSite>, request: Request, next:
 /// added to the protected group is private by default.
 pub fn admin_router(state: AppState) -> Router<AppState> {
     let manager = Router::new()
+        .route("/android/features", get(crate::android_features::get).put(crate::android_features::save))
         .route("/ai/providers", get(crate::ai_providers::admin_get).put(crate::ai_providers::admin_save))
         .route("/desktop/packages", post(crate::app_packages::upload).layer(axum::extract::DefaultBodyLimit::max(513 * 1024 * 1024)))
         .route("/desktop/releases", get(crate::app_packages::list))

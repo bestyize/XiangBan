@@ -9,6 +9,8 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -28,6 +30,7 @@ import xyz.xiangban.xiaoban.ForumPickerPlatform
 import xyz.xiangban.xiaoban.MOBILE_GAME_ID
 import xyz.xiangban.xiaoban.MainActivity
 import xyz.xiangban.xiaoban.SharedPrefsTokenStorage
+import xyz.xiangban.xiaoban.XiaobanApplication
 import xyz.xiangban.xiaoban.common.community.AndroidMobileWorkspace
 import xyz.xiangban.xiaoban.common.community.MobileGame
 import xyz.xiangban.xiaoban.common.community.MobileGameStore
@@ -39,10 +42,10 @@ private const val WORK_ID = "work.id"
 private const val WORK_KIND = "work.kind"
 private const val AUTHOR_ID = "work.author"
 
-// Both components below run in the main process, which owns the current account and export preferences.
+// Both components below run in the main process, which owns the current account and cloud policy.
 private suspend fun localExportWork(context: Context, request: Intent): MobileGame? = withContext(Dispatchers.IO) {
     try {
-        if (!offlineApkExportEnabled(context)) return@withContext null
+        if (!(context.applicationContext as XiaobanApplication).apkExportPolicy.isEnabled()) return@withContext null
         val id = request.getStringExtra(WORK_ID)?.takeIf(MOBILE_GAME_ID::matches) ?: return@withContext null
         val kind = request.getStringExtra(WORK_KIND) ?: return@withContext null
         val store = MobileGameStore(AndroidMobileWorkspace(context.filesDir.resolve("workspace")))
@@ -61,6 +64,7 @@ class RuntimeApkExportAvailability : BroadcastReceiver() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
+                (context.applicationContext as XiaobanApplication).apkExportPolicy.refresh()
                 pending.resultCode = if (localExportWork(context, intent) != null) Activity.RESULT_OK else Activity.RESULT_CANCELED
             } finally {
                 pending.finish()
@@ -79,8 +83,11 @@ class RuntimeApkExportActivity : ComponentActivity() {
         enableEdgeToEdge()
         ThemeState.load(AndroidPrefs(this))
         val platform = CommunitySharingPlatform(ForumPickerPlatform(AndroidPlatformActions(this), AndroidForumPicker(this)), this)
+        (application as XiaobanApplication).apkExportPolicy.syncWhileStarted(this)
         setContent {
-            work?.let { game ->
+            val allowed by platform.offlineApkExport.enabled.collectAsState()
+            LaunchedEffect(allowed) { if (!allowed) finish() }
+            if (allowed) work?.let { game ->
                 platform.offlineApkExport.Sheet(platform, game, false, ::finish) {
                     MainActivity.editAfterApkExport.value = game.id
                     startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
@@ -96,7 +103,7 @@ class RuntimeApkExportActivity : ComponentActivity() {
         checking = lifecycleScope.launch {
             work = localExportWork(this@RuntimeApkExportActivity, intent)
             if (work == null && !isFinishing) {
-                Toast.makeText(this@RuntimeApkExportActivity, "当前作品不可导出，请检查实验性开关和本机作品", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@RuntimeApkExportActivity, "当前作品不可导出", Toast.LENGTH_SHORT).show()
                 finish()
             }
         }

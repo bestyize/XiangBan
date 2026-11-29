@@ -22,11 +22,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import xyz.xiangban.xiaoban.XiaobanApplication
 import xyz.xiangban.xiaoban.business.communitynative.*
 import xyz.xiangban.xiaoban.common.community.AndroidMobileWorkspace
 import xyz.xiangban.xiaoban.common.community.MobileGame
@@ -40,17 +39,13 @@ import java.util.UUID
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 
-private fun apkExportPreferences(context: Context) = context.getSharedPreferences("offline_apk_export", Context.MODE_PRIVATE)
-private const val EXPORT_ENABLED = "enabled"
-internal fun offlineApkExportEnabled(context: Context) = apkExportPreferences(context).getBoolean(EXPORT_ENABLED, false)
-
 internal class AndroidOfflineApkExport(
     private val context: Context,
     private val saveFile: suspend (File, String) -> CommunityPosterResult,
 ) : OfflineApkExport {
-    private val prefs = apkExportPreferences(context)
-    private val flag = MutableStateFlow(offlineApkExportEnabled(context))
-    override val enabled = flag.asStateFlow()
+    private val prefs = context.getSharedPreferences("offline_apk_export", Context.MODE_PRIVATE)
+    private val policy = (context.applicationContext as XiaobanApplication).apkExportPolicy
+    override val enabled = policy.enabled
     private val store by lazy { MobileGameStore(AndroidMobileWorkspace(context.filesDir.resolve("workspace"))) }
     private val outputs get() = context.cacheDir.resolve("exported-apks")
 
@@ -72,11 +67,7 @@ internal class AndroidOfflineApkExport(
         context.assets.open("apk-export-ui/$id.svg").use { renderIcon(it.readBytes(), true) }
     }
 
-    override fun setEnabled(enabled: Boolean) {
-        prefs.edit().putBoolean(EXPORT_ENABLED, enabled).apply()
-        flag.value = enabled
-    }
-    private fun requireEnabled() = check(offlineApkExportEnabled(context)) { "请先在设置中开启实验性 APK 导出" }
+    private fun requireEnabled() = check(policy.isEnabled()) { "APK 导出暂未开放" }
 
     private fun wrappingKey(create: Boolean): SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
@@ -176,12 +167,13 @@ internal class AndroidOfflineApkExport(
                 val parsed = context.packageManager.getPackageArchiveInfo(signed.path, 0)
                 @Suppress("DEPRECATION")
                 check(parsed?.packageName == next.packageName && parsed.versionCode == next.code) { "安装包的包名或版本校验失败" }
-                job.ensureActive(); requireEnabled()
                 outputs.listFiles()?.filter { it.lastModified() < System.currentTimeMillis() - 7L * 86_400_000 }?.forEach { it.deleteRecursively() }
                 check(output.mkdirs()) { "无法创建 APK 输出目录" }
                 val version = apkVersion(next.code)
                 val file = output.resolve("$id-$version.apk")
                 check(signed.renameTo(file)) { "无法保存已验签的 APK" }
+                job.ensureActive()
+                requireEnabled()
                 persist(next)
                 published = true
                 ExportedApk(token, file.name, next.packageName, version, file.length())

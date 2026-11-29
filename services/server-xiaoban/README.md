@@ -44,6 +44,8 @@
 
 访问 [小伴后台导航](https://manager.xiangban.xyz/) 并登录，即可从 `/admin/navigation` 前往小伴发布、壁纸、账号中心、社区、AI 网关和市场。各后台使用各自的管理员账号，跨站链接在新标签页打开。
 
+「App 版本发布 → Android · 导出 APK」控制 Android 客户端的作品导出功能，默认关闭。手机读取公开接口 `GET /api/v1/android/features` 的布尔字段 `offlineApkExport`。管理员通过管理域名的 `GET/PUT /api/v1/admin/android/features` 读取或更新开关，设置保存在 PostgreSQL 的 `app_settings` 中，独立于版本上架。
+
 **管理后台部署。** 上海机上的两个域名共用 `xiangban-live-wallpaper` 服务、现有管理员账号、PostgreSQL 和 `app-packages/` 目录。管理员在各域名单独登录。小伴管理域名的 Nginx 配置见 [部署模板](../../infra/wallpaper/manager.nginx.conf.example)。首次签发证书时先启用模板的 HTTP 块，使用既有 ACME webroot `/var/www/xiangban-replica-acme` 签发 `manager.xiangban.xyz` 证书，再启用完整配置。反代须保留各自的域名作为上游 `Host`，应用据此限制管理页面和接口。本机开发仍可在同一个后台使用全部功能。
 
 **相伴账号。** 网站顶栏右侧有「登录 / 注册」，邮箱验证码登录，新邮箱自动注册；浏览器直接调用账号中心（`/api/v1/auth/config` 返回的 `issuer`，应用 ID `xiangban-wallpaper-web`），令牌存 `localStorage`，过期前用刷新令牌换新，「我的」页可退出。服务端用 JWKS 离线验签（`src/auth.rs`），收藏按 `uid` 隔离，未登录时仍是访客收藏。账号中心的 `ACCOUNT_CORS_ORIGINS` 必须包含本站域名。
