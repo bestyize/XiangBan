@@ -4,6 +4,7 @@ import {
   BRAND_ICON_URL,
   COMMUNITY_URL,
   CONTACT_URL,
+  DEVELOPER_CENTER_URL,
   DOWNLOAD_OPTIONS,
   FILTERS,
   FOOTER_LINKS,
@@ -85,6 +86,7 @@ onBeforeUnmount(() => {
         <div class="top-actions">
           <a class="top-link" :href="COMMUNITY_URL" target="_blank" rel="noopener noreferrer">社区</a>
           <a class="top-link" :href="CONTACT_URL" target="_blank" rel="noopener noreferrer">交流群</a>
+          <a class="top-link top-link--developer" :href="DEVELOPER_CENTER_URL" target="_blank" rel="noopener noreferrer">开发者中心</a>
           <button type="button" class="top-btn" @click="openDownload">下载客户端</button>
         </div>
       </div>
@@ -373,6 +375,7 @@ onBeforeUnmount(() => {
   transition: 0.16s;
 }
 .top-link:hover { color: var(--ink); background: rgba(24, 23, 26, 0.05); }
+.top-link--developer { white-space: nowrap; }
 .top-btn {
   height: 32px;
   padding: 0 14px;
@@ -807,7 +810,7 @@ onBeforeUnmount(() => {
 }
 @media (max-width: 560px) {
   .grid { grid-template-columns: 1fr; gap: 12px; }
-  .brand-domain, .top-link { display: none; }
+  .brand-domain, .top-link:not(.top-link--developer) { display: none; }
   .hero { padding: 22px 0 16px; }
   .shot-wrap { aspect-ratio: 16 / 9; }
   .shot-zoom { opacity: 1; transform: none; }

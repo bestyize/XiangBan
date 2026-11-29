@@ -8,7 +8,11 @@
 
 ## 小伴产品门户（xiaban.xyz）
 
-v2.1 已合入产品门户。产品列表和页脚末尾新增「AI 订阅测评」，归入「网站」筛选，卡片打开 `https://aireset.xiaban.xyz/`。设计稿支持切换 PC 与手机预览。[设计稿](prototypes/xiaban-matrix-portal.html) · [封面来源](../../../../docs/design-preview/prototypes/ai-quota-monitor.html) · [本地预览](http://127.0.0.1:1455/services/server-xiaoban/docs/design-specs/prototypes/xiaban-matrix-portal.html)
+v2.2 已合入产品门户。顶栏、产品列表和页脚增加「开发者中心」入口。产品卡片归入「网站」筛选，使用暖白纸面与墨黑代码徽章封面。点击「看预览」可查看首页截图，点击卡片可打开 [小伴开发者中心](https://dev.xiaban.xyz/)。手机顶栏保留该入口。
+
+「AI 订阅测评」封面并列 Gemini、ChatGPT 和 Claude 的官方应用图标。下方以时间轴示意重置监控，以 5 小时、每周和每月三个窗口示意额度测评。点击「看预览」可查看额度实测界面。[封面源文件](prototypes/assets/quota-subscriptions-cover/index.html) · [Gemini 图标来源](https://apps.apple.com/us/app/google-gemini/id6477489729) · [ChatGPT 图标来源](https://apps.apple.com/us/app/chatgpt/id6448311069) · [Claude 图标来源](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684)
+
+v2.1 已合入产品门户。产品列表和页脚末尾新增「AI 订阅测评」，归入「网站」筛选，卡片打开 `https://aireset.xiaban.xyz/`。设计稿支持切换 PC 与手机预览。[设计稿](prototypes/xiaban-matrix-portal.html) · [额度实测界面来源](../../../../docs/design-preview/prototypes/ai-quota-monitor.html) · [本地预览](http://127.0.0.1:1455/services/server-xiaoban/docs/design-specs/prototypes/xiaban-matrix-portal.html)
 
 ## 功能页 & 下载页 UI 重设计稿（v2.3 · PC + 移动 H5）
 

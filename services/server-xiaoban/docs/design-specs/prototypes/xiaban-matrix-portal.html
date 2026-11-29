@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>小伴 · xiaban.xyz 产品矩阵（设计稿 v2.1）</title>
+<title>小伴 · xiaban.xyz 产品矩阵（设计稿 v2.2）</title>
 <style>
   :root {
     --canvas: #faf8f5;
@@ -118,6 +118,7 @@
     display: inline-flex; align-items: center; gap: 4px; transition: 0.16s;
   }
   .top-link:hover { color: var(--ink); background: rgba(24,23,26,0.05); }
+  .top-link--developer { white-space: nowrap; }
   .top-btn {
     height: 32px; padding: 0 14px; border-radius: 999px;
     background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 620;
@@ -191,6 +192,7 @@
     border-color: var(--line-strong);
   }
   .card.is-hidden { display: none; }
+  #ai-subscriptions, #developer-center { scroll-margin-top: 110px; }
 
   /* Visual Frame (16:10 real screenshot) */
   .shot-wrap {
@@ -207,6 +209,7 @@
     width: 100%; height: 100%; object-fit: cover; object-position: top center;
     transition: transform 0.4s var(--ease);
   }
+  #ai-subscriptions .shot-full, #developer-center .shot-full { object-position: center; }
   .card:hover .shot-full { transform: scale(1.03); }
 
   /* Studio stage for portrait mobile screenshots */
@@ -412,13 +415,13 @@
   }
   @media (max-width: 560px) {
     .grid { grid-template-columns: 1fr; gap: 12px; }
-    .brand-domain, .top-link { display: none; }
+    .brand-domain, .top-link:not(.top-link--developer) { display: none; }
     .hero { padding: 22px 0 16px; }
     .shot-zoom { opacity: 1; transform: none; }
   }
 
   .is-mobile .topbar-in { padding: 0 14px; height: 50px; }
-  .is-mobile .brand-domain, .is-mobile .top-link { display: none; }
+  .is-mobile .brand-domain, .is-mobile .top-link:not(.top-link--developer) { display: none; }
   .is-mobile .wrap { width: calc(100% - 28px); }
   .is-mobile .hero { padding: 20px 0 14px; gap: 12px; }
   .is-mobile .hero h1 { font-size: 22px; }
@@ -437,7 +440,7 @@
   <div class="review-bar" id="reviewBar">
     <div class="rb-group">
       <span class="rb-title">xiaban.xyz · 小伴产品矩阵</span>
-      <span class="rb-badge">v2.1</span>
+      <span class="rb-badge">v2.2</span>
     </div>
     <div class="rb-group">
       <div class="rb-seg">
@@ -467,6 +470,7 @@
             <div class="top-actions">
               <a class="top-link" href="https://chat.xiangban.xyz/" target="_blank" rel="noopener noreferrer">社区</a>
               <a class="top-link" href="https://chat.xiangban.xyz/contact" target="_blank" rel="noopener noreferrer">交流群</a>
+              <a class="top-link top-link--developer" href="https://dev.xiaban.xyz/" target="_blank" rel="noopener noreferrer">开发者中心</a>
               <button type="button" class="top-btn" onclick="openDownloadModal()">下载客户端</button>
             </div>
           </div>
@@ -476,14 +480,14 @@
           <!-- 紧凑型 Hero + 筛选 -->
           <section class="hero">
             <div class="hero-left">
-              <div class="hero-kicker"><i></i> 小伴产品矩阵 · 7 款独立产品</div>
+              <div class="hero-kicker"><i></i> 小伴产品矩阵 · 8 款独立产品</div>
               <h1>你的 AI 伙伴，与随手可玩的小世界</h1>
               <p>从桌面与手机里的个人 Agent，到免安装即玩的小游戏、趣味测评、社区与 4K 壁纸库。</p>
             </div>
             <div class="filter-bar" role="tablist" aria-label="产品分类">
-              <button type="button" class="filter-pill active" data-filter="all" onclick="setFilter('all')">全部 <span>7</span></button>
+              <button type="button" class="filter-pill active" data-filter="all" onclick="setFilter('all')">全部 <span>8</span></button>
               <button type="button" class="filter-pill" data-filter="client" onclick="setFilter('client')">客户端 <span>2</span></button>
-              <button type="button" class="filter-pill" data-filter="web" onclick="setFilter('web')">网站 <span>3</span></button>
+              <button type="button" class="filter-pill" data-filter="web" onclick="setFilter('web')">网站 <span>4</span></button>
               <button type="button" class="filter-pill" data-filter="h5" onclick="setFilter('h5')">轻玩 H5 <span>2</span></button>
             </div>
           </section>
@@ -637,10 +641,10 @@
             </article>
 
             <!-- 7. AI 订阅测评 -->
-            <article class="card" data-cat="web">
+            <article class="card" id="ai-subscriptions" data-cat="web">
               <div class="shot-wrap">
                 <a class="shot-link" href="https://aireset.xiaban.xyz/" target="_blank" rel="noopener noreferrer" aria-label="AI 订阅测评">
-                  <img class="shot-full" src="./assets/site-ai-subscriptions.webp" alt="AI 订阅额度对比界面设计预览" width="1008" height="630" loading="lazy" />
+                  <img class="shot-full" src="./assets/site-ai-subscriptions-cover.webp" alt="Gemini、ChatGPT 和 Claude 的官方图标，下方展示重置时间轴和额度测评窗口" width="1008" height="630" loading="lazy" />
                 </a>
                 <span class="shot-badge">Web · 额度实测</span>
                 <button type="button" class="shot-zoom" onclick="openLightbox('ai-subscriptions')">看预览</button>
@@ -654,6 +658,27 @@
                   <span class="card-arrow" aria-hidden="true">↗</span>
                 </div>
                 <p class="card-desc">对比主流 AI 订阅的额度与 API 等值，查看额度重置记录。</p>
+              </a>
+            </article>
+
+            <!-- 8. 小伴开发者中心 -->
+            <article class="card" id="developer-center" data-cat="web">
+              <div class="shot-wrap">
+                <a class="shot-link" href="https://dev.xiaban.xyz/" target="_blank" rel="noopener noreferrer" aria-label="小伴开发者中心">
+                  <img class="shot-full" src="./assets/site-developer-center-cover.webp" alt="暖白纸面上的墨黑代码徽章，带一枚珊瑚色圆点" width="1008" height="630" loading="lazy" />
+                </a>
+                <span class="shot-badge">Web · 创作工具</span>
+                <button type="button" class="shot-zoom" aria-label="预览小伴开发者中心界面" onclick="openLightbox('developer-center')">看预览</button>
+              </div>
+              <a class="card-body" href="https://dev.xiaban.xyz/" target="_blank" rel="noopener noreferrer">
+                <div class="card-head">
+                  <div class="card-title">
+                    <h2>小伴开发者中心</h2>
+                    <span>dev.xiaban.xyz</span>
+                  </div>
+                  <span class="card-arrow" aria-hidden="true">↗</span>
+                </div>
+                <p class="card-desc">用模板和 Agent Skill 创作游戏、小程序与桌面资源，查看规范并校验 ZIP。</p>
               </a>
             </article>
 
@@ -680,6 +705,7 @@
               <a href="https://people.xiaban.xyz/" target="_blank" rel="noopener noreferrer">人格贩卖机</a>
               <a href="https://wallpaper.xiangban.xyz/images" target="_blank" rel="noopener noreferrer">小伴壁纸站</a>
               <a href="https://aireset.xiaban.xyz/" target="_blank" rel="noopener noreferrer">AI 订阅测评</a>
+              <a href="https://dev.xiaban.xyz/" target="_blank" rel="noopener noreferrer">开发者中心</a>
             </div>
           </footer>
         </main>
@@ -794,6 +820,13 @@
       url: 'https://aireset.xiaban.xyz/',
       shots: [
         { label: '订阅额度实测', src: './assets/site-ai-subscriptions.webp' }
+      ]
+    },
+    'developer-center': {
+      title: '小伴开发者中心界面预览',
+      url: 'https://dev.xiaban.xyz/',
+      shots: [
+        { label: '开发者中心首页', src: './assets/site-developer-center.webp' }
       ]
     }
   };

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 订阅测评封面</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: #142442;
+    font-family: "PingFang SC", -apple-system, system-ui, sans-serif;
+  }
+  .cover {
+    width: min(100vw, 160vh);
+    aspect-ratio: 8 / 5;
+    container-type: inline-size;
+    background: radial-gradient(ellipse at 24% 0%, #284977, transparent 68%), #142442;
+  }
+  .layout {
+    height: 100%;
+    padding: 0 6.3cqw;
+    display: grid;
+    align-content: center;
+    gap: 3cqw;
+  }
+  .platforms, .modules {
+    display: grid;
+    gap: 2.4cqw;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .platforms {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  .platforms li {
+    min-height: 11.5cqw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.7cqw;
+    padding: 1.4cqw;
+    border-radius: 1.5cqw;
+    border: 1px solid #ffffff33;
+    background: #273f66;
+    color: #fff;
+    font-size: 2.85cqw;
+    font-weight: 660;
+    white-space: nowrap;
+  }
+  .platforms img {
+    display: block;
+    width: 7.8cqw;
+    height: 7.8cqw;
+    border-radius: 1.75cqw;
+  }
+  .modules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .module {
+    min-height: 26.5cqw;
+    padding: 3.3cqw 3.1cqw;
+    border-radius: 2cqw;
+    color: #132543;
+    background: #f4f8ff;
+  }
+  h2 {
+    margin: 0 0 3.1cqw;
+    font-size: 4.1cqw;
+    font-weight: 740;
+    line-height: 1.15;
+    letter-spacing: -.025em;
+  }
+  .reset-tracks, .benchmark-windows {
+    display: grid;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    height: 11.5cqw;
+  }
+  .reset-tracks {
+    background: repeating-linear-gradient(90deg, #d4ddeb 0 1px, transparent 1px 25%);
+  }
+  .reset-track {
+    position: relative;
+    height: .34cqw;
+    border-radius: 1cqw;
+    background: #d2def0;
+  }
+  .reset-track::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 var(--reset-point);
+    border-radius: inherit;
+    background: var(--track-color);
+  }
+  .reset-track::after {
+    content: "";
+    position: absolute;
+    left: var(--reset-point);
+    top: 50%;
+    width: 1.45cqw;
+    height: 1.45cqw;
+    border: .32cqw solid #f4f8ff;
+    border-radius: 50%;
+    background: var(--track-color);
+    box-shadow: 0 0 0 .18cqw var(--track-color);
+    transform: translate(-50%, -50%);
+  }
+  .reset-track:nth-child(1) { --reset-point: 31%; --track-color: #3165c6; }
+  .reset-track:nth-child(2) { --reset-point: 55%; --track-color: #12806b; }
+  .reset-track:nth-child(3) { --reset-point: 42%; --track-color: #bb603d; }
+  .window {
+    display: grid;
+    grid-template-columns: 8.3cqw minmax(0, 1fr);
+    align-items: center;
+    gap: .9cqw;
+    font-size: 2.45cqw;
+    line-height: 1.2;
+    font-weight: 620;
+    color: #344865;
+  }
+  .range {
+    height: 1.46cqw;
+    overflow: hidden;
+    border-radius: 1cqw;
+    background: #dce6f6;
+  }
+  .range::before {
+    content: "";
+    display: block;
+    width: var(--range);
+    height: 100%;
+    border-radius: inherit;
+    background: #3468c4;
+  }
+  .window:nth-child(1) { --range: 43%; }
+  .window:nth-child(2) { --range: 65%; }
+  .window:nth-child(3) { --range: 88%; }
+</style>
+</head>
+<body>
+<main class="cover" aria-label="AI 订阅测评封面">
+  <div class="layout">
+    <!-- 发行方在 App Store 提供的应用图标。 -->
+    <ul class="platforms" aria-label="平台">
+      <li><img src="gemini.jpg" alt="" width="512" height="512">Gemini</li>
+      <li><img src="chatgpt.jpg" alt="" width="512" height="512">ChatGPT</li>
+      <li><img src="claude.jpg" alt="" width="512" height="512">Claude</li>
+    </ul>
+    <div class="modules">
+      <section class="module">
+        <h2>重置监控</h2>
+        <div class="reset-tracks" aria-hidden="true">
+          <div class="reset-track"></div>
+          <div class="reset-track"></div>
+          <div class="reset-track"></div>
+        </div>
+      </section>
+      <section class="module">
+        <h2>额度测评</h2>
+        <div class="benchmark-windows">
+          <div class="window">5 小时<span class="range" aria-hidden="true"></span></div>
+          <div class="window">每周<span class="range" aria-hidden="true"></span></div>
+          <div class="window">每月<span class="range" aria-hidden="true"></span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

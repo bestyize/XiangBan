@@ -35,7 +35,10 @@ PORTAL_IMAGES=(
   mobile-community-new.webp
   mobile-my-works.webp
   site-ai-subscriptions.webp
+  site-ai-subscriptions-cover.webp
   site-community.webp
+  site-developer-center.webp
+  site-developer-center-cover.webp
   site-game.webp
   site-people.webp
   site-wallpaper.webp

@@ -55,12 +55,13 @@ export const WALLPAPER_URL = 'https://wallpaper.xiangban.xyz/';
 export const DOWNLOAD_URL = 'https://xiaban.xyz/download';
 export const MOBILE_URL = 'https://xiaban.xyz/app';
 export const DESKTOP_URL = 'https://xiaban.xyz/desktop';
+export const DEVELOPER_CENTER_URL = 'https://dev.xiaban.xyz/';
 const AI_SUBSCRIPTIONS_URL = 'https://aireset.xiaban.xyz/';
 
 export const FILTERS: Array<{ key: ProductCategory; label: string; count: number }> = [
-  { key: 'all', label: '全部', count: 7 },
+  { key: 'all', label: '全部', count: 8 },
   { key: 'client', label: '客户端', count: 2 },
-  { key: 'web', label: '网站', count: 3 },
+  { key: 'web', label: '网站', count: 4 },
   { key: 'h5', label: '轻玩 H5', count: 2 },
 ];
 
@@ -194,15 +195,34 @@ export const PRODUCTS: ProductItem[] = [
     category: 'web',
     description: '对比主流 AI 订阅的额度与 API 等值，查看额度重置记录。',
     url: AI_SUBSCRIPTIONS_URL,
-    previewKind: 'full',
+    previewKind: 'full-center',
     previewImages: {
-      primary: assetUrl('site-ai-subscriptions.webp'),
-      primaryAlt: 'AI 订阅额度对比界面设计预览',
+      primary: assetUrl('site-ai-subscriptions-cover.webp'),
+      primaryAlt: 'Gemini、ChatGPT 和 Claude 的官方图标，下方展示重置时间轴和额度测评窗口',
     },
     lightboxTitle: 'AI 订阅测评界面预览',
     lightboxButtonLabel: '看预览',
     shots: [
       { label: '订阅额度实测', src: assetUrl('site-ai-subscriptions.webp') },
+    ],
+  },
+  {
+    id: 'developer-center',
+    name: '小伴开发者中心',
+    domainLabel: 'dev.xiaban.xyz',
+    badge: 'Web · 创作工具',
+    category: 'web',
+    description: '用模板和 Agent Skill 创作游戏、小程序与桌面资源，查看规范并校验 ZIP。',
+    url: DEVELOPER_CENTER_URL,
+    previewKind: 'full-center',
+    previewImages: {
+      primary: assetUrl('site-developer-center-cover.webp'),
+      primaryAlt: '暖白纸面上的墨黑代码徽章，带一枚珊瑚色圆点',
+    },
+    lightboxTitle: '小伴开发者中心界面预览',
+    lightboxButtonLabel: '看预览',
+    shots: [
+      { label: '开发者中心首页', src: assetUrl('site-developer-center.webp') },
     ],
   },
 ];
@@ -233,4 +253,5 @@ export const FOOTER_LINKS: Array<{ label: string; url: string }> = [
   { label: '人格贩卖机', url: 'https://people.xiaban.xyz/' },
   { label: '小伴壁纸站', url: WALLPAPER_URL },
   { label: 'AI 订阅测评', url: AI_SUBSCRIPTIONS_URL },
+  { label: '开发者中心', url: DEVELOPER_CENTER_URL },
 ];
