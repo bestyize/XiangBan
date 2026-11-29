@@ -238,6 +238,49 @@ button, input { font: inherit; color: inherit; }
   50% { transform: scaleY(1.25); }
 }
 
+/* One style choice follows the egg through all three screens. */
+.egg-style-picker {
+  align-self: center;
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  margin: 3px 0 2px;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background: var(--pill-track);
+}
+.egg-style-picker label { position: relative; cursor: pointer; }
+.egg-style-picker input {
+  position: absolute;
+  inset: -6.5px 0;
+  width: 100%;
+  height: calc(100% + 13px);
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.egg-style-picker span {
+  display: block;
+  min-width: 65px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 17px;
+  text-align: center;
+}
+.egg-style-picker input:checked + span {
+  color: var(--ink-1);
+  background: var(--sheet-bg);
+  box-shadow: 0 1px 4px rgba(35, 27, 19, 0.14);
+}
+.egg-style-picker input:focus-visible + span {
+  outline: 2px solid var(--amber-deep);
+  outline-offset: 1px;
+}
+
 /* Main Stage */
 .stage {
   position: relative;
@@ -284,13 +327,14 @@ button, input { font: inherit; color: inherit; }
 
 .egg-canvas-wrap {
   position: relative;
-  width: clamp(176px, 46vw, 214px);
+  width: clamp(184px, 52vw, 230px);
   aspect-ratio: 420 / 408;
   display: grid;
   place-items: center;
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.egg-canvas-wrap[data-egg-style="cartoon"] { width: clamp(176px, 46vw, 214px); }
 .egg-canvas-wrap.wobble { transform: scale(1.028) rotate(-1.1deg); }
 
 .egg-canvas {
@@ -298,6 +342,42 @@ button, input { font: inherit; color: inherit; }
   height: 100%;
   display: block;
 }
+
+.egg-model {
+  cursor: grab;
+  touch-action: pan-y;
+  filter: drop-shadow(2px 5px 4px rgba(89, 61, 37, 0.16));
+}
+.egg-model:active { cursor: grabbing; }
+.egg-model:focus-visible, .egg-shell-toggle:focus-visible {
+  outline: 2px solid var(--amber-deep);
+  outline-offset: 2px;
+}
+
+.egg-view-tools {
+  position: absolute;
+  inset: auto -12px 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink-2);
+  font-size: 11px;
+  pointer-events: none;
+}
+.egg-shell-toggle {
+  position: relative;
+  pointer-events: auto;
+  padding: 7px 11px;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background: var(--card-bg);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.egg-shell-toggle::before { content: ''; position: absolute; inset: -7px -2px; }
 
 .time-pill {
   display: inline-flex;

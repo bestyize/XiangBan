@@ -6,6 +6,9 @@
   <meta name="color-scheme" content="light dark">
   <title>完美煮蛋</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="vendor/three.min.js" defer></script>
+  <script src="vendor/GLTFLoader.js" defer></script>
+  <script src="egg-view.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -27,13 +30,22 @@
       <span id="voiceToastText">语音播报就绪</span>
     </div>
 
+    <fieldset class="egg-style-picker" id="eggStylePicker" aria-label="鸡蛋显示样式" disabled>
+      <label><input type="radio" name="eggStyle" value="cartoon"><span>卡通版</span></label>
+      <label><input type="radio" name="eggStyle" value="realistic" checked><span>仿真版</span></label>
+    </fieldset>
+
     <main class="stage">
       <!-- SCREEN 1: SETUP -->
       <section class="screen active" id="screenSetup" aria-label="熟度选择与参数设置">
         <div class="egg-stage">
           <div class="egg-ambient-glow" id="eggGlow"></div>
           <div class="egg-canvas-wrap" id="eggWrap">
-            <canvas id="liveEggCanvas" class="egg-canvas" width="420" height="408" aria-label="鸡蛋熟度切面预览"></canvas>
+            <canvas id="liveEggCanvas" class="egg-canvas" width="420" height="408" aria-label="鸡蛋熟度预览"></canvas>
+            <div class="egg-view-tools" hidden>
+              <span>拖动旋转</span>
+              <button class="egg-shell-toggle" id="eggShellToggle" type="button">看整蛋</button>
+            </div>
           </div>
 
           <div class="time-pill">

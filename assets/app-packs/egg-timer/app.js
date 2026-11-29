@@ -6,6 +6,7 @@
 
   const state = {
     doneness: 54,          // 0..100 (0 = 00:00 生蛋)
+    eggStyle: 'realistic',
     size: 'medium',        // small | medium | large
     temp: 'fridge',        // fridge | room
     water: 'boiling',      // boiling | cold
@@ -75,6 +76,7 @@
     } catch (_) {}
 
     if (saved && typeof saved === 'object') {
+      if (['cartoon', 'realistic'].includes(saved.eggStyle)) state.eggStyle = saved.eggStyle;
       if (typeof saved.doneness === 'number') state.doneness = clamp(saved.doneness, 0, 100);
       if (['small', 'medium', 'large'].includes(saved.size)) state.size = saved.size;
       if (['fridge', 'room'].includes(saved.temp)) state.temp = saved.temp;
@@ -93,6 +95,7 @@
   function savePrefs() {
     const payload = {
       doneness: state.doneness,
+      eggStyle: state.eggStyle,
       size: state.size,
       temp: state.temp,
       water: state.water,
@@ -252,7 +255,7 @@
     } catch (_) {}
   }
 
-  // ===== Math & Procedural Egg Renderer =====
+  // Original 2D cutaway, also used while the 3D model is unavailable.
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const smoothstep = (e0, e1, x) => {
@@ -603,6 +606,14 @@
   const liveEggCanvas = document.getElementById('liveEggCanvas');
   const timerEggCanvas = document.getElementById('timerEggCanvas');
   const doneEggCanvas = document.getElementById('doneEggCanvas');
+  const eggStylePicker = document.getElementById('eggStylePicker');
+  const { showEgg, setStyle } = createEggView(liveEggCanvas, document.getElementById('eggShellToggle'), drawRealisticEgg);
+  eggStylePicker.addEventListener('change', event => {
+    state.eggStyle = event.target.value;
+    setStyle(state.eggStyle);
+    hapticImpact('light');
+    savePrefs();
+  });
   const btnStartBoil = document.getElementById('btnStartBoil');
 
   const timerDigits = document.getElementById('timerDigits');
@@ -643,7 +654,7 @@
       tickEls[i].classList.toggle('passed', (i / (tickEls.length - 1)) * 100 <= state.doneness);
     }
 
-    drawRealisticEgg(liveEggCanvas, state.doneness, state.lightOffsetX, state.lightOffsetY);
+    showEgg(liveEggCanvas, state.doneness, state.lightOffsetX, state.lightOffsetY);
     eggGlow.style.opacity = lerp(1, 0.42, t).toFixed(2);
 
     const meta = getDonenessMeta(state.doneness);
@@ -677,6 +688,7 @@
     }
 
     if (name === 'setup') {
+      showEgg(liveEggCanvas, state.doneness, state.lightOffsetX, state.lightOffsetY);
       navTitle.textContent = '完美煮蛋';
       navBackBtn.hidden = true;
       navVoiceBtn.classList.remove('shifted');
@@ -698,7 +710,7 @@
       const meta = getDonenessMeta(state.doneness);
       document.getElementById('doneBadge').textContent = `${meta.name}已就绪`;
       document.getElementById('doneSub').textContent = meta.desc;
-      drawRealisticEgg(doneEggCanvas, state.doneness, 0.15, -0.1);
+      showEgg(doneEggCanvas, state.doneness, 0.15, -0.1);
     }
   }
 
@@ -711,7 +723,7 @@
 
     const currentDoneness = progress * state.doneness;
     const shimmerX = Math.sin(progress * Math.PI * 6) * 0.22;
-    drawRealisticEgg(timerEggCanvas, currentDoneness, shimmerX, -0.08);
+    showEgg(timerEggCanvas, currentDoneness, shimmerX, -0.08);
 
     const curMeta = getDonenessMeta(Math.round(currentDoneness));
     const targetMeta = getDonenessMeta(state.doneness);
@@ -954,17 +966,17 @@
   });
 
   // ===== Main Interaction Bindings =====
-  eggWrap.addEventListener('pointermove', e => {
+  liveEggCanvas.addEventListener('pointermove', e => {
     const rect = eggWrap.getBoundingClientRect();
     state.lightOffsetX = clamp(((e.clientX - rect.left) / rect.width - 0.5) * 2, -1, 1);
     state.lightOffsetY = clamp(((e.clientY - rect.top) / rect.height - 0.5) * 2, -1, 1);
-    drawRealisticEgg(liveEggCanvas, state.doneness, state.lightOffsetX, state.lightOffsetY);
+    showEgg(liveEggCanvas, state.doneness, state.lightOffsetX, state.lightOffsetY);
   });
 
-  eggWrap.addEventListener('pointerleave', () => {
+  liveEggCanvas.addEventListener('pointerleave', () => {
     state.lightOffsetX = 0;
     state.lightOffsetY = 0;
-    drawRealisticEgg(liveEggCanvas, state.doneness, 0, 0);
+    showEgg(liveEggCanvas, state.doneness, 0, 0);
   });
 
   slider.addEventListener('input', e => {
@@ -1113,6 +1125,9 @@
   // ===== Boot =====
   applyHostTheme();
   loadPrefs().then(() => {
+    eggStylePicker.querySelector(`input[value="${state.eggStyle}"]`).checked = true;
+    setStyle(state.eggStyle);
+    eggStylePicker.disabled = false;
     syncSegmentedControls();
     syncVoiceUI();
     renderSetup(false);
