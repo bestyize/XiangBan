@@ -46,6 +46,7 @@ import xyz.xiangban.xiaoban.common.link.RemoteChatController
 
 /** 各平台才能做的事：复制到剪贴板、系统分享面板、用浏览器打开链接。不提供时对应按钮不可用。 */
 interface PlatformActions : VoicePlatform {
+    val offlineApkExport: OfflineApkExport? get() = null
     val toolEnvironment: ToolEnvironmentController? get() = null
     val appUpdates: AppUpdates? get() = null
     val notifications: SystemNotificationBridge? get() = null

@@ -29,6 +29,8 @@ val hasReleaseSigning = releaseKeystore != null && releaseStorePassword != null
 
 dependencies {
     implementation(project(":shell"))
+    implementation("com.caverock:androidsvg-aar:1.4")
+    implementation("com.android.tools.build:apksig:${libs.versions.agp.get()}")
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
@@ -63,6 +65,7 @@ android {
         ndk { abiFilters += "arm64-v8a" }
     }
     sourceSets.getByName("main") {
+        kotlin.srcDir("../apkTemplate/src/shared/kotlin")
         assets.srcDir(layout.buildDirectory.dir("tool-environment/assets").get().asFile)
         jniLibs.srcDir(layout.buildDirectory.dir("tool-environment/jni").get().asFile)
     }
@@ -217,7 +220,32 @@ val mobileGameAssets = tasks.register<SyncMobileGameAssets>("syncMobileGameAsset
     distributionFile.set(rootProject.layout.projectDirectory.file("../../assets/game-packs/distribution.json"))
     outputDirectory.set(layout.buildDirectory.dir("generated/mobile-games"))
 }
+abstract class EmbedOfflineApkTemplate : DefaultTask() {
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val template: ConfigurableFileCollection
+    @get:OutputDirectory abstract val outputDirectory: DirectoryProperty
+    @TaskAction fun embed() {
+        val apk = template.asFileTree.matching { include("**/*.apk") }.singleFile
+        val destination = outputDirectory.file("offline-apk/template.bin").get().asFile
+        destination.parentFile.mkdirs()
+        apk.copyTo(destination, overwrite = true)
+    }
+}
+val offlineTemplate by configurations.creating { isCanBeConsumed = false }
+dependencies { offlineTemplate(project(mapOf("path" to ":apkTemplate", "configuration" to "offlineTemplate"))) }
+val embedOfflineTemplate = tasks.register<EmbedOfflineApkTemplate>("embedOfflineApkTemplate") {
+    template.from(offlineTemplate)
+    outputDirectory.set(layout.buildDirectory.dir("generated/offline-apk"))
+}
+
+tasks.withType<Test>().matching { it.name == "testDebugUnitTest" }.configureEach {
+    val templateFile = embedOfflineTemplate.flatMap { it.outputDirectory.file("offline-apk/template.bin") }
+    inputs.file(templateFile)
+    systemProperty("xiaoban.apkTemplate", templateFile.get().asFile.absolutePath)
+}
+
 androidComponents.onVariants { variant ->
+    variant.sources.assets?.addGeneratedSourceDirectory(embedOfflineTemplate) { it.outputDirectory }
     variant.sources.assets?.addGeneratedSourceDirectory(mobileGameAssets) { it.outputDirectory }
     variant.sources.assets?.addGeneratedSourceDirectory(mobileVoiceAssets) { it.outputDirectory }
     variant.instrumentation.transformClassesWith(SpeechOrtLoaderTransform::class.java, InstrumentationScope.ALL) {}

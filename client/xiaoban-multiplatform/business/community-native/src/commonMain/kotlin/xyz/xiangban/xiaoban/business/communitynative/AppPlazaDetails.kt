@@ -71,6 +71,19 @@ internal fun AppPostContent(env: CommunityEnv, chat: CloudChatController, pack: 
     var share by rememberSaveable(pack.id) { mutableStateOf(false) }
     val scroll = rememberScrollState()
     val orientation = appOrientation(pack)
+    val session by env.session.state.collectAsState()
+    val exportEnabled = env.platform?.offlineApkExport?.enabled?.collectAsState()?.value == true
+    val ownLocalCandidate = exportEnabled && session.loggedIn && pack.author?.uid == session.accountId && pack.slug.isNotBlank()
+    val revision = if (ownLocalCandidate) env.games?.revision?.collectAsState()?.value else null
+    var local by remember(ownLocalCandidate, pack.id, session.accountId, pack.slug, revision) { mutableStateOf<MobileGame?>(null) }
+    var exporting by remember(pack.id, session.accountId) { mutableStateOf(false) }
+    LaunchedEffect(ownLocalCandidate, pack.id, session.accountId, pack.slug, revision) {
+        if (ownLocalCandidate) {
+            try { local = env.games?.read(pack.slug)?.takeIf { it.kind == pack.kind } }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (_: Exception) { local = null }
+        }
+    }
     Column(Modifier.fillMaxSize()) {
         val author = pack.author
         DetailAuthorBar(author?.nickname ?: "社区作者", back, onShare = { share = true },
@@ -91,12 +104,20 @@ internal fun AppPostContent(env: CommunityEnv, chat: CloudChatController, pack: 
                     if (pack.status == "published") {
                         DetailInfoStrip("创作", "做一个我的版本", XIcons.Pen, onClick = { remix = true })
                     }
+                    local?.let { game ->
+                        val code = env.platform?.offlineApkExport?.lastCode(game.id) ?: 0
+                        DetailInfoStrip("导出", "导出 APK", XIcons.Cube, onClick = { exporting = true },
+                            subtitle = if (code > 0) "已发布 v1.0.${code - 1} · 可更新" else "本机离线打包")
+                    }
                     DetailMetadata(listOfNotNull(pack.updatedAt.take(10).takeIf { it.isNotBlank() }, if (pack.kind == "app") "工具" else "游戏",
                         when (orientation) { "landscape" -> "横屏"; "portrait" -> "竖屏"; else -> null }, "${pack.applyCount} 人玩过").joinToString(" · "))
                 }
                 comments()
             }
         }
+    }
+    if (exporting) local?.let { game ->
+        OfflineApkSheet(env, game, { exporting = false }, { exporting = false; open?.invoke(Route.AiCreate(game.id)) })
     }
     OverlayTransition(remix) { panel -> AppRemixSheet(env, chat, pack.title, pack.summary, { remix = false }, open, panel, kind = pack.kind) }
     OverlayTransition(share) { panel ->

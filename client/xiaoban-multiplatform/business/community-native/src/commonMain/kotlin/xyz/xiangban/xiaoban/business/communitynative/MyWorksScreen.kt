@@ -119,6 +119,9 @@ private fun MyWorksPage(
     }
     var filter by rememberSaveable { mutableStateOf(WorkFilter.All.name) }
     var menu by remember { mutableStateOf<OwnWork?>(null) }
+    val exportEnabled = env.platform?.offlineApkExport?.enabled?.collectAsState()?.value == true
+    var restoring by remember { mutableStateOf(false) }
+    var exporting by remember { mutableStateOf<MobileGame?>(null) }
     var confirmation by remember { mutableStateOf<WorkConfirmation?>(null) }
     var busy by remember { mutableStateOf(false) }
     var actionError by remember { mutableStateOf<String?>(null) }
@@ -209,7 +212,14 @@ private fun MyWorksPage(
                 }
             }
         }
+        if (exportEnabled) exporting?.let { game ->
+            OfflineApkSheet(env, game, { exporting = null }, { exporting = null; open(Route.AiCreate(game.id)) }, restore = restoring)
+        }
         menu?.let { work ->
+            val local = when (work) {
+                is OwnWork.Draft -> work.game
+                is OwnWork.Published -> drafts?.games?.find { it.id == work.pack.slug && it.kind == work.pack.kind }
+            }
             WorkMenu(work, onDismiss = { menu = null }, onOpen = { menu = null; openWork(work) },
                 onEdit = { game -> menu = null; open(Route.AiCreate(game.id)) },
                 onPublish = {
@@ -219,6 +229,9 @@ private fun MyWorksPage(
                         is OwnWork.Published -> Route.PublishPack(packId = work.pack.id)
                     })
                 },
+                onExport = if (exportEnabled && local != null) ({ menu = null; restoring = false; exporting = local }) else null,
+                onRestore = if (exportEnabled && local != null && env.platform?.offlineApkExport?.lastCode(local.id) == 0)
+                    ({ menu = null; restoring = true; exporting = local }) else null,
                 onRemove = { confirm(work, takeDown = true) },
                 onDelete = { confirm(work) },
             )
@@ -335,7 +348,7 @@ private fun WorkStatusPill(work: OwnWork) {
 @Composable
 private fun WorkMenu(
     work: OwnWork, onDismiss: () -> Unit, onOpen: () -> Unit, onEdit: (MobileGame) -> Unit,
-    onPublish: () -> Unit, onRemove: () -> Unit, onDelete: () -> Unit,
+    onPublish: () -> Unit, onRemove: () -> Unit, onDelete: () -> Unit, onExport: (() -> Unit)?, onRestore: (() -> Unit)?,
 ) {
     val detail = when (work) {
         is OwnWork.Draft -> "草稿 · 仅本机"
@@ -346,10 +359,14 @@ private fun WorkMenu(
             val isGame = work.kind == "game"
             add(ActionSheetItem(if (isGame) "试玩作品" else "预览作品", if (isGame) XIcons.Play else XIcons.Eye, onClick = onOpen))
             add(ActionSheetItem("继续修改", XIcons.Pen) { onEdit(work.game) })
+            onExport?.let { add(ActionSheetItem("导出 APK", XIcons.Cube, onClick = it)) }
+            onRestore?.let { add(ActionSheetItem("恢复发布身份", XIcons.Upload, onClick = it)) }
             add(ActionSheetItem("发布到社区", XIcons.Upload, onClick = onPublish))
             add(ActionSheetItem("删除草稿", XIcons.Trash, danger = true, onClick = onDelete))
         } else {
             add(ActionSheetItem("查看作品详情", XIcons.Eye, onClick = onOpen))
+            onExport?.let { add(ActionSheetItem("导出 APK", XIcons.Cube, onClick = it)) }
+            onRestore?.let { add(ActionSheetItem("恢复发布身份", XIcons.Upload, onClick = it)) }
             if (work.status != WorkFilter.Removed) {
                 add(ActionSheetItem("发布新版本", XIcons.Upload, onClick = onPublish))
                 add(ActionSheetItem("下架作品", XIcons.EyeOff, onClick = onRemove))

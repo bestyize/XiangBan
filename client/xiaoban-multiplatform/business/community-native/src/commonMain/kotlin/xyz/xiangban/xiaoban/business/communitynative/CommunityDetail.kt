@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -318,14 +319,19 @@ internal fun DetailInfoStrip(
     icon: ImageVector? = null,
     onClick: (() -> Unit)? = null,
     expanded: Boolean = false,
+    subtitle: String? = null,
 ) {
     val shape = RoundedCornerShape(12.dp)
-    val tagBg = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)
+    val tagBg = when {
+        subtitle == null -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)
+        ThemeState.dark -> Color.White.copy(alpha = 0.09f)
+        else -> Color.Black.copy(alpha = 0.055f)
+    }
     val tagColor = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         Modifier.padding(top = 10.dp).fillMaxWidth().clip(shape).background(LocalExtraColors.current.fill)
             .then(if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick))
-            .heightIn(min = 38.dp).padding(horizontal = 12.dp, vertical = 9.dp),
+            .heightIn(min = if (subtitle == null) 38.dp else 40.dp).padding(horizontal = 12.dp, vertical = 9.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -335,10 +341,13 @@ internal fun DetailInfoStrip(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             icon?.let { XIcon(it, tint = tagColor, size = 12.dp) }
-            Text(label, style = XType.Caption, fontWeight = FontWeight.SemiBold, color = tagColor)
+            Text(label, style = if (subtitle == null) XType.Caption else XType.Caption.copy(fontSize = 11.5.sp), fontWeight = FontWeight.SemiBold, color = tagColor)
         }
-        Text(text, Modifier.weight(1f), style = XType.Secondary, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (onClick != null) XIcon(if (expanded) XIcons.ChevronDown else XIcons.ChevronRight, tint = LocalExtraColors.current.ink3, size = 13.dp)
+        Text(text, Modifier.weight(1f),
+            style = if (subtitle == null) XType.Secondary else XType.Secondary.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium),
+            color = if (subtitle == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+        subtitle?.let { Text(it, style = XType.Caption.copy(fontSize = 11.5.sp), color = LocalExtraColors.current.ink3) }
+        if (onClick != null) XIcon(if (expanded) XIcons.ChevronDown else XIcons.ChevronRight, tint = LocalExtraColors.current.ink3, size = if (subtitle == null) 13.dp else 14.dp)
     }
 }
 

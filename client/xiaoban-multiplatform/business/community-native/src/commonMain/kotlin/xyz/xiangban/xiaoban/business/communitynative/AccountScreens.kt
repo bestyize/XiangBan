@@ -547,6 +547,11 @@ fun SettingsScreen(env: CommunityEnv, back: () -> Unit, open: (Route) -> Unit) {
                 GroupLabel("本机工具")
                 NavRow("环境配置", tools.status.label, first = true) { open(Route.ToolEnvironment) }
             }
+            env.platform?.offlineApkExport?.let { exporter ->
+                val enabled by exporter.enabled.collectAsState()
+                GroupLabel("实验性功能")
+                SwitchRow("导出 APK", "将本机保存的小程序和小游戏打包成独立 Android 应用", enabled, exporter::setEnabled)
+            }
             GroupLabel("关于")
             val updates = env.platform?.appUpdates
             if (updates != null) {

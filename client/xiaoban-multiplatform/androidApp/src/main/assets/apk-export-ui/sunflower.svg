@@ -1,0 +1,7 @@
+<svg class="ico-art" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="sfBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fdf4d7"/><stop offset="100%" stop-color="#f5e3b3"/></linearGradient></defs>
+      <rect width="64" height="64" fill="url(#sfBg)"/>
+      <rect x="29.5" y="35" width="5" height="21" rx="2.5" fill="#4f964a"/>
+      <circle cx="32" cy="27" r="13.5" fill="#f5b324"/>
+      <circle cx="32" cy="27" r="7.5" fill="#6b4226"/>
+    </svg>
