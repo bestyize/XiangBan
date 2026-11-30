@@ -21,8 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -47,13 +45,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
-import xyz.xiangban.xiaoban.common.community.HomeBanner
 import xyz.xiangban.xiaoban.common.community.Load
 import xyz.xiangban.xiaoban.common.community.Metric
 import xyz.xiangban.xiaoban.common.community.ModelBoard
@@ -101,7 +97,7 @@ internal fun RepoTile(r: RepoRank, size: Dp, corner: Dp) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun NewsTab(env: CommunityEnv, open: (Route) -> Unit, openHotRanking: () -> Unit) {
+internal fun NewsTab(env: CommunityEnv, open: (Route) -> Unit, onOpenSource: () -> Unit, visible: Boolean) {
     val loader = rememberLoader(env, "home") { env.forum.home() }
     val state by loader.state.collectAsState()
     val frontierLoader = rememberLoader(env, "frontier") { env.forum.frontier() }
@@ -109,16 +105,14 @@ internal fun NewsTab(env: CommunityEnv, open: (Route) -> Unit, openHotRanking: (
     PullToRefreshBox(isRefreshing = state is Load.Loading, onRefresh = { loader.reload(); frontierLoader.reload() }, modifier = Modifier.fillMaxSize()) {
         LoadBox(state, loader::reload) { home ->
             LazyColumn(Modifier.fillMaxSize(), contentPadding = CommunityFeedPadding, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                item(key = "frontier") { FrontierSection(env, frontierState, frontierLoader::reload, open) }
+                item(key = "frontier") { FrontierSection(env, frontierState, frontierLoader::reload, open, visible) }
                 item(key = "daily") {
                     Column(Modifier.fillMaxWidth().communityFeedCard(18.dp).padding(horizontal = 18.dp, vertical = 16.dp)) {
                         Row(Modifier.fillMaxWidth().padding(bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("AI 日报", Modifier.weight(1f), style = feedText(16), color = feedInk, fontWeight = FontWeight.Bold)
                             if (home.news.total > 0) {
                                 Text("${dayText(home.news.date)} 更新", style = feedText(12), color = feedMuted, maxLines = 1)
-                                Spacer(Modifier.width(8.dp))
                             }
-                            LinkText("往期", { open(Route.Daily) })
                         }
                         if (home.news.items.isEmpty()) Text("今天还没有日报", style = feedText(13), color = feedSecondary)
                         home.news.items.forEachIndexed { index, item ->
@@ -132,7 +126,7 @@ internal fun NewsTab(env: CommunityEnv, open: (Route) -> Unit, openHotRanking: (
                         Column(Modifier.fillMaxWidth().communityFeedCard(18.dp).padding(horizontal = 18.dp, vertical = 16.dp)) {
                             Row(Modifier.fillMaxWidth().padding(bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text("开源热榜", Modifier.weight(1f), style = feedText(16), color = feedInk, fontWeight = FontWeight.Bold)
-                                LinkText("更多精选", openHotRanking)
+                                LinkText("更多开源", onOpenSource)
                             }
                             issue.ranks.take(3).forEachIndexed { i, r ->
                                 if (i > 0) Hairline()
@@ -141,7 +135,6 @@ internal fun NewsTab(env: CommunityEnv, open: (Route) -> Unit, openHotRanking: (
                         }
                     }
                 }
-                if (home.banners.isNotEmpty()) item(key = "editorial") { BannerCarousel(home.banners) { openLink(it.link, open) } }
                 if (home.sample) item { FootNote("日报、头图和热榜里带「示例」字样的内容为示例数据。") }
             }
         }
@@ -162,28 +155,6 @@ private fun DailyPreviewRow(env: CommunityEnv, item: NewsItem, last: Boolean, on
         }
         if (item.coverUrl.isNotBlank()) Cover(env.forum.imageUrl(item.coverUrl), item.key.hashCode().toLong(),
             Modifier.size(84.dp, 56.dp).clip(RoundedCornerShape(14.dp)))
-    }
-}
-
-/** 社区运营推荐：与网页相同的浅色卡片，标题与署名直接在卡片内。 */
-@Composable
-private fun BannerCarousel(banners: List<HomeBanner>, onClick: (HomeBanner) -> Unit) {
-    val pager = rememberPagerState { banners.size }
-    HorizontalPager(pager, Modifier.fillMaxWidth().height(136.dp), pageSpacing = 8.dp) { page ->
-        val banner = banners[page]
-        Column(Modifier.fillMaxSize().communityFeedCard(18.dp).clickable { onClick(banner) }.padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(banner.tag, Modifier.weight(1f), style = XType.Caption, color = Brand)
-                XIcon(XIcons.Sparkle, tint = Brand, size = 18.dp)
-            }
-            Text(banner.title, style = XType.Section, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                if (banners.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    repeat(banners.size) { index -> Box(Modifier.size(if (index == pager.currentPage) 12.dp else 4.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(if (index == pager.currentPage) Brand else LocalExtraColors.current.line)) }
-                }
-                Text(banner.byline, Modifier.weight(1f), style = XType.Caption, color = LocalExtraColors.current.ink3, maxLines = 1, textAlign = TextAlign.End, overflow = TextOverflow.Ellipsis)
-            }
-        }
     }
 }
 
@@ -333,7 +304,7 @@ private fun IssuePicker(env: CommunityEnv, current: String?, onPick: (String?) -
     }
 }
 
-// ───────────── 排行榜 ─────────────
+// ───────────── 模型榜 ─────────────
 
 @Composable
 internal fun RankTab(env: CommunityEnv, open: (Route) -> Unit) {

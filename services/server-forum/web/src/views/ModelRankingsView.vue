@@ -33,8 +33,8 @@ function updated(value:string) { const date=new Date(value);return Number.isNaN(
 useHead(() => ({title:tab.value==='usage'?'模型调用量榜':'模型能力榜'}))
 </script>
 <template><div class="rankings">
-  <header class="rankings-header"><div><RouterLink class="back" to="/intel?tab=rankings">‹ 排行榜概览</RouterLink><h1>{{ tab==='usage'?'模型调用量榜':'模型能力榜' }}</h1></div><button type="button" class="refresh" :disabled="tab==='usage'?usage.loading.value:ability.loading.value" @click="reload">刷新</button></header>
-  <nav class="rank-tabs" aria-label="排行榜类型"><button type="button" :aria-pressed="tab==='capability'" :class="{on:tab==='capability'}" @click="setTab('capability')">能力榜</button><button type="button" :aria-pressed="tab==='usage'" :class="{on:tab==='usage'}" @click="setTab('usage')">调用量榜</button></nav>
+  <header class="rankings-header"><div><RouterLink class="back" to="/intel?tab=rankings">‹ 模型榜概览</RouterLink><h1>{{ tab==='usage'?'模型调用量榜':'模型能力榜' }}</h1></div><button type="button" class="refresh" :disabled="tab==='usage'?usage.loading.value:ability.loading.value" @click="reload">刷新</button></header>
+  <nav class="rank-tabs" aria-label="模型榜类型"><button type="button" :aria-pressed="tab==='capability'" :class="{on:tab==='capability'}" @click="setTab('capability')">能力榜</button><button type="button" :aria-pressed="tab==='usage'" :class="{on:tab==='usage'}" @click="setTab('usage')">调用量榜</button></nav>
   <template v-if="tab==='capability'">
     <div class="filters" aria-label="排序指标"><button v-for="option in options" :key="option.id" :aria-pressed="selectedMetric.id===option.id" :class="{on:selectedMetric.id===option.id}" @click="selectMetric(option.id)">{{ option.label }}</button></div>
     <p class="note">{{ selectedMetric.unit }} · {{ selectedMetric.higherIsBetter?'越高越好':'越低越好' }} · 缺失测量不参与排名</p>

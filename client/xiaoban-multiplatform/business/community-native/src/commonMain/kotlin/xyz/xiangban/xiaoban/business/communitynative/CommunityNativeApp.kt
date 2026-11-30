@@ -159,7 +159,10 @@ fun CommunityNativeApp(env: CommunityEnv, editWorkId: String? = null, onEditOpen
                     )
                 }
                 RetainedTabPage(selected = selectedTab == Tab.Community) {
-                    CommunityScreen(env, ::push, onPostDestination = { communityPost = it })
+                    CommunityScreen(
+                        env, ::push, onPostDestination = { communityPost = it },
+                        visible = selectedTab == Tab.Community && stack.isEmpty() && !publishOpen,
+                    )
                 }
                 RetainedTabPage(selected = selectedTab == Tab.Ai) {
                     AiChatPage(

@@ -44,7 +44,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import xyz.xiangban.xiaoban.common.community.DiscussController
 import xyz.xiangban.xiaoban.common.community.HelpInfo
-import xyz.xiangban.xiaoban.common.community.HelpStats
 import xyz.xiangban.xiaoban.common.community.Load
 import xyz.xiangban.xiaoban.common.community.ToolArtifact
 import xyz.xiangban.xiaoban.common.community.ToolDetail
@@ -116,34 +115,8 @@ private fun HelpTab(env: CommunityEnv, open: (Route) -> Unit) {
     val controller = remember(env, session.accountId) {
         DiscussController(env.forum, scope, category = WishBoardSlug, home = false, activeOnly = true)
     }
-    val stats = rememberLoader(env, "help-stats") { env.forum.helpStats() }
-    val statsState by stats.state.collectAsState()
-    TopicFeed(controller, "还没有人许愿", open, contentPadding = CommunityFeedPadding, spacing = 12.dp, header = {
-        Row(Modifier.fillMaxWidth().communityFeedCard(18.dp).padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            val s = (statsState as? Load.Ready<HelpStats>)?.value
-            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                StatNumber(s?.open?.toString() ?: "–", "进行中")
-                StatNumber(s?.solvedThisWeek?.toString() ?: "–", "本周已解决")
-                StatNumber(s?.bountyPoints?.let(::groupDigits) ?: "–", "悬赏积分")
-            }
-            Row(
-                Modifier.height(34.dp).clip(RoundedCornerShape(17.dp)).background(Brand).clickable { open(Route.NewHelp) }.padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                XIcon(XIcons.Plus, tint = Color.White, size = 16.dp)
-                Text("提个许愿", style = XType.Body, fontWeight = FontWeight.SemiBold, color = Color.White)
-            }
-        }
-    }) { HelpCard(it, open) }
-}
-
-private fun groupDigits(n: Long): String = n.toString().reversed().chunked(3).joinToString(",").reversed()
-
-@Composable
-private fun StatNumber(value: String, label: String) {
-    Column {
-        Text(value, style = XType.Headline, fontWeight = FontWeight.Bold)
-        Text(label, style = XType.Caption, color = LocalExtraColors.current.ink3)
+    TopicFeed(controller, "还没有人许愿", open, contentPadding = CommunityFeedPadding, spacing = 12.dp) {
+        HelpCard(it, open)
     }
 }
 

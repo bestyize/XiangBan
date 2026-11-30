@@ -19,18 +19,6 @@
 .os-feed-heading span{font-size:12px;color:var(--ink-3);flex:none}.os-category-description{display:none}
 .os-project-grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 .os-feed .os-project-card, .os-feed .os-collection-card { border: 0; border-radius: 16px; box-shadow: var(--shadow-card); }
-.os-feed > .os-project-grid.masonry-grid {
-  grid-template-columns: repeat(var(--os-project-columns, 1), minmax(0, 1fr));
-}
-@media (min-width:700px) {
-  .os-feed > .os-project-grid.masonry-grid { --os-project-columns: 2; gap: 16px; }
-}
-@container open-source-feed (min-width:860px){
-  .os-feed > .os-project-grid.masonry-grid { --os-project-columns: 3; }
-}
-@container open-source-feed (min-width:1160px){
-  .os-feed > .os-project-grid.masonry-grid { --os-project-columns: 4; }
-}
 .os-project-card{display:flex;flex-direction:column;min-width:0;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
 .os-card-cover{display:block;aspect-ratio:16/9;border-bottom:1px solid var(--line);background:var(--surface-2);overflow:hidden}
 .os-card-cover img{width:100%;height:100%;display:block;object-fit:contain}
@@ -122,7 +110,6 @@
 
 /* Compact curated cards use the full collection width when no media is present. */
 @media (min-width:700px) {
-  .os-feed > .os-project-grid > .os-collection-card { grid-column:span 2; }
   .os-collection-entry > .os-project-card--curated:not(.os-project-card--media) {
     display: flex;
   }

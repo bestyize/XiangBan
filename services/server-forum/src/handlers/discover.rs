@@ -1,4 +1,4 @@
-//! 社区的发现页接口：首页推荐、日报、开源热榜、模型榜、导航、资料导读、AI 工具、求助统计和投票。
+//! 情报、工具箱和旧版发现的内容接口，以及帖子投票。
 //!
 //! 条目都是后台手录的（见 `crate::discover`），这里只读取和组装；公开接口只返回已发布的条目。
 
@@ -359,7 +359,7 @@ async fn get_tool(State(state): State<AppState>, Path(slug): Path<String>) -> Ap
     Ok(Json(tool))
 }
 
-/// 求助悬赏页顶部三个数：进行中的求助、本周已解决、进行中的悬赏积分合计（全站）。
+/// 许愿池统计：进行中的许愿、本周已采纳、进行中的悬赏积分合计（全站）。
 async fn help_stats(State(state): State<AppState>) -> AppResult<Json<Value>> {
     let (open, bounty): (i64, i64) = sqlx::query_as(
         "SELECT count(*), COALESCE(sum(h.bounty), 0)::bigint FROM help_requests h JOIN topics t ON t.id = h.topic_id
@@ -463,7 +463,7 @@ async fn admin_put(
     }
     let mut data = discover::validate(&kind, input.data)?;
     if (kind == "model_usage" && data["date"].as_str() != Some(key.as_str()))
-        || (kind == "model_board" && key != "artificial-analysis") {
+        || (kind == "model_board" && key != discover::MODEL_CAPABILITY_BOARD_KEY) {
         return Err(AppError::BadRequest("榜单标识必须与来源和统计日期一致".into()));
     }
     data["sample"] = Value::Bool(input.sample);

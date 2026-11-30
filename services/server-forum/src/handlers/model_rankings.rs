@@ -1,5 +1,5 @@
 //! 已由管理员审核发布的完整模型榜快照；旧模型榜接口保持兼容。
-use crate::{error::{AppError, AppResult}, state::AppState};
+use crate::{discover::MODEL_CAPABILITY_BOARD_KEY, error::{AppError, AppResult}, state::AppState};
 use axum::{extract::{Query, State}, routing::get, Json, Router};
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::Deserialize;
@@ -24,7 +24,7 @@ async fn snapshot(s: &AppState, kind: &str, key: Option<&str>) -> AppResult<Valu
 }
 
 async fn capability(State(s): State<AppState>) -> AppResult<Json<Value>> {
-    snapshot(&s, "model_board", Some("artificial-analysis")).await.map(Json)
+    snapshot(&s, "model_board", Some(MODEL_CAPABILITY_BOARD_KEY)).await.map(Json)
 }
 
 #[derive(Deserialize)]

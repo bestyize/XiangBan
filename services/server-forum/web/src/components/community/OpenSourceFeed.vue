@@ -6,9 +6,7 @@ import { previewOpenSourceCover } from '@/lib/openSourceCoverPreview'
 import RequestState from './RequestState.vue'
 import DiscoverGlyph from './DiscoverGlyph.vue'
 import RepoBoard from './RepoBoard.vue'
-import MasonryGrid from './MasonryGrid.vue'
 import OpenSourceProjectCard from './OpenSourceProjectCard.vue'
-import OpenSourceCollectionCard from './OpenSourceCollectionCard.vue'
 import './open-source.css'
 const route = useRoute(), router = useRouter()
 const category = computed(() => typeof route.query.category === 'string' ? route.query.category : 'recommend')
@@ -40,7 +38,6 @@ const projects = computed(() => {
 const tags = computed(() => catalog.value?.tags ?? [])
 const loading = computed(() => pending.has(filterKey.value))
 const error = computed(() => errors.get(filterKey.value) ?? '')
-const showCollections = computed(() => category.value === 'recommend' && !tag.value)
 const sentinel = ref<HTMLElement>()
 
 async function load() {
@@ -90,17 +87,16 @@ function selectCategory(value: string) { update({ category: value === 'recommend
 function reset() { update({ tag: undefined, q: undefined, saved: undefined }) }
 </script>
 <template>
-  <section class="os-feed" :class="{ 'os-feed--cover-preview': coverPreview }" aria-label="精选">
-    <h2 class="sr-only">精选</h2>
+  <section class="os-feed" :class="{ 'os-feed--cover-preview': coverPreview }" aria-label="开源项目">
+    <h2 class="sr-only">开源项目</h2>
     <nav ref="categoriesElement" class="os-category-tabs" aria-label="开源项目分类"><button v-for="item in tabs" :key="item.key" type="button" :aria-current="category === item.key ? 'page' : undefined" @click="selectCategory(item.key)">{{ item.label }}</button></nav>
 
     <RepoBoard v-if="category === 'hot'" />
     <template v-else>
     <div v-if="category !== 'recommend' && tags.length" class="os-tag-filters" aria-label="细分标签"><button type="button" :aria-pressed="!tag" @click="update({tag: undefined})">全部</button><button v-for="item in tags" :key="item" type="button" :aria-pressed="tag === item" @click="update({tag: tag === item ? undefined : item})">{{ item }}</button></div>
-    <div v-if="catalog" class="os-feed-heading"><h3 class="sr-only">{{ tabs.find(item => item.key === category)?.label ?? "精选" }}</h3><span>{{ catalog.total }} 个项目</span></div>
-    <MasonryGrid v-if="projects.length" class="os-project-grid">
-      <template v-for="(project, index) in projects" :key="project.full_name"><OpenSourceProjectCard :project="project" :cover-preview="coverPreview" /><OpenSourceCollectionCard v-if="showCollections && index === 3 && catalog?.collections[0]" :collection="catalog?.collections[0]" /><OpenSourceCollectionCard v-if="showCollections && index === 7 && catalog?.collections[1]" :collection="catalog?.collections[1]" /></template>
-    </MasonryGrid>
+    <div v-if="projects.length" class="os-row-list">
+      <OpenSourceProjectCard v-for="project in projects" :key="project.full_name" :project="project" :cover-preview="coverPreview" list-row />
+    </div>
     <div v-else-if="catalog && !loading" class="os-empty" role="status"><DiscoverGlyph name="code" :size="24" /><h3>这个分类的项目正在整理中</h3><p>可以先看看其他分类。</p><button v-if="tag" type="button" class="os-button" @click="reset">清除标签筛选</button></div>
     <RequestState v-if="loading || error" :loading="loading" :error="error" @retry="load" />
     <div v-if="catalog?.next_page && !error" ref="sentinel" class="os-feed-note">
@@ -110,3 +106,17 @@ function reset() { update({ tag: undefined, q: undefined, saved: undefined }) }
     </template>
   </section>
 </template>
+
+<style scoped>
+.os-feed { padding-inline: 0; }
+.os-category-tabs { gap: 10px; margin: 0 0 12px; border: 0; }
+.os-category-tabs button { min-height: 30px; padding: 3px 8px; color: var(--ink-3); font-size: 12.5px; }
+.os-category-tabs button[aria-current] { color: var(--ink); font-weight: 700; }
+.os-category-tabs button[aria-current]::after { content: none; }
+.os-row-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (width < 860px) {
+  .os-category-tabs { gap: 6px; margin-bottom: 8px; }
+  .os-category-tabs button { min-height: 26px; padding: 2px 7px; font-size: 12px; }
+  .os-row-list { gap: 8px; }
+}
+</style>

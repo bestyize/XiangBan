@@ -19,10 +19,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -36,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -57,6 +60,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -106,8 +110,13 @@ private fun rankingColor(name: String): Color {
 @Composable
 private fun RankingVendor(name: String) {
     val logo = BrandLogos.find(name)
-    if (logo != null) XIcon(logo.icon, tint = if (ThemeState.dark && logo.color.luminance() < 0.18f) MaterialTheme.colorScheme.onSurface else logo.color, size = 18.dp)
-    else LetterIcon(name.ifBlank { "?" }, rankingColor(name), rankingColor(name).copy(alpha = 0.12f), size = 18.dp)
+    val color = rankingColor(name)
+    val ink = if (ThemeState.dark && color.luminance() < .18f) MaterialTheme.colorScheme.onSurface else color
+    Box(Modifier.size(18.dp).background(color.copy(alpha = .1f), RoundedCornerShape(4.5.dp)), contentAlignment = Alignment.Center) {
+        if (logo != null) XIcon(logo.icon, tint = ink, size = 13.dp)
+        else Text(name.trim().take(1).uppercase().ifEmpty { "?" }, style = feedText(9, 10.0),
+            fontWeight = FontWeight.Bold, color = ink)
+    }
 }
 
 @Composable
@@ -121,26 +130,62 @@ private fun RankingSource(env: CommunityEnv, source: String, url: String, note: 
 }
 
 @Composable
-private fun LiveModelBar(row: LiveModelRank, vendor: String, metric: LiveModelMetric) {
+private fun RankingBar(rank: Int?, vendor: String, name: String, value: String, fraction: Float?, compact: Boolean = false) {
+    val color = rankingColor(vendor)
+    val shape = RoundedCornerShape(5.dp)
+    val barFill = fraction?.takeIf(Float::isFinite)?.coerceIn(0f, 1f) ?: 0f
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = if (compact) 34.dp else 40.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
+    ) {
+        Text(rank?.toString() ?: "—", Modifier.width(if (compact) 26.dp else 18.dp), style = feedText(12), color = feedMuted)
+        RankingVendor(vendor)
+        Box(
+            Modifier.weight(1f).height(28.dp).clip(shape).background(LocalExtraColors.current.fill),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            if (barFill > 0f) Box(Modifier.fillMaxWidth(barFill).height(28.dp)
+                .background(color.copy(alpha = if (ThemeState.dark) .32f else .20f), shape))
+            Text(name, Modifier.padding(horizontal = 8.dp), style = feedText(12.5, 17.5),
+                color = feedInk, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Text(value, Modifier.widthIn(min = 42.dp), style = feedText(12.5, 17.5),
+            color = feedInk, fontWeight = FontWeight.SemiBold, maxLines = 1, textAlign = TextAlign.End)
+    }
+}
+
+@Composable
+private fun LiveModelBar(row: LiveModelRank, vendor: String, metric: LiveModelMetric, compact: Boolean = false) {
     var expanded by rememberSaveable(row.model.id) { mutableStateOf(false) }
+    val model = row.model
     val value = row.value?.let {
         if (metric == LiveModelMetric.InputPrice || metric == LiveModelMetric.OutputPrice) formatLivePrice(it) else formatScore(it)
     } ?: "—"
-    Column(Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(vertical = 3.dp)) {
-        Row(Modifier.height(28.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            Text(row.rank?.toString() ?: "—", Modifier.width(18.dp), style = XType.Caption, color = LocalExtraColors.current.ink3)
-            RankingVendor(vendor)
-            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                HBar(row.fraction ?: 0f, rankingColor(vendor).copy(alpha = if (ThemeState.dark) 0.32f else 0.18f),
-                    height = 26.dp, track = LocalExtraColors.current.fill)
-                Text(row.model.name, Modifier.padding(horizontal = 7.dp), style = XType.Caption,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Column(Modifier.fillMaxWidth().clickable(onClickLabel = if (expanded) "收起详情" else "查看详情") { expanded = !expanded }) {
+        RankingBar(row.rank, vendor, model.name, value, row.fraction, compact)
+        if (expanded) {
+            val detail = if (compact) "${metric.label} $value" else listOfNotNull(
+                model.metrics.intelligence?.let { "智能指数 ${formatScore(it)}" },
+                model.performance.outputTokensPerSecond?.let { "输出速度 ${formatScore(it)} Token/秒" },
+            ).joinToString(" · ")
+            Column(Modifier.padding(start = 43.dp, end = 4.dp, top = 6.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(model.name, style = feedText(12), color = feedInk, fontWeight = FontWeight.SemiBold)
+                Text(vendor, style = feedText(12), color = feedMuted)
+                if (detail.isNotBlank()) Text(detail, style = feedText(12), color = feedMuted)
+                Text("输入 ${formatLivePrice(model.pricing.input)} / 输出 ${formatLivePrice(model.pricing.output)} · 美元/百万 Token",
+                    style = feedText(12), color = feedMuted)
             }
-            Text(value, Modifier.width(if (metric == LiveModelMetric.Speed) 46.dp else 40.dp), style = XType.Caption,
-                fontWeight = FontWeight.SemiBold, maxLines = 1, textAlign = androidx.compose.ui.text.style.TextAlign.End)
         }
-        if (expanded) Text("${row.model.name}\n$vendor · ${metric.label} $value · 输入 ${formatLivePrice(row.model.pricing.input)} / 输出 ${formatLivePrice(row.model.pricing.output)}",
-            Modifier.padding(start = 25.dp, top = 5.dp, bottom = 7.dp), style = XType.Caption, color = LocalExtraColors.current.ink3)
+    }
+}
+
+@Composable
+private fun RankingsMoreLink(open: () -> Unit) {
+    Row(Modifier.clip(RoundedCornerShape(6.dp)).clickable(onClick = open).padding(horizontal = 2.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("全部排行", style = feedText(12.5, 17.5), color = feedMuted)
+        XIcon(XIcons.ChevronRight, tint = feedMuted, size = 14.dp)
     }
 }
 
@@ -161,17 +206,21 @@ private fun LiveVendorLegend(vendors: List<LiveModelVendor>) {
 @Composable
 private fun LiveScatterCard(board: LiveModelBoard, vendors: Map<String, LiveModelVendor>, open: ((Route) -> Unit)?) {
     val points = remember(board) { liveScatterPoints(board) }
-    WhiteCard(padding = 14.dp, horizontalPadding = 8.dp) {
+    WhiteCard(padding = 14.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("智能 vs 价格", style = XType.Section, fontWeight = FontWeight.SemiBold)
+                Text("智能 vs 价格", style = feedText(16), fontWeight = FontWeight(650))
                 Text("左上角：较高智能、较低价格", Modifier.padding(top = 2.dp), style = XType.Caption, color = LocalExtraColors.current.ink3)
             }
-            if (points.isNotEmpty() && open != null) IconTap(XIcons.Fullscreen, "全屏查看", { open(Route.Scatter) })
+            if (points.isNotEmpty() && open != null) {
+                Text("全屏 ↗", Modifier.clip(RoundedCornerShape(8.dp))
+                    .background(LocalExtraColors.current.fill).clickable(onClickLabel = "全屏查看") { open(Route.Scatter) }
+                    .padding(horizontal = 12.dp, vertical = 8.dp), style = feedText(12), color = feedMuted)
+            }
         }
         if (points.isEmpty()) Text("暂无同时具备智能指数和完整价格的模型", Modifier.padding(vertical = 16.dp), style = XType.Secondary, color = LocalExtraColors.current.ink3)
         else LiveIntelligenceScatter(points, Modifier.padding(top = 8.dp).fillMaxWidth().height(370.dp), vendors)
-        Text("加权价格：输入 × 75% + 输出 × 25%，美元/百万 Token", Modifier.padding(top = 6.dp), style = XType.Caption, color = LocalExtraColors.current.ink3)
+        Text("加权价格：输入 × 75% + 输出 × 25%，美元/百万 Token · 横轴为对数轴", Modifier.padding(top = 6.dp), style = XType.Caption, color = LocalExtraColors.current.ink3)
     }
 }
 
@@ -190,7 +239,10 @@ private fun AbilityRankings(env: CommunityEnv, open: ((Route) -> Unit)?, preview
                 val metric = if (preview) LiveModelMetric.Intelligence else available.firstOrNull { it.name == metricName } ?: available.first()
                 val rows = remember(board, metric) { rankLiveModels(board.models, metric) }
                 val vendors = remember(board) { board.vendors.associateBy { it.id } }
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = RankingsPadding, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyColumn(
+                    Modifier.fillMaxSize(), contentPadding = if (preview) CommunityFeedPadding else RankingsPadding,
+                    verticalArrangement = Arrangement.spacedBy(if (preview) 10.dp else 8.dp),
+                ) {
                     if (!preview) {
                         item {
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
@@ -204,16 +256,13 @@ private fun AbilityRankings(env: CommunityEnv, open: ((Route) -> Unit)?, preview
                     }
                     if (preview) item {
                         val top = rows.filter { it.value != null }.take(10)
-                        WhiteCard(padding = 14.dp, horizontalPadding = 8.dp) {
-                            Row(verticalAlignment = Alignment.Top) {
+                        WhiteCard(padding = 14.dp) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
-                                    Text("AA 智能指数", style = XType.Section, fontWeight = FontWeight.SemiBold)
+                                    Text("AA 智能指数", style = feedText(16), fontWeight = FontWeight(650))
                                     Text("指数 v${board.indexVersion} · ${rows.count { it.value != null }} 个已测模型", Modifier.padding(top = 3.dp), style = XType.Caption, color = LocalExtraColors.current.ink3)
                                 }
-                                if (open != null) Row(Modifier.clip(RoundedCornerShape(6.dp)).clickable { open(Route.Leaderboard) }.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Text("全部排行", style = XType.Caption, color = LocalExtraColors.current.ink3)
-                                    XIcon(XIcons.ChevronRight, tint = LocalExtraColors.current.ink3, size = 14.dp)
-                                }
+                                if (open != null) RankingsMoreLink { open(Route.Leaderboard) }
                             }
                             Column(Modifier.padding(top = 10.dp)) {
                                 top.forEach { row -> LiveModelBar(row, vendors[row.model.vendorId]?.name ?: "未知厂商", metric) }
@@ -224,15 +273,17 @@ private fun AbilityRankings(env: CommunityEnv, open: ((Route) -> Unit)?, preview
                         }
                     } else {
                         items(rows.chunked(25), key = { it.first().model.id }) { group ->
-                            WhiteCard(padding = 12.dp, horizontalPadding = 8.dp) { group.forEach { row -> LiveModelBar(row, vendors[row.model.vendorId]?.name ?: "未知厂商", metric) } }
+                            WhiteCard(padding = 12.dp, horizontalPadding = 8.dp) {
+                                group.forEach { row -> LiveModelBar(row, vendors[row.model.vendorId]?.name ?: "未知厂商", metric, compact = true) }
+                            }
                         }
                     }
                     item { LiveScatterCard(board, vendors, open) }
                     if (preview) item {
                         val speed = remember(board) { rankLiveModels(board.models, LiveModelMetric.Speed).filter { it.value != null }.take(5) }
-                        WhiteCard(padding = 14.dp, horizontalPadding = 8.dp) {
+                        WhiteCard(padding = 14.dp) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("输出速度 Top 5", Modifier.weight(1f), style = XType.Section, fontWeight = FontWeight.SemiBold)
+                                Text("输出速度 Top 5", Modifier.weight(1f), style = feedText(16), fontWeight = FontWeight(650))
                                 Text("Token/秒", style = XType.Caption, color = LocalExtraColors.current.ink3)
                             }
                             Column(Modifier.padding(top = 10.dp)) { speed.forEach { row -> LiveModelBar(row, vendors[row.model.vendorId]?.name ?: "未知厂商", LiveModelMetric.Speed) } }
@@ -252,11 +303,10 @@ private fun AbilityRankings(env: CommunityEnv, open: ((Route) -> Unit)?, preview
 
 @Composable
 private fun UsagePreviewCard(state: Load<ModelUsageBoard>, retry: () -> Unit, open: () -> Unit) {
-    WhiteCard(Modifier.clickable(onClick = open), padding = 14.dp, horizontalPadding = 8.dp) {
+    WhiteCard(padding = 14.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("调用量 Top 5", Modifier.weight(1f), style = XType.Section, fontWeight = FontWeight.SemiBold)
-            Text("全部排行", style = XType.Caption, color = LocalExtraColors.current.ink3)
-            XIcon(XIcons.ChevronRight, tint = LocalExtraColors.current.ink3, size = 14.dp)
+            Text("调用量 Top 5", Modifier.weight(1f), style = feedText(16), fontWeight = FontWeight(650))
+            RankingsMoreLink(open)
         }
         when (state) {
             Load.Loading -> Text("正在加载 OpenRouter 日榜…", Modifier.padding(vertical = 16.dp), style = XType.Caption, color = LocalExtraColors.current.ink3)
@@ -265,23 +315,23 @@ private fun UsagePreviewCard(state: Load<ModelUsageBoard>, retry: () -> Unit, op
             is Load.Ready -> {
                 val top = state.value.models.sortedBy { it.rank }.take(5)
                 Text("OpenRouter · ${state.value.date} UTC · 按 Token 用量", Modifier.padding(top = 3.dp, bottom = 10.dp),
-                    style = XType.Caption, color = LocalExtraColors.current.ink3)
+                    style = feedText(11.5, 18.4), color = feedMuted)
                 if (top.isEmpty()) Text("暂无已发布的调用量排行", style = XType.Caption, color = LocalExtraColors.current.ink3)
                 val maxShare = top.maxOfOrNull { it.sharePct }?.takeIf { it.isFinite() && it > 0 } ?: 1.0
                 top.forEach { model ->
-                    val vendor = model.id.substringBefore('/')
-                    Row(Modifier.fillMaxWidth().height(34.dp), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Text(model.rank.toString(), Modifier.width(18.dp), style = XType.Caption, color = LocalExtraColors.current.ink3)
-                        RankingVendor(vendor)
-                        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                            HBar((model.sharePct / maxShare).toFloat(), rankingColor(vendor).copy(alpha = if (ThemeState.dark) 0.32f else 0.18f),
-                                height = 26.dp, track = LocalExtraColors.current.fill)
-                            Text(model.name.substringAfter('/'), Modifier.padding(horizontal = 7.dp), style = XType.Caption,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    key(model.id) {
+                        var expanded by rememberSaveable { mutableStateOf(false) }
+                        val vendor = model.id.substringBefore('/')
+                        Column(Modifier.fillMaxWidth().clickable(onClickLabel = if (expanded) "收起详情" else "查看详情") { expanded = !expanded }) {
+                            RankingBar(model.rank, vendor, model.name.substringAfter('/'), shareText(model.sharePct, digits = 2),
+                                (model.sharePct / maxShare).toFloat())
+                            if (expanded) {
+                                Column(Modifier.padding(start = 43.dp, end = 4.dp, top = 6.dp, bottom = 12.dp)) {
+                                    Text(model.id, style = feedText(12), color = feedMuted)
+                                    Text("${formatTokenCount(model.tokens)} Token · ${shareText(model.sharePct)}", style = feedText(12), color = feedMuted)
+                                }
+                            }
                         }
-                        Text(shareText(model.sharePct, digits = 2), Modifier.width(46.dp), style = XType.Caption,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.End)
                     }
                 }
             }
@@ -638,7 +688,7 @@ internal fun LiveRankingsScatterScreen(env: CommunityEnv, back: () -> Unit) {
                 sourceNote = "AA 智能指数 v${board.indexVersion} · ${dayLabel(board.asOf)} · 美元/百万 Token · 输入 75% + 输出 25% · 对数轴")
         }
         if ((state as? Load.Ready)?.value?.let { liveScatterPoints(it).isNotEmpty() } != true) {
-            Box(Modifier.size(32.dp).clickable(onClick = back).semantics { contentDescription = "返回排行榜" }, contentAlignment = Alignment.Center) {
+            Box(Modifier.size(32.dp).clickable(onClick = back).semantics { contentDescription = "返回模型榜" }, contentAlignment = Alignment.Center) {
                 XIcon(XIcons.ChevronLeft, size = 20.dp)
             }
         }

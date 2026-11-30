@@ -934,13 +934,40 @@ async fn topics_carry_images_polls_and_help_stats() -> Result<(), Box<dyn std::e
     let (s, _) = call(app, "PUT", &path, Some(&carol), vote(0)).await;
     assert_eq!(s, StatusCode::CONFLICT);
 
-    // 求助统计：进行中的求助、悬赏合计，以及本周已解决。
-    let (s, _) = call(app, "POST", "/api/topics", Some(&alice), json!({ "category_id": help, "title": "想要一个番茄钟组件", "body": "左边番茄钟，右边今天的待办。" })).await;
+    // 广场的互助可以发帖，工具箱的许愿池才支持悬赏。
+    let mutual_help = cat("casual-help").await?;
+    let wish = json!({ "category_id": mutual_help, "title": "想要一个番茄钟组件",
+        "body": "左边番茄钟，右边今天的待办。", "help": {"bounty": 0} });
+    let (s, _) = call(app, "POST", "/api/topics", Some(&alice), wish.clone()).await;
+    assert_eq!(s, StatusCode::BAD_REQUEST);
+    let mut wish = wish;
+    wish["category_id"] = json!(help);
+    let (s, created) = call(app, "POST", "/api/topics", Some(&alice), wish).await;
     assert_eq!(s, StatusCode::OK);
+    let (s, pool) = call(app, "GET", "/api/topics?category=resource-help&help_status=open&active_only=true", None, Value::Null).await;
+    assert_eq!(s, StatusCode::OK);
+    assert_eq!(pool["total"], 1);
+    assert_eq!(pool["items"][0]["id"], created["id"]);
+    assert_eq!(pool["items"][0]["category"]["name"], "许愿池");
+    let (s, boards) = call(app, "GET", "/api/admin/categories", Some(&h.admin_t), Value::Null).await;
+    assert_eq!(s, StatusCode::OK);
+    let toolbox_boards = boards.as_array().unwrap().iter()
+        .filter(|board| board["section"] == "resources" && board["status"] == "active")
+        .map(|board| board["slug"].as_str().unwrap()).collect::<Vec<_>>();
+    assert_eq!(toolbox_boards, ["resource-help", "resources"]);
     let (_, stats) = call(app, "GET", "/api/help/stats", None, Value::Null).await;
     assert_eq!(stats["open"], 1);
     assert_eq!(stats["solved_this_week"], 0);
     assert_eq!(stats["bounty_points"], 0);
+
+    let (s, software) = call(app, "GET", "/api/open-source/software", None, Value::Null).await;
+    assert_eq!(s, StatusCode::OK);
+    assert!(software.is_object());
+    let (s, nav) = call(app, "GET", "/api/discover/nav", None, Value::Null).await;
+    assert_eq!(s, StatusCode::OK);
+    let groups = nav["groups"].as_array().unwrap().iter()
+        .map(|group| group["name"].as_str().unwrap()).collect::<Vec<_>>();
+    assert_eq!(groups, ["大模型", "Harness", "Skill", "API"]);
 
     h.finish().await
 }

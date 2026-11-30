@@ -76,6 +76,9 @@ async fn pack_links_and_scheme_references_follow_live_visibility() -> Result<(),
 #[tokio::test]
 async fn model_snapshots_only_expose_published_past_rows_and_keep_token_precision() -> Result<(), Box<dyn std::error::Error>> {
     let Some(h) = harness().await? else { return Ok(()) };
+    let (s, legacy) = call(&h.app, "GET", "/api/discover/models", None, Value::Null).await;
+    assert_eq!(s, StatusCode::OK);
+    assert!(legacy["models"].is_array());
     let date = (chrono::Utc::now() - chrono::Duration::days(1)).date_naive().to_string();
     let future = (chrono::Utc::now() + chrono::Duration::days(1)).date_naive().to_string();
     let tokens = "900719925474099312345";
@@ -105,6 +108,11 @@ async fn model_snapshots_only_expose_published_past_rows_and_keep_token_precisio
     let (s, board) = call(&h.app,"GET","/api/discover/models/v2",None,Value::Null).await;
     assert_eq!(s,StatusCode::OK);
     assert!(board["models"][0]["metrics"]["intelligence"].is_null());
+    let (s, admin) = call(&h.app, "GET", "/api/admin/discover/model_board", Some(&h.admin_t), Value::Null).await;
+    assert_eq!(s, StatusCode::OK);
+    assert_eq!(admin["items"][0]["key"], "artificial-analysis");
+    let (s, _) = call(&h.app, "GET", "/api/admin/discover/rankings", Some(&h.admin_t), Value::Null).await;
+    assert_eq!(s, StatusCode::BAD_REQUEST);
     h.finish().await
 }
 

@@ -11,7 +11,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -31,7 +30,7 @@ private enum class CommunitySection(val label: String) {
 }
 
 private enum class IntelTab(val key: String, val label: String) {
-    News("news", "资讯"), OpenSource("opensource", "开源"), Rank("rankings", "排行榜")
+    News("news", "资讯"), OpenSource("opensource", "开源"), Rank("rankings", "模型榜")
 }
 
 private val IntelTabs = IntelTab.entries.map { it.key to it.label }
@@ -39,10 +38,15 @@ private val ResourceTabs = listOf(WishBoardSlug to "许愿池", SoftwareResource
 
 /** 各列表在末尾为悬浮导航留出空白，可以滚到导航下方。 */
 @Composable
-fun CommunityScreen(env: CommunityEnv, open: (Route) -> Unit, onPostDestination: (Route.NewPost) -> Unit = {}) {
+fun CommunityScreen(
+    env: CommunityEnv,
+    open: (Route) -> Unit,
+    onPostDestination: (Route.NewPost) -> Unit = {},
+    visible: Boolean = true,
+) {
     var section by rememberSaveable { mutableStateOf(CommunitySection.Discover.name) }
     var intelSub by rememberSaveable { mutableStateOf(IntelTab.News.key) }
-    var hotRankingOpenCount by rememberSaveable { mutableIntStateOf(if (intelSub == "hot") 1 else 0) }
+    val hotRankingOpenCount = rememberSaveable { if (intelSub == "hot") 1 else 0 }
     var discussSub by rememberSaveable { mutableStateOf(AllDiscussions) }
     var resourceSub by rememberSaveable { mutableStateOf(WishBoardSlug) }
     val intelTab = when (intelSub) {
@@ -82,8 +86,7 @@ fun CommunityScreen(env: CommunityEnv, open: (Route) -> Unit, onPostDestination:
         )
     }
 
-    fun openHotRanking() {
-        hotRankingOpenCount++
+    fun showOpenSource() {
         intelSub = IntelTab.OpenSource.key
         section = CommunitySection.Intel.name
     }
@@ -113,7 +116,10 @@ fun CommunityScreen(env: CommunityEnv, open: (Route) -> Unit, onPostDestination:
                 key(page.key) {
                     RetainedTabPage(selected = current == CommunitySection.Intel && page == intelTab) {
                         when (page) {
-                            IntelTab.News -> NewsTab(env, open, ::openHotRanking)
+                            IntelTab.News -> NewsTab(
+                                env, open, ::showOpenSource,
+                                visible = visible && current == CommunitySection.Intel && page == intelTab,
+                            )
                             IntelTab.OpenSource -> OpenSourceTab(env, open, hotRankingOpenCount)
                             IntelTab.Rank -> RankTab(env, open)
                         }

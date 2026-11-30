@@ -1,4 +1,4 @@
-//! 手机端社区的发现页内容：日报、头图、开源热榜、模型榜、导航、资料导读和 AI 工具。
+//! 情报和工具箱的已发布内容，以及旧版发现接口仍使用的内容类型。
 //!
 //! 这些条目都由后台手录（`/api/admin/discover/{kind}/{key}`），统一存在 `discover_items` 里，
 //! `data` 的形状按 `kind` 在写入时校验；读取接口再按页面需要组装。
@@ -10,6 +10,7 @@ use serde_json::Value;
 use sqlx::PgPool;
 
 pub const KINDS: &[&str] = &["banner", "news", "frontier", "nav", "doc", "vendor", "model", "model_board", "model_usage", "repo_issue", "tool", "hotword"];
+pub const MODEL_CAPABILITY_BOARD_KEY: &str = "artificial-analysis";
 
 /// 模型榜分档：(档位, 名称, 下限)。阈值由后端给出，客户端只负责显示。
 pub const TIERS: &[(&str, &str, f64)] =

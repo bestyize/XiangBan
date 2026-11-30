@@ -282,9 +282,9 @@ fn validate(e: &Editor, kind: &str, key: &str, input: &mut Input) -> AppResult<(
             "key 只能用小写字母、数字、连字符和下划线".into(),
         ));
     }
-    if kind == "model_board" && key != "artificial-analysis" {
+    if kind == "model_board" && key != discover::MODEL_CAPABILITY_BOARD_KEY {
         return Err(AppError::BadRequest(
-            "能力榜标识必须为 artificial-analysis".into(),
+            format!("能力榜标识必须为 {}", discover::MODEL_CAPABILITY_BOARD_KEY),
         ));
     }
     if kind == "model_usage"
@@ -450,7 +450,7 @@ async fn preview(
         expected_revision: 0,
     };
     let preview_key = match kind.as_str() {
-        "model_board" => "artificial-analysis".to_string(),
+        "model_board" => discover::MODEL_CAPABILITY_BOARD_KEY.to_string(),
         "repo_issue" if input.data["source"] == "GitHub" => format!(
             "github-rolling-{}",
             input.data["observation_end"].as_str().unwrap_or_default()
@@ -865,7 +865,7 @@ async fn store_collected_batch(
     for item in items {
         let allowed = match source {
             "artificial_analysis" => {
-                item.kind == "model_board" && item.key == "artificial-analysis"
+                item.kind == "model_board" && item.key == discover::MODEL_CAPABILITY_BOARD_KEY
             }
             "openrouter" => {
                 item.kind == "model_usage"

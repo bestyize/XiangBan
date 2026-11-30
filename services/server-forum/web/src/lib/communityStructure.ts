@@ -22,7 +22,7 @@ export const discussionTabs = [
 export const intelTabs = [
   { key: 'news', label: '资讯' },
   { key: 'opensource', label: '开源' },
-  { key: 'rankings', label: '排行榜' },
+  { key: 'rankings', label: '模型榜' },
 ] as const
 export const resourceTabs = [
   { key: 'resource-help', label: '许愿池' },

@@ -177,7 +177,7 @@ internal fun sourceNote(board: ModelBoard): String =
 @Composable
 fun LeaderboardScreen(env: CommunityEnv, back: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
-        ScreenBar("模型排行榜", onBack = back)
+        ScreenBar("模型榜", onBack = back)
         LiveRankingsContent(env)
     }
 }

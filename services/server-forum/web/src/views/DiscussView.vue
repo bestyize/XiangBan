@@ -151,7 +151,7 @@ useHead(() => ({ title: '广场' }))
 .feed-end button:hover { background: var(--surface-2); }
 @media (width >= 860px) {
   .feed-end { border-top: 0; }
-  .discussion-sheet { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  .discussion-sheet { overflow: hidden; border: 1px solid var(--line); border-radius: 0; background: var(--surface); }
 }
 @media (width < 860px) {
   .discussion-sheet { gap: 8px; }

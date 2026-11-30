@@ -154,12 +154,12 @@ function updateLabel(value?: string) {
               <span :title="project.full_name">{{ project.full_name }}</span>
             </div>
             <span v-if="project.stars != null" class="software-stars" :aria-label="`${project.stars} GitHub 星标`">
-              <DiscoverGlyph name="star" :size="13" />{{ starCount.format(project.stars) }}
+              {{ starCount.format(project.stars) }}
             </span>
           </div>
           <p class="software-summary">{{ project.summary }}</p>
           <div class="software-badges">
-            <span v-if="version" class="software-version" :title="snapshot ? '已同步的 GitHub 正式版本' : '收录时的 GitHub 正式版本'"><DiscoverGlyph name="tag" :size="12" />{{ version }}</span>
+            <span v-if="version" class="software-version" :title="snapshot ? '已同步的 GitHub 正式版本' : '收录时的 GitHub 正式版本'">{{ version }}</span>
             <span class="software-language">{{ download.language }}</span>
           </div>
           <div class="software-card-footer">
@@ -172,7 +172,7 @@ function updateLabel(value?: string) {
               </span>
             </div>
             <span v-if="updateLabel(project.last_pushed_at)" class="software-updated">
-              <DiscoverGlyph name="clock" :size="12" />{{ updateLabel(project.last_pushed_at) }}
+              {{ updateLabel(project.last_pushed_at) }}
             </span>
           </div>
         </RouterLink>
@@ -226,7 +226,7 @@ function updateLabel(value?: string) {
 .software-sort button[aria-pressed="true"] { color: var(--ink); font-weight: 700; }
 .software-sort button:hover { background: var(--surface-2); }
 .software-sort-status { margin: 0 0 12px; color: var(--ink-3); font-size: 12px; }
-.software-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px;margin:0;padding:0;list-style:none}
+.software-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
 .software-list li{min-width:0}
 .software-card{display:flex;flex-direction:column;height:100%;padding:14px;border:1px solid var(--line);background:var(--surface);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-card)}
 .software-card:hover .software-identity h3{color:var(--brand)}
@@ -239,21 +239,23 @@ function updateLabel(value?: string) {
 .software-identity span{margin-top:2px;color:var(--ink-3);font:11px/1.4 ui-monospace,monospace}
 .software-stars,.software-updated{display:inline-flex;align-items:center;gap:4px;flex:none;color:var(--ink-3);font-size:11px}
 .software-stars{padding-top:3px;font-variant-numeric:tabular-nums}
-.software-stars svg{color:#b57625;fill:currentColor}
 .software-directory .software-summary{display:-webkit-box;min-height:calc(2 * 1.5em);margin:10px 0 0;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;color:var(--ink-2);font-size:13px;line-height:1.5}
 .software-badges{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .software-badges span{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:6px;font:11px/1.4 ui-monospace,monospace}
 .software-version{color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,var(--surface))}
-.software-language{color:var(--ink-2);background:var(--surface-2)}
+.software-badges .software-language{color:var(--ink-2);background:var(--surface-2);font-family:var(--font-sans)}
 .software-language::before{width:6px;height:6px;border-radius:50%;background:#3d83bd;content:''}
 .software-card-footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
 .software-platforms{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;color:var(--ink-3)}
 .software-platforms svg{display:block;width:12px;height:12px}
-@media (max-width: 620px) {
-  .software-toolbar { flex-wrap: wrap; justify-content: flex-end; gap: 0; margin-bottom: 8px; }
+@media (860px <= width <= 1080px) {
+  .software-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (width < 860px) {
+  .software-toolbar { flex-wrap: wrap; justify-content: flex-start; gap: 6px; margin-bottom: 8px; }
   .software-toolbar .software-category-tabs { flex: 1 0 100%; }
   .software-category-tabs :deep(button), .software-sort button { min-height: 26px; font-size: 12px; }
-  .software-list { gap: 8px; }
+  .software-list { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .software-card { padding: 12px; border-radius: 12px; }
 }
 </style>
