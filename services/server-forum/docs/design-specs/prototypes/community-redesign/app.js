@@ -9,27 +9,27 @@
   const FRONTIER_ITEMS = [
     {
       key: 'whale-girl-release',
-      title: '《潮汐书房 · 鲸鱼娘》上线：把可散步的 3D 书房装进小伴桌面与社区',
+      title: '《潮汐书房 · 鲸鱼娘》上线：可漫步的 3D 书房',
       source: '前沿编辑部',
       date: '11-19',
       cover: './assets/whale-girl.webp',
-      summary: '月光书架、可翻阅的藏品夹页与跨端 V2 包同步机制详解，附模型许可与桌面导入指南。'
+      summary: '月光书架与藏品夹页，附跨端 V2 同步指南'
     },
     {
       key: 'jiangshan-timeline',
-      title: '《江山时序》离线版收录：从战国到近现代的交互式历史地理时间轴',
+      title: '《江山时序》离线版收录：历史地理交互时间轴',
       source: '开源创作观察',
       date: '11-18',
       cover: './assets/jiangshan-map.webp',
-      summary: '如何将大型历史疆域地图裁剪为纯离线可读的轻量化互动应用包。'
+      summary: '战国至近现代疆域演进，纯离线轻量互动包'
     },
     {
       key: 'local-first-canvas',
-      title: '本地优先白板与知识库工具潮：Excalidraw 与 AFFiNE 的协同设计拆解',
+      title: '本地优先白板潮：Excalidraw 与 AFFiNE',
       source: '工具与设计',
       date: '11-17',
       cover: './assets/excalidraw-showcase.webp',
-      summary: '为什么越来越多的个人创作者重新选择把文件、画布和记录留在本地。'
+      summary: '个人创作者如何把画布与笔记稳稳留在本地'
     }
   ];
 
@@ -44,7 +44,7 @@
     },
     {
       key: 'daily-1118',
-      title: '网页与桌面统一采用运行时协议 2：支持 100MB 互动应用与改编溯源',
+      title: '网页与桌面统一运行时协议 2：支持 100MB 应用与改编溯源',
       summary: '创作者发布应用或游戏时可勾选允许改编，社区自动保留原作者署名与版本谱系。',
       source: '站方动态',
       date: '昨天 18:30',
@@ -71,7 +71,8 @@
   const HOT_REPOS_PREVIEW = [
     { rank: 1, name: 'excalidraw/excalidraw', desc: '手绘风格协同白板', stars: '86.4k', gain: '+1,420' },
     { rank: 2, name: 'toeverything/AFFiNE', desc: '文档与白板一体工作区', stars: '44.2k', gain: '+980' },
-    { rank: 3, name: 'codecrafters-io/build-your-own-x', desc: '从零亲手实现经典技术栈', stars: '318k', gain: '+890' }
+    { rank: 3, name: 'codecrafters-io/build-your-own-x', desc: '从零亲手实现经典技术栈', stars: '318k', gain: '+890' },
+    { rank: 4, name: 'godotengine/godot', desc: '开源跨平台 2D/3D 游戏引擎', stars: '92.6k', gain: '+740' }
   ];
 
   const OPEN_SOURCE_PROJECTS = [
@@ -168,22 +169,22 @@
   ];
 
   const RANK_MODELS = [
-    { id: 'claude-opus', name: 'Claude 4.1 Opus', vendor: 'Anthropic', color: '#D97757', intelligence: 74, price: 24.0, speed: 62 },
-    { id: 'gemini-pro', name: 'Gemini 2.5 Pro', vendor: 'Google', color: '#4285F4', intelligence: 71, price: 3.1, speed: 118 },
-    { id: 'deepseek-r1', name: 'DeepSeek R1', vendor: 'DeepSeek', color: '#4D6BFE', intelligence: 68, price: 0.96, speed: 78 },
-    { id: 'qwen-max', name: 'Qwen 3 Max', vendor: 'Qwen', color: '#615CED', intelligence: 66, price: 1.4, speed: 94 },
-    { id: 'kimi-k2', name: 'Kimi K2', vendor: 'Moonshot', color: '#2F6BFF', intelligence: 65, price: 1.1, speed: 105 },
-    { id: 'gemini-flash', name: 'Gemini 2.5 Flash', vendor: 'Google', color: '#4285F4', intelligence: 61, price: 0.24, speed: 245 },
-    { id: 'deepseek-v3', name: 'DeepSeek V3', vendor: 'DeepSeek', color: '#4D6BFE', intelligence: 60, price: 0.48, speed: 142 },
-    { id: 'glm-45', name: 'GLM-4.5 Air', vendor: '智谱 AI', color: '#5366D3', intelligence: 57, price: 0.32, speed: 186 }
+    { id: 'claude-opus', name: 'Claude 4.1 Opus', vendor: 'Anthropic', color: '#D97757', icon: './assets/vendor-claude.svg', intelligence: 74, price: 24.0, inputPrice: 15.0, outputPrice: 75.0, speed: 62 },
+    { id: 'gemini-pro', name: 'Gemini 2.5 Pro', vendor: 'Google', color: '#4285F4', icon: './assets/vendor-gemini.svg', intelligence: 71, price: 3.1, inputPrice: 1.25, outputPrice: 10.0, speed: 118 },
+    { id: 'deepseek-r1', name: 'DeepSeek R1', vendor: 'DeepSeek', color: '#4D6BFE', icon: './assets/vendor-deepseek.svg', intelligence: 68, price: 0.96, inputPrice: 0.55, outputPrice: 2.19, speed: 78 },
+    { id: 'qwen-max', name: 'Qwen 3 Max', vendor: 'Qwen', color: '#615CED', icon: './assets/vendor-qwen.svg', intelligence: 66, price: 1.4, inputPrice: 0.8, outputPrice: 3.2, speed: 94 },
+    { id: 'kimi-k2', name: 'Kimi K2', vendor: 'Moonshot', color: '#2F6BFF', icon: './assets/vendor-kimi.svg', intelligence: 65, price: 1.1, inputPrice: 0.6, outputPrice: 2.5, speed: 105 },
+    { id: 'gemini-flash', name: 'Gemini 2.5 Flash', vendor: 'Google', color: '#4285F4', icon: './assets/vendor-gemini.svg', intelligence: 61, price: 0.24, inputPrice: 0.15, outputPrice: 0.6, speed: 245 },
+    { id: 'deepseek-v3', name: 'DeepSeek V3', vendor: 'DeepSeek', color: '#4D6BFE', icon: './assets/vendor-deepseek.svg', intelligence: 60, price: 0.48, inputPrice: 0.27, outputPrice: 1.1, speed: 142 },
+    { id: 'glm-45', name: 'GLM-4.5 Air', vendor: '智谱 AI', color: '#5366D3', icon: './assets/vendor-zhipu.svg', intelligence: 57, price: 0.32, inputPrice: 0.2, outputPrice: 0.68, speed: 186 }
   ];
 
   const USAGE_TOP5 = [
-    { rank: 1, name: 'Claude Sonnet 4', share: '24.6%', delta: '—' },
-    { rank: 2, name: 'Gemini 2.5 Flash', share: '18.2%', delta: '↑ 1' },
-    { rank: 3, name: 'DeepSeek V3', share: '15.9%', delta: '↓ 1' },
-    { rank: 4, name: 'Qwen 3 Coder', share: '9.4%', delta: '↑ 2' },
-    { rank: 5, name: 'Kimi K2', share: '6.8%', delta: '新入榜' }
+    { rank: 1, id: 'anthropic/claude-sonnet-4', name: 'Claude Sonnet 4', vendor: 'Anthropic', color: '#D97757', icon: './assets/vendor-claude.svg', sharePct: 24.6, share: '24.6%', tokens: '148,920,400,000', delta: '—' },
+    { rank: 2, id: 'google/gemini-2.5-flash', name: 'Gemini 2.5 Flash', vendor: 'Google', color: '#4285F4', icon: './assets/vendor-gemini.svg', sharePct: 18.2, share: '18.2%', tokens: '110,180,200,000', delta: '↑ 1' },
+    { rank: 3, id: 'deepseek/deepseek-v3', name: 'DeepSeek V3', vendor: 'DeepSeek', color: '#4D6BFE', icon: './assets/vendor-deepseek.svg', sharePct: 15.9, share: '15.9%', tokens: '96,240,800,000', delta: '↓ 1' },
+    { rank: 4, id: 'qwen/qwen-3-coder', name: 'Qwen 3 Coder', vendor: 'Qwen', color: '#615CED', icon: './assets/vendor-qwen.svg', sharePct: 9.4, share: '9.4%', tokens: '56,890,100,000', delta: '↑ 2' },
+    { rank: 5, id: 'moonshotai/kimi-k2', name: 'Kimi K2', vendor: 'Moonshot', color: '#2F6BFF', icon: './assets/vendor-kimi.svg', sharePct: 6.8, share: '6.8%', tokens: '41,160,500,000', delta: '新入榜' }
   ];
 
   const NAV_ENTRIES = [
@@ -992,6 +993,7 @@
     softwareSort: 'stars',
     frontierIndex: 0,
     selectedModelId: 'deepseek-r1',
+    rankVendor: '',
     detail: parseDetailParam(params.get('detail')), // { type: 'work'|'topic'|'project', id: string|number }
     detailSlide: 0,
     pcMoreOpen: false,
@@ -1044,7 +1046,7 @@
   const INTEL_TABS = [
     { key: 'news', label: '资讯', action: 'go-page' },
     { key: 'opensource', label: '开源', action: 'go-page' },
-    { key: 'rankings', label: '排行榜', action: 'go-page' }
+    { key: 'rankings', label: '模型榜', action: 'go-page' }
   ];
 
   const DISCUSS_TABS = [
@@ -1122,37 +1124,73 @@
     `;
   }
 
+  function getFrontierRole(idx, activeIdx, total) {
+    if (idx === activeIdx) return 'is-center';
+    if (idx === (activeIdx - 1 + total) % total) return 'is-prev';
+    if (idx === (activeIdx + 1) % total) return 'is-next';
+    return 'is-hidden';
+  }
+
+  function limitBannerText(text, maxChars) {
+    const str = String(text || '').trim();
+    if (str.length <= maxChars) return str;
+    return `${str.slice(0, Math.max(1, maxChars - 1))}…`;
+  }
+
   function renderNewsPage() {
-    const activeItem = FRONTIER_ITEMS[state.frontierIndex] || FRONTIER_ITEMS[0];
-    const sideItems = FRONTIER_ITEMS.filter((_, idx) => idx !== state.frontierIndex).slice(0, 2);
+    const total = FRONTIER_ITEMS.length;
+    const activeIdx = ((state.frontierIndex % total) + total) % total;
 
     return `
-      <section class="frontier-box">
-        <div class="section-head">
-          <h2>前沿</h2>
-        </div>
-        <div class="frontier-grid">
-          <div class="carousel-main" data-action="open-frontier" data-idx="${state.frontierIndex}">
-            <img src="${activeItem.cover}" alt="${esc(activeItem.title)}">
-            <button type="button" class="carousel-caption" data-action="open-frontier" data-idx="${state.frontierIndex}">
-              <h3>${esc(activeItem.title)}</h3>
-            </button>
+      <section class="frontier-stage" aria-label="前沿精选轮播">
+        <div class="section-head frontier-head">
+          <div class="frontier-head-left">
+            <h2>前沿</h2>
+            <span class="frontier-counter">${String(activeIdx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}</span>
+          </div>
+          <div class="frontier-controls">
             <div class="carousel-dots" role="tablist" aria-label="切换前沿焦点">
               ${FRONTIER_ITEMS.map((item, idx) => `
-                <button type="button" class="carousel-dot ${idx === state.frontierIndex ? 'is-active' : ''}"
+                <button type="button" class="carousel-dot ${idx === activeIdx ? 'is-active' : ''}"
                   data-action="frontier-dot" data-idx="${idx}" aria-label="第 ${idx + 1} 条：${esc(item.title)}"></button>
               `).join('')}
             </div>
-            <span class="carousel-meta">${esc(activeItem.source)} · ${esc(activeItem.date)}</span>
+            <div class="frontier-arrows">
+              <button type="button" class="frontier-arrow is-prev-btn" data-action="frontier-prev" aria-label="上一条前沿">${icon('arrow', 14)}</button>
+              <button type="button" class="frontier-arrow is-next-btn" data-action="frontier-next" aria-label="下一条前沿">${icon('arrow', 14)}</button>
+            </div>
           </div>
-          <div class="frontier-side">
-            ${sideItems.map(item => `
-              <button type="button" class="frontier-subcard" data-action="open-frontier" data-idx="${FRONTIER_ITEMS.indexOf(item)}">
-                <img src="${item.cover}" alt="${esc(item.title)}">
-                <span>${esc(item.title)}</span>
-              </button>
-            `).join('')}
-          </div>
+        </div>
+        <div class="frontier-track">
+          ${FRONTIER_ITEMS.map((item, idx) => {
+            const role = getFrontierRole(idx, activeIdx, total);
+            const mainTitle = limitBannerText(item.title, 26);
+            const mainSummary = limitBannerText(item.summary, 30);
+            const sideTitle = limitBannerText(item.title, 18);
+            return `
+              <article class="frontier-stage-card ${role}" data-frontier-idx="${idx}" data-action="open-frontier" data-idx="${idx}" tabindex="0">
+                <img class="frontier-card-img" src="${item.cover}" alt="${esc(item.title)}">
+                <div class="frontier-scrim"></div>
+                <div class="frontier-center-ui">
+                  <div class="frontier-center-top">
+                    <span class="frontier-pill"><i class="frontier-pill-dot"></i>${esc(item.source)}</span>
+                    <span class="frontier-date-pill">${esc(item.date)}</span>
+                  </div>
+                  <div class="frontier-center-bottom">
+                    <h3>${esc(mainTitle)}</h3>
+                    <div class="frontier-center-foot">
+                      <p class="frontier-summary">${esc(mainSummary)}</p>
+                      <span class="frontier-read-cta">查看专题 ${icon('arrow', 12)}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="frontier-side-ui">
+                  <span class="frontier-side-tag">${esc(item.source)}</span>
+                  <h4>${esc(sideTitle)}</h4>
+                </div>
+              </article>
+            `;
+          }).join('')}
         </div>
       </section>
 
@@ -1249,107 +1287,216 @@
     `;
   }
 
-  function renderRankingsPage() {
-    const minLog = Math.log10(0.18), maxLog = Math.log10(32);
-    const minScore = 52, maxScore = 78;
-    const W = 520, H = 260, padL = 42, padR = 20, padT = 18, padB = 34;
+  function renderRankVendorIcon(vendor, color, iconSrc) {
+    if (iconSrc) {
+      return `<span class="live-vendor-badge" style="--vendor:${color}" role="img" aria-label="${esc(vendor)}"><img src="${iconSrc}" alt=""></span>`;
+    }
+    const letter = Array.from(String(vendor || '?').trim())[0] || '?';
+    return `<span class="live-vendor-badge is-letter" style="--vendor:${color}" role="img" aria-label="${esc(vendor)}">${esc(letter.toUpperCase())}</span>`;
+  }
+
+  function renderRankingsPage(device = 'desktop') {
+    const isMobile = device === 'mobile';
+    const minLog = Math.log10(0.2), maxLog = Math.log10(28);
+    const minScore = 53, maxScore = 77;
+    const W = isMobile ? 380 : 820;
+    const H = isMobile ? 250 : 280;
+    const padL = 30, padR = 16, padT = 14, padB = 26;
     const plotW = W - padL - padR, plotH = H - padT - padB;
     const xOf = price => padL + ((Math.log10(price) - minLog) / (maxLog - minLog)) * plotW;
     const yOf = score => padT + (1 - (score - minScore) / (maxScore - minScore)) * plotH;
 
-    const frontier = [...RANK_MODELS]
-      .sort((a, b) => a.price - b.price)
-      .filter((m, _, arr) => !arr.some(o => o.price < m.price && o.intelligence >= m.intelligence))
-      .map(m => `${xOf(m.price).toFixed(1)},${yOf(m.intelligence).toFixed(1)}`)
-      .join(' ');
+    const vendors = [];
+    const seenVendors = new Set();
+    RANK_MODELS.forEach(m => {
+      if (!seenVendors.has(m.vendor)) {
+        seenVendors.add(m.vendor);
+        vendors.push({ name: m.vendor, color: m.color });
+      }
+    });
 
-    const selected = RANK_MODELS.find(m => m.id === state.selectedModelId) || RANK_MODELS[0];
-    const topIntelligence = [...RANK_MODELS].sort((a, b) => b.intelligence - a.intelligence).slice(0, 6);
+    const visibleModels = state.rankVendor && seenVendors.has(state.rankVendor)
+      ? RANK_MODELS.filter(m => m.vendor === state.rankVendor)
+      : RANK_MODELS;
+    const selected = visibleModels.find(m => m.id === state.selectedModelId) || visibleModels[0] || RANK_MODELS[0];
+
+    const sortedPrices = [...visibleModels].map(m => m.price).sort((a, b) => a - b);
+    const sortedScores = [...visibleModels].map(m => m.intelligence).sort((a, b) => a - b);
+    const mid = Math.floor(sortedPrices.length / 2);
+    const medianPrice = sortedPrices.length % 2 ? sortedPrices[mid] : (sortedPrices[mid - 1] + sortedPrices[mid]) / 2;
+    const medianScore = sortedScores.length % 2 ? sortedScores[mid] : (sortedScores[mid - 1] + sortedScores[mid]) / 2;
+
+    let bestFrontier = -Infinity;
+    const frontierPts = [...visibleModels]
+      .sort((a, b) => a.price - b.price || b.intelligence - a.intelligence)
+      .filter(m => {
+        if (m.intelligence > bestFrontier) {
+          bestFrontier = m.intelligence;
+          return true;
+        }
+        return false;
+      });
+    const frontierLine = frontierPts.map(m => `${xOf(m.price).toFixed(1)},${yOf(m.intelligence).toFixed(1)}`).join(' ');
+
+    const topIntelligence = [...RANK_MODELS].sort((a, b) => b.intelligence - a.intelligence);
+    const maxIntel = topIntelligence[0]?.intelligence || 100;
     const topSpeed = [...RANK_MODELS].sort((a, b) => b.speed - a.speed).slice(0, 5);
+    const maxSpeed = topSpeed[0]?.speed || 100;
+    const maxShare = Math.max(1, ...USAGE_TOP5.map(u => u.sharePct));
 
     return `
-      <div class="rank-grid">
-        <section class="surface-card">
-          <div class="section-head" style="margin-bottom:8px">
-            <h2 style="font-size:15px">智能指数 vs 加权价格（对数轴）</h2>
-            <span class="section-meta">越靠左上性价比越高</span>
-          </div>
-          <div class="scatter-wrap">
-            <svg class="scatter-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="智能指数与价格散点图">
-              <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="currentColor" stroke-opacity="0.16" />
-              <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="currentColor" stroke-opacity="0.16" />
-              ${[55, 60, 65, 70, 75].map(s => `
-                <line x1="${padL}" y1="${yOf(s)}" x2="${W - padR}" y2="${yOf(s)}" stroke="currentColor" stroke-opacity="0.08" stroke-dasharray="3 3" />
-                <text x="${padL - 8}" y="${yOf(s) + 3}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.55">${s}</text>
-              `).join('')}
-              ${[0.3, 1, 3, 10].map(p => `
-                <line x1="${xOf(p)}" y1="${padT}" x2="${xOf(p)}" y2="${H - padB}" stroke="currentColor" stroke-opacity="0.08" stroke-dasharray="3 3" />
-                <text x="${xOf(p)}" y="${H - padB + 15}" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.55">$${p}</text>
-              `).join('')}
-              <polyline fill="none" stroke="var(--brand-fill)" stroke-width="1.8" stroke-dasharray="5 4" opacity="0.65" points="${frontier}" />
-              ${RANK_MODELS.map(m => {
-                const cx = xOf(m.price), cy = yOf(m.intelligence), active = m.id === selected.id;
-                return `
-                  <g style="cursor:pointer" data-action="select-model" data-id="${m.id}">
-                    ${active ? `<circle cx="${cx}" cy="${cy}" r="13" fill="${m.color}" opacity="0.22" />` : ''}
-                    <circle cx="${cx}" cy="${cy}" r="${active ? 6.5 : 5}" fill="${m.color}" stroke="#fff" stroke-width="1.5" />
-                    <text x="${cx + 8}" y="${cy + 3}" font-size="10.5" font-weight="${active ? 700 : 500}" fill="currentColor" opacity="${active ? 1 : 0.72}">${esc(m.name.split(' ')[0])}</text>
-                  </g>
-                `;
-              }).join('')}
-            </svg>
-          </div>
-          <div class="scatter-detail">
+      <div class="live-boards">
+        <section class="live-board is-ability">
+          <header class="live-board-head">
             <div>
-              <strong style="font-size:14px">${esc(selected.name)}</strong>
-              <div class="section-meta">${esc(selected.vendor)} · 加权报价 $${selected.price} / M tokens</div>
+              <h2>AA 智能指数</h2>
+              <p class="live-source">指数 v2 · ${topIntelligence.length} 个已测模型</p>
             </div>
-            <div style="display:flex;gap:14px;font-variant-numeric:tabular-nums">
-              <div><small class="section-meta">智能</small><div><strong>${selected.intelligence}</strong></div></div>
-              <div><small class="section-meta">输出速度</small><div><strong>${selected.speed} t/s</strong></div></div>
+            <button type="button" class="live-more-link" data-action="toast" data-msg="完整模型能力榜支持全部指标筛选">全部排行 <span aria-hidden="true">›</span></button>
+          </header>
+          <div class="live-model-ranks">
+            ${topIntelligence.map((m, idx) => `
+              <details>
+                <summary aria-label="${esc(m.name)}，${m.intelligence}，查看详情">
+                  <span class="live-rank">${idx + 1}</span>
+                  ${renderRankVendorIcon(m.vendor, m.color, m.icon)}
+                  <span class="live-bar" style="--vendor:${m.color}">
+                    <i style="width:${Math.round((m.intelligence / maxIntel) * 100)}%"></i>
+                    <span>${esc(m.name)}</span>
+                  </span>
+                  <strong>${m.intelligence}</strong>
+                </summary>
+                <div class="live-model-detail">
+                  <b>${esc(m.name)}</b>
+                  <span>${esc(m.vendor)}</span>
+                  <span>智能指数 ${m.intelligence} · 输出速度 ${m.speed} Token/秒</span>
+                  <span>输入 $${m.inputPrice} / 输出 $${m.outputPrice} · 美元/百万 Token</span>
+                </div>
+              </details>
+            `).join('')}
+          </div>
+          <div class="live-legend">
+            ${vendors.map(v => `<span><i style="background:${v.color}"></i>${esc(v.name)}</span>`).join('')}
+          </div>
+          <p class="live-source is-foot">11/19 更新 · 北京时间 · 点模型查看完整名称</p>
+        </section>
+
+        <section class="live-scatter">
+          <header class="live-scatter-head">
+            <div>
+              <h2>智能 vs 价格</h2>
+              <p>左上角：较高智能、较低价格</p>
             </div>
+            <button type="button" class="live-expand-btn" data-action="toast" data-msg="已支持点击厂商与散点交互定位模型">全屏 ↗</button>
+          </header>
+          <div class="live-scatter-plot">
+            <div class="live-vendors" aria-label="散点图厂商筛选">
+              <button type="button" class="${!state.rankVendor ? 'on' : ''}" data-action="rank-vendor" data-vendor="">全部厂商</button>
+              ${vendors.map(v => `
+                <button type="button" class="${state.rankVendor === v.name ? 'on' : ''}" data-action="rank-vendor" data-vendor="${esc(v.name)}">
+                  <i style="background:${v.color}"></i>${esc(v.name)}
+                </button>
+              `).join('')}
+            </div>
+            <div class="live-chart-toolbar">
+              <p>浅绿：智能高于中位数、价格低于中位数 · 虚线：帕累托前沿</p>
+            </div>
+            <div class="live-chart-area">
+              <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="智能与价格散点图">
+                <rect x="${padL}" y="${padT}" width="${Math.max(0, xOf(medianPrice) - padL)}" height="${Math.max(0, yOf(medianScore) - padT)}" class="live-advantage" />
+                ${[55, 60, 65, 70, 75].map(s => `
+                  <line x1="${padL}" x2="${W - padR}" y1="${yOf(s)}" y2="${yOf(s)}" class="live-grid" />
+                  <text x="${padL - 6}" y="${yOf(s) + 4}" text-anchor="end" class="live-axis">${s}</text>
+                `).join('')}
+                <line x1="${padL}" x2="${padL}" y1="${padT}" y2="${H - padB}" class="live-grid" />
+                ${[0.2, 0.5, 1, 2, 5, 10, 20].map(p => `
+                  <text x="${xOf(p)}" y="${H - padB + 18}" text-anchor="middle" class="live-axis">$${p}</text>
+                `).join('')}
+                ${frontierPts.length > 1 ? `<polyline points="${frontierLine}" class="live-frontier" />` : ''}
+                ${visibleModels.map(m => {
+                  const cx = xOf(m.price), cy = yOf(m.intelligence), active = m.id === selected.id;
+                  const onRight = m.id !== 'kimi-k2' && cx <= W - 120;
+                  const lx = onRight ? cx + 8 : cx - 8;
+                  const anchor = onRight ? 'start' : 'end';
+                  return `
+                    <g style="cursor:pointer" data-action="select-model" data-id="${m.id}">
+                      ${active ? `<circle cx="${cx}" cy="${cy}" r="9" stroke="${m.color}" fill="none" stroke-width="1.5" />` : ''}
+                      <circle cx="${cx}" cy="${cy}" r="4" fill="${m.color}" />
+                      <text x="${lx}" y="${cy + 3.5}" text-anchor="${anchor}" class="live-pt-label ${active ? 'is-active' : ''}">${esc(m.name)}</text>
+                    </g>
+                  `;
+                }).join('')}
+              </svg>
+            </div>
+            <div class="live-selected-detail">
+              <strong>${esc(selected.name)}</strong>
+              <p>${esc(selected.vendor)} · 智能 ${selected.intelligence} · 加权价格 $${selected.price}/百万 Token</p>
+            </div>
+            <div class="live-model-names" aria-label="选择图中模型">
+              ${visibleModels.map(m => `
+                <button type="button" class="${m.id === selected.id ? 'on' : ''}" data-action="select-model" data-id="${m.id}">
+                  <i style="background:${m.color}"></i>${esc(m.name)}
+                </button>
+              `).join('')}
+            </div>
+            <p class="live-hint">点名称或圆点定位模型 · 重叠圆点可连续点选</p>
+          </div>
+          <p class="live-formula">加权价格：输入 × 75% + 输出 × 25%，美元/百万 Token · 横轴为对数轴</p>
+        </section>
+
+        <section class="live-board is-speed">
+          <header class="live-board-head">
+            <h2>输出速度 Top 5</h2>
+            <span class="live-source">Token/秒</span>
+          </header>
+          <div class="live-model-ranks">
+            ${topSpeed.map((m, idx) => `
+              <details>
+                <summary aria-label="${esc(m.name)}，${m.speed}，查看详情">
+                  <span class="live-rank">${idx + 1}</span>
+                  ${renderRankVendorIcon(m.vendor, m.color, m.icon)}
+                  <span class="live-bar" style="--vendor:${m.color}">
+                    <i style="width:${Math.round((m.speed / maxSpeed) * 100)}%"></i>
+                    <span>${esc(m.name)}</span>
+                  </span>
+                  <strong>${m.speed}</strong>
+                </summary>
+                <div class="live-model-detail">
+                  <b>${esc(m.name)}</b>
+                  <span>${esc(m.vendor)}</span>
+                  <span>智能指数 ${m.intelligence} · 输出速度 ${m.speed} Token/秒</span>
+                  <span>输入 $${m.inputPrice} / 输出 $${m.outputPrice} · 美元/百万 Token</span>
+                </div>
+              </details>
+            `).join('')}
           </div>
         </section>
 
-        <div style="display:grid;gap:16px">
-          <section class="surface-card">
-            <div class="section-head" style="margin-bottom:10px">
-              <h2 style="font-size:15px">AA 智能指数 Top 6</h2>
-              <span class="section-meta">v2 基准</span>
-            </div>
-            <div class="rank-bars">
-              ${topIntelligence.map((m, idx) => `
-                <div class="rank-bar-item">
-                  <div class="rank-bar-top">
-                    <span>${idx + 1}. ${esc(m.name)}</span>
-                    <span style="font-variant-numeric:tabular-nums">${m.intelligence}</span>
-                  </div>
-                  <div class="rank-track"><div class="rank-fill" style="width:${Math.round((m.intelligence / 78) * 100)}%"></div></div>
-                </div>
-              `).join('')}
-            </div>
-          </section>
+        <section class="live-board is-usage">
+          <header class="live-board-head">
+            <h2>调用量 Top 5</h2>
+            <button type="button" class="live-more-link" data-action="toast" data-msg="调用量榜统计 OpenRouter 每日各模型 Token 用量">全部排行 <span aria-hidden="true">›</span></button>
+          </header>
+          <p class="live-source">OpenRouter · 2026-11-19 UTC · 按 Token 用量</p>
+          <div class="live-usage-ranks">
+            ${USAGE_TOP5.map(u => `
+              <details style="--vendor:${u.color}">
+                <summary aria-label="${esc(u.name)}，${u.share}，查看详情">
+                  <span class="live-rank">${u.rank}</span>
+                  ${renderRankVendorIcon(u.vendor, u.color, u.icon)}
+                  <span class="live-usage-name is-preview">
+                    <i style="width:${Math.round((u.sharePct / maxShare) * 100)}%"></i>
+                    <span>${esc(u.name)}</span>
+                  </span>
+                  <strong>${u.share}</strong>
+                </summary>
+                <p class="live-usage-detail">${esc(u.id)}<br>${esc(u.tokens)} Token · ${esc(u.share)}</p>
+              </details>
+            `).join('')}
+          </div>
+        </section>
 
-          <section class="surface-card">
-            <div class="section-head" style="margin-bottom:10px">
-              <h2 style="font-size:15px">输出速度 & OpenRouter 调用量</h2>
-            </div>
-            <div style="display:grid;gap:8px;font-size:12.5px">
-              ${topSpeed.slice(0, 3).map((m, idx) => `
-                <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--bd)">
-                  <span>⚡ ${idx + 1}. ${esc(m.name)}</span>
-                  <strong style="font-variant-numeric:tabular-nums">${m.speed} token/s</strong>
-                </div>
-              `).join('')}
-              ${USAGE_TOP5.slice(0, 3).map(u => `
-                <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--bd)">
-                  <span>🔥 #${u.rank} ${esc(u.name)}</span>
-                  <span style="font-variant-numeric:tabular-nums">${u.share} <small style="color:var(--brand)">${u.delta}</small></span>
-                </div>
-              `).join('')}
-            </div>
-          </section>
-        </div>
+        <p class="live-source live-attribution">数据来源 <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener noreferrer">Artificial Analysis</a> · 智能指数 v2<br>暂无数据表示未测量，不计入排名。调用量仅统计 OpenRouter 平台流量。</p>
       </div>
     `;
   }
@@ -2127,7 +2274,7 @@
           : '';
         if (state.page === 'news') return intelHead + renderNewsPage();
         if (state.page === 'opensource') return intelHead + renderOpenSourcePage();
-        return intelHead + renderRankingsPage();
+        return intelHead + renderRankingsPage(device);
       }
       case 'nav': return renderNavPage();
       case 'discuss': return renderDiscussPage(device);
@@ -2878,11 +3025,20 @@
         render(false);
         break;
       case 'frontier-dot':
-        state.frontierIndex = Number(btn.getAttribute('data-idx')) || 0;
-        render(false);
+        syncFrontierStage(Number(btn.getAttribute('data-idx')) || 0);
+        break;
+      case 'frontier-prev':
+        syncFrontierStage((state.frontierIndex - 1 + FRONTIER_ITEMS.length) % FRONTIER_ITEMS.length);
+        break;
+      case 'frontier-next':
+        syncFrontierStage((state.frontierIndex + 1) % FRONTIER_ITEMS.length);
         break;
       case 'open-frontier': {
         const idx = Number(btn.getAttribute('data-idx')) || 0;
+        if (idx !== state.frontierIndex) {
+          syncFrontierStage(idx);
+          break;
+        }
         const f = FRONTIER_ITEMS[idx];
         showToast(`阅读前沿：${f ? f.title : ''}`);
         break;
@@ -2897,6 +3053,12 @@
         state.selectedModelId = btn.getAttribute('data-id');
         render(false);
         break;
+      case 'rank-vendor': {
+        const v = btn.getAttribute('data-vendor') || '';
+        state.rankVendor = state.rankVendor === v ? '' : v;
+        render(false);
+        break;
+      }
       case 'open-work':
         state.detail = { type: 'work', id: btn.getAttribute('data-id') };
         state.detailSlide = 0;
@@ -3342,13 +3504,49 @@
     render(false);
   });
 
+  function syncFrontierStage(nextIndex) {
+    const total = FRONTIER_ITEMS.length;
+    if (!total) return;
+    const prevIndex = ((state.frontierIndex % total) + total) % total;
+    const target = ((nextIndex % total) + total) % total;
+    if (prevIndex === target) return;
+    state.frontierIndex = target;
+
+    const stages = document.querySelectorAll('.frontier-stage');
+    if (!stages.length) {
+      render(false);
+      return;
+    }
+
+    stages.forEach(stage => {
+      const counter = stage.querySelector('.frontier-counter');
+      if (counter) {
+        counter.textContent = `${String(target + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      }
+      stage.querySelectorAll('.carousel-dot').forEach(dot => {
+        const dotIdx = Number(dot.getAttribute('data-idx'));
+        dot.classList.toggle('is-active', dotIdx === target);
+      });
+      stage.querySelectorAll('.frontier-stage-card').forEach(card => {
+        const idx = Number(card.getAttribute('data-frontier-idx'));
+        const oldRole = getFrontierRole(idx, prevIndex, total);
+        const newRole = getFrontierRole(idx, target, total);
+        const wrapsBetweenWings =
+          (oldRole === 'is-prev' && newRole === 'is-next') ||
+          (oldRole === 'is-next' && newRole === 'is-prev');
+        card.classList.toggle('is-behind-swap', wrapsBetweenWings);
+        card.classList.remove('is-center', 'is-prev', 'is-next', 'is-hidden');
+        card.classList.add(newRole);
+      });
+    });
+  }
+
   window.addEventListener('resize', applyScaleHosts);
 
   // 资讯页前沿轮播自动切换（每 6 秒）
   setInterval(() => {
     if (state.page === 'news' && !state.detail && !state.overlay && !document.hidden) {
-      state.frontierIndex = (state.frontierIndex + 1) % FRONTIER_ITEMS.length;
-      render(false);
+      syncFrontierStage((state.frontierIndex + 1) % FRONTIER_ITEMS.length);
     }
   }, 6000);
 
