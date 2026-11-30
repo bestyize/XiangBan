@@ -949,7 +949,7 @@
   const VALID_DEVICES = new Set(['desktop', 'mobile', 'both']);
   const VALID_THEMES = new Set(['light', 'dark']);
   const VALID_ACCENTS = new Set(['red', 'green', 'blue', 'purple', 'amber', 'graphite']);
-  const VALID_PAGES = new Set(['ideas', 'news', 'opensource', 'rankings', 'nav', 'discuss', 'resources', 'apps', 'ai', 'me']);
+  const VALID_PAGES = new Set(['ideas', 'news', 'opensource', 'rankings', 'reset', 'nav', 'discuss', 'resources', 'apps', 'ai', 'me']);
   const VALID_ROLES = new Set(['reader', 'author', 'admin']);
 
   function parseDetailParam(raw) {
@@ -994,6 +994,9 @@
     frontierIndex: 0,
     selectedModelId: 'deepseek-r1',
     rankVendor: '',
+    resetPlat: 'all',
+    resetType: 'all',
+    resetEventIdx: 3,
     detail: parseDetailParam(params.get('detail')), // { type: 'work'|'topic'|'project', id: string|number }
     detailSlide: 0,
     pcMoreOpen: false,
@@ -1046,7 +1049,8 @@
   const INTEL_TABS = [
     { key: 'news', label: '资讯', action: 'go-page' },
     { key: 'opensource', label: '开源', action: 'go-page' },
-    { key: 'rankings', label: '模型榜', action: 'go-page' }
+    { key: 'rankings', label: '模型榜', action: 'go-page' },
+    { key: 'reset', label: '重置监控', action: 'go-page' }
   ];
 
   const DISCUSS_TABS = [
@@ -1497,6 +1501,270 @@
         </section>
 
         <p class="live-source live-attribution">数据来源 <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener noreferrer">Artificial Analysis</a> · 智能指数 v2<br>暂无数据表示未测量，不计入排名。调用量仅统计 OpenRouter 平台流量。</p>
+      </div>
+    `;
+  }
+
+  const RESET_PLATFORMS = [
+    {
+      id: 'chatgpt',
+      name: 'ChatGPT / Codex',
+      trackName: 'ChatGPT',
+      brandColor: '#10A37F',
+      icon: './assets/vendor-openai.svg',
+      source: '@thsottiaux · OpenAI',
+      statusText: '近期已重置',
+      mobileStatus: '11-27 重置',
+      statusTone: 'ok',
+      elapsed: '2 天 17 小时前',
+      mobileElapsed: '2 天前',
+      quote: '为 Plus / Pro 触发 Codex 全局用量重置，并附带 1 张重置卡。',
+      stats: '30 天 4 次 · 平均 7.2 天'
+    },
+    {
+      id: 'antigravity',
+      name: '反重力 Antigravity',
+      trackName: '反重力',
+      brandColor: '#4285F4',
+      icon: './assets/vendor-gemini.svg',
+      source: '@varunmohan · Google AI',
+      statusText: '冷却平稳',
+      mobileStatus: '11-24 重置',
+      statusTone: 'ok',
+      elapsed: '6 天 06 小时前',
+      mobileElapsed: '6 天前',
+      quote: 'Gemini 与 Claude 共享池完成扩容，清空受影响账号冷却。',
+      stats: '30 天 3 次 · 平均 9.8 天'
+    },
+    {
+      id: 'claude',
+      name: 'Claude / Code',
+      trackName: 'Claude',
+      brandColor: '#D97757',
+      icon: './assets/vendor-claude.svg',
+      source: 'Anthropic Status',
+      statusText: '含补偿卡',
+      mobileStatus: '含补偿卡',
+      statusTone: 'warn',
+      elapsed: '13 天 04 小时前',
+      mobileElapsed: '13 天前',
+      quote: 'Opus 新版发布同步全局重置；向超时账户补偿 1 张重置卡。',
+      stats: '30 天 2 次 · 1 张待领'
+    }
+  ];
+
+  function renderResetVendorLogo(p) {
+    return `<span class="reset-plat-badge" style="--plat:${p.brandColor}"><span class="reset-vendor-mask" style="--mask-url:url('${p.icon}')"></span></span>`;
+  }
+
+  const RESET_TIMELINE_EVENTS = [
+    { track: 'chatgpt', day: 1, kind: 'global', platLabel: 'ChatGPT / Codex · 全局重置', title: '月底集中算力释放，重置当前周限额计数', time: '2026-10-29 14:50' },
+    { track: 'chatgpt', day: 14, kind: 'global', platLabel: 'ChatGPT / Codex · 全局重置', title: 'GPT-5 Codex 新推理档位上线，全量刷新额度', time: '2026-11-13 06:40' },
+    { track: 'chatgpt', day: 21, kind: 'banked', platLabel: 'ChatGPT / Codex · 重置卡', title: '周末峰值限流补偿：向受限账号发放 1 张重置卡', time: '2026-11-20 16:05' },
+    { track: 'chatgpt', day: 28, kind: 'global', platLabel: 'ChatGPT / Codex · 全局重置', title: 'Codex 额度全局刷新 + 发放 1 张重置卡', time: '2026-11-27 11:16' },
+    { track: 'antigravity', day: 6, kind: 'global', platLabel: '反重力 Antigravity · 全局重置', title: 'IDE 重大版本推送后触发全量额度刷新', time: '2026-11-04 09:00' },
+    { track: 'antigravity', day: 16, kind: 'banked', platLabel: '反重力 Antigravity · 池化调整', title: 'Gemini 4 Neon 纳入 5h 高频池，降低非峰值消耗倍率', time: '2026-11-14 14:10' },
+    { track: 'antigravity', day: 25, kind: 'global', platLabel: '反重力 Antigravity · 全局重置', title: '集群扩容完成，清空 Gemini 与 Claude 共享池冷却', time: '2026-11-24 02:30' },
+    { track: 'claude', day: 18, kind: 'global', platLabel: 'Claude · 全局重置', title: '新版 Opus 开放体验，全量清零 5 小时与周限额', time: '2026-11-17 04:50' },
+    { track: 'claude', day: 20, kind: 'banked', platLabel: 'Claude · 补偿重置卡', title: '推理节点超时补偿：向受影响账户发放 1 次手动重置', time: '2026-11-19 22:15' }
+  ];
+
+  const RESET_HISTORY = [
+    { id: 'gpt-1', plat: 'chatgpt', platName: 'ChatGPT / Codex', color: '#10A37F', type: 'global', typeLabel: '全局重置', scope: 'Plus / Pro / Team', title: 'Codex 负载扩容完成，全局清零已用额度并赠 1 张重置卡', time: '11-27 11:16', interval: '6.8 天' },
+    { id: 'ag-1', plat: 'antigravity', platName: '反重力', color: '#4285F4', type: 'global', typeLabel: '全局重置', scope: 'Pro / Ultra 双池', title: '集群扩容完成，清空 Gemini 池与 Claude 共享池周限冷却', time: '11-24 02:30', interval: '9.5 天' },
+    { id: 'gpt-2', plat: 'chatgpt', platName: 'ChatGPT / Codex', color: '#10A37F', type: 'banked', typeLabel: '重置卡', scope: 'Plus / Pro', title: '周末编码峰值补偿：所有受限流账号发放 1 张免费重置卡', time: '11-20 16:05', interval: '7.4 天' },
+    { id: 'cl-1', plat: 'claude', platName: 'Claude', color: '#D97757', type: 'banked', typeLabel: '补偿重置', scope: '受影响 Pro / Max', title: '推理节点短暂超时，发放 1 次手动免费重置按钮', time: '11-19 22:15', interval: '2.7 天' },
+    { id: 'cl-2', plat: 'claude', platName: 'Claude', color: '#D97757', type: 'global', typeLabel: '全局重置', scope: 'Pro / Max / Ultra', title: '新版本 Opus 开放体验，全量清零当前 5 小时与周限额', time: '11-17 04:50', interval: '14.8 天' },
+    { id: 'ag-2', plat: 'antigravity', platName: '反重力', color: '#4285F4', type: 'policy', typeLabel: '政策调整', scope: 'Google AI Pro', title: 'Gemini 4 Neon 纳入 5 小时高频池，降低非峰值消耗倍率', time: '11-14 14:10', interval: '10.2 天' },
+    { id: 'gpt-3', plat: 'chatgpt', platName: 'ChatGPT / Codex', color: '#10A37F', type: 'global', typeLabel: '全局重置', scope: '全量订阅', title: 'GPT-5 Codex 新推理档位上线，同步触发全局额度刷新', time: '11-13 06:40', interval: '8.1 天' },
+    { id: 'ag-3', plat: 'antigravity', platName: '反重力', color: '#4285F4', type: 'global', typeLabel: '全局重置', scope: '全量 Antigravity', title: 'IDE 重大版本推送后触发全量额度刷新', time: '11-04 09:00', interval: '9.6 天' }
+  ];
+
+  function renderResetMonitorPage(device) {
+    const isMobile = device === 'mobile';
+    const activePlat = state.resetPlat || 'all';
+    const activeType = state.resetType || 'all';
+    const selectedEv = RESET_TIMELINE_EVENTS[state.resetEventIdx] || RESET_TIMELINE_EVENTS[3];
+    const filteredHistory = RESET_HISTORY.filter(row => {
+      if (activePlat !== 'all' && row.plat !== activePlat) return false;
+      if (activeType !== 'all' && row.type !== activeType) return false;
+      return true;
+    });
+
+    const dayStart = isMobile ? 15 : 0;
+    const dayCount = 30 - dayStart;
+
+    const radarSection = isMobile
+      ? `
+        <section class="surface-card reset-m-radar">
+          <div class="section-head reset-m-head">
+            <div class="reset-m-head-l">
+              <h2>御三家重置概览</h2>
+              <span class="reset-chip is-ok"><i></i>实时</span>
+            </div>
+            <button type="button" class="section-link" data-action="toast" data-msg="完整实时雷达与 10 档订阅实测站：aireset.xiaban.xyz">
+              订阅实测 ${icon('arrow', 12)}
+            </button>
+          </div>
+          <div class="reset-m-tiles" role="group" aria-label="按平台筛选">
+            ${RESET_PLATFORMS.map(p => {
+              const isSelected = activePlat === p.id;
+              return `
+                <button type="button" class="reset-m-tile ${isSelected ? 'is-active' : ''}"
+                  data-action="reset-plat" data-val="${p.id}">
+                  <div class="reset-m-tile-top">
+                    ${renderResetVendorLogo(p)}
+                    <span>${esc(p.trackName)}</span>
+                  </div>
+                  <strong class="reset-m-tile-val">${esc(p.mobileElapsed)}</strong>
+                  <span class="reset-m-tile-status is-${p.statusTone}"><i></i>${esc(p.mobileStatus)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `
+      : `
+        <section class="reset-radar-grid" aria-label="御三家最新重置状态">
+          ${RESET_PLATFORMS.map(p => {
+            const isSelected = activePlat === p.id;
+            return `
+              <button type="button" class="reset-radar-card ${isSelected ? 'is-active' : ''}"
+                data-action="reset-plat" data-val="${p.id}">
+                <div class="reset-radar-top">
+                  <div class="reset-plat-ident">
+                    ${renderResetVendorLogo(p)}
+                    <div class="reset-plat-meta">
+                      <strong>${esc(p.name)}</strong>
+                      <span>${esc(p.source)}</span>
+                    </div>
+                  </div>
+                  <span class="reset-chip is-${p.statusTone}"><i></i>${esc(p.statusText)}</span>
+                </div>
+                <div class="reset-elapsed-block">
+                  <span class="reset-elapsed-val">${esc(p.elapsed)}</span>
+                  <span class="reset-elapsed-label">上次全局重置</span>
+                </div>
+                <p class="reset-quote">${esc(p.quote)}</p>
+                <div class="reset-radar-foot">
+                  <span>${esc(p.stats)}</span>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </section>
+      `;
+
+    return `
+      <div class="reset-monitor">
+        ${radarSection}
+
+        <section class="surface-card reset-timeline-card">
+          <div class="section-head reset-tl-head">
+            <div class="reset-tl-title-group">
+              <h2>${isMobile ? '近 15 天动态' : '近 30 天三轨同步重置时间轴'}</h2>
+              ${isMobile ? '' : '<span class="reset-chip is-ok"><i></i>60s 轮询</span>'}
+            </div>
+            <div class="reset-tl-right">
+              <div class="reset-tl-legend">
+                <span><i class="is-global"></i>全局重置</span>
+                <span><i class="is-banked"></i>重置卡/调整</span>
+              </div>
+              ${isMobile ? '' : `
+                <button type="button" class="section-link" data-action="toast" data-msg="完整实时雷达与 10 档订阅等效 API 实测站：aireset.xiaban.xyz">
+                  订阅实测站 aireset.xiaban.xyz ${icon('arrow', 12)}
+                </button>
+              `}
+            </div>
+          </div>
+          <div class="reset-matrix">
+            ${RESET_PLATFORMS.map(p => `
+              <div class="reset-track-label" title="${esc(p.name)}" aria-label="${esc(p.name)}">
+                ${renderResetVendorLogo(p)}
+                ${isMobile ? '' : `<span>${esc(p.trackName)}</span>`}
+              </div>
+              <div class="reset-day-row" style="--days:${dayCount}">
+                ${Array.from({ length: dayCount }, (_, offset) => {
+                  const d = dayStart + offset;
+                  const evIdx = RESET_TIMELINE_EVENTS.findIndex(e => e.track === p.id && e.day === d);
+                  if (evIdx >= 0) {
+                    const ev = RESET_TIMELINE_EVENTS[evIdx];
+                    const kindCls = ev.kind === 'banked' ? 'ev-banked' : 'ev-global';
+                    const selCls = evIdx === state.resetEventIdx ? 'is-selected' : '';
+                    return `<button type="button" class="reset-day-cell has-event ${kindCls} ${selCls}"
+                      data-action="reset-event" data-idx="${evIdx}" title="${esc(ev.title)}"
+                      aria-label="${esc(ev.platLabel)}：${esc(ev.title)}"></button>`;
+                  }
+                  return '<span class="reset-day-cell" aria-hidden="true"></span>';
+                }).join('')}
+              </div>
+            `).join('')}
+            <div class="reset-axis">
+              <span>${isMobile ? '15 天前' : '30 天前'}</span>
+              ${isMobile ? '' : '<span>15 天前</span>'}
+              <span>今天</span>
+            </div>
+          </div>
+          <div class="reset-inspector">
+            <div class="reset-insp-top">
+              <span class="reset-chip is-${selectedEv.kind === 'banked' ? 'warn' : 'ok'}"><i></i>${esc(selectedEv.platLabel)}</span>
+              <span class="reset-insp-time">${esc(isMobile ? selectedEv.time.slice(5) : selectedEv.time)}</span>
+            </div>
+            <strong>${esc(selectedEv.title)}</strong>
+          </div>
+        </section>
+
+        <section class="surface-card reset-history-card">
+          <div class="section-head reset-history-head">
+            <div class="reset-m-head-l">
+              <h2>近期重置记录</h2>
+              ${isMobile && activePlat !== 'all' ? `
+                <button type="button" class="reset-clear-pill" data-action="reset-plat" data-val="all">
+                  仅看 ${esc((RESET_PLATFORMS.find(p => p.id === activePlat) || {}).trackName || '')} ×
+                </button>
+              ` : ''}
+            </div>
+            <span class="section-meta">${filteredHistory.length} 条</span>
+          </div>
+          <div class="reset-filter-toolbar">
+            ${isMobile ? '' : `
+              <div class="reset-pill-group" aria-label="按平台筛选">
+                ${[
+                  { val: 'all', label: '全部平台' },
+                  { val: 'chatgpt', label: 'ChatGPT' },
+                  { val: 'antigravity', label: '反重力' },
+                  { val: 'claude', label: 'Claude' }
+                ].map(opt => `
+                  <button type="button" class="reset-spec-pill ${activePlat === opt.val ? 'is-active' : ''}"
+                    data-action="reset-plat" data-val="${opt.val}">${opt.label}</button>
+                `).join('')}
+              </div>
+              <span class="reset-filter-sep" aria-hidden="true"></span>
+            `}
+            <div class="reset-pill-group" aria-label="按事件类型筛选">
+              ${[
+                { val: 'all', label: '全部类型' },
+                { val: 'global', label: '全局重置' },
+                { val: 'banked', label: '重置卡' },
+                { val: 'policy', label: '政策调整' }
+              ].map(opt => `
+                <button type="button" class="reset-spec-pill ${activeType === opt.val ? 'is-active' : ''}"
+                  data-action="reset-type" data-val="${opt.val}">${opt.label}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="reset-history-list">
+            ${filteredHistory.length ? filteredHistory.map(row => `
+              <button type="button" class="reset-history-row" data-action="toast" data-msg="${esc(row.platName)} · ${esc(row.title)}（${esc(row.scope)}）">
+                <span class="reset-row-plat">${esc(row.platName)}</span>
+                <span class="reset-chip is-${row.type === 'global' ? 'ok' : row.type === 'banked' ? 'warn' : 'muted'}"><i></i>${esc(row.typeLabel)}</span>
+                <span class="reset-row-title">${esc(row.title)}</span>
+                <span class="reset-row-scope">${esc(row.scope)}</span>
+                <span class="reset-row-time">${esc(isMobile ? row.time.slice(0, 5) : `${row.time} · ${row.interval}`)}</span>
+              </button>
+            `).join('') : '<div class="empty-note">当前筛选条件下暂无重置记录</div>'}
+          </div>
+        </section>
       </div>
     `;
   }
@@ -2261,11 +2529,12 @@
       case 'ideas': return (device === 'desktop' ? renderPcSectionHead('发现', 'Spotlight、微观展厅与可运行桌面作品') : '') + renderIdeasPage();
       case 'news':
       case 'opensource':
-      case 'rankings': {
+      case 'rankings':
+      case 'reset': {
         const intelHead = device === 'desktop'
           ? renderPcSectionHead(
               '情报',
-              '前沿 AI 日报、开源项目精选与大模型天梯',
+              '前沿 AI 日报、开源精选、大模型天梯与额度重置雷达',
               INTEL_TABS.map(t => `
                 <button type="button" class="pc-pill-tab ${state.page === t.key ? 'is-active' : ''}"
                   data-action="go-page" data-page="${t.key}">${esc(t.label)}</button>
@@ -2274,6 +2543,7 @@
           : '';
         if (state.page === 'news') return intelHead + renderNewsPage();
         if (state.page === 'opensource') return intelHead + renderOpenSourcePage();
+        if (state.page === 'reset') return intelHead + renderResetMonitorPage(device);
         return intelHead + renderRankingsPage(device);
       }
       case 'nav': return renderNavPage();
@@ -3059,6 +3329,20 @@
         render(false);
         break;
       }
+      case 'reset-plat': {
+        const val = btn.getAttribute('data-val') || 'all';
+        state.resetPlat = (val !== 'all' && state.resetPlat === val) ? 'all' : val;
+        render(false);
+        break;
+      }
+      case 'reset-type':
+        state.resetType = btn.getAttribute('data-val') || 'all';
+        render(false);
+        break;
+      case 'reset-event':
+        state.resetEventIdx = Number(btn.getAttribute('data-idx')) || 0;
+        render(false);
+        break;
       case 'open-work':
         state.detail = { type: 'work', id: btn.getAttribute('data-id') };
         state.detailSlide = 0;
