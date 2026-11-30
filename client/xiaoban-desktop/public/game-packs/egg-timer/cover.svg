@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="cbg" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#FAF6EE"/>
+      <stop offset="100%" stop-color="#F2EAE0"/>
+    </linearGradient>
+    <radialGradient id="cglow" cx="72%" cy="50%" r="42%">
+      <stop offset="0%" stop-color="#FFB830" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#FFB830" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="cshadow" x="-18%" y="-14%" width="136%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#5C4A34" flood-opacity="0.15"/>
+    </filter>
+    <radialGradient id="cwhite" cx="38%" cy="30%" r="74%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="72%" stop-color="#FAF8F4"/>
+      <stop offset="100%" stop-color="#E7E1D7"/>
+    </radialGradient>
+    <radialGradient id="cyolkO" cx="36%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFD44D"/>
+      <stop offset="65%" stop-color="#FF9C1A"/>
+      <stop offset="100%" stop-color="#EB6D00"/>
+    </radialGradient>
+    <radialGradient id="cyolkC" cx="38%" cy="34%" r="64%">
+      <stop offset="0%" stop-color="#FFAE24"/>
+      <stop offset="62%" stop-color="#FF7405"/>
+      <stop offset="100%" stop-color="#E05200"/>
+    </radialGradient>
+    <linearGradient id="caccent" x1="0" y1="0" x2="180" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF7A18"/>
+      <stop offset="100%" stop-color="#FFB82E"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="360" fill="url(#cbg)"/>
+  <circle cx="468" cy="180" r="196" fill="url(#cglow)"/>
+
+  <!-- Left Editorial Copy -->
+  <rect x="52" y="64" width="96" height="28" rx="14" fill="#1D2228"/>
+  <text x="100" y="83" text-anchor="middle" fill="#FFFFFF" font-family="-apple-system,PingFang SC,sans-serif" font-size="13" font-weight="600">06:30 溏心</text>
+
+  <text x="52" y="148" fill="#1D2228" font-family="-apple-system,PingFang SC,sans-serif" font-size="42" font-weight="700">完美煮蛋</text>
+  <text x="52" y="186" fill="#606872" font-family="-apple-system,PingFang SC,sans-serif" font-size="17" font-weight="400">熟度切面预览 · 实时渐变 · 语音播报</text>
+
+  <!-- Mini Ruler Visual -->
+  <rect x="52" y="226" width="248" height="48" rx="16" fill="#FFFFFF" fill-opacity="0.9" stroke="#1D2228" stroke-opacity="0.06"/>
+  <rect x="70" y="247" width="212" height="6" rx="3" fill="#EAE6DF"/>
+  <rect x="70" y="247" width="118" height="6" rx="3" fill="url(#caccent)"/>
+  <circle cx="188" cy="250" r="10" fill="#FFFFFF" stroke="#FF8A18" stroke-width="3"/>
+
+  <!-- Right Studio Egg -->
+  <g transform="translate(362 48)" filter="url(#cshadow)">
+    <path d="M108 10C54 10 12 94 12 168C12 222 52 254 108 254C164 254 204 222 204 168C204 94 162 10 108 10Z" fill="url(#cwhite)"/>
+    <circle cx="108" cy="168" r="58" fill="url(#cyolkO)"/>
+    <circle cx="108" cy="168" r="42" fill="url(#cyolkC)" fill-opacity="0.9"/>
+    <ellipse cx="86" cy="147" rx="18" ry="9" transform="rotate(-30 86 147)" fill="#FFFFFF" fill-opacity="0.72"/>
+    <circle cx="74" cy="162" r="4.6" fill="#FFFFFF" fill-opacity="0.86"/>
+  </g>
+</svg>

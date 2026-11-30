@@ -8,9 +8,9 @@ object BuiltinMobileGames {
     const val REMOTE_CONTROL = "remote-control"
     const val QUICK_LAUNCH = "quick-launch"
     const val LIVE_WALLPAPERS = "live-wallpapers"
-    val ids = listOf("block-puzzle", "dusk-glider", "ink-blade", PAINTING_ADVENTURE, "pro-cube", "snake-arena", "jade-gomoku", "merge-2048", "water-sort", "happy-match", "mbti", REMOTE_CONTROL, QUICK_LAUNCH, LIVE_WALLPAPERS)
+    val ids = listOf("block-puzzle", "dusk-glider", "ink-blade", PAINTING_ADVENTURE, "pro-cube", "snake-arena", "jade-gomoku", "merge-2048", "water-sort", "happy-match", "mbti", "egg-timer", REMOTE_CONTROL, QUICK_LAUNCH, LIVE_WALLPAPERS)
     /** Builtins shown under 精选工具 instead of 精选游戏. */
-    val tools = setOf("mbti", REMOTE_CONTROL, QUICK_LAUNCH, LIVE_WALLPAPERS)
+    val tools = setOf("mbti", "egg-timer", REMOTE_CONTROL, QUICK_LAUNCH, LIVE_WALLPAPERS)
     /** Tools whose entry and resources are shipped in the APK. */
     fun isBundledTool(id: String): Boolean = id == REMOTE_CONTROL || id == QUICK_LAUNCH || id == LIVE_WALLPAPERS
     fun isBundledAsset(id: String): Boolean = id == PAINTING_ADVENTURE || isBundledTool(id)
@@ -18,12 +18,14 @@ object BuiltinMobileGames {
     /** Tools draw a one-character serif mark instead of a cropped cover. */
     fun glyph(id: String): String? = when (id) {
         "mbti" -> "格"
+        "egg-timer" -> "蛋"
         REMOTE_CONTROL -> "控"
         QUICK_LAUNCH -> "启"
         else -> null
     }
     fun genre(id: String): String = when (id) {
         "mbti" -> "测评"
+        "egg-timer" -> "工具"
         REMOTE_CONTROL -> "工具"
         QUICK_LAUNCH -> "工具"
         LIVE_WALLPAPERS -> "壁纸"

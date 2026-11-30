@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFDF9"/>
+      <stop offset="100%" stop-color="#F6EFE2"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="54%" r="44%">
+      <stop offset="0%" stop-color="#FFBE40" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#FFBE40" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="eggShadow" x="-15%" y="-12%" width="130%" height="136%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#5C4A34" flood-opacity="0.16"/>
+    </filter>
+    <radialGradient id="whiteBody" cx="38%" cy="30%" r="74%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="72%" stop-color="#FAF8F4"/>
+      <stop offset="100%" stop-color="#E7E1D7"/>
+    </radialGradient>
+    <radialGradient id="yolkOuter" cx="36%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFD44D"/>
+      <stop offset="65%" stop-color="#FF9C1A"/>
+      <stop offset="100%" stop-color="#EB6D00"/>
+    </radialGradient>
+    <radialGradient id="yolkCore" cx="38%" cy="34%" r="64%">
+      <stop offset="0%" stop-color="#FFAE24"/>
+      <stop offset="62%" stop-color="#FF7405"/>
+      <stop offset="100%" stop-color="#E05200"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="276" r="210" fill="url(#halo)"/>
+  <g filter="url(#eggShadow)">
+    <path d="M256 76C174 76 112 204 112 316C112 396 172 442 256 442C340 442 400 396 400 316C400 204 338 76 256 76Z" fill="url(#whiteBody)"/>
+    <path d="M256 84C180 84 122 206 122 314C122 388 178 432 256 432C334 432 390 388 390 314C390 206 332 84 256 84Z" fill="#FFFFFF" fill-opacity="0.82"/>
+  </g>
+  <circle cx="256" cy="316" r="88" fill="url(#yolkOuter)"/>
+  <circle cx="256" cy="316" r="64" fill="url(#yolkCore)" fill-opacity="0.9"/>
+  <ellipse cx="222" cy="284" rx="28" ry="14" transform="rotate(-30 222 284)" fill="#FFFFFF" fill-opacity="0.72"/>
+  <circle cx="204" cy="306" r="7" fill="#FFFFFF" fill-opacity="0.86"/>
+  <path d="M312 344C302 368 282 384 256 388" stroke="#FFE9A8" stroke-width="7" stroke-linecap="round" stroke-opacity="0.6"/>
+</svg>

@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>完美煮蛋</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="vendor/three.min.js" defer></script>
+  <script src="vendor/GLTFLoader.js" defer></script>
+  <script src="egg-view.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="nav-bar">
+      <button class="nav-back" id="navBackBtn" type="button" aria-label="返回" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="nav-voice on" id="navVoiceBtn" type="button" aria-label="语音播报设置">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+        <span id="navVoiceText">语音</span>
+      </button>
+      <h1 class="nav-title" id="navTitle">完美煮蛋</h1>
+    </header>
+
+    <!-- Live Voice Broadcast Toast -->
+    <div class="voice-toast" id="voiceToast" role="status" aria-live="polite">
+      <span class="voice-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span id="voiceToastText">语音播报就绪</span>
+    </div>
+
+    <fieldset class="egg-style-picker" id="eggStylePicker" aria-label="鸡蛋显示样式" disabled>
+      <label><input type="radio" name="eggStyle" value="cartoon"><span>卡通版</span></label>
+      <label><input type="radio" name="eggStyle" value="realistic" checked><span>仿真版</span></label>
+    </fieldset>
+
+    <main class="stage">
+      <!-- SCREEN 1: SETUP -->
+      <section class="screen active" id="screenSetup" aria-label="熟度选择与参数设置">
+        <div class="egg-stage">
+          <div class="egg-ambient-glow" id="eggGlow"></div>
+          <div class="egg-canvas-wrap" id="eggWrap">
+            <canvas id="liveEggCanvas" class="egg-canvas" width="420" height="408" aria-label="鸡蛋熟度预览"></canvas>
+            <div class="egg-view-tools" hidden>
+              <span>拖动旋转</span>
+              <button class="egg-shell-toggle" id="eggShellToggle" type="button">看整蛋</button>
+            </div>
+          </div>
+
+          <div class="time-pill">
+            <span id="estTime">06:30</span>
+            <small>预计</small>
+          </div>
+          <p class="doneness-caption">
+            <span class="doneness-tag" id="donenessName">溏心蛋</span>
+            <span aria-hidden="true">·</span>
+            <span id="donenessDesc">蛋白嫩滑，蛋黄如蜂蜜般润泽</span>
+          </p>
+        </div>
+
+        <div class="controls-dock">
+          <!-- Precision Ruler Slider Card -->
+          <div class="card slider-card">
+            <div class="ruler-ticks" id="rulerTicks" aria-hidden="true"></div>
+            <div class="slider-track-wrap">
+              <div class="slider-bg"><div class="slider-fill" id="sliderFill"></div></div>
+              <input type="range" min="0" max="100" value="54" class="egg-slider" id="donenessSlider" aria-label="鸡蛋成熟度" />
+            </div>
+            <div class="slider-labels" id="sliderLabels">
+              <button type="button" class="slider-label-btn" data-val="0">生蛋</button>
+              <button type="button" class="slider-label-btn" data-val="36">温泉蛋</button>
+              <button type="button" class="slider-label-btn active" data-val="54">溏心蛋</button>
+              <button type="button" class="slider-label-btn" data-val="74">沙心蛋</button>
+              <button type="button" class="slider-label-btn" data-val="96">全熟蛋</button>
+            </div>
+          </div>
+
+          <!-- Parameters Card -->
+          <div class="card params-card">
+            <div class="param-row">
+              <span class="param-name">鸡蛋大小</span>
+              <div class="seg-control cols-3" data-group="size" role="group" aria-label="鸡蛋大小">
+                <div class="seg-indicator"></div>
+                <button type="button" class="seg-btn" data-val="small">小</button>
+                <button type="button" class="seg-btn active" data-val="medium">中</button>
+                <button type="button" class="seg-btn" data-val="large">大</button>
+              </div>
+            </div>
+            <div class="param-row">
+              <span class="param-name">初始温度</span>
+              <div class="seg-control cols-2" data-group="temp" role="group" aria-label="初始温度">
+                <div class="seg-indicator"></div>
+                <button type="button" class="seg-btn active" data-val="fridge">冷藏</button>
+                <button type="button" class="seg-btn" data-val="room">常温</button>
+              </div>
+            </div>
+            <div class="param-row">
+              <span class="param-name">下锅方式</span>
+              <div class="seg-control cols-2" data-group="water" role="group" aria-label="下锅方式">
+                <div class="seg-indicator"></div>
+                <button type="button" class="seg-btn active" data-val="boiling">沸水下锅</button>
+                <button type="button" class="seg-btn" data-val="cold">冷水下锅</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="cta-primary" id="btnStartBoil">
+            <span>开始煮蛋</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: BOILING COUNTDOWN -->
+      <section class="screen" id="screenTimer" aria-label="正在煮蛋" hidden>
+        <div class="timer-hero">
+          <div class="timer-readout-top">
+            <div class="chrono-digits" id="timerDigits">06:30</div>
+            <div class="timer-sub" id="timerElapsed">已煮 00:00 / 目标 06:30</div>
+          </div>
+
+          <div class="chrono-wrap" id="chronoWrap">
+            <svg class="chrono-svg" viewBox="0 0 266 266" aria-hidden="true">
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FFD152"/>
+                  <stop offset="55%" stop-color="#FF9914"/>
+                  <stop offset="100%" stop-color="#FF7A18"/>
+                </linearGradient>
+              </defs>
+              <g id="chronoTicks"></g>
+              <circle cx="133" cy="133" r="102" stroke="var(--ring-track)" stroke-width="8" fill="none"/>
+              <circle id="chronoProgress" cx="133" cy="133" r="102" stroke="url(#ringGrad)" stroke-width="8" stroke-linecap="round" fill="none" stroke-dasharray="640.88" stroke-dashoffset="640.88"/>
+            </svg>
+
+            <div class="chrono-inner">
+              <div class="timer-egg-stage">
+                <div class="simmer-glow"></div>
+                <canvas id="timerEggCanvas" class="egg-canvas timer-egg-canvas" width="420" height="408" aria-label="实时煮制熟度渐变"></canvas>
+                <svg class="timer-bubbles" viewBox="0 0 152 148" fill="none" aria-hidden="true">
+                  <circle class="bubble b1" cx="30" cy="112" r="3.2" fill="rgba(255,255,255,0.85)" stroke="rgba(255,165,50,0.45)" stroke-width="0.8"/>
+                  <circle class="bubble b2" cx="122" cy="106" r="2.6" fill="rgba(255,255,255,0.85)" stroke="rgba(255,165,50,0.45)" stroke-width="0.8"/>
+                  <circle class="bubble b3" cx="42" cy="124" r="2.2" fill="rgba(255,255,255,0.75)"/>
+                  <circle class="bubble b4" cx="112" cy="120" r="3.0" fill="rgba(255,255,255,0.80)" stroke="rgba(255,165,50,0.4)" stroke-width="0.8"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="live-stage-pill" id="timerStatusPill">当前：<strong>生蛋</strong> → 目标：溏心蛋</div>
+
+          <div class="stepper">
+            <div class="stepper-track">
+              <div class="stepper-line"><div class="stepper-line-fill" id="stepFill"></div></div>
+              <div class="step-dot active" id="stepStartDot"></div>
+              <div class="step-dot" id="stepMidDot"></div>
+              <div class="step-dot" id="stepEndDot"></div>
+            </div>
+            <div class="stepper-labels">
+              <span class="active" id="stepStartLbl">下锅</span>
+              <span id="stepMidLbl">煮制中</span>
+              <span id="stepEndLbl">过冷水</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-dock">
+          <div class="timer-controls">
+            <button type="button" class="btn-soft" id="btnReset">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              重置
+            </button>
+            <button type="button" class="btn-soft warm" id="btnPause">
+              <svg id="pauseIcon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/></svg>
+              <span id="pauseText">暂停</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: DONE & ICE BATH -->
+      <section class="screen" id="screenDone" aria-label="完美出锅" hidden>
+        <div class="done-hero">
+          <svg class="sparkle s1" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+          <svg class="sparkle s2" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+          <svg class="sparkle s3" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+
+          <div class="egg-ambient-glow done-glow"></div>
+          <div class="done-egg-wrap">
+            <canvas id="doneEggCanvas" class="egg-canvas" width="420" height="408" aria-label="成品鸡蛋切面"></canvas>
+          </div>
+          <div class="done-badge" id="doneBadge">溏心蛋已就绪</div>
+          <p class="done-sub" id="doneSub">蛋白嫩滑，蛋黄如蜂蜜般润泽</p>
+        </div>
+
+        <div class="controls-dock">
+          <div class="card tip-card">
+            <div class="tip-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            </div>
+            <div class="tip-text">立即捞出过冷水 30 秒，更好剥壳且防止余温变老</div>
+            <button type="button" class="ice-btn" id="btnIceBath">30s 计时</button>
+          </div>
+
+          <button type="button" class="cta-primary" id="btnFinish">完成</button>
+          <button type="button" class="text-link-btn" id="btnAgain">再来一锅</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Voice Settings Bottom Sheet (V2 Spec: 20px top radius, 36×4 grabber) -->
+    <div class="sheet-overlay" id="voiceSheetOverlay" hidden>
+      <div class="sheet-panel" id="voiceSheetPanel" role="dialog" aria-modal="true" aria-labelledby="voiceSheetTitle">
+        <div class="sheet-grabber" id="sheetGrabber" aria-hidden="true"></div>
+        <div class="sheet-head">
+          <h2 id="voiceSheetTitle">语音播报设置</h2>
+          <button type="button" class="sheet-close" id="btnCloseSheet" aria-label="关闭">×</button>
+        </div>
+
+        <div class="sheet-section">
+          <div class="sheet-row">
+            <div><strong>开启语音播报</strong><small>煮蛋关键节点自动中文语音提示</small></div>
+            <button type="button" class="ios-switch on" id="swVoiceMaster" aria-pressed="true"></button>
+          </div>
+        </div>
+
+        <div class="sheet-section" id="voiceDetailGroup">
+          <div class="sheet-row">
+            <div>开始与出锅提醒<small>下锅、煮好出锅及过冷水完成</small></div>
+            <button type="button" class="ios-switch on" data-vopt="voiceStartDone" aria-pressed="true"></button>
+          </div>
+          <div class="sheet-row">
+            <div>熟度阶段播报<small>跨越温泉蛋 / 溏心蛋 / 沙心蛋时提示</small></div>
+            <button type="button" class="ios-switch on" data-vopt="voiceStage" aria-pressed="true"></button>
+          </div>
+          <div class="sheet-row">
+            <div>出锅前 10 秒预警<small>提前提醒准备冷水防余温变老</small></div>
+            <button type="button" class="ios-switch on" data-vopt="voiceTenSec" aria-pressed="true"></button>
+          </div>
+          <div class="sheet-row">
+            <div>每分钟整点报时<small>煮制中每过 1 分钟播报剩余时长</small></div>
+            <button type="button" class="ios-switch" data-vopt="voiceEveryMin" aria-pressed="false"></button>
+          </div>
+        </div>
+
+        <div class="sheet-section" id="voiceStyleGroup">
+          <div class="sheet-seg-row">
+            <span>播报音色</span>
+            <div class="sheet-seg" id="segVoiceStyle">
+              <button type="button" class="active" data-val="gentle">温柔·晓晓</button>
+              <button type="button" data-val="concise">干练·云希</button>
+              <button type="button" data-val="lively">活泼·晓伊</button>
+            </div>
+          </div>
+          <div class="sheet-seg-row">
+            <span>播报语速</span>
+            <div class="sheet-seg" id="segVoiceRate">
+              <button type="button" data-val="0.90">慢速</button>
+              <button type="button" class="active" data-val="1.00">标准</button>
+              <button type="button" data-val="1.15">较快</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="sheet-test-btn" id="btnTestVoice">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          试听当前语音
+        </button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

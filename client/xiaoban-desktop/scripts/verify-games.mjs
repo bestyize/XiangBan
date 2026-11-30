@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import assert from 'node:assert/strict'
 const root = fileURLToPath(new URL('../', import.meta.url))
+const catalog = JSON.parse(await readFile(path.join(root, 'public/game-packs/catalog.json'), 'utf8'))
 await mkdir(path.join(root, 'artifacts'), { recursive: true })
 const report = path.join(root, `artifacts/games-smoke-${Date.now()}.json`)
 const defaultBinary = process.platform === 'win32' ? 'src-tauri/target/release/xiaoban-desktop.exe' : 'src-tauri/target/release/xiaoban-desktop'
@@ -51,7 +52,7 @@ try {
   const result = JSON.parse(await readFile(report, 'utf8'))
   const game = result.games?.Ok
   assert.ok(game, JSON.stringify(result.games))
-  assert.deepEqual([...game.frontend.ready].sort(), ['merge-2048', 'block-puzzle', 'water-sort', 'snake-arena', 'ink-blade', 'dusk-glider', 'pro-cube', 'jade-gomoku', 'mbti', 'happy-match'].sort())
+  assert.deepEqual([...game.frontend.ready].sort(), [...catalog.games].sort())
   assert.ok(Object.values(game.frontend.security).every(v => v === true))
   for (const key of ['backgroundSuspended', 'settingsPreserved', 'positionRestored', 'closed']) assert.equal(game[key], true, key)
   assert.equal(game.frontend.directLaunch, 'merge-2048')
@@ -65,7 +66,7 @@ try {
     assert.equal(ui.configBound, true, 'ui.configBound')
     assert.equal(ui.marker, 'vue-native-control-readonly', 'ui.marker')
     assert.deepEqual([...ui.pages].sort(), ['wallpapers', 'companion', 'games', 'care', 'settings'].sort(), 'ui.pages')
-    assert.equal(ui.gamePackCount, 10, 'ui.gamePackCount')
+    assert.equal(ui.gamePackCount, catalog.games.length, 'ui.gamePackCount')
   }
   if (careSmoke) {
     const care = result.care?.Ok
@@ -73,7 +74,7 @@ try {
     for (const key of ['persistence', 'previewNoTask', 'bubbleReady', 'noFocus', 'dismiss', 'snooze', 'disableCancels', 'delete', 'gameDeferred', 'gameResumeSummary', 'expiry', 'restartDedup']) assert.equal(care[key], true, `care.${key}`)
     assert.equal(care.weatherNetworkUsed, false, 'care.weatherNetworkUsed')
   }
-  console.log(`PASS: ten offline packs ready, opaque iframe IPC boundary, local save, background suspension and restore${careSmoke ? ', plus care delivery and persistence' : ''}${uiSmoke ? ', plus native control UI report' : ''}. ${report}`)
+  console.log(`PASS: ${catalog.games.length} offline packs ready, opaque iframe IPC boundary, local save, background suspension and restore${careSmoke ? ', plus care delivery and persistence' : ''}${uiSmoke ? ', plus native control UI report' : ''}. ${report}`)
 } finally {
   clearTimeout(timeout)
   cleanupTestStartup()

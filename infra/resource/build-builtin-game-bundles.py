@@ -10,7 +10,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "client/xiaoban-desktop/public/game-packs"
 MANIFEST = ROOT / "assets/game-packs/distribution.json"
-ALLOWED = {".html", ".htm", ".js", ".mjs", ".css", ".json", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp3", ".ogg", ".wav", ".woff2", ".md", ".txt"}
+ALLOWED = {".html", ".htm", ".js", ".mjs", ".css", ".json", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp3", ".ogg", ".wav", ".woff2", ".md", ".txt", ".glb", ".gltf"}
 SEGMENT = re.compile(r"^[A-Za-z0-9_@-][A-Za-z0-9._@-]*$")
 
 
@@ -28,7 +28,7 @@ def build(output: Path) -> dict:
         if manifest.get("id") != game_id or manifest.get("schemaVersion") != 3 or manifest.get("runtimeProtocol") != 2:
             raise ValueError(f"invalid manifest: {game_id}")
         files = []
-        for path in sorted(root.rglob("*")):
+        for path in root.rglob("*"):
             if path.is_symlink():
                 raise ValueError(f"symbolic link in {game_id}: {path}")
             if not path.is_file() or ".test." in path.name:
@@ -37,6 +37,8 @@ def build(output: Path) -> dict:
             if len(name.split("/")) > 8 or not all(SEGMENT.fullmatch(part) for part in name.split("/")) or path.suffix.lower() not in ALLOWED:
                 raise ValueError(f"unsupported package path: {game_id}/{name}")
             files.append((name, path))
+        # Both clients sort full relative paths, so audio.js precedes audio/voice/.
+        files.sort(key=lambda item: item[0])
         names = {name for name, _ in files}
         if len({name.lower() for name in names}) != len(names) or not {"manifest.json", manifest["entry"], manifest["icon"], manifest["cover"]} <= names:
             raise ValueError(f"missing or duplicate package files: {game_id}")

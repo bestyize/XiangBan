@@ -59,7 +59,7 @@ android {
         applicationId = "xyz.xiangban.xiaoban"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionName = "3.1.9"
+        versionName = "3.1.10"
         val (major, minor, patch) = requireNotNull(versionName).split('.').map(String::toInt)
         require(major in 0..2099 && minor in 0..999 && patch in 0..999)
         versionCode = (major * 1_000_000 + minor * 1_000 + patch).also { require(it > 0) }
@@ -176,7 +176,7 @@ abstract class SyncMobileGameAssets : DefaultTask() {
         check(distribution["version"] == 1 && entries.keys == categories.keys && entries.size == publishedGames.size) {
             "内置游戏分发清单与 Android 分类不一致"
         }
-        val allowed = setOf("html", "htm", "js", "mjs", "css", "json", "svg", "png", "jpg", "jpeg", "webp", "gif", "mp3", "ogg", "wav", "woff2", "md", "txt")
+        val allowed = setOf("html", "htm", "js", "mjs", "css", "json", "svg", "png", "jpg", "jpeg", "webp", "gif", "mp3", "ogg", "wav", "woff2", "md", "txt", "glb", "gltf")
         for (id in categories.keys) {
             val input = source.resolve(id)
             check(input.resolve("manifest.json").isFile) { "缺少 Android 内置作品：$id" }

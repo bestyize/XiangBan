@@ -16,7 +16,7 @@
 
 网站内置游戏为保留相对引用，以目录路径提供；更新后运行 `index-public-assets.py --source /srv/xiangban-resource/builtin-games --objects /srv/xiangban-resource/public-objects --manifest /srv/xiangban-resource/builtin-games-manifest.json --url-prefix https://res.xiangban.xyz/builtin-games/`，以 MD5 硬链接保存内容，并在清单中记录 SHA-256 与原路径。两目录须在同一文件系统上；同名对象会校验 SHA-256，冲突则停止。
 
-桌面和 Android 的 10 款官方作品共用另一组 ZIP 包。修改源文件后，在仓库根目录运行 `python3 infra/resource/build-builtin-game-bundles.py --output /path/to/staging`，生成 `/files/<md5>.zip` 和更新 [`distribution.json`](../../assets/game-packs/distribution.json)。先将 ZIP 同步到 `/var/www/res.xiangban.xyz/files/` 并逐个核对 SHA-256、HTTPS 下载，再发布包含新清单的客户端；构建时源文件与清单不符会报错。同步时使用 `rsync -a --no-perms --no-owner --no-group --ignore-existing`，不要让临时目录的权限覆盖公开目录；已存在的同名文件必须核对内容。
+桌面和 Android 的 11 款官方作品共用另一组 ZIP 包。修改源文件后，在仓库根目录运行 `python3 infra/resource/build-builtin-game-bundles.py --output /path/to/staging`，生成 `/files/<md5>.zip` 和更新 [`distribution.json`](../../assets/game-packs/distribution.json)。先将 ZIP 同步到 `/var/www/res.xiangban.xyz/files/` 并逐个核对 SHA-256、HTTPS 下载，再发布包含新清单的客户端；构建时源文件与清单不符会报错。同步时使用 `rsync -a --no-perms --no-owner --no-group --ignore-existing`，不要让临时目录的权限覆盖公开目录；已存在的同名文件必须核对内容。
 
 小伴桌面从同一公开目录下载溟月、锦鲤模型和电脑控制引擎。模型文件及哈希见[桌面模型清单](../../client/xiaoban-desktop/builtin-models.json)。引擎使用 [prepare-runtime.mjs](../../libs/agent-tools/computer-use/scripts/prepare-runtime.mjs) 分别准备 macOS ARM64 和 Windows x64，再打包为 ZIP。包根放 `runtime.json`、许可和第三方声明，以及对应的 `Open Computer Use.app` 或 `open-computer-use.exe`，保留 macOS App 签名及执行权限。
 

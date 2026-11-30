@@ -79,10 +79,11 @@ if (!errors.length) {
   const desktopCatalog = readJson(path.join(desktop, 'catalog.json'));
   const referenceCatalog = readJson(path.join(reference, 'catalog.json'));
   if (desktopCatalog.version !== referenceCatalog.version || JSON.stringify(desktopCatalog.games) !== JSON.stringify(referenceCatalog.games)) errors.push('桌面 catalog 与基准 catalog 不一致');
-  if (!Array.isArray(desktopCatalog.games) || desktopCatalog.games.length !== 10 || new Set(desktopCatalog.games).size !== 10) errors.push('catalog 必须列出十个唯一游戏包');
+  if (!Array.isArray(desktopCatalog.games) || desktopCatalog.games.length !== 11 || new Set(desktopCatalog.games).size !== 11) errors.push('catalog 必须列出十一个唯一作品包');
   for (const id of desktopCatalog.games) {
-    for (const [base, side] of [[desktop, '桌面'], [reference, '基准']]) {
-      const dir = path.join(base, id);
+    const desktopDir = path.join(desktop, id);
+    const referenceDir = id === 'egg-timer' ? path.resolve(root, '../../assets/app-packs', id) : path.join(reference, id);
+    for (const [dir, side] of [[desktopDir, '桌面'], [referenceDir, '基准']]) {
       const manifestFile = path.join(dir, 'manifest.json');
       if (!exists(manifestFile)) { errors.push(`${side}/${id}: 缺少 manifest.json`); continue; }
       let manifest;
@@ -93,13 +94,13 @@ if (!errors.length) {
         else if (!within(dir, path.resolve(dir, manifest[key]))) errors.push(`${side}/${id}: manifest ${key} 越出游戏目录`);
       }
       if (side === '桌面') {
-        for (const file of walk(dir)) checkFile(file, base, `${id}/${path.relative(dir, file)}`);
-        const referenceManifestFile = path.join(reference, id, 'manifest.json');
+        for (const file of walk(dir)) checkFile(file, desktop, `${id}/${path.relative(dir, file)}`);
+        const referenceManifestFile = path.join(referenceDir, 'manifest.json');
         if (exists(referenceManifestFile) && sourceText(manifestFile) !== sourceText(referenceManifestFile)) errors.push(`${id}: 桌面与基准 manifest 不一致`);
       }
     }
-    const desktopFiles = filesUnder(path.join(desktop, id));
-    const referenceFiles = filesUnder(path.join(reference, id));
+    const desktopFiles = filesUnder(desktopDir);
+    const referenceFiles = filesUnder(referenceDir);
     for (const relative of desktopFiles) {
       if (desktopOnlyFiles.has(relative)) {
         if (relative === 'theme.css' && !freshThemePacks.has(id) && !referenceFiles.includes(relative)) errors.push(`${id}: 不应存在 theme.css`);
@@ -111,8 +112,8 @@ if (!errors.length) {
     if (desktopFiles.includes('desktop-host.js')) errors.push(`${id}: 协议 2 作品不应存在废弃的 desktop-host.js`);
     if (freshThemePacks.has(id) && !desktopFiles.includes('theme.css')) errors.push(`${id}: 缺少本地 theme.css`);
     for (const relative of referenceFiles) {
-      const desktopFile = path.join(desktop, id, relative);
-      const referenceFile = path.join(reference, id, relative);
+      const desktopFile = path.join(desktopDir, relative);
+      const referenceFile = path.join(referenceDir, relative);
       if (!exists(desktopFile) || !exists(referenceFile)) continue;
       const desktopText = sourceText(desktopFile);
       if (relative === 'index.html') {
@@ -132,4 +133,4 @@ if (!errors.length) {
   for (const shared of ['desktop-host.js', 'fresh-theme.css', 'result-share.css', 'result-share.js']) if (exists(path.join(desktop, shared))) errors.push(`桌面 game-packs 根目录不应再有共享文件：${shared}`);
 }
 if (errors.length) { console.error(errors.map(error => `✗ ${error}`).join('\n')); process.exitCode = 1; }
-else console.log('✓ 桌面十款 V2 游戏包、manifest (协议 2)、入口、图标、封面、本地引用（自包含）及与基准版本的差异均通过只读校验。');
+else console.log('✓ 桌面十一款 V2 作品包、manifest (协议 2)、入口、图标、封面、本地引用（自包含）及与基准版本的差异均通过只读校验。');

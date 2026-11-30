@@ -41,11 +41,14 @@ for (const id of ids) {
   const entry = path.join(dest,'index.html'), html = await readFile(entry,'utf8')
   if (!/<head(?:\s[^>]*)?>/i.test(html)) throw new Error(`Missing head: ${id}`)
   // Scripts are official bundled files only. The sandbox supplies an opaque origin.
-  const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; navigate-to 'none'">`
+  const connect = id === 'happy-match' ? "'self' https://res.xiangban.xyz/builtin-games/happy-match/audio/voice/" : "'none'"
+  const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src ${connect}; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; navigate-to 'none'">`
   const bridge = id === 'happy-match' ? '<script src="./forum-bridge.js"></script>' : ''
   if (bridge) await cp(new URL('./happy-match-forum-bridge.js', import.meta.url), path.join(dest, 'forum-bridge.js'))
   await writeFile(entry,html.replace(/<head(?:\s[^>]*)?>/i, match => `${match}${csp}${bridge}`))
 }
+// The existing standalone timer loads its packaged model and audio over same-origin fetch.
+await cp(path.join(root, 'assets/app-packs/egg-timer'), path.join(destination, 'egg-timer'), { recursive: true })
 for (const id of ['remote-control', 'quick-launch']) {
   const { icon } = JSON.parse(await readFile(path.join(mobilePacks, id, 'manifest.json'), 'utf8'))
   const publicPath = `/builtin-games/${id}/${icon}`

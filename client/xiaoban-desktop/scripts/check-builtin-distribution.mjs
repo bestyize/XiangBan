@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { readdir, readFile } from 'node:fs/promises'
 import { extname, join, relative, resolve, sep } from 'node:path'
 
-const allowed = new Set(['.html', '.htm', '.js', '.mjs', '.css', '.json', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.mp3', '.ogg', '.wav', '.woff2', '.md', '.txt'])
+const allowed = new Set(['.html', '.htm', '.js', '.mjs', '.css', '.json', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.mp3', '.ogg', '.wav', '.woff2', '.md', '.txt', '.glb', '.gltf'])
 const order = (a, b) => a < b ? -1 : a > b ? 1 : 0
 const hash = bytes => createHash('sha256').update(bytes).digest()
 

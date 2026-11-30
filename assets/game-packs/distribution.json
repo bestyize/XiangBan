@@ -36,10 +36,10 @@
     {
       "id": "ink-blade",
       "kind": "game",
-      "url": "https://res.xiangban.xyz/files/56eeeb4267944fdb5cebd2ca05dfcc7c.zip",
-      "sha256": "fc30d28178712bc31007daa6b6c83447e954daf60a7d150749eec09a7867f3d0",
-      "bytes": 271357,
-      "sourceSha256": "f6a51a19202177f9d9d7194f9d8c66eb3942b0ebf76655a6c21100ca1822d052"
+      "url": "https://res.xiangban.xyz/files/43600d600c6e83fc873dbc6aea1a8f99.zip",
+      "sha256": "4ba05b0687109868befa061636be144984071f06bd273aef6c1442fe9133ff5a",
+      "bytes": 271595,
+      "sourceSha256": "9aa1472d0c4a6d4b052a60c6a77fbb429ef91be21bd833c53c15c9f9a7b2dca9"
     },
     {
       "id": "dusk-glider",
@@ -76,10 +76,18 @@
     {
       "id": "happy-match",
       "kind": "game",
-      "url": "https://res.xiangban.xyz/files/94dab7ca31028051ea7d04819e4353a2.zip",
-      "sha256": "7f446daace46e63facef4b9c562d62c2f70e69bf97837428efac4b014008126d",
-      "bytes": 477937,
-      "sourceSha256": "e43f55c697f02a6615422bb40326ab90722ba1164c4f8cd1c4f1d6925265d459"
+      "url": "https://res.xiangban.xyz/files/f004f20d89b929f5540bed5f409a53e9.zip",
+      "sha256": "3592287d5efde6e2f39c8459be908650bac5b09f1297047d02b95a98204673e1",
+      "bytes": 603129,
+      "sourceSha256": "1148606bb77fb847467bf4f0667097401ce24541d6c4f18cb5e632647b18cd0c"
+    },
+    {
+      "id": "egg-timer",
+      "kind": "app",
+      "url": "https://res.xiangban.xyz/files/00f177cfb77823c747100f6d40ee3a2f.zip",
+      "sha256": "c8662b871454b15d130b03bc2b52ea59008a07d6c60b490c479b44a567d0aa8f",
+      "bytes": 1968156,
+      "sourceSha256": "1c3cfa982d4b4737d376a0239a0f450b6c4fbebd0679d62cb0b7b0008c9d4d8a"
     }
   ]
 }

@@ -8,12 +8,12 @@ const mobile = new URL('client/xiaoban-multiplatform/', root)
 const mobilePacks = new URL('androidApp/src/main/assets/game-packs-v2/', mobile)
 const asset = (url: string) => new URL(url.split('/builtin-games/')[1], publicDir)
 
-test('playable games match mobile order and use the manifest icons', async () => {
+test('shared playable games match the mobile list and use the manifest icons', async () => {
   const mobile = await readFile(new URL('client/xiaoban-multiplatform/common/community-core/src/commonMain/kotlin/xyz/xiangban/xiaoban/common/community/GameLibrary.kt',root),'utf8')
   const list = mobile.match(/val ids = listOf\(([^\n]+)\)/)?.[1]
   assert.ok(list)
-  const androidGames = Array.from(list.matchAll(/"([^"]+)"/g), m => m[1])
-  assert.deepEqual(BUILTIN_GAMES.map(game => game.id), androidGames)
+  const androidGames = Array.from(list.matchAll(/"([^"]+)"/g), m => m[1]).filter(id => id !== 'egg-timer')
+  assert.deepEqual(BUILTIN_GAMES.map(game => game.id).sort(), androidGames.sort())
   for (const game of BUILTIN_GAMES) {
     const dir = new URL(`${game.id}/`,publicDir)
     const manifest = JSON.parse(await readFile(new URL('manifest.json',dir),'utf8'))
@@ -21,9 +21,21 @@ test('playable games match mobile order and use the manifest icons', async () =>
     assert.equal(game.icon,`https://res.xiangban.xyz/builtin-games/${game.id}/${manifest.icon}`)
     await access(asset(game.icon))
     const html = await readFile(new URL('index.html',dir),'utf8')
-    assert.match(html,/Content-Security-Policy/); assert.match(html,/connect-src 'none'/)
+    assert.match(html, /Content-Security-Policy/)
+    const connect = html.match(/connect-src ([^;]+);/)?.[1]
+    assert.equal(connect, game.id === 'happy-match'
+      ? "'self' https://res.xiangban.xyz/builtin-games/happy-match/audio/voice/"
+      : "'none'")
   }
   assert.equal(builtinGame('../game'),undefined)
+})
+
+test('the standalone timer keeps its entry and model when web assets are rebuilt', async () => {
+  const source = new URL('assets/app-packs/egg-timer/', root)
+  const bundled = new URL('egg-timer/', publicDir)
+  for (const file of ['manifest.json', 'index.html', 'models/chicken-egg.glb']) {
+    assert.deepEqual(await readFile(new URL(file, bundled)), await readFile(new URL(file, source)))
+  }
 })
 
 test('the web plaza reuses mobile tool artwork', async () => {

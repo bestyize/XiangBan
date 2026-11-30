@@ -8,5 +8,6 @@
   "merge-2048": "puzzle",
   "water-sort": "puzzle",
   "mbti": "quiz",
-  "happy-match": "casual"
+  "happy-match": "casual",
+  "egg-timer": "tool"
 }
