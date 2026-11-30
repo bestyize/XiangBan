@@ -25,7 +25,7 @@ pub async fn create_for_topic(
     let (is_help,): (bool,) = sqlx::query_as("SELECT slug IN ('share-help','resource-help') FROM categories WHERE id = $1")
         .bind(category).fetch_one(&mut **tx).await?;
     if !is_help {
-        if input.is_some() { return Err(AppError::BadRequest("只有资源求助板块可以设置悬赏".into())); }
+        if input.is_some() { return Err(AppError::BadRequest("只有许愿池可以设置悬赏".into())); }
         return Ok(());
     }
     let bounty = input.map_or(0, |i| i.bounty);
@@ -46,7 +46,7 @@ pub async fn ensure_category(tx: &mut Transaction<'_, Postgres>, id: i64, catego
         "SELECT c.slug IN ('share-help','resource-help'), EXISTS(SELECT 1 FROM help_requests WHERE topic_id = $1), t.author_uid
          FROM categories c CROSS JOIN topics t WHERE c.id = $2 AND t.id = $1",
     ).bind(id).bind(category).fetch_one(&mut **tx).await?;
-    if has_help && !is_help { return Err(AppError::BadRequest("求助帖子不能移出资源求助板块，请保留求助记录".into())); }
+    if has_help && !is_help { return Err(AppError::BadRequest("许愿帖不能移出许愿池，请保留求助记录".into())); }
     let (editorial,): (bool,) = sqlx::query_as("SELECT EXISTS(SELECT 1 FROM editor_drafts WHERE topic_id=$1)").bind(id).fetch_one(&mut **tx).await?;
     if is_help && !has_help && !editorial { create_for_topic(tx, id, author, category, None).await?; }
     Ok(())

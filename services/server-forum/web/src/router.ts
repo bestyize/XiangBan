@@ -5,6 +5,7 @@ import { galleryRunLocation } from '@/lib/ideaPlayers'
 import { galleryTab } from '@/lib/microGallery'
 import { useSession } from '@/stores/session'
 import { trackRoute } from '@/lib/analytics'
+import { canonicalCategory, discussionTab } from '@/lib/communityStructure'
 
 const routes: RouteRecordRaw[] = [
   { path: '/me/subscriptions', name: 'subscriptions', component: () => import('@/views/SubscriptionsView.vue'), meta: { auth: true } },
@@ -22,7 +23,9 @@ const routes: RouteRecordRaw[] = [
   { path: '/daily/:key', name: 'daily-detail', component: () => import('@/views/DailyView.vue') },
   { path: '/tools/:key', name: 'tool-detail', component: () => import('@/views/ToolView.vue') },
   { path: '/repo/:owner/:repo', name: 'repo-detail', component: () => import('@/views/RepoView.vue') },
-  { path: '/open-source', name: 'open-source', redirect: to => ({path:'/', query:{...to.query, tab:'open-source'}}) },
+  { path: '/intel', name: 'intel', component: () => import('@/views/IntelView.vue') },
+  ...([['/news', 'news'], ['/open-source', 'opensource'], ['/rankings', 'rankings']] as const)
+    .map<RouteRecordRaw>(([path, tab]) => ({ path, redirect: to => ({ name: 'intel', query: { ...to.query, tab }, hash: to.hash }) })),
   { path: '/open-source/collections/:key', name: 'open-source-collection', component: () => import('@/views/OpenSourceCollectionView.vue') },
   { path: '/open-source/:owner/:repo', name: 'open-source-project', component: () => import('@/views/OpenSourceDetailView.vue') },
   { path: '/discuss', name: 'discuss', component: DiscussView },
@@ -41,20 +44,20 @@ const routes: RouteRecordRaw[] = [
   { path: '/schemes/new', name: 'scheme-publish', component: () => import('@/views/SchemePublishView.vue'), meta: { auth: true } },
   { path: '/schemes/:id(\\d+)', name: 'scheme', component: () => import('@/views/SchemeView.vue') },
   { path: '/packs/:id(\\d+)', name: 'pack', component: () => import('@/views/PackView.vue') },
-  { path: '/weekly', redirect: { path: '/', query: { tab: 'weekly' } } },
+  { path: '/weekly', redirect: { name: 'intel', query: { tab: 'news', archive: 'weekly' } } },
   { path: '/publish', name: 'publish', redirect: to => ({ name: 'works', query: { packDialog: to.query.pack ?? 'new' } }) },
   { path: '/me/content-bookmarks', name: 'content-bookmarks', component: () => import('@/views/ContentBookmarksView.vue'), meta: { auth: true } },
   { path: '/me/scheme-backups', name:'scheme-backups', component:()=>import('@/views/SchemeBackupsView.vue'), meta:{auth:true} },
   { path: '/me/works', name: 'works', component: () => import('@/views/MyWorksView.vue'), meta: { auth: true } },
   { path: '/weekly/:week', name: 'weekly-issue', component: () => import('@/views/WeeklyView.vue') },
-  { path: '/projects', redirect: { path: '/', query: { tab: 'projects' } } },
+  { path: '/projects', redirect: { name: 'intel', query: { tab: 'news', archive: 'projects' } } },
   { path: '/projects/:slug', name: 'project', component: () => import('@/views/ProjectView.vue') },
   { path: '/c/:slug', name: 'category', component: () => import('@/views/CategoryView.vue') },
   { path: '/t/:id(\\d+)', name: 'topic', component: () => import('@/views/TopicView.vue') },
   { path: '/t/:id(\\d+)/edit', name: 'edit', redirect: to => ({ name: 'topic', params: to.params, query: { ...to.query, postDialog: 'edit' } }) },
   { path: '/new', name: 'new', redirect: ({ query }) => ({
-    name: query.section === 'ideas' ? 'home' : query.section === 'resources' ? 'resources' : 'discuss',
-    query: { postDialog: 'new', postSection: query.section, postBoard: query.category },
+    name: query.section === 'resources' ? 'resources' : 'discuss',
+    query: { tab: query.section === 'resources' ? 'resource-help' : undefined, postDialog: 'new', postSection: query.section, postBoard: query.category },
   }) },
   { path: '/tag/:name', name: 'tag', component: () => import('@/views/TagView.vue') },
   { path: '/search', name: 'search', component: () => import('@/views/SearchView.vue') },
@@ -80,7 +83,7 @@ export const router = createRouter({
     }
     if (to.hash) return { el: to.hash, top: 80 }
     if (to.path === from.path) {
-      if (['/', '/discuss', '/resources', '/models', '/daily', '/open-source'].includes(to.path) && to.fullPath !== from.fullPath) return { top:0 }
+      if (['/', '/discuss', '/intel', '/resources', '/models', '/daily'].includes(to.path) && to.fullPath !== from.fullPath) return { top:0 }
       return undefined
     }
     return { top: 0 }
@@ -91,24 +94,39 @@ router.afterEach(to => trackRoute(to.name, to.query))
 
 // 需要登录的页面：没登录就弹登录框，停在原页面（直接打开时回我的页）。
 router.beforeEach((to, from) => {
-  if (to.path === '/resources' && to.query.tab === 'docs') return { path:'/resources', replace:true }
+  if (to.name === 'category' && typeof to.params.slug === 'string') {
+    const slug = canonicalCategory(to.params.slug)
+    const tab = discussionTab(slug)
+    const destination = slug === 'discuss' || tab !== 'all' ? { name: 'discuss' as const, tab: tab === 'all' ? undefined : tab }
+      : slug === 'resources' || slug === 'resource-help' ? { name: 'resources' as const, tab: slug === 'resource-help' ? slug : undefined }
+      : slug === 'create' || (slug !== to.params.slug && slug.startsWith('create-')) ? { name: 'home' as const, tab: undefined } : null
+    if (destination) return { name: destination.name, query: { ...to.query, tab: destination.tab }, hash: to.hash, replace: true }
+  }
   if (to.name === 'home' && to.query.tab === galleryTab.key) {
     const run = galleryRunLocation(to.query.exhibit)
     if (run) return run
   }
-  if (to.path === '/discuss' && to.query.tab === 'create') {
+  if (to.name === 'discuss' && to.query.tab === 'create') {
     const { tab, filter, page, ...query } = to.query
-    return { path:'/', query, hash:to.hash, replace:true }
+    return { name: 'home', query, hash: to.hash, replace: true }
   }
-  if (to.path === '/discuss' && to.query.tab === 'casual-media') {
-    if (to.query.filter === 'movies') {
-      return { path:'/resources', query:{ tab:'media', page:to.query.page }, hash:to.hash, replace:true }
+  if (to.name === 'discuss' && to.query.tab === 'casual-media') {
+    return { name: 'discuss', query: { ...to.query, tab: undefined, filter: undefined, page: undefined }, hash: to.hash, replace: true }
+  }
+  if (to.name === 'resources') {
+    const tab = typeof to.query.tab === 'string' ? to.query.tab : ''
+    if (tab === 'open') return { name: 'intel', query: { ...to.query, tab: 'opensource' }, hash: to.hash, replace: true }
+    if (tab === 'media' || canonicalCategory(tab) === 'discuss') {
+      return { name: 'discuss', query: { ...to.query, tab: undefined, page: undefined }, hash: to.hash, replace: true }
     }
-    return { path:'/discuss', query:{ ...to.query, tab:undefined, filter:undefined, page:undefined }, hash:to.hash, replace:true }
+    if (tab === 'help' || tab === 'docs') return { name: 'resources', query: { ...to.query, tab: 'resource-help' }, hash: to.hash, replace: true }
   }
-  if (to.path === '/resources' && to.query.tab === 'open') return {path:'/', query:{...to.query, tab:'open-source'}}
-  if (to.path === '/') {
-    if (to.query.tab === 'repos') return {path:'/', query:{...to.query, tab:'open-source', category:'hot'}}
+  if (to.name === 'home') {
+    const { tab, ...query } = to.query
+    const intelTabs: Record<string, string> = { recommend: 'news', news: 'news', 'open-source': 'opensource', repos: 'opensource', rankings: 'rankings', weekly: 'news', projects: 'news' }
+    const intel = typeof tab === 'string' ? intelTabs[tab] : undefined
+    if (intel) return { name: 'intel', query: { ...query, tab: intel, ...(tab === 'repos' ? { category: 'hot' } : {}), ...(tab === 'weekly' || tab === 'projects' ? { archive: tab } : {}) }, hash: to.hash, replace: true }
+    if (tab === 'nav') return { name: 'resources', query: { ...query, tab: 'nav' }, hash: to.hash, replace: true }
     const kind = String(to.query.kind || to.query.tab || '')
     if (kind === 'schemes') return { path: '/schemes', query: {...to.query, tab: undefined, kind: undefined} }
     if (['game','widget','wallpaper','effect','pet','skill','expert','workflow','reminder','routine','task','goal'].includes(kind)) {

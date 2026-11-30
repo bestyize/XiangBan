@@ -305,6 +305,6 @@ private fun PublishSheet(onDismiss: () -> Unit, onAiCreate: () -> Unit, onNewPos
     BottomSheet(onDismiss, panelModifier, showHandle = true, cancelLabel = "取消") {
         Text("发布", style = XType.Section, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 8.dp))
         SheetAction(XIcons.Sparkle, "用 AI 创作", "一句话生成特效、壁纸、组件或小游戏", onAiCreate)
-        SheetAction(XIcons.Pen, "发帖", "发布到创意、讨论或资源板块", onNewPost)
+        SheetAction(XIcons.Pen, "发帖", "发布到广场或工具箱的许愿池", onNewPost)
     }
 }

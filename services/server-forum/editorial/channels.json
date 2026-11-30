@@ -1,49 +1,54 @@
 {
-  "version": 2,
+  "version": 3,
   "parents": [
     {
       "id": "resources",
-      "label": "资源"
+      "label": "工具箱"
     }
   ],
   "channels": [
     {
-      "id": "ideas-uncategorized",
-      "parent": null,
-      "section": "ideas",
-      "label": "默认",
-      "description": "未分类帖子",
-      "kind": "uncategorized"
-    },
-    {
-      "id": "discuss-uncategorized",
+      "id": "discuss",
       "parent": null,
       "section": "discuss",
-      "label": "默认",
-      "description": "未分类帖子",
-      "kind": "uncategorized"
+      "label": "广场",
+      "description": "交流想法、设计分享、教程经验与日常互助"
     },
     {
-      "id": "resources-uncategorized",
+      "id": "design",
       "parent": null,
-      "section": "resources",
-      "label": "默认",
-      "description": "未分类帖子",
-      "kind": "uncategorized"
+      "section": "discuss",
+      "label": "设计",
+      "description": "分享设计作品和经验",
+      "preset_tags": [
+        "设计",
+        "3d"
+      ]
     },
     {
       "id": "learn",
       "parent": null,
       "section": "discuss",
-      "label": "学习和教程",
-      "description": "交流学习经验和教程"
+      "label": "教程",
+      "description": "交流学习经验和教程",
+      "award_points": true
     },
     {
-      "id": "casual-deals",
+      "id": "casual-chat",
       "parent": null,
+      "label": "闲聊",
+      "description": "分享日常见闻和想法",
       "section": "discuss",
-      "label": "羊毛",
-      "description": "分享免费额度、试用活动和限时优惠"
+      "on_home": false,
+      "allow_short_title": true
+    },
+    {
+      "id": "casual-help",
+      "parent": null,
+      "label": "互助",
+      "description": "日常的小事，互相帮个忙",
+      "section": "discuss",
+      "allow_short_title": true
     },
     {
       "id": "site",
@@ -53,116 +58,19 @@
       "description": "查看站方公告和规则、提交建议反馈"
     },
     {
-      "id": "casual-work",
-      "parent": null,
-      "label": "职场",
-      "description": "围绕职场交流真实见闻与公开资料",
-      "section": "discuss"
+      "id": "resource-help",
+      "parent": "resources",
+      "label": "许愿池",
+      "description": "发布需求与愿望，可使用积分悬赏",
+      "section": "resources",
+      "award_points": true
     },
     {
-      "id": "casual-travel",
+      "id": "create",
       "parent": null,
-      "label": "旅行",
-      "description": "分享旅行路线、出行经验和旅途见闻",
-      "section": "discuss"
-    },
-    {
-      "id": "casual-books",
-      "parent": null,
-      "label": "读书",
-      "description": "分享书单、读后感和阅读心得",
-      "section": "discuss"
-    },
-    {
-      "id": "casual-screen",
-      "parent": null,
-      "label": "影视动漫",
-      "description": "聊电影、剧集和动漫，分享观后感与推荐",
-      "section": "discuss"
-    },
-    {
-      "id": "casual-feelings",
-      "parent": null,
-      "label": "情感心理",
-      "description": "聊人际关系、情绪和个人成长",
-      "section": "discuss"
-    },
-    {
-      "id": "casual-food",
-      "parent": null,
-      "label": "美食",
-      "description": "分享做饭、探店和日常饮食体验",
-      "section": "discuss"
-    },
-    {
-      "id": "casual-games",
-      "parent": null,
-      "label": "游戏",
-      "description": "聊游戏体验、攻略和联机约玩",
-      "section": "discuss"
-    },
-    {
-      "id": "casual-offwork",
-      "parent": null,
-      "label": "下班了",
-      "description": "围绕下班了交流真实见闻与公开资料",
-      "section": "discuss"
-    },
-    {
-      "id": "casual-loss",
-      "parent": null,
-      "label": "亏了吗",
-      "description": "围绕亏了吗交流真实见闻与公开资料",
-      "section": "discuss"
-    },
-    {
-      "id": "casual-dream",
-      "parent": null,
-      "label": "梦想和人生",
-      "description": "围绕梦想和人生交流真实见闻与公开资料",
-      "section": "discuss"
-    },
-    {
-      "id": "casual-gear",
-      "parent": null,
-      "label": "数码装备",
-      "description": "围绕数码装备交流真实见闻与公开资料",
-      "section": "discuss"
-    },
-    {
-      "id": "casual-indie",
-      "parent": null,
-      "label": "副业与独立开发",
-      "description": "围绕副业与独立开发交流真实见闻与公开资料",
-      "section": "discuss"
-    },
-    {
-      "id": "casual-fun",
-      "parent": null,
-      "label": "吃喝玩乐",
-      "description": "围绕吃喝玩乐交流真实见闻与公开资料",
-      "section": "discuss"
-    },
-    {
-      "id": "casual-think",
-      "parent": null,
-      "label": "哲思",
-      "description": "围绕哲思交流真实见闻与公开资料",
-      "section": "discuss"
-    },
-    {
-      "id": "casual-help",
-      "parent": null,
-      "label": "互助",
-      "description": "围绕互助交流真实见闻与公开资料",
-      "section": "discuss"
-    },
-    {
-      "id": "casual-chat",
-      "parent": null,
-      "label": "闲聊灌水",
-      "description": "围绕闲聊灌水交流真实见闻与公开资料",
-      "section": "discuss"
+      "section": "ideas",
+      "label": "创意",
+      "description": "分享原创作品"
     },
     {
       "id": "create-effect",
@@ -176,7 +84,8 @@
       "parent": null,
       "label": "壁纸",
       "description": "分享壁纸的真实作品、使用方法和创作技巧",
-      "section": "ideas"
+      "section": "ideas",
+      "min_post_level": 0
     },
     {
       "id": "create-widget",
@@ -190,7 +99,8 @@
       "parent": null,
       "label": "游戏",
       "description": "分享游戏的真实作品、使用方法和创作技巧",
-      "section": "ideas"
+      "section": "ideas",
+      "min_post_level": 0
     },
     {
       "id": "create-app",
@@ -254,20 +164,6 @@
       "label": "方案",
       "description": "分享方案的真实作品、使用方法和创作技巧",
       "section": "ideas"
-    },
-    {
-      "id": "resource-movies",
-      "parent": "resources",
-      "label": "影视",
-      "description": "分享影视的合法来源、图文导读和使用方法",
-      "section": "resources"
-    },
-    {
-      "id": "resource-help",
-      "parent": "resources",
-      "label": "求助悬赏",
-      "description": "分享求助悬赏的合法来源、图文导读和使用方法",
-      "section": "resources"
     }
   ],
   "aliases": {
@@ -278,7 +174,7 @@
     "tech-productivity": "learn",
     "tech-hardware": "learn",
     "tech-creative": "learn",
-    "share-movies": "resource-movies",
+    "share-movies": "discuss",
     "share-help": "resource-help",
     "xiaoban-wallpaper": "create-wallpaper",
     "xiaoban-game": "create-game",
@@ -291,6 +187,116 @@
     "site-notice": "site",
     "site-rules": "site",
     "site-feedback": "site",
-    "site-reports": "site"
-  }
+    "site-reports": "site",
+    "discuss-uncategorized": "discuss",
+    "resources-uncategorized": "discuss",
+    "resource-movies": "discuss",
+    "casual": "discuss",
+    "casual-games": "discuss",
+    "casual-deals": "discuss",
+    "casual-travel": "discuss",
+    "casual-screen": "discuss",
+    "casual-feelings": "discuss",
+    "casual-food": "discuss",
+    "casual-work": "discuss",
+    "casual-gear": "discuss",
+    "casual-indie": "discuss",
+    "casual-books": "discuss",
+    "casual-offwork": "discuss",
+    "casual-loss": "discuss",
+    "casual-dream": "discuss",
+    "casual-fun": "discuss",
+    "casual-think": "discuss",
+    "casual-media": "discuss",
+    "resource-music": "discuss",
+    "share-music": "discuss",
+    "ideas-uncategorized": "create",
+    "resource-tools": "learn",
+    "resource-docs": "learn",
+    "create-guides": "learn",
+    "share-learn": "learn",
+    "xiaoban-app": "learn",
+    "tech-ai-app": "learn",
+    "tech-dev": "learn",
+    "tech-ops": "learn",
+    "tech-models": "learn",
+    "share-prompts": "learn"
+  },
+  "navigation": [
+    {
+      "id": "discover",
+      "label": "发现",
+      "path": "/",
+      "tabs": []
+    },
+    {
+      "id": "discuss",
+      "label": "广场",
+      "path": "/discuss",
+      "tabs": [
+        {
+          "id": "all",
+          "label": "全部"
+        },
+        {
+          "id": "design",
+          "label": "设计"
+        },
+        {
+          "id": "learn",
+          "label": "教程"
+        },
+        {
+          "id": "casual-chat",
+          "label": "闲聊"
+        },
+        {
+          "id": "casual-help",
+          "label": "互助"
+        },
+        {
+          "id": "site",
+          "label": "站务"
+        }
+      ]
+    },
+    {
+      "id": "intel",
+      "label": "情报",
+      "path": "/intel",
+      "tabs": [
+        {
+          "id": "news",
+          "label": "资讯"
+        },
+        {
+          "id": "opensource",
+          "label": "开源"
+        },
+        {
+          "id": "rankings",
+          "label": "排行榜"
+        }
+      ]
+    },
+    {
+      "id": "resources",
+      "label": "工具箱",
+      "path": "/resources",
+      "tabs": [
+        {
+          "id": "resource-help",
+          "label": "许愿池"
+        },
+        {
+          "id": "software",
+          "label": "开源软件"
+        },
+        {
+          "id": "nav",
+          "label": "导航"
+        }
+      ]
+    }
+  ]
 }

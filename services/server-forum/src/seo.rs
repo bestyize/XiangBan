@@ -1,7 +1,7 @@
 //! 前端单页的托管，以及给搜索引擎的服务端渲染页面。
 //!
 //! - 静态资源：从 `web_dir`（Vite 构建产物）用 ServeDir 托管，`/assets/` 下带哈希的文件强缓存。
-//! - SEO 页面：首页、福利羊毛、帖子、分类、标签直接输出带标题、摘要和正文的 HTML。
+//! - SEO 页面：发现、广场、帖子、分类、标签直接输出带标题、摘要和正文的 HTML。
 //!   做法是把启动时读好的 index.html 里的 `<title>`、description、canonical、OG 标签换成页面自己的，
 //!   并把可读的语义 HTML 填进 `<div id="app"></div>`；浏览器里 Vue 挂载时会整体替换这块内容。
 //! - 兜底：其余 GET 路径都返回 index.html（200），交给前端路由；`/api/*`、`/assets/*` 未命中返回 404。
@@ -227,6 +227,9 @@ pub fn routes(state: &AppState) -> Router<AppState> {
     Router::new()
         .route("/", get(home))
         .route("/discuss", get(home))
+        .route("/news", get(|uri: Uri| async move { redirect_intel(&uri, "news") }))
+        .route("/open-source", get(|uri: Uri| async move { redirect_intel(&uri, "opensource") }))
+        .route("/rankings", get(|uri: Uri| async move { redirect_intel(&uri, "rankings") }))
         .route("/t/{id}", get(topic_page))
         .route("/c/{slug}", get(category_page))
         .route("/tag/{name}", get(tag_page))
@@ -235,6 +238,18 @@ pub fn routes(state: &AppState) -> Router<AppState> {
         .fallback_service(ServeDir::new(&web_dir).append_index_html_on_directories(false).fallback(spa))
         .layer(Extension(index))
         .layer(middleware::from_fn(cache_headers))
+}
+
+fn redirect_intel(uri: &Uri, tab: &str) -> Redirect {
+    let mut target = format!("/intel?tab={tab}");
+    for parameter in uri.query().into_iter().flat_map(|q| q.split('&')) {
+        let name = parameter.split('=').next().unwrap_or_default();
+        if !name.is_empty() && name != "tab" {
+            target.push('&');
+            target.push_str(parameter);
+        }
+    }
+    Redirect::permanent(&target)
 }
 
 fn spa_fallback(path: &str, index: &Index) -> Response {
@@ -344,7 +359,7 @@ async fn category_nav(state: &AppState) -> Result<String, AppError> {
         sqlx::query_as("SELECT id, parent_id, slug, name FROM categories ORDER BY sort_order, id")
             .fetch_all(&state.pool)
             .await?;
-    let mut s = String::from("<nav>\n<a href=\"/\">首页</a> · <a href=\"/discuss\">讨论</a>\n<ul>\n");
+    let mut s = String::from("<nav>\n<a href=\"/\">发现</a> · <a href=\"/discuss\">广场</a> · <a href=\"/intel\">情报</a> · <a href=\"/resources\">工具箱</a>\n<ul>\n");
     for (id, _, slug, name) in rows.iter().filter(|r| r.1.is_none()) {
         s.push_str(&format!("<li><a href=\"/c/{}\">{}</a>", percent_encode(slug), escape(name)));
         let children: Vec<_> = rows.iter().filter(|r| r.1 == Some(*id)).collect();
@@ -364,28 +379,36 @@ async fn category_nav(state: &AppState) -> Result<String, AppError> {
 
 // ---------- 页面处理器 ----------
 
-async fn home(State(state): State<AppState>, Extension(index): Extension<Index>) -> Res {
+async fn home(State(state): State<AppState>, Extension(index): Extension<Index>, uri: Uri) -> Res {
     let cx = Ctx::new(&state, &index);
+    let discuss = uri.path() == "/discuss";
+    let (title, description) = if discuss {
+        ("广场", "交流想法、设计分享、教程经验与日常互助")
+    } else {
+        ("发现", "探索社区原创应用、游戏和其他作品")
+    };
     let topics = models::list_topics(
         &state.pool,
-        &ListFilter { home: true, page_size: Some(30), ..Default::default() },
+        &ListFilter {
+            active_only: true,
+            home: !discuss,
+            category: discuss.then(|| "discuss,design,learn,casual-chat,casual-help,site".into()),
+            page_size: Some(30),
+            ..Default::default()
+        },
     )
     .await?;
     let nav = category_nav(&state).await?;
     let body = format!(
-        "<h1>{name}：开发者和 AI 用户的社区</h1>\n\
-         <p>{name}是开发者和 AI 用户的社区：技术交流、资源分享、福利羊毛和随便唠唠。福利羊毛里是大家分享的免费额度、试用和优惠。</p>\n\
+        "<h1>{title}</h1>\n\
+         <p>{description}</p>\n\
          {nav}\n<h2>最新讨论</h2>\n{list}",
-        name = escape(cx.name),
         list = topic_list(&topics.items),
     );
     Ok(cx.ok(Page {
-        title: format!("{} - 开发者和 AI 用户的社区", cx.name),
-        description: truncate_chars(
-            &format!("{}是开发者和 AI 用户的社区：技术交流、资源分享、福利羊毛和随便唠唠。", cx.name),
-            150,
-        ),
-        path: "/".into(),
+        title: cx.full_title(title),
+        description: description.into(),
+        path: uri.path().into(),
         og_type: "website",
         body,
         json_ld: Some(json_ld_script(&json!({
@@ -510,8 +533,8 @@ async fn category_page(
          ORDER BY (slug=$2) DESC, (slug=$1) DESC LIMIT 1",
     ).bind(canonical).bind(&slug).fetch_optional(&state.pool).await?;
     let legacy_section = match canonical {
-        "create" => Some("/ideas"),
-        "casual" if cat.is_none() => Some("/discuss"),
+        "create" => Some("/"),
+        "discuss" if slug == "casual" => Some("/discuss"),
         _ => None,
     };
     if let Some(path) = legacy_section {
@@ -617,7 +640,7 @@ async fn sitemap(State(state): State<AppState>) -> Res {
     let mut xml = String::from(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n",
     );
-    for p in ["/", "/discuss"] {
+    for p in ["/", "/discuss", "/intel", "/resources"] {
         sitemap_entry(&mut xml, &format!("{base}{p}"), None);
     }
     for (s,) in &cats {

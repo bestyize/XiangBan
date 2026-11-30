@@ -1,11 +1,33 @@
 import type { Category } from '../api/types'
-import { canonicalCategory } from './communityStructure.ts'
+import { canonicalCategory, discussionTab, discussionTabs, intelTab, intelTabs, resourceTab, resourceTabs } from './communityStructure.ts'
 export const communitySections = [
-  { key: 'home', label: '首页', path: '/' },
-  { key: 'discuss', label: '讨论', path: '/discuss' },
-  { key: 'resources', label: '资源', path: '/resources' },
+  { key: 'home', label: '发现', path: '/' },
+  { key: 'discuss', label: '广场', path: '/discuss' },
+  { key: 'intel', label: '情报', path: '/intel' },
+  { key: 'resources', label: '工具箱', path: '/resources' },
 ] as const
 export type Section = (typeof communitySections)[number]['key']
+export const sectionSubtitles: Record<Section, string> = {
+  home: 'Spotlight、微观展厅与可运行桌面作品',
+  discuss: '交流想法、设计分享、教程经验与日常互助',
+  intel: '前沿 AI 日报、开源项目精选与大模型天梯',
+  resources: '许愿池悬赏、开源软件库与常用 AI 导航',
+}
+export function sectionTabs(section: Section) {
+  if (section === 'discuss') return discussionTabs
+  if (section === 'intel') return intelTabs
+  if (section === 'resources') return resourceTabs
+  return []
+}
+export function activeSectionTab(section: Section, query: Record<string, unknown>) {
+  if (section === 'discuss') return discussionTab(query.tab, query.filter, query.board)
+  if (section === 'intel') return intelTab(query.tab)
+  if (section === 'resources') return resourceTab(query.tab)
+  return ''
+}
+export function sectionTabLocation(section: Section, key: string) {
+  return { name: section, query: { tab: key === 'all' ? undefined : key } }
+}
 export type CommunityLink = { key: Section; label: string; to: string }
 export type Area = 'community' | 'ai' | 'create' | 'me'
 type Route = { name?: unknown; params: Record<string, unknown> }
@@ -13,8 +35,8 @@ export function isCommunityRoot(route: Route): boolean {
   return communitySections.some(item => item.key === route.name)
 }
 export function sectionOf(route: Route, categories: Pick<Category,'slug'|'section'>[] = []): Section {
-  if (['home', 'frontier', 'frontier-detail', 'daily', 'daily-detail', 'model-rankings', 'weekly-issue', 'project', 'open-source', 'open-source-project', 'open-source-collection'].includes(String(route.name))) return 'home'
-  if (route.name === 'ideas' || route.name === 'idea-work') return 'home'
+  if (['intel', 'frontier', 'frontier-detail', 'daily', 'daily-detail', 'model-rankings', 'weekly-issue', 'project', 'open-source-project', 'open-source-collection', 'repo-detail'].includes(String(route.name))) return 'intel'
+  if (route.name === 'home' || route.name === 'ideas' || route.name === 'idea-work') return 'home'
   if (['resources', 'tool-detail'].includes(String(route.name))) return 'resources'
   if (route.name === 'category') {
     const slug = String(route.params.slug ?? '')

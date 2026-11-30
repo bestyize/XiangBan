@@ -21,6 +21,13 @@ pub async fn list(
     Query(mut f): Query<ListFilter>,
 ) -> AppResult<Json<Page<TopicItem>>> {
     f.reader = Reader::from_user(user.as_ref());
+    if f.following == Some(true) {
+        let user = user.as_ref().ok_or_else(|| AppError::Unauthorized("请先登录".into()))?;
+        if user.status == "banned" {
+            return Err(AppError::Forbidden("账号已被封禁".into()));
+        }
+        f.followed_by = Some(user.uid);
+    }
     Ok(Json(crate::discussion_images::topic_page(&state, &f).await?))
 }
 
@@ -104,7 +111,8 @@ pub async fn get(State(state): State<AppState>, MaybeUser(user): MaybeUser, Path
 pub struct TopicInput {
     /// Optional identifier retained by the composer until the create response arrives.
     pub request_id: Option<Uuid>,
-    pub category_id: i32,
+    pub category_id: Option<i32>,
+    pub section: Option<String>,
     #[serde(default)]
     pub title: String,
     pub body: String,
@@ -119,6 +127,15 @@ pub struct TopicInput {
     pub help: Option<super::help::HelpInput>,
     /// 只能在发帖时创建，之后不能改选项。
     pub poll: Option<PollInput>,
+}
+
+impl TopicInput {
+    fn category_id(&self) -> AppResult<Option<i32>> {
+        if self.category_id.is_none() && self.section.as_deref() != Some("discuss") {
+            return Err(AppError::BadRequest("请选择发帖栏目".into()));
+        }
+        Ok(self.category_id)
+    }
 }
 
 #[derive(Deserialize)]
@@ -182,13 +199,14 @@ struct CategoryRules {
     posting_available: bool,
 }
 
-async fn category_rules<'e>(db: impl sqlx::PgExecutor<'e>, id: i32) -> AppResult<CategoryRules> {
+async fn category_rules<'e>(db: impl sqlx::PgExecutor<'e>, id: Option<i32>) -> AppResult<CategoryRules> {
     sqlx::query_as(
         "SELECT c.id, c.min_post_level, c.admin_only,
                 EXISTS(SELECT 1 FROM categories k WHERE k.parent_id = c.id) AS has_children,
                 (c.allow_short_title OR c.slug = 'casual' OR EXISTS(SELECT 1 FROM categories p WHERE p.id = c.parent_id AND p.slug = 'casual')) AS casual,
                 c.status='active' AND c.posting_enabled AND NOT EXISTS(SELECT 1 FROM categories p WHERE p.id=c.parent_id AND (p.status<>'active' OR NOT p.posting_enabled)) AS posting_available
          FROM categories c WHERE c.id = $1 OR c.id = (SELECT category_id FROM category_redirects WHERE old_id = $1)
+             OR ($1 IS NULL AND c.slug = 'discuss')
          ORDER BY (c.id = $1) DESC LIMIT 1",
     )
     .bind(id)
@@ -300,7 +318,7 @@ pub async fn create(State(state): State<AppState>, auth: AuthUser, Json(input): 
         }
     }
     users::ensure_can_write(user)?;
-    let cat = category_rules(&mut *tx, input.category_id).await?;
+    let cat = category_rules(&mut *tx, input.category_id()?).await?;
     if !cat.posting_available { return Err(AppError::Forbidden("该分类已停用或已关闭发帖".into())); }
     if cat.has_children {
         return Err(AppError::BadRequest("请选择具体的二级分类".into()));
@@ -382,7 +400,7 @@ pub async fn update(
     if topic.locked {
         return Err(AppError::Forbidden("帖子已锁定，不能编辑".into()));
     }
-    let cat = category_rules(&state.pool, input.category_id).await?;
+    let cat = category_rules(&state.pool, input.category_id()?).await?;
     if cat.has_children {
         return Err(AppError::BadRequest("不能移动到这个分类".into()));
     }
@@ -395,7 +413,9 @@ pub async fn update(
             return Err(level_error(cat.admin_only, need));
         }
     }
-    let title = clean_topic_title(&input.title, cat.casual)?;
+    // Preserve an existing heading from a retired short-title board when the author leaves it unchanged.
+    let unchanged_title = cat.id == topic.category.id && input.title == topic.title;
+    let title = clean_topic_title(&input.title, cat.casual || unchanged_title)?;
     let body = clean_body(&input.body, 10)?;
     let tags = clean_tags(&input.tags)?;
     let read_level = clean_read_level(input.min_read_level, user.trust_level, Some(topic.min_read_level))?;
@@ -630,14 +650,14 @@ mod tests {
         crate::db::migrate(&pool).await?;
         let (parent,):(i32,)=sqlx::query_as("INSERT INTO categories(slug,name) VALUES('parent','Parent') RETURNING id").fetch_one(&pool).await?;
         let (child,):(i32,)=sqlx::query_as("INSERT INTO categories(slug,name,parent_id) VALUES('child','Child',$1) RETURNING id").bind(parent).fetch_one(&pool).await?;
-        assert!(category_rules(&pool,child).await?.posting_available);
+        assert!(category_rules(&pool, Some(child)).await?.posting_available);
         sqlx::query("UPDATE categories SET posting_enabled=false WHERE id=$1").bind(parent).execute(&pool).await?;
-        assert!(!category_rules(&pool,child).await?.posting_available);
+        assert!(!category_rules(&pool, Some(child)).await?.posting_available);
         sqlx::query("UPDATE categories SET posting_enabled=true,status='archived' WHERE id=$1").bind(parent).execute(&pool).await?;
-        assert!(!category_rules(&pool,child).await?.posting_available);
+        assert!(!category_rules(&pool, Some(child)).await?.posting_available);
         sqlx::query("UPDATE categories SET status='active' WHERE id=$1").bind(parent).execute(&pool).await?;
         sqlx::query("UPDATE categories SET posting_enabled=false WHERE id=$1").bind(child).execute(&pool).await?;
-        assert!(!category_rules(&pool,child).await?.posting_available);
+        assert!(!category_rules(&pool, Some(child)).await?.posting_available);
         pool.close().await;
         sqlx::query(&format!("DROP SCHEMA {schema} CASCADE")).execute(&admin).await?;
         Ok(())

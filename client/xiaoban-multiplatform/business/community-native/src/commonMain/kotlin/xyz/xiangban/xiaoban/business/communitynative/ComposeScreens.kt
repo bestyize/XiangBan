@@ -55,10 +55,13 @@ import xyz.xiangban.xiaoban.common.community.Category
 import xyz.xiangban.xiaoban.common.community.ContentPublishDraft
 import xyz.xiangban.xiaoban.common.community.FORUM_IMAGE_MAX_BYTES
 import xyz.xiangban.xiaoban.common.community.ForumAttachment
+import xyz.xiangban.xiaoban.common.community.DiscussRootSlug
 import xyz.xiangban.xiaoban.common.community.ForumCategories
+import xyz.xiangban.xiaoban.common.community.ForumDiscussionTabs
 import xyz.xiangban.xiaoban.common.community.ForumImage
 import xyz.xiangban.xiaoban.common.community.ForumUploadFile
 import xyz.xiangban.xiaoban.common.community.ForumSection
+import xyz.xiangban.xiaoban.common.community.WishBoardSlug
 import xyz.xiangban.xiaoban.common.community.Load
 import xyz.xiangban.xiaoban.common.community.Pack
 import xyz.xiangban.xiaoban.common.community.PreparedForumWork
@@ -69,30 +72,29 @@ import xyz.xiangban.xiaoban.common.community.TopicDraftLink
 import xyz.xiangban.xiaoban.common.community.TopicDraftUpload
 import xyz.xiangban.xiaoban.common.community.formatSize
 import xyz.xiangban.xiaoban.common.community.forumImageMarkdown
-import xyz.xiangban.xiaoban.common.community.isHelpBoard
-import xyz.xiangban.xiaoban.common.community.isUncategorized
 import xyz.xiangban.xiaoban.common.community.kindLabel
 import xyz.xiangban.xiaoban.common.community.messageOf
 import xyz.xiangban.xiaoban.common.community.ownedChallengePacks
 import xyz.xiangban.xiaoban.common.community.pollDraftError
 import xyz.xiangban.xiaoban.common.community.requiredPostLevel
 
-private enum class PostingSection(val label: String) { Ideas("创意"), Discuss("讨论"), Resources("资源") }
-
-private fun ForumSection.postingSection(): PostingSection = when (this) {
-    ForumSection.Ideas -> PostingSection.Ideas
-    ForumSection.Discuss, ForumSection.Site -> PostingSection.Discuss
-    ForumSection.Resources -> PostingSection.Resources
+// 已保存草稿使用旧版栏目编号，保留广场和工具箱的值。
+private enum class PostingSection(val draftIndex: Int, val label: String) {
+    Discuss(1, "广场"), Resources(2, "工具箱")
 }
 
-private data class PostingBoardChoice(
-    val key: String,
-    val label: String,
-    val category: Category,
-    val topicTag: String? = null,
-)
+private data class PostingBoardChoice(val label: String, val category: Category) {
+    val key get() = category.slug
+}
 
-private val PostingSections = PostingSection.entries
+private const val UnselectedDiscussionHint = "未选二级栏目，发布后将直接放在「广场 · 全部」里"
+
+private fun postingBoardKey(slug: String?): String = when (slug) {
+    "tag:design", "tag:3d" -> "design"
+    "share-help" -> WishBoardSlug
+    else -> slug.orEmpty()
+}
+
 private val PostingLevels = listOf("新人", "成员", "老用户", "守护者")
 
 private sealed interface DraftPostWork {
@@ -126,9 +128,7 @@ private sealed interface DraftPostWork {
 private fun boardRuleLabel(catalog: ForumCategories, choice: PostingBoardChoice, trustLevel: Int): String? = when {
     !catalog.canPost(choice.category, trustLevel) ->
         if (catalog.postingEnabled(choice.category)) "需${PostingLevels[choice.category.requiredPostLevel]}" else "已关闭发帖"
-    choice.topicTag != null -> "必带 #${choice.topicTag}"
     catalog.allowsShortTitle(choice.category) -> "可不写标题"
-    choice.category.slug == "resource-movies" -> "需合法授权"
     else -> null
 }
 
@@ -174,8 +174,9 @@ private fun NewPostEditor(
     val scope = rememberCoroutineScope()
     val session by env.session.state.collectAsState()
     val draftOwner = session.accountId
+    val startingSection = if (help || initialSection == ForumSection.Resources) PostingSection.Resources else PostingSection.Discuss
     val draftSlot = when {
-        help -> "help"
+        startingSection == PostingSection.Resources -> "help"
         initialTitle.isNotBlank() || initialBody.isNotBlank() -> "creation-${initialTitle.hashCode()}-${initialBody.hashCode()}"
         else -> "new"
     }
@@ -184,10 +185,12 @@ private fun NewPostEditor(
     var draftReadFailed by remember { mutableStateOf(false) }
     var categories by remember(session.accountId) { mutableStateOf<ForumCategories?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
-    val startingSection = initialSection?.postingSection() ?: if (help) PostingSection.Resources else PostingSection.Discuss
-    var sectionIndex by remember { mutableIntStateOf(PostingSections.indexOf(startingSection)) }
+    var activeSection by remember { mutableStateOf(startingSection) }
+    var categoryPickerSection by remember { mutableStateOf(startingSection) }
     var trustLevel by remember { mutableIntStateOf(0) }
-    var selectedChoiceKey by remember { mutableStateOf(initialBoardSlug ?: "") }
+    var selectedChoiceKey by remember {
+        mutableStateOf(if (startingSection == PostingSection.Resources) WishBoardSlug else postingBoardKey(initialBoardSlug))
+    }
     var title by remember { mutableStateOf(initialTitle) }
     var body by remember { mutableStateOf(initialBody) }
     var userTags by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -244,7 +247,7 @@ private fun NewPostEditor(
             uploadedWorkKey?.let { TopicDraftUpload(it, work.kind, work.title, work.summary, work.originalName, work.size, work.rightsAccepted) }
         }
         return TopicDraft(
-            title = title, body = body, section = sectionIndex, boardKey = selectedChoiceKey,
+            title = title, body = body, section = activeSection.draftIndex, boardKey = selectedChoiceKey,
             tags = userTags, tagInput = tagDraft, attachments = attachments, pollOptions = pollInputs.takeIf { pollEnabled },
             pollDays = pollDays, cover = coverReference?.copy(uploaded = uploadedCover),
             linkedWork = link, uploadedWork = upload, requestId = topicRequestId,
@@ -278,9 +281,16 @@ private fun NewPostEditor(
             if (title != initialTitle || body != initialBody) return@LaunchedEffect
             title = draft.title
             body = draft.body
-            sectionIndex = draft.section
-            selectedChoiceKey = draft.boardKey
-            userTags = draft.tags
+            val savedBoard = postingBoardKey(draft.boardKey)
+            activeSection = if (savedBoard == WishBoardSlug || draftSlot == "help") PostingSection.Resources
+                else PostingSection.Discuss
+            selectedChoiceKey = savedBoard
+            val legacyTag = when (draft.boardKey) {
+                "tag:design" -> "设计"
+                "tag:3d" -> "3d"
+                else -> null
+            }
+            updateUserTags(listOfNotNull(legacyTag) + draft.tags)
             tagDraft = draft.tagInput
             attachments = draft.attachments
             pollEnabled = draft.pollOptions != null
@@ -363,56 +373,19 @@ private fun NewPostEditor(
     val catalog = categories
     val destinations: Map<PostingSection, List<PostingBoardChoice>> = remember(catalog) {
         if (catalog == null) emptyMap()
-        else {
-            val discussBoards = catalog.discussionBoards
-            val discussDefault = discussBoards.firstOrNull { it.isUncategorized } ?: discussBoards.firstOrNull()
-            val discussChoices = catalog.discussionTabs.mapNotNull { tab ->
-                val board = tab.category?.takeIf { it in catalog.boards } ?: discussDefault?.takeIf { tab.topicTag != null }
-                board?.let { PostingBoardChoice(tab.key, tab.label, it, tab.topicTag) }
-            }
-            mapOf(
-                PostingSection.Ideas to catalog.boardsIn(ForumSection.Ideas).map { PostingBoardChoice(it.slug, it.name, it) },
-                PostingSection.Discuss to discussChoices,
-                PostingSection.Resources to catalog.boardsIn(ForumSection.Resources)
-                    .filterNot { it.isHelpBoard }
-                    .map { PostingBoardChoice(it.slug, it.name, it) },
-            ).filterValues { it.isNotEmpty() }
-        }
+        else mapOf(
+            PostingSection.Discuss to (listOf(DiscussRootSlug to "不选二级栏目") + ForumDiscussionTabs)
+                .mapNotNull { (slug, label) -> catalog.find(slug)?.let { PostingBoardChoice(label, it) } },
+            PostingSection.Resources to listOfNotNull(catalog.find(WishBoardSlug)?.let { PostingBoardChoice("许愿池", it) }),
+        )
     }
 
-    val allChoices = remember(destinations) { destinations.values.flatten() }
-    val selectedChoice = allChoices.firstOrNull { it.key == selectedChoiceKey && catalog?.canPost(it.category, trustLevel) == true }
-    val activeSection = PostingSections.getOrNull(sectionIndex) ?: PostingSection.Discuss
-
-    LaunchedEffect(catalog, trustLevel, draftReady) {
-        if (draftReady && catalog != null && destinations.isNotEmpty()) {
-            val currentValid = allChoices.firstOrNull { it.key == selectedChoiceKey && catalog.canPost(it.category, trustLevel) }
-            if (currentValid == null) {
-                val slugMatch = initialBoardSlug?.let { slug ->
-                    allChoices.firstOrNull {
-                        (it.key == slug || it.category.slug == slug || it.category.id == catalog.discussionTab(slug)?.category?.id) &&
-                            catalog.canPost(it.category, trustLevel)
-                    }
-                }
-                val fallbackList = destinations[activeSection] ?: destinations.values.firstOrNull().orEmpty()
-                val preferred = slugMatch ?: fallbackList.firstOrNull { it.category.isUncategorized && catalog.canPost(it.category, trustLevel) }
-                    ?: fallbackList.firstOrNull { catalog.canPost(it.category, trustLevel) }
-                if (preferred != null) {
-                    selectedChoiceKey = preferred.key
-                    val prefSec = PostingSections.firstOrNull { sec -> destinations[sec]?.any { it.key == preferred.key } == true }
-                    if (prefSec != null) sectionIndex = PostingSections.indexOf(prefSec)
-                } else {
-                    selectedChoiceKey = ""
-                }
-            }
-        }
-    }
-
-    val requiredTag = selectedChoice?.topicTag
-    val allTags = remember(userTags, requiredTag) {
-        if (requiredTag != null) (listOf(requiredTag) + userTags.filterNot { it.equals(requiredTag, ignoreCase = true) }).take(5)
-        else userTags.take(5)
-    }
+    val activeChoices = destinations[activeSection].orEmpty()
+    val defaultChoiceKey = if (activeSection == PostingSection.Resources) WishBoardSlug else DiscussRootSlug
+    val currentChoice = activeChoices.firstOrNull { it.key == selectedChoiceKey }
+        ?: activeChoices.firstOrNull { it.key == defaultChoiceKey }
+    val selectedChoice = currentChoice?.takeIf { catalog?.canPost(it.category, trustLevel) == true }
+    val allTags = userTags.take(5)
 
     val chosenBoard = selectedChoice?.category
     val isCasual = chosenBoard?.let { catalog?.allowsShortTitle(it) } == true
@@ -431,7 +404,6 @@ private fun NewPostEditor(
     fun addUserTag(raw: String) {
         val cleaned = raw.trim().removePrefix("#").trim().take(20)
         if (cleaned.isEmpty()) return
-        if (requiredTag != null && cleaned.equals(requiredTag, ignoreCase = true)) return
         if (allTags.size >= 5 || allTags.any { it.equals(cleaned, ignoreCase = true) }) return
         updateUserTags(userTags + cleaned)
     }
@@ -497,7 +469,8 @@ private fun NewPostEditor(
                 persistDraft()
                 check(currentAccount == account) { "账号已切换，请重新编辑" }
                 val id = env.forum.createTopic(
-                    categoryId = board.id,
+                    categoryId = board.id.takeUnless { board.slug == DiscussRootSlug },
+                    section = DiscussRootSlug.takeIf { board.slug == DiscussRootSlug },
                     title = title.trim(),
                     body = postBody,
                     tags = allTags,
@@ -576,6 +549,7 @@ private fun NewPostEditor(
                                             .background(extra.fill)
                                             .clickable(enabled = !busy && !uploading) {
                                                 focus.clearFocus()
+                                                categoryPickerSection = activeSection
                                                 choosingCategory = true
                                             }
                                             .padding(horizontal = 12.dp),
@@ -584,7 +558,7 @@ private fun NewPostEditor(
                                     ) {
                                         Box(Modifier.size(7.dp).clip(CircleShape).background(if (selectedChoice != null) Brand else extra.ink3))
                                         Text(
-                                            selectedChoice?.let { "${activeSection.label} · ${it.label}" } ?: "选择发布板块",
+                                            currentChoice?.let { "${activeSection.label} · ${it.label}" } ?: "选择发布板块",
                                             style = XType.Secondary,
                                             fontWeight = FontWeight.Medium,
                                             maxLines = 1,
@@ -617,6 +591,10 @@ private fun NewPostEditor(
                                     }
                                 }
 
+                                if (currentChoice?.key == DiscussRootSlug) {
+                                    Text(UnselectedDiscussionHint, Modifier.padding(bottom = 10.dp),
+                                        style = XType.Caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
                                 // 3. 紧凑封面缩略条（仅在已选封面时出现）
                                 val currentCover = cover
                                 if (currentCover != null) {
@@ -721,16 +699,15 @@ private fun NewPostEditor(
                                     verticalArrangement = Arrangement.spacedBy(7.dp),
                                 ) {
                                     allTags.forEach { tag ->
-                                        val isReq = requiredTag != null && tag.equals(requiredTag, ignoreCase = true)
                                         Row(
                                             Modifier.height(28.dp).clip(CircleShape)
                                                 .background(extra.brandSoft)
-                                                .padding(start = 10.dp, end = if (isReq) 10.dp else 6.dp),
+                                                .padding(start = 10.dp, end = 6.dp),
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                                         ) {
                                             Text("# $tag", style = XType.Caption, fontWeight = FontWeight.Medium, color = extra.brandInk, maxLines = 1)
-                                            if (!isReq && !busy) {
+                                            if (!busy) {
                                                 Box(
                                                     Modifier.size(16.dp).clip(CircleShape)
                                                         .clickable { updateUserTags(userTags.filterNot { it == tag }) },
@@ -877,16 +854,7 @@ private fun NewPostEditor(
                                     }
                                 }
 
-                                if (chosenBoard?.slug?.startsWith("share") == true || chosenBoard?.slug == "resource-movies") {
-                                    Text(
-                                        "请分享原创、开源或已获合法授权的内容，禁止破解与盗版链接。",
-                                        Modifier.fillMaxWidth().padding(top = 12.dp)
-                                            .clip(RoundedCornerShape(12.dp)).background(extra.fill)
-                                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                                        style = XType.Caption,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
+
                                 Spacer(Modifier.height(20.dp))
                             }
 
@@ -986,17 +954,16 @@ private fun NewPostEditor(
                                     .clip(RoundedCornerShape(12.dp)).background(extra.fill).padding(3.dp),
                                 horizontalArrangement = Arrangement.spacedBy(3.dp),
                             ) {
-                                PostingSections.forEachIndexed { index, item ->
-                                    val list = destinations[item] ?: return@forEachIndexed
-                                    val on = sectionIndex == index
+                                PostingSection.entries.forEach { item ->
+                                    val on = categoryPickerSection == item
                                     Box(
                                         Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(9.dp))
                                             .background(if (on) MaterialTheme.colorScheme.surface else Color.Transparent)
-                                            .clickable { sectionIndex = index },
+                                            .clickable { categoryPickerSection = item },
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Text(
-                                            "${item.label} ${list.size}",
+                                            item.label,
                                             style = XType.Secondary,
                                             fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium,
                                             color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1005,8 +972,9 @@ private fun NewPostEditor(
                                     }
                                 }
                             }
-                            key(activeSection) {
-                                val options = destinations[activeSection].orEmpty()
+                            key(categoryPickerSection) {
+                                val options = destinations[categoryPickerSection].orEmpty()
+                                val previewChoice = if (categoryPickerSection == activeSection) currentChoice else options.firstOrNull()
                                 Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     options.chunked(3).forEach { rowItems ->
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1016,13 +984,14 @@ private fun NewPostEditor(
                                                     Spacer(Modifier.weight(1f))
                                                 } else {
                                                     val enabled = catalog.canPost(choice.category, trustLevel)
-                                                    val isOn = choice.key == selectedChoiceKey
+                                                    val isOn = choice == previewChoice
                                                     Row(
                                                         Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(10.dp))
                                                             .background(if (isOn) extra.brandSoft else extra.fill)
                                                             .then(if (isOn) Modifier.border(1.dp, Brand.copy(alpha = 0.25f), RoundedCornerShape(10.dp)) else Modifier)
                                                             .alpha(if (enabled) 1f else 0.45f)
                                                             .clickable(enabled = enabled) {
+                                                                activeSection = categoryPickerSection
                                                                 selectedChoiceKey = choice.key
                                                                 choosingCategory = false
                                                             }
@@ -1038,18 +1007,7 @@ private fun NewPostEditor(
                                                             maxLines = 1,
                                                             overflow = TextOverflow.Ellipsis,
                                                         )
-                                                        if (choice.topicTag != null) {
-                                                            Text(
-                                                                "#",
-                                                                Modifier.padding(start = 4.dp)
-                                                                    .clip(RoundedCornerShape(4.dp))
-                                                                    .background(MaterialTheme.colorScheme.surface)
-                                                                    .padding(horizontal = 4.dp, vertical = 1.dp),
-                                                                style = XType.Caption.copy(fontSize = 10.sp),
-                                                                fontWeight = FontWeight.SemiBold,
-                                                                color = if (isOn) extra.brandInk else extra.ink3,
-                                                            )
-                                                        }
+
                                                     }
                                                 }
                                             }
@@ -1059,7 +1017,6 @@ private fun NewPostEditor(
                                         Text("暂时没有板块", Modifier.padding(vertical = 20.dp), style = XType.Secondary, color = extra.ink3)
                                     }
                                 }
-                                val previewChoice = options.firstOrNull { it.key == selectedChoiceKey } ?: options.firstOrNull()
                                 if (previewChoice != null) {
                                     val rule = boardRuleLabel(catalog, previewChoice, trustLevel)
                                     Row(
@@ -1071,8 +1028,10 @@ private fun NewPostEditor(
                                     ) {
                                         Column(Modifier.weight(1f)) {
                                             Text(previewChoice.label, style = XType.Secondary, fontWeight = FontWeight.SemiBold)
-                                            if (previewChoice.category.description.isNotBlank()) {
-                                                Text(previewChoice.category.description, Modifier.padding(top = 2.dp), style = XType.Caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            val hint = if (previewChoice.key == DiscussRootSlug) UnselectedDiscussionHint
+                                                else previewChoice.category.description
+                                            if (hint.isNotBlank()) {
+                                                Text(hint, Modifier.padding(top = 2.dp), style = XType.Caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                             }
                                         }
                                         if (rule != null) {
@@ -1261,20 +1220,17 @@ private fun NewPostEditor(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         allTags.forEach { tag ->
-                            val isReq = requiredTag != null && tag.equals(requiredTag, ignoreCase = true)
                             Row(
                                 Modifier.height(30.dp).clip(CircleShape).background(extra.brandSoft)
-                                    .padding(start = 11.dp, end = if (isReq) 11.dp else 7.dp),
+                                    .padding(start = 11.dp, end = 7.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 Text("# $tag", style = XType.Secondary, color = extra.brandInk, fontWeight = FontWeight.Medium)
-                                if (!isReq) {
-                                    Box(
-                                        Modifier.size(16.dp).clip(CircleShape).clickable { updateUserTags(userTags.filterNot { it == tag }) },
-                                        contentAlignment = Alignment.Center,
-                                    ) { XIcon(XIcons.Close, size = 12.dp, tint = extra.brandInk) }
-                                }
+                                Box(
+                                    Modifier.size(16.dp).clip(CircleShape).clickable { updateUserTags(userTags.filterNot { it == tag }) },
+                                    contentAlignment = Alignment.Center,
+                                ) { XIcon(XIcons.Close, size = 12.dp, tint = extra.brandInk) }
                             }
                         }
                     }
@@ -1284,12 +1240,11 @@ private fun NewPostEditor(
                     Text("板块常用话题", Modifier.padding(top = 14.dp, bottom = 8.dp), style = XType.Caption, color = extra.ink3)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         presets.forEach { preset ->
-                            val isReq = requiredTag != null && preset.equals(requiredTag, ignoreCase = true)
                             val on = allTags.any { it.equals(preset, ignoreCase = true) }
                             Box(
                                 Modifier.height(32.dp).clip(CircleShape)
                                     .background(if (on) extra.brandSoft else extra.fill)
-                                    .clickable(enabled = !isReq && (on || allTags.size < 5)) {
+                                    .clickable(enabled = on || allTags.size < 5) {
                                         if (on) updateUserTags(userTags.filterNot { it.equals(preset, ignoreCase = true) })
                                         else addUserTag(preset)
                                     }

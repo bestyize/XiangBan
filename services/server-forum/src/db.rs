@@ -399,6 +399,7 @@ CREATE INDEX IF NOT EXISTS help_requests_expiry_idx ON help_requests (expires_at
 "#;
 
 /// 分类种子：(slug, 名称, 说明, 类型, 父 slug, 最低发帖等级, 进首页, 加积分, 仅管理员)
+#[cfg(test)]
 const CATEGORIES: &[(&str, &str, &str, &str, Option<&str>, i16, bool, bool, bool)] = &[
     // 板块顺序就是导航顺序：福利羊毛只是其中一个板块，不排在最前面。
     ("tech", "技术交流", "AI 大模型、AI 提效、AI 硬件和 AI 创意的技术交流", "normal", None, 1, true, true, false),
@@ -438,6 +439,7 @@ const CATEGORIES: &[(&str, &str, &str, &str, Option<&str>, i16, bool, bool, bool
 ];
 
 /// 各分类内置的标签（slug → 标签）。写入时的形态和发帖时一致：小写、不含空格。
+#[cfg(test)]
 const PRESET_TAGS: &[(&str, &[&str])] = &[
     ("share-software", &["windows", "macos", "linux", "android", "ios", "开源", "免费", "效率工具", "开发工具", "设计工具"]),
     ("share-movies", &["片单推荐", "影评", "纪录片", "动画", "科幻", "悬疑", "喜剧", "经典老片", "公版", "授权", "4k", "美剧"]),
@@ -445,6 +447,7 @@ const PRESET_TAGS: &[(&str, &[&str])] = &[
     ("xiaoban-game", &["更新日志", "新游戏", "玩法介绍", "攻略", "水墨剑客", "暮色滑翔"]),
 ];
 
+#[cfg(test)]
 fn preset_tags_for(slug: &str) -> Vec<String> {
     PRESET_TAGS
         .iter()
@@ -453,7 +456,8 @@ fn preset_tags_for(slug: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// 只在表为空时写入种子，后台改过的分类不会被覆盖。
+/// Legacy seed for tests that exercise historical board migrations.
+#[cfg(test)]
 pub async fn seed(pool: &PgPool) -> Result<(), AppError> {
     let (count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM categories").fetch_one(pool).await?;
     if count == 0 {
@@ -494,6 +498,7 @@ pub async fn seed(pool: &PgPool) -> Result<(), AppError> {
 /// 福利羊毛功能整体下线：删除羊毛分类下的全部帖子（连同回复、点赞、收藏、标签关联、附件记录）、
 /// 相关举报和站方稿件，再删掉羊毛分类和 `deals` 表。只做一次，记进 `data_migrations`。
 /// 附件和插图的磁盘文件不在这里清理，运维可以按 `attachments`/`images` 里没有记录的文件另行清除。
+#[cfg(test)]
 async fn remove_deals(pool: &PgPool) -> Result<(), AppError> {
     const NAME: &str = "remove-deals-v1";
     let done: Option<(String,)> =
@@ -524,6 +529,7 @@ async fn remove_deals(pool: &PgPool) -> Result<(), AppError> {
 
 /// 已部署的论坛把小伴壁纸、小伴游戏两个板块放开给所有人发帖（含新人），分享作品资源包用。
 /// 只在最低发帖等级还是原来的守护者时才改，说明文字也只在没被改过时才换，做完记进 `data_migrations`，之后后台怎么调都不再动。
+#[cfg(test)]
 async fn apply_open_share_boards_migration(pool: &PgPool) -> Result<(), AppError> {
     const NAME: &str = "xiaoban-share-boards-open-v1";
     let done: Option<(String,)> =
@@ -553,6 +559,7 @@ async fn apply_open_share_boards_migration(pool: &PgPool) -> Result<(), AppError
 }
 
 /// 一次板块调整：把某个一级分类下的二级板块换成种子里的新板块，旧板块里的帖子并入指定的新板块。
+#[cfg(test)]
 struct BoardMigration {
     /// 记录名，做过一次就写进 `data_migrations`，不再重复。
     name: &'static str,
@@ -566,6 +573,7 @@ struct BoardMigration {
     moves: &'static [(&'static str, &'static str)],
 }
 
+#[cfg(test)]
 const BOARD_MIGRATIONS: &[BoardMigration] = &[
     BoardMigration { name: "share-help-v1", parent: "share", create_parent: false, boards: &["share-help"], moves: &[] },
     // 资源分享：开源项目、工具软件、提示词·工作流、自制作品 → 精品软件 / 电影资源 / 音乐资源 / 学习资料
@@ -615,6 +623,7 @@ const BOARD_MIGRATIONS: &[BoardMigration] = &[
 
 /// 新增一个一级分类：库里已经有同 slug 的（比如管理员自己建过）就不动。
 /// 插在种子里前一个一级分类的整棵子树后面，其后的分类整体顺延一位；前一个一级分类不在库里就追加到最后。
+#[cfg(test)]
 async fn create_root_board(conn: &mut sqlx::PgConnection, slug: &str) -> Result<(), AppError> {
     let exists: Option<(i32,)> = sqlx::query_as("SELECT id FROM categories WHERE slug = $1").bind(slug).fetch_optional(&mut *conn).await?;
     if exists.is_some() {
@@ -671,6 +680,7 @@ async fn create_root_board(conn: &mut sqlx::PgConnection, slug: &str) -> Result<
 ///
 /// 做完记进 `data_migrations`，之后不再执行，所以管理员后来改过、甚至重新建过同名 slug 的分类都不会被动到。
 /// 一次性更新已部署论坛中的电影板块标签，之后不覆盖管理员修改。
+#[cfg(test)]
 async fn apply_movie_tag_migration(pool: &PgPool) -> Result<(), AppError> {
     const NAME: &str = "share-movies-tags-4k-tv-v1";
     let done: Option<(String,)> =
@@ -695,6 +705,7 @@ async fn apply_movie_tag_migration(pool: &PgPool) -> Result<(), AppError> {
     tx.commit().await?;
     Ok(())
 }
+#[cfg(test)]
 async fn apply_board_migration(pool: &PgPool, m: &BoardMigration) -> Result<(), AppError> {
     let done: Option<(String,)> =
         sqlx::query_as("SELECT name FROM data_migrations WHERE name = $1").bind(m.name).fetch_optional(pool).await?;
@@ -783,6 +794,7 @@ mod tests {
     fn preset_tags_are_stored_exactly_as_users_would_type_them() {
         for (slug, tags) in PRESET_TAGS {
             assert!(CATEGORIES.iter().any(|c| c.0 == *slug), "内置标签指向了不存在的分类 {slug}");
+            assert!(!tags.is_empty(), "{slug} 没有内置标签");
             assert!(tags.len() <= 20, "{slug} 内置标签太多");
             let mut seen = std::collections::HashSet::new();
             for t in *tags {
@@ -799,14 +811,6 @@ mod tests {
     }
 
     #[test]
-    fn share_boards_are_the_four_requested_ones() {
-        assert_eq!(children("share"), ["精品软件", "电影资源", "音乐资源", "学习资料", "资源求助"]);
-        for (slug, tags) in PRESET_TAGS {
-            assert!(!tags.is_empty(), "{slug} 没有内置标签");
-        }
-    }
-
-    #[test]
     fn tech_boards_are_the_requested_ones_in_order() {
         assert_eq!(children("tech"), ["AI 大模型", "AI 提效", "AI 硬件", "AI 创意"]);
     }
@@ -817,46 +821,6 @@ mod tests {
         let at = |n: &str| names.iter().position(|x| *x == n).unwrap_or_else(|| panic!("缺少板块 {n}"));
         assert_eq!(at("亏了吗"), at("下班了") + 1);
         assert_eq!(at("梦想和人生"), at("亏了吗") + 1);
-    }
-
-    #[test]
-    fn xiaoban_is_a_root_between_share_and_casual_with_open_share_boards() {
-        let roots: Vec<&str> = CATEGORIES.iter().filter(|c| c.4.is_none()).map(|c| c.0).collect();
-        assert_eq!(roots, ["tech", "share", "xiaoban", "casual", "site"]);
-        assert_eq!(children("xiaoban"), ["小伴壁纸", "小伴游戏", "小伴App"]);
-        // 官方板块只有守护者能发帖，但不是 admin_only（admin_only 会拦住所有人，包括守护者）。
-        // 小伴壁纸、小伴游戏用来分享用户自己的资源包，所有人（含新人）都能发。
-        for c in CATEGORIES.iter().filter(|c| c.0 == "xiaoban" || c.4 == Some("xiaoban")) {
-            let open = c.0 == "xiaoban-wallpaper" || c.0 == "xiaoban-game";
-            assert_eq!(c.5, if open { 0 } else { 3 }, "{} 的最低发帖等级不对", c.0);
-            assert!(!c.8, "{} 不应该设成 admin_only", c.0);
-        }
-        // 创建一级分类的迁移必须带上它在种子里的全部二级板块。
-        let m = BOARD_MIGRATIONS.iter().find(|m| m.parent == "xiaoban").expect("缺少小伴产品的迁移");
-        assert!(m.create_parent);
-        assert_eq!(m.boards, ["xiaoban-wallpaper", "xiaoban-game", "xiaoban-app"]);
-    }
-
-    #[test]
-    fn board_migrations_are_consistent_with_the_seed() {
-        let mut names = std::collections::HashSet::new();
-        for m in BOARD_MIGRATIONS {
-            assert!(names.insert(m.name), "迁移名重复 {}", m.name);
-            for slug in m.boards {
-                assert!(
-                    CATEGORIES.iter().any(|c| c.0 == *slug && c.4 == Some(m.parent)),
-                    "{} 要写入的 {slug} 不是 {} 下的板块",
-                    m.name,
-                    m.parent
-                );
-            }
-            assert!(CATEGORIES.iter().any(|c| c.0 == m.parent && c.4.is_none()), "{} 的一级分类不在种子里", m.name);
-            for (old, target) in m.moves {
-                // 旧板块不能再出现在种子里（否则新库里它会被迁移掉），并入的目标必须是这个一级分类下的新板块。
-                assert!(!CATEGORIES.iter().any(|c| c.0 == *old), "旧板块 {old} 不应该还在种子里");
-                assert!(m.boards.contains(target), "{old} 并入的目标 {target} 必须是这次写入的板块");
-            }
-        }
     }
 
     #[test]

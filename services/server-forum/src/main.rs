@@ -148,14 +148,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let config = AppConfig::from_env();
     let pool = db::connect(&config.database_url, None).await?;
     db::migrate(&pool).await?;
-    db::seed(&pool).await?;
-    taxonomy::migrate(&pool).await?;
-    taxonomy::migrate_sections(&pool).await?;
-    taxonomy::add_app_channel(&pool).await?;
-    taxonomy::retire_open_source_board(&pool).await?;
-    taxonomy::add_uncategorized_boards(&pool).await?;
-    taxonomy::flatten_community_boards(&pool).await?;
-    taxonomy::add_deals_board(&pool).await?;
+    taxonomy::migrate_redesign(&pool).await?;
     discover::seed(&pool).await?;
     discover::backfill_topic_images(&pool).await?;
     discover::backfill_editor_topic_images(&pool).await?;

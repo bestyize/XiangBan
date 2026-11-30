@@ -221,6 +221,7 @@ pub struct ListFilter {
     pub tag: Option<String>,
     pub author: Option<Uuid>,
     pub help_status: Option<String>,
+    pub following: Option<bool>,
     /// 关注动态只允许服务端从 AuthUser 设置，查询参数不能指定其他用户。
     #[serde(skip)]
     pub followed_by: Option<Uuid>,
@@ -264,6 +265,15 @@ fn push_category_match(qb: &mut QueryBuilder<'_, Postgres>, slugs: &[String]) {
         .push(") AND NOT EXISTS(SELECT 1 FROM categories live WHERE live.slug = r.old_slug)))");
 }
 
+pub(crate) fn push_category_filter(qb: &mut QueryBuilder<'_, Postgres>, slug: &str) {
+    let slugs = crate::taxonomy::equivalents(slug);
+    qb.push(" AND (");
+    push_category_match(qb, &slugs);
+    qb.push(" OR c.parent_id IN (SELECT id FROM categories WHERE slug = ANY(")
+        .push_bind(slugs)
+        .push(")))");
+}
+
 fn push_filters(qb: &mut QueryBuilder<'_, Postgres>, f: &ListFilter) {
     qb.push(" WHERE t.status = 'normal'");
     qb.push(" AND NOT EXISTS(SELECT 1 FROM content_discussions d WHERE d.topic_id=t.id AND d.managed)");
@@ -280,13 +290,7 @@ fn push_filters(qb: &mut QueryBuilder<'_, Postgres>, f: &ListFilter) {
             .push(" AND b.blocked = t.author_uid)");
     }
     if let Some(slug) = f.category.as_deref().filter(|s| !s.is_empty()) {
-        // 可以用逗号同时指定几个分类（如电影和音乐），一级分类仍然包含它的子分类。
-        let slugs = crate::taxonomy::equivalents(slug);
-        qb.push(" AND (");
-        push_category_match(qb, &slugs);
-        qb.push(" OR c.parent_id IN (SELECT id FROM categories WHERE slug = ANY(")
-            .push_bind(slugs)
-            .push(")))");
+        push_category_filter(qb, slug);
     }
     if let Some(tag) = f.tag.as_deref().filter(|s| !s.is_empty()) {
         qb.push(" AND t.id IN (SELECT tt.topic_id FROM topic_tags tt JOIN tags g ON g.id = tt.tag_id WHERE g.name = ")

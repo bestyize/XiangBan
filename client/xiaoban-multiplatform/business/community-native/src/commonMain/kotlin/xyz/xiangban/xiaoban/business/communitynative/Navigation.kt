@@ -51,7 +51,7 @@ sealed interface Route {
     data object Search : Route
     data class NewPost(val section: ForumSection? = null, val boardSlug: String? = null) : Route
     data class CreationPost(val title: String, val body: String) : Route
-    /** 发求助：和发帖同一页，一打开就选好「资源求助」并显示悬赏设置。 */
+    /** 从许愿池打开发帖页并选中许愿池。 */
     data object NewHelp : Route
     data object Settings : Route
     data object Models : Route

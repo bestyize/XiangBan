@@ -6,7 +6,6 @@ import { useCommunityResource } from './resource'
 import RequestState from './RequestState.vue'
 import CommunityTabs from './CommunityTabs.vue'
 import RankingVendor from './RankingVendor.vue'
-import DiscoverGlyph from './DiscoverGlyph.vue'
 import { webLink } from './contract'
 import { navigationCategories, navigationDomain, navigationGroups, navigationIcon, navigationLogo, navigationMatches, navigationType } from '@/lib/navigationDirectory'
 const route = useRoute(), router = useRouter()
@@ -24,48 +23,54 @@ onMounted(load)
 </script>
 <template>
   <div class="directory">
-    <CommunityTabs :items="categories" :active="selected" label="AI 导航分类" @change="selectCategory" />
-    <div class="directory-filters" role="group" :aria-label="`${category.label}筛选`">
-      <button type="button" :aria-pressed="!filter" :class="{on:!filter}" @click="selectFilter('')">全部</button>
-      <button v-for="item in category.filters" :key="item.key" type="button" :aria-pressed="filter===item.key" :class="{on:filter===item.key}" @click="selectFilter(item.key)">{{ item.label }}</button>
+    <div class="directory-toolbar">
+      <CommunityTabs :items="categories" :active="selected" label="AI 导航分类" scrollable @change="selectCategory" />
+      <div v-if="category.filters.length" class="directory-filters" role="group" :aria-label="`${category.label}筛选`">
+        <button type="button" :aria-pressed="!filter" @click="selectFilter('')">全部</button>
+        <button v-for="item in category.filters" :key="item.key" type="button" :aria-pressed="filter === item.key" @click="selectFilter(item.key)">{{ item.label }}</button>
+      </div>
     </div>
     <RequestState :loading="loading" :error="error" :empty="!!data && !entries.length" message="这个分类还没有已发布入口。" @retry="load" />
     <div v-if="data" class="nav-grid">
       <a v-for="item in entries" :key="item.key" :href="webLink(item.url)" target="_blank" rel="noopener noreferrer" class="nav-entry" :title="`${item.name} · ${navigationDomain(item.url)}`">
-        <span class="brand-tile" aria-hidden="true"><img v-if="navigationIcon(item)" :src="navigationIcon(item)" alt="" loading="lazy"><RankingVendor v-else :name="navigationLogo(item)" /></span><DiscoverGlyph name="external" :size="13" class="external" />
+        <span class="brand-tile" aria-hidden="true"><img v-if="navigationIcon(item)" :src="navigationIcon(item)" alt="" loading="lazy"><RankingVendor v-else :name="navigationLogo(item)" /></span>
         <span class="entry-name">{{ item.name }}<small v-if="item.sample" class="sample">示例</small></span>
         <span class="entry-vendor">{{ item.vendor || navigationDomain(item.url) }}</span>
         <span v-if="item.summary" class="entry-summary">{{ item.summary }}</span>
         <span class="entry-foot"><span class="entry-domain">{{ navigationDomain(item.url) }}</span><span v-if="navigationType(item)" class="entry-type">{{ navigationType(item) }}</span></span>
       </a>
     </div>
-    <p v-if="data && entries.length" class="nav-note"><DiscoverGlyph name="external" :size="13" />点击卡片，在新标签页打开官方入口</p>
   </div>
 </template>
 <style scoped>
-.directory{min-width:0;padding:0 12px 8px;container-type:inline-size}
-.directory :deep(.community-tabs){background:none;padding-inline:0;justify-content:flex-start;gap:28px;margin-bottom:20px}
-.directory-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
-.directory-filters button{min-height:34px;padding:5px 13px;background:var(--surface);color:var(--ink-2);border:1px solid var(--line);border-radius:24px;cursor:pointer;font-size:12px;line-height:1.5}
-.directory-filters button.on{color:var(--brand);border-color:color-mix(in srgb,var(--brand) 24%,var(--line));background:color-mix(in srgb,var(--brand) 6%,var(--surface))}
+.directory { min-width: 0; padding-bottom: 8px; container-type: inline-size; }
+.directory-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 14px; }
+.directory :deep(.community-tabs) { margin: 0; gap: 10px; }
+.directory :deep(.tab-item) { min-height: 28px; padding: 3px 8px; color: var(--ink-3); font-size: 12.5px; }
+.directory :deep(.tab-item.on) { color: var(--ink); font-weight: 700; }
+.directory-filters { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.directory-filters button { flex: none; min-height: 28px; padding: 3px 7px; border: 0; border-radius: 999px; background: none; color: var(--ink-3); font-size: 12px; }
+.directory-filters button[aria-pressed="true"] { color: var(--ink); font-weight: 650; }
+.directory-filters button:hover { background: var(--surface-2); }
 .nav-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.nav-entry{position:relative;min-width:0;display:grid;grid-template-columns:36px minmax(0,1fr);align-content:start;column-gap:8px;padding:14px;box-sizing:border-box;background:var(--surface);border-radius:16px;color:var(--ink);box-shadow:var(--shadow-card);transition:background .15s}
+.nav-entry{position:relative;min-width:0;display:grid;grid-template-columns:40px minmax(0,1fr);align-content:start;column-gap:10px;padding:14px 15px;background:var(--surface);border:1px solid var(--line);border-radius:16px;color:var(--ink);box-shadow:var(--shadow-card);transition:background .15s}
 .nav-entry:hover{background:color-mix(in srgb,var(--surface-2) 35%,var(--surface))}
 .nav-entry:focus-visible,.directory-filters button:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
-.brand-tile{grid-column:1;grid-row:1/span 2;align-self:center;display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:var(--surface-2)}
+.brand-tile{grid-column:1;grid-row:1/span 2;align-self:center;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--surface-2)}
 .brand-tile>img{width:26px;height:26px;object-fit:contain}.brand-tile :deep(.ranking-vendor){width:24px;height:24px;flex-basis:24px}.brand-tile :deep(.letter-icon){font-size:16px;background:none}
-.external{position:absolute;top:12px;right:10px;color:var(--ink-3);opacity:.5}.nav-entry:hover .external{color:var(--brand);opacity:1}
-.entry-name{grid-column:2;padding-right:10px;font-size:14px;line-height:1.5;font-weight:650;min-width:0;overflow-wrap:anywhere}
-.entry-vendor{grid-column:2;font-size:12px;line-height:1.5;color:var(--ink-3);margin-top:2px;overflow-wrap:anywhere}
+.entry-name{grid-column:2;font-size:14px;line-height:1.5;font-weight:650;min-width:0;overflow-wrap:anywhere}
+.entry-vendor{grid-column:2;font-size:11px;line-height:1.5;color:var(--ink-3);margin-top:2px;overflow-wrap:anywhere}
 .entry-summary{grid-column:1/-1;margin-top:12px;font-size:12px;line-height:1.7;min-height:3.4em;color:var(--ink-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .entry-foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;min-width:0}
-.entry-domain{display:none;min-width:0;font-size:12px;line-height:1.5;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.entry-type{flex:none;font-size:11px;line-height:1.5;color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:2px 7px}
+.entry-domain{display:none;min-width:0;font:11px/1.5 var(--font-mono);color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.entry-type{flex:none;font-size:11px;line-height:1.5;color:var(--ink-2);background:var(--surface-2);border-radius:999px;padding:2px 7px}
 .sample{font-size:11px;font-weight:400;color:var(--brand);margin-left:4px}
-.nav-note{display:flex;align-items:center;gap:6px;color:var(--ink-3);font-size:12px;line-height:1.6;margin:24px 0 0}.nav-note svg{flex:none}
-@container (min-width:600px){.nav-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.entry-domain{display:block}}
-@container (min-width:920px){.nav-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.nav-entry{padding:18px}}
-@media(min-width:1024px){.directory{padding:0 0 8px}}
-@media(max-width:370px){.nav-entry{padding:12px}.directory :deep(.community-tabs){gap:22px}}
+@container (min-width: 600px) { .nav-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .entry-domain { display: block; } }
+@container (min-width: 920px) { .nav-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } }
+@media (width < 860px) {
+  .directory-toolbar { margin-bottom: 8px; }
+  .directory :deep(.community-tabs) { gap: 6px; }
+  .nav-entry { padding: 12px; border-radius: 12px; }
+}
 @media(prefers-reduced-motion:reduce){.nav-entry{transition:none}}
 </style>

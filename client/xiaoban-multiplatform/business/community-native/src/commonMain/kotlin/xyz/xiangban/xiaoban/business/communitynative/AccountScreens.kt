@@ -109,7 +109,7 @@ fun LoginDialog(env: CommunityEnv, done: () -> Unit, back: () -> Unit) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             if (registering) IconTap(XIcons.ChevronLeft, "返回登录", { registrationToken = null; error = null })
             else {
-                XIcon(XIcons.Sparkle, tint = Brand, size = 22.dp)
+                XiaobanAppIcon(22.dp)
                 Spacer(Modifier.size(8.dp))
             }
             Text(if (registering) "完成注册" else "登录小伴", Modifier.weight(1f), style = XType.Title, fontWeight = FontWeight.SemiBold)

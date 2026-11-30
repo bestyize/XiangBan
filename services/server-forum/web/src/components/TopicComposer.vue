@@ -16,7 +16,7 @@ import { useTopicComposer } from '@/stores/topicComposer'
 import { formatSize, READ_LEVELS, TRUST_LABEL, tagLabel } from '@/lib/format'
 import { kindLabel } from '@/lib/content'
 import { canonicalCategory, navigationSection } from '@/lib/communityStructure'
-import { postingSections, postingSelection, type PostingCategory, type PostingSectionKey } from '@/lib/postingStructure'
+import { discussRootHint, postingSections, postingSelection, type PostingCategory, type PostingSectionKey } from '@/lib/postingStructure'
 import { uploadFile } from '@/lib/upload'
 import { readTopicDraft, topicDraftKey, writeTopicDraft, type TopicDraft, type UploadedTopicWork } from '@/lib/topicDraft'
 
@@ -40,6 +40,7 @@ const form = reactive({
 /** 编辑时帖子原来的阅读权限；发帖人后来被降级时，原值仍然可以保留。 */
 const originalReadLevel = ref<number | null>(null)
 const originalCategoryId = ref<number>()
+const originalTitle = ref('')
 const originalReady = ref(false)
 const originalError = ref('')
 const editRetry = ref(0)
@@ -83,11 +84,13 @@ const leaf = computed(() => destination.value?.boards.find(c => c.key === form.b
 const noDestinations = computed(() => !destinations.value.some(section =>
   section.boards.some(board => !board.unavailableReason),
 ))
-const parent = computed(() => meta.byId.get(leaf.value?.parent_id ?? 0))
-const isCasual = computed(() => leaf.value?.allow_short_title ?? (leaf.value?.slug === 'casual' || parent.value?.slug === 'casual'))
+const isCasual = computed(() => Boolean(leaf.value?.allow_short_title))
+const retainsOriginalTitle = computed(() =>
+  originalReady.value && leaf.value?.id === originalCategoryId.value && form.title === originalTitle.value,
+)
 const presetTags = computed(() => leaf.value?.preset_tags ?? [])
-const topicTag = computed(() => leaf.value?.topicTag)
-const tags = computed(() => topicTag.value ? [...new Set([topicTag.value, ...form.tags])] : form.tags)
+const tags = computed(() => form.tags)
+const noDiscussSubtab = computed(() => leaf.value?.slug === 'discuss')
 const requestedSlug = computed(() => editId.value ? '' : composer.target?.category ?? '')
 
 const activePickerSection = computed(() =>
@@ -111,10 +114,7 @@ const selectionNote = computed(() => {
 function boardRuleLabel(b?: PostingCategory): string {
   if (!b) return ''
   if (b.unavailableReason) return b.unavailableReason
-  if (b.topicTag) return `必带 #${b.topicTag}`
-  const p = b.parent_id ? meta.byId.get(b.parent_id) : undefined
-  if (b.allow_short_title ?? (b.slug === 'casual' || p?.slug === 'casual')) return '可不写标题'
-  if (b.slug === 'resource-movies') return '需合法授权'
+  if (b.allow_short_title) return '可不写标题'
   return ''
 }
 
@@ -257,8 +257,15 @@ watch([draftKey, originalReady], ([key]) => {
   if (!key || restoredKey === key || (editId.value && !originalReady.value)) return
   const saved = readTopicDraft(key)
   if (saved) {
-    Object.assign(form, saved.form)
-    selectionTouched.value = !!saved.form.boardKey
+    const savedBoard = destinations.value.find(section => section.key === saved.form.sectionKey)?.boards
+      .find(board => board.key === saved.form.boardKey && !board.unavailableReason)
+    const selection = editId.value ? (savedBoard
+      ? { sectionKey: saved.form.sectionKey, boardKey: savedBoard.key }
+      : { sectionKey: form.sectionKey, boardKey: form.boardKey })
+      : postingSelection(destinations.value, (saved.requestId ? saved.form.boardKey : requestedSlug.value) || saved.form.boardKey,
+        meta.categories, composer.target?.section ?? saved.form.sectionKey)
+    Object.assign(form, saved.form, selection)
+    selectionTouched.value = !!selection.boardKey
     pickerSectionKey.value = form.sectionKey
     tagDraft.value = saved.tagInput ?? ''
     attachments.value = saved.attachments
@@ -313,6 +320,7 @@ watch(
       if (!current) return
       const c = meta.byId.get(t.category.id)
       originalCategoryId.value = t.category.id
+      originalTitle.value = t.title
       form.sectionKey = c ? navigationSection(c) : 'discuss'
       form.boardKey = c?.slug ?? t.category.slug
       form.title = t.title
@@ -333,7 +341,6 @@ watch(
 )
 
 function togglePreset(tag: string) {
-  if (tag === topicTag.value) return
   const i = form.tags.indexOf(tag)
   if (i >= 0) form.tags.splice(i, 1)
   else if (tags.value.length < 5) form.tags.push(tag)
@@ -360,7 +367,7 @@ function onTagKey(e: KeyboardEvent) {
     e.preventDefault()
     addTag()
   } else if (e.key === 'Backspace' && !tagDraft.value) {
-    const last = form.tags.filter(tag => tag !== topicTag.value).at(-1)
+    const last = form.tags.at(-1)
     if (last) removeTag(last)
   }
 }
@@ -400,7 +407,7 @@ const workError = computed(() =>
 const canSubmit = computed(() =>
   !busy.value && !uploading.value && !meta.categoriesLoading && !meta.categoriesError
   && !!leaf.value && (!editId.value || originalReady.value)
-  && (isCasual.value ? titleLen.value <= 80 : titleLen.value >= 4 && titleLen.value <= 80)
+  && titleLen.value <= 80 && (titleLen.value >= 4 || isCasual.value || retainsOriginalTitle.value)
   && bodyLen.value >= 10 && bodyLen.value <= 20_000
   && !pollError.value && !workError.value,
 )
@@ -442,7 +449,7 @@ async function submit() {
     error.value = '请选择可发帖的板块'
     return
   }
-  if (!isCasual.value && titleLen.value < 4) { error.value = '标题至少 4 个字'; return }
+  if (!isCasual.value && !retainsOriginalTitle.value && titleLen.value < 4) { error.value = '标题至少 4 个字'; return }
   if (titleLen.value > 80) { error.value = '标题最多 80 个字'; return }
   if (bodyLen.value < 10) { error.value = '正文至少 10 个字'; return }
   if (bodyLen.value > 20_000) { error.value = '正文最多 20,000 个字'; return }
@@ -506,7 +513,7 @@ async function submit() {
 
     submitStep.value = editId.value ? '保存中…' : '发布中…'
     const input: TopicInput = {
-      category_id: leaf.value.id,
+      ...(!editId.value && noDiscussSubtab.value ? { section: 'discuss' as const } : { category_id: leaf.value.id }),
       title: form.title,
       body: finalBody,
       tags: [...tags.value],
@@ -587,11 +594,10 @@ const blocked = computed(() => {
               @click="openBoardPicker"
             >
               <span class="dot" />
-              <span>{{ leaf ? `${destination?.name ?? ''} · ${leaf.name}` : '选择板块' }}</span>
+              <span>{{ leaf ? `${destination?.name ?? ''} · ${noDiscussSubtab ? '全部' : leaf.name}` : '选择板块' }}</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
             </button>
             <span v-if="isCasual && leaf" class="rule-badge">标题可选</span>
-            <span v-if="topicTag" class="rule-badge">必带 #{{ leaf?.name }}</span>
 
             <!-- PC Cascading Popover -->
             <div v-if="boardOpen" class="board-pop">
@@ -606,7 +612,6 @@ const blocked = computed(() => {
                 >
                   <span class="pop-sec-l">
                     <span>{{ sec.name }}</span>
-                    <span class="pop-sec-cnt">{{ sec.boards.length }}</span>
                   </span>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
                 </button>
@@ -624,7 +629,6 @@ const blocked = computed(() => {
                     @click="pickBoard(activePickerSection.key, b)"
                   >
                     <span>{{ b.name }}</span>
-                    <i v-if="b.topicTag" class="pop-badge">#</i>
                   </button>
                 </div>
                 <div v-if="inspectedBoard" class="pop-foot">
@@ -701,6 +705,7 @@ const blocked = computed(() => {
           </div>
           <p v-else-if="selectionNote" class="leaf-note" role="status">{{ selectionNote }}</p>
           <p v-else-if="noDestinations" class="leaf-note" role="status">当前没有可发帖的板块</p>
+          <p v-else-if="!editId && noDiscussSubtab" class="leaf-note">{{ discussRootHint }}</p>
 
           <div v-show="mode === 'write'" class="title-row">
             <textarea
@@ -729,9 +734,9 @@ const blocked = computed(() => {
 
           <div v-show="mode === 'write'" class="tags-box">
             <div class="tags-line">
-              <span v-for="t in tags" :key="t" class="tag" :class="{ required: t === topicTag }">
-                # {{ t === topicTag ? leaf?.name : tagLabel(t) }}
-                <button v-if="t !== topicTag" type="button" :aria-label="`移除标签 ${t}`" @click="removeTag(t)">×</button>
+              <span v-for="t in tags" :key="t" class="tag">
+                # {{ tagLabel(t) }}
+                <button type="button" :aria-label="`移除标签 ${t}`" @click="removeTag(t)">×</button>
               </span>
               <input
                 v-model="tagDraft"
@@ -751,7 +756,7 @@ const blocked = computed(() => {
                 type="button"
                 class="preset"
                 :class="{ on: tags.includes(t) }"
-                :disabled="t === topicTag || (!tags.includes(t) && tags.length >= 5)"
+                :disabled="!tags.includes(t) && tags.length >= 5"
                 @click="togglePreset(t)"
               >
                 {{ tagLabel(t) }}
@@ -901,7 +906,7 @@ const blocked = computed(() => {
               :class="{ on: sec.key === activePickerSection?.key }"
               @click="pickerSectionKey = sec.key"
             >
-              {{ sec.name }}<span>{{ sec.boards.length }}</span>
+              {{ sec.name }}
             </button>
           </div>
           <div v-if="activePickerSection" class="h5-board-scroll">
@@ -916,7 +921,6 @@ const blocked = computed(() => {
                 @click="pickBoard(activePickerSection.key, b)"
               >
                 <span>{{ b.name }}</span>
-                <i v-if="b.topicTag" class="pop-badge">#</i>
               </button>
             </div>
             <div v-if="inspectedBoard" class="h5-board-desc">

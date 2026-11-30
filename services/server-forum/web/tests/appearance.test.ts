@@ -25,6 +25,7 @@ test('accent labels and solid button text stay readable in both appearances',()=
   for(const option of accents) for(const dark of [false,true]) {
     const p=paletteFor(option.id,dark)
     assert.ok(contrast(buttonInk(p.btn),p.btn)>=4.5,option.id+' button')
-    assert.ok(contrast(accentInk(p,dark),dark?'#50555f':'#f2f2f2')>=4.5,option.id+' text')
+    assert.ok(contrast(accentInk(p,dark), dark ? '#181c24' : '#ffffff') >= 4.5, option.id + ' text')
+    assert.ok(contrast(accentInk(p,dark), p.soft) >= 4.5, option.id + ' selected text')
   }
 })

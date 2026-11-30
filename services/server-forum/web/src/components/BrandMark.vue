@@ -3,11 +3,12 @@ let brandMarkSeq = 0
 </script>
 
 <script setup lang="ts">
+defineProps<{ sunset?: boolean }>()
 const uid = `xb-mark-${++brandMarkSeq}`
 </script>
 
 <template>
-  <svg class="mark" viewBox="0 0 120 120" aria-hidden="true">
+  <svg class="mark" :class="{ sunset }" viewBox="0 0 120 120" aria-hidden="true">
     <defs>
       <linearGradient :id="`${uid}-bg-light`" x1="12%" y1="6%" x2="88%" y2="96%">
         <stop offset="0%" stop-color="#FF6584" />
@@ -60,10 +61,10 @@ const uid = `xb-mark-${++brandMarkSeq}`
 .mark-bg-dark {
   display: none;
 }
-:global([data-theme='dark']) .mark-bg-light {
+:global([data-theme='dark']) .mark:not(.sunset) .mark-bg-light {
   display: none;
 }
-:global([data-theme='dark']) .mark-bg-dark {
+:global([data-theme='dark']) .mark:not(.sunset) .mark-bg-dark {
   display: inline;
 }
 </style>

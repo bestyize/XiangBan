@@ -1,6 +1,5 @@
 /* Content layout beside the desktop navigation rail. */
-@media (width >= 960px) {
-  .site-layout.community-root { --header-h: 0px; }
+@media (width >= 860px) {
   .site-layout.community-root .page-section-tabs { display: none; }
   .site-layout.community-layout .app-main { padding: 22px 28px 40px; }
   .site-layout.community-layout .app-footer { padding: 20px 32px 24px; font-size: 12px; }
@@ -16,22 +15,6 @@
     color: var(--brand);
     font-weight: 650;
   }
-  /* Discovery: three editorial stories, then a news column and compact supporting content. */
-  .site-layout.community-layout .home-page .recommend-feed { gap: 20px; padding-top: 0; }
-  .site-layout.community-layout .home-card, .site-layout.community-layout .daily-section { min-width: 0; border-radius: 16px; background: var(--surface); padding: 8px 20px 16px; box-shadow: var(--shadow-card); }
-  .site-layout.community-layout .section-heading { min-height: 48px; margin-bottom: 4px; }
-  .site-layout.community-layout .section-heading h2 { font-size: 16px; letter-spacing: -.02em; }
-  .site-layout.community-layout .section-heading>a:hover, .site-layout.community-layout .section-heading>button:hover { color: var(--brand); }
-  .site-layout.community-layout .daily-section>.section-heading { padding: 0; }
-  .site-layout.community-layout .home-page .news-grid>:last-child:nth-child(odd) { grid-column: auto; }
-  .site-layout.community-layout .daily-section .news-grid { grid-template-columns: minmax(0,1fr); gap: 0; }
-  .site-layout.community-layout .daily-section .news-row { padding: 18px 0; min-height: 110px; gap: 18px; border-radius: 0; border-bottom: 1px solid var(--line); background: none; }
-  .site-layout.community-layout .daily-section .news-row:last-child { border-bottom: 0; padding-bottom: 4px; }
-  .site-layout.community-layout .daily-section .news-row h3 { font-size: 16px; line-height: 1.6; margin-bottom: 10px; }
-  .site-layout.community-layout .daily-section .news-row img { width: 124px; height: 84px; border-radius: 8px; }
-  .site-layout.community-layout .news-row:hover h3 { color: var(--brand); }
-  .site-layout.community-layout .banner-card { border: 1px solid var(--line); border-radius: 12px; }
-
   /* Shared spacing for discussion, tools, documents and article reading. */
   .site-layout.community-layout .desktop-feed-heading { padding: 16px 0 10px; }
   .site-layout.community-layout .desktop-feed-heading.meta-only { padding: 0 0 8px; min-height: 0; justify-content: flex-end; }
@@ -44,26 +27,6 @@
   .site-layout.community-layout .community-detail .prose { max-width: 72ch; margin-inline: auto; font-size: 16px; line-height: 1.9; }
 }
 
-@media (width >= 960px) {
-  @container page (min-width: 840px) {
-    .site-layout.community-layout .home-page .recommend-feed { grid-template-columns: minmax(0,1fr) 320px; gap: 20px; align-items: start; }
-    .site-layout.community-layout .home-page .banner-strip, .site-layout.community-layout .frontier-section { grid-column: 1/-1; }
-    .site-layout.community-layout .daily-section { grid-column: 1; grid-row: span 3; }
-    .site-layout.community-layout .featured-card, .site-layout.community-layout .repo-preview { grid-column: 2; padding: 8px 16px 16px; }
-    .site-layout.community-layout .featured-strip { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px 12px; overflow: visible; padding-top: 0; }
-    .site-layout.community-layout .featured-strip .pack-card { min-width: 0; max-width: none; background: none; }
-    .site-layout.community-layout .featured-strip .pack-card:nth-child(n+5) { display: none; }
-    .site-layout.community-layout .featured-strip .pack-card .cover { aspect-ratio: 16/9; border-radius: 8px; }
-    .site-layout.community-layout .featured-strip .pack-card img { height: 100%; object-fit: contain; border-radius: 8px; background: var(--surface-2); }
-    .site-layout.community-layout .featured-strip .copy { padding: 8px 0 0; }
-    .site-layout.community-layout .featured-strip h3 { font-size: 13px; line-height: 1.5; }
-    .site-layout.community-layout .repo-note { font-size: 11px; }
-    .site-layout.community-layout .repo-preview .repo-link { gap: 8px; }
-    .site-layout.community-layout .repo-preview .external { display: none; }
-    .site-layout.community-layout .repo-preview .repo-meta { padding-left: 30px; }
-    .site-layout.community-layout .sample-note { grid-column: 1/-1; font-size: 12px; }
-  }
-}
 @media (min-width: 1600px) {
   .site-layout.community-layout .app-main, .site-layout.community-layout .app-footer { padding-inline: 40px; }
 }

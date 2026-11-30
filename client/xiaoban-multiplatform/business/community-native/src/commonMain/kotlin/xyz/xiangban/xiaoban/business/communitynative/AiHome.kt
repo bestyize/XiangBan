@@ -135,12 +135,11 @@ internal fun AgentTopBar(model: String, exhausted: Boolean, waiting: Boolean, on
 }
 
 @Composable
-internal fun AgentMascot(compact: Boolean = false) {
-    val dark = ThemeState.dark
+internal fun XiaobanAppIcon(iconSize: Dp, dark: Boolean = false) {
     val mainPath = remember { buildMainStarPath() }
     val subPath = remember { buildSubStarPath() }
     // 与桌面/Android/iOS 官方应用图标「双星相伴（精修 A）」保持一致
-    Canvas(Modifier.size(if (compact) 44.dp else 56.dp)) {
+    Canvas(Modifier.size(iconSize)) {
         val w = size.width
         val h = size.height
         val unit = size.minDimension / 120f
@@ -212,7 +211,7 @@ internal fun AgentWelcome(offsetMinutes: Int, compact: Boolean, onPrompt: (Strin
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 10.dp),
         verticalArrangement = Arrangement.Center) {
         Column(Modifier.fillMaxWidth().padding(bottom = if (compact) 10.dp else 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            AgentMascot(compact)
+            XiaobanAppIcon(if (compact) 44.dp else 56.dp, dark = ThemeState.dark)
             Spacer(Modifier.height(if (compact) 8.dp else 12.dp))
             if (!compact) {
                 Text("${clock.month}月${clock.day}日 · ${Weekdays[clock.weekday]}", style = XType.Caption, color = ink3, fontWeight = FontWeight.Medium)

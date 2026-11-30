@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // 分类表单：新建和编辑共用。编辑时 slug、父分类、类型不可改。
+import { SECTION_LABELS } from '@/lib/communityStructure'
 import { computed, reactive, watch } from 'vue'
 import type { AdminCategory, CategoryInput } from '@/api/admin'
 import { TRUST_LEVELS } from './shared'
@@ -73,7 +74,7 @@ function submit() {
         <input v-model="form.slug" class="input" required maxlength="40" placeholder="tech-example" />
         <small>2-40 位小写字母、数字或连字符，创建后不可修改</small>
       </label>
-      <label class="field"><span>所属页面</span><select v-model="form.section" :disabled="form.parent_id !== null || category?.kind === 'uncategorized'" class="select"><option value="ideas">创意</option><option value="discuss">讨论</option><option value="resources">资源</option><option value="site">站务</option></select></label>
+      <label class="field"><span>所属页面</span><select v-model="form.section" :disabled="form.parent_id !== null" class="select"><option v-for="(label, section) in SECTION_LABELS" :key="section" :value="section">{{ label }}</option></select></label>
       <label class="field"><span>分类状态</span><select v-model="form.status" class="select"><option value="active">启用</option><option value="archived">停用</option></select></label>
       <label class="field">
         <span>名称</span>

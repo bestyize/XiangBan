@@ -17,7 +17,6 @@ function visibleChildren(node: (typeof meta.navigation)[number]) {
 
 <template>
   <nav class="side" aria-label="分类">
-    <RouterLink to="/" class="item top" :class="{ on: active === 'home' }">首页</RouterLink>
     <div v-for="node in meta.navigation" :key="node.key" class="group">
       <RouterLink
         :to="node.href"

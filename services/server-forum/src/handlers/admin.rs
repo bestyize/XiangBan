@@ -639,9 +639,12 @@ async fn list_topics(
         }
         if let Some(c) = &category {
             match c.parse::<i32>() {
-                Ok(id) => qb.push(" AND (c.id = ").push_bind(id).push(" OR c.parent_id = ").push_bind(id).push(")"),
-                Err(_) => qb.push(" AND (c.slug = ").push_bind(c.clone()).push(" OR c.parent_id = (SELECT id FROM categories WHERE slug = ").push_bind(c.clone()).push("))"),
-            };
+                Ok(id) => {
+                    qb.push(" AND COALESCE((SELECT category_id FROM category_redirects WHERE old_id = ")
+                        .push_bind(id).push("), ").push_bind(id).push(") IN (c.id, c.parent_id)");
+                }
+                Err(_) => crate::models::push_category_filter(qb, c),
+            }
         }
     };
     const FROM: &str = " FROM topics t JOIN categories c ON c.id = t.category_id
@@ -653,7 +656,7 @@ async fn list_topics(
 
     let mut qb = QueryBuilder::<Postgres>::new(format!(
         "SELECT t.id, t.title, t.status, t.category_id, c.name AS category_name, t.author_uid, u.nickname AS author_nickname,
-                t.pinned, t.pin_scope, t.featured, t.locked, t.reply_count, t.min_read_level,
+                t.pinned, t.pin_scope, t.featured, t.locked, t.reply_count, t.min_read_level, t.created_at,
                 (SELECT COUNT(*) FROM reports r WHERE r.target_type = 'topic' AND r.target_id = t.id AND r.status = 'open') AS open_reports{FROM}"
     ));
     filter(&mut qb);
@@ -1094,6 +1097,9 @@ async fn create_category(
 ) -> AppResult<Json<AdminCategory>> {
     let slug = input.slug.trim().to_string();
     validate_slug(&slug)?;
+    if crate::taxonomy::retired_board(&slug) {
+        return Err(AppError::BadRequest("该分类已合并，请使用当前栏目".into()));
+    }
     let name = validate_name(&input.name, "分类名", 20)?;
     let description = validate_text(&input.description, "分类说明", 200)?;
     if input.kind != "normal" {
@@ -1179,12 +1185,12 @@ async fn update_category(
     let preset_tags = patch.preset_tags.as_deref().map(validate_preset_tags).transpose()?;
     let mut tx = state.pool.begin().await?;
     if let Some(section) = &patch.section {
-        let (kind, current, parent): (String, String, Option<String>) = sqlx::query_as(
-            "SELECT c.kind, c.section, p.section FROM categories c
+        let (slug, kind, current, parent): (String, String, String, Option<String>) = sqlx::query_as(
+            "SELECT c.slug, c.kind, c.section, p.section FROM categories c
              LEFT JOIN categories p ON p.id=c.parent_id WHERE c.id=$1 FOR UPDATE OF c",
         ).bind(id).fetch_optional(&mut *tx).await?.ok_or_else(|| AppError::not_found("分类"))?;
-        if kind == crate::taxonomy::UNCATEGORIZED_KIND && current != *section {
-            return Err(AppError::BadRequest("默认板块的所属栏目不能更改".into()));
+        if (slug == "discuss" || kind == "uncategorized") && current != *section {
+            return Err(AppError::BadRequest("栏目根分类的归属不能更改".into()));
         }
         if parent.is_some_and(|s| s != *section) {
             return Err(AppError::BadRequest("子分类归属需与父分类一致，请修改父分类".into()));

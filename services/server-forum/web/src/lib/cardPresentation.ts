@@ -1,14 +1,9 @@
 export type ArticleLayout = 'reading' | 'visual' | 'plain' | 'masonry'
 export type PackLayout = 'visual' | 'directory' | 'masonry'
 
-export function cardTitleLines(category = ''): 2 | 3 {
-  return category === 'resource-movies' || category === 'share-movies' ? 3 : 2
-}
-
 /** Article channels and installable works have separate presentation policies. */
 export function articleLayout(category: string): ArticleLayout {
   if (category === 'site' || category.startsWith('site-')) return 'plain'
-  if (category === 'casual' || category.startsWith('casual-') || ['resource-movies', 'resource-music'].includes(category)) return 'masonry'
   return ['resource-tools', 'resource-docs'].includes(category) ? 'visual' : 'reading'
 }
 export function packLayout(kind: string, wallpaperFeed = false): PackLayout {

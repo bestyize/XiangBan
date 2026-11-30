@@ -77,7 +77,7 @@ const sections = computed(() => [
 ])
 function back() {
   if (window.history.state?.back) router.back()
-  else void router.push(fromSoftware.value ? '/resources?tab=software' : '/open-source')
+  else void router.push(fromSoftware.value ? '/resources?tab=software' : '/intel?tab=opensource')
 }
 function jumpToSection(event: MouseEvent, id: string) {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -168,7 +168,7 @@ async function articleClick(event: MouseEvent) {
     :share="share" @back="back">
     <template #state>
       <RequestState v-if="loading || error" :loading="loading" :error="error" @retry="load" />
-      <section v-else class="os-empty"><h1>这个项目尚未收录</h1><RouterLink to="/open-source">返回精选</RouterLink></section>
+      <section v-else class="os-empty"><h1>这个项目尚未收录</h1><RouterLink to="/intel?tab=opensource">返回开源</RouterLink></section>
     </template>
     <template v-if="project" #cta>
       <a v-if="download" href="#official-download" class="xhs-primary-cta" @click="jumpToSection($event, 'official-download')">

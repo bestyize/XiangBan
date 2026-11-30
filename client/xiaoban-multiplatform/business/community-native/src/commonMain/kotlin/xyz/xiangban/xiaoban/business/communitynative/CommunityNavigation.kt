@@ -34,9 +34,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.first
 
+internal val communityCanvas: Color
+    get() = if (ThemeState.dark) Color(0xFF111318) else Color(0xFFF7F8FA)
+
 internal val communityBarSurface: Color
-    get() = if (ThemeState.dark) lerp(Color(0xFF191F2C), Color(0xFF0F1219), .2f)
-        else lerp(Color.White, Color(0xFFF2F5FA), .2f)
+    get() = if (ThemeState.dark) lerp(Color(0xFF181C24), communityCanvas, .12f)
+        else lerp(Color.White, communityCanvas, .1f)
 
 @Composable
 internal fun CommunityNavLabel(
@@ -107,7 +110,7 @@ internal fun CommunityTabRow(
                     .widthIn(max = 200.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                CommunityNavLabel(label, active, style)
+                CommunityNavLabel(label, active, style, showUnderline = filter)
             }
         }
     }

@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { discussionTab, discussionTabs, resourceTab, resourceTabs } from '@/lib/communityStructure'
-import { homeTabOf, homeTabs } from '@/lib/homeNavigation'
 import { postingLocation } from '@/lib/postingStructure'
-import { areaOf, isCommunityRoot, type CommunityLink, type Section } from '@/lib/sections'
-import { useTheme, THEME_LABEL } from '@/lib/theme'
+import { activeSectionTab, areaOf, isCommunityRoot, sectionTabLocation, sectionTabs, type CommunityLink, type Section } from '@/lib/sections'
+import { useTheme } from '@/lib/theme'
 import { useMeta } from '@/stores/meta'
 import { useNotifications } from '@/stores/notifications'
 import { usePackPublisher } from '@/stores/packPublisher'
@@ -16,13 +14,13 @@ import AppIcon from './AppIcon.vue'
 import ModalDialog from './ModalDialog.vue'
 import UserAvatar from './UserAvatar.vue'
 
-const props = defineProps<{ section: Section; communityLinks: readonly CommunityLink[]; searchOpen: boolean; commentDock: boolean }>()
+defineProps<{ section: Section; communityLinks: readonly CommunityLink[]; searchOpen: boolean; commentDock: boolean }>()
 defineEmits<{ search: [] }>()
 const meta = useMeta(), session = useSession(), inbox = useNotifications()
 const composer = useTopicComposer(), publisher = usePackPublisher()
-const route = useRoute(), { preference, resolved, openAppearance } = useTheme()
+const route = useRoute(), { resolved, setPreference } = useTheme()
 const publishing = ref(false)
-const sectionCollapsed = ref(false)
+const closedSections = ref<Section[]>([])
 const lastCommunity = ref('/')
 const lastApps = ref('/create')
 watch(() => route.fullPath, path => {
@@ -31,46 +29,22 @@ watch(() => route.fullPath, path => {
 }, { immediate: true })
 
 const current = computed(() => areaOf(route))
-const expandedSection = computed(() => current.value === 'community' && !sectionCollapsed.value ? props.section : null)
-watch(() => route.name, () => { sectionCollapsed.value = false })
-const communityIcons = { home: 'compass', discuss: 'message', resources: 'folder' }
+const communityIcons = { home: 'spark', discuss: 'message', intel: 'trend', resources: 'wrench' }
 const productLinks = computed(() => [
   { to: lastApps.value, key: 'create', label: '应用', icon: 'grid' },
-  { to: '/ai', key: 'ai', label: '小伴 AI', icon: 'ai' },
+  { to: '/ai', key: 'ai', label: '小伴 AI', icon: 'compass' },
   { to: '/me', key: 'me', label: '我的', icon: 'me' },
 ])
-const findQuery = (key: string) => typeof route.query[key] === 'string' ? route.query[key] : ''
-const rootPage = computed(() => isCommunityRoot(route))
-const sectionTabs = computed(() => {
-  if (props.section === 'home') return homeTabs
-  if (props.section === 'discuss') return discussionTabs(meta.categories)
-  return resourceTabs(meta.categories)
-})
-const activeTab = computed(() => {
-  if (!rootPage.value) return ''
-  if (props.section === 'home') return homeTabOf(route.query.tab)
-  if (props.section === 'discuss') return discussionTab(meta.categories, findQuery('tab'), findQuery('filter'), findQuery('board'))
-  return resourceTab(meta.categories, findQuery('tab'))
-})
-function tabLocation(key: string) {
-  const tab = ['ideas', 'all', 'software'].includes(key) ? undefined : key
-  const isFollowing = route.name === 'discuss' && [route.query.mode, route.query.sort, route.query.tab].includes('following')
-  return { name: props.section, query: { tab, mode: isFollowing ? 'following' : undefined } }
+function toggleSection(section: Section) {
+  closedSections.value = closedSections.value.includes(section)
+    ? closedSections.value.filter(item => item !== section)
+    : [...closedSections.value, section]
 }
-
-function toggleCurrentSection(key: Section, event: MouseEvent) {
-  if (!rootPage.value || key !== props.section || event.defaultPrevented || event.button !== 0 ||
-    event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-  event.preventDefault()
-  sectionCollapsed.value = !sectionCollapsed.value
-}
-
-const searchKey = /mac|iphone|ipad/i.test(navigator.platform) ? '⌘K' : 'Ctrl K'
 const notificationsLabel = computed(() => inbox.unread ? `通知，${inbox.unread}条未读` : '通知')
 
 function publishTopic() {
   publishing.value = false
-  composer.open(postingLocation(route.name, route.query, meta.categories, route.params.slug))
+  composer.open(postingLocation(route.name, meta.categories, route.params.slug))
 }
 function publishWork() {
   publishing.value = false
@@ -79,44 +53,53 @@ function publishWork() {
 </script>
 
 <template>
-  <nav class="desktop-rail" aria-label="主导航">
-    <RouterLink class="rail-brand" to="/">
-      <BrandMark /> <strong>超级小伴</strong> <span>社区</span>
-    </RouterLink>
-    <button class="rail-search" type="button" aria-label="搜索社区" aria-keyshortcuts="Meta+K Control+K"
+  <header class="desktop-topbar" aria-label="顶部导航">
+    <RouterLink class="topbar-brand" to="/" aria-label="小伴社区 · 发现"><BrandMark sunset /><strong>小伴社区</strong></RouterLink>
+    <button class="topbar-search" type="button" aria-label="搜索社区" aria-keyshortcuts="Meta+K Control+K"
       aria-haspopup="dialog" :aria-expanded="searchOpen" @click="$emit('search')">
-      <AppIcon name="search" :size="16" /> <span>搜索</span> <kbd>{{ searchKey }}</kbd>
+      <AppIcon name="search" :size="14" /><span>搜索作品、开源项目、导航或帖子…</span><kbd>⌘K</kbd>
     </button>
-    <button class="rail-publish" type="button" aria-haspopup="dialog" :aria-expanded="publishing" @click="publishing = true">
-      <AppIcon name="plus" :size="17" /> 发布灵感
-    </button>
+    <div class="topbar-actions">
+      <RouterLink class="wish-button" :to="{ name: 'resources', query: { tab: 'resource-help', postDialog: 'new', postSection: 'resources', postBoard: 'resource-help' } }">提个许愿</RouterLink>
+      <button class="publish-button" type="button" aria-haspopup="dialog" :aria-expanded="publishing" @click="publishing = true">
+        <AppIcon name="plus" :size="14" />发布 / 创作
+      </button>
+      <RouterLink v-if="session.loggedIn" class="topbar-account" to="/me" aria-label="我的账号">
+        <UserAvatar :name="session.user?.nickname ?? '我的账号'" :src="session.user?.avatar_url" :size="26" />
+      </RouterLink>
+      <button v-else class="topbar-account" type="button" @click="session.requireLogin()">登录</button>
+    </div>
+  </header>
 
+  <nav class="desktop-rail" aria-label="主导航">
     <div class="rail-scroll">
       <div class="rail-group">
-        <div class="rail-label">社区</div>
         <template v-for="item in communityLinks" :key="item.key">
-          <RouterLink :to="item.to" class="rail-link" :class="{ active: current === 'community' && item.key === section }"
-            :aria-current="current === 'community' && item.key === section ? 'location' : undefined"
-            :aria-expanded="rootPage && item.key === section ? expandedSection === item.key : undefined"
-            :aria-controls="rootPage && item.key === section ? `rail-${item.key}-subtabs` : undefined"
-            @click.capture="toggleCurrentSection(item.key, $event)">
-            <span class="rail-icon"><AppIcon :name="communityIcons[item.key]" :size="16" /></span>
-            {{ item.label }} <AppIcon class="rail-chevron" :class="{ expanded: expandedSection === item.key }" name="arrow" :size="13" />
-          </RouterLink>
-          <div v-if="current === 'community' && item.key === section" v-show="expandedSection === item.key"
-            :id="`rail-${item.key}-subtabs`" class="rail-subtabs">
-            <RouterLink v-for="tab in sectionTabs" :key="tab.key" :to="tabLocation(tab.key)" :replace="rootPage"
-              :title="tab.label" :aria-current="activeTab === tab.key ? 'page' : undefined">{{ tab.label }}</RouterLink>
+          <div class="rail-row" :class="{ active: current === 'community' && item.key === section }">
+            <RouterLink :to="item.to" class="rail-link"
+              :aria-current="current === 'community' && item.key === section ? 'location' : undefined">
+              <AppIcon class="rail-icon" :name="communityIcons[item.key]" :size="15" />{{ item.label }}
+            </RouterLink>
+            <button v-if="sectionTabs(item.key).length" type="button" class="rail-chevron"
+              :aria-expanded="!closedSections.includes(item.key)" :aria-controls="`rail-${item.key}-subtabs`"
+              :aria-label="`${closedSections.includes(item.key) ? '展开' : '折叠'}${item.label}子栏目`" @click="toggleSection(item.key)">
+              <AppIcon name="chevron-right" :size="11" />
+            </button>
+          </div>
+          <div v-if="sectionTabs(item.key).length" v-show="!closedSections.includes(item.key)" :id="`rail-${item.key}-subtabs`" class="rail-subtabs">
+            <RouterLink v-for="tab in sectionTabs(item.key)" :key="tab.key" :to="sectionTabLocation(item.key, tab.key)"
+              :aria-current="isCommunityRoot(route) && section === item.key && activeSectionTab(item.key, route.query) === tab.key ? 'page' : undefined">{{ tab.label }}</RouterLink>
           </div>
         </template>
       </div>
-    </div>
-    <div class="rail-group rail-products">
-      <div class="rail-label">产品空间</div>
-      <RouterLink v-for="item in productLinks" :key="item.key" :to="item.to" class="rail-link"
-        :class="{ active: current === item.key }" :aria-current="current === item.key ? 'location' : undefined">
-        <span class="rail-icon"><AppIcon :name="item.icon" :size="16" /></span> {{ item.label }}
-      </RouterLink>
+      <div class="rail-divider"></div>
+      <div class="rail-group">
+        <div class="rail-label">产品空间</div>
+        <RouterLink v-for="item in productLinks" :key="item.key" :to="item.to" class="rail-link"
+          :class="{ active: current === item.key }" :aria-current="current === item.key ? 'location' : undefined">
+          <AppIcon class="rail-icon" :name="item.icon" :size="15" />{{ item.label }}
+        </RouterLink>
+      </div>
     </div>
 
     <div class="rail-bottom">
@@ -135,8 +118,8 @@ function publishWork() {
         </RouterLink>
       </div>
       <div class="rail-utils">
-        <button type="button" :aria-label="`外观与配色，当前${THEME_LABEL[preference]}`" @click="openAppearance">
-          <AppIcon :name="resolved === 'dark' ? 'sun' : 'moon'" :size="15" /> 外观
+        <button type="button" title="切换深浅色外观" @click="setPreference(resolved === 'dark' ? 'light' : 'dark')">
+          <AppIcon :name="resolved === 'dark' ? 'sun' : 'moon'" :size="14" />{{ resolved === 'dark' ? '浅色' : '深色' }}
         </button>
         <RouterLink to="/ai" aria-label="下载客户端"><AppIcon name="download" :size="15" /> 客户端</RouterLink>
       </div>
@@ -162,7 +145,7 @@ function publishWork() {
 </template>
 
 <style scoped>
-.desktop-rail { display: none; }
+.desktop-rail, .desktop-topbar { display: none; }
 .mobile-tabbar {
   position: fixed;
   z-index: 35;
@@ -180,9 +163,9 @@ function publishWork() {
 .mobile-link { color: var(--community-muted); font-size: 10.5px; line-height: 1.5; white-space: nowrap; }
 .mobile-link[aria-current] { color: var(--brand); font-weight: 650; }
 .mobile-publish { justify-self: center; min-width: 46px; padding: 0; border: 0; background: none; }
-.mobile-publish span, .rail-publish { background: linear-gradient(135deg, var(--brand-fill), var(--brand-hover)); color: var(--brand-ink); box-shadow: 0 8px 18px -6px color-mix(in srgb, var(--brand-fill) 55%, transparent); }
+.mobile-publish span { background: linear-gradient(135deg, var(--brand-fill), var(--brand-hover)); color: var(--brand-ink); box-shadow: 0 8px 18px -6px color-mix(in srgb, var(--brand-fill) 55%, transparent); }
 .mobile-publish span { display: grid; place-items: center; width: 46px; height: 34px; border-radius: 14px; box-shadow: 0 6px 14px -4px color-mix(in srgb, var(--brand-fill) 55%, transparent); }
-.mobile-publish:hover span, .rail-publish:hover { background: var(--brand-fill); }
+.mobile-publish:hover span { background: var(--brand-fill); }
 .publish-options{display:grid;gap:8px}
 .publish-options>button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:16px 12px;border:0;border-radius:12px;background:var(--surface-2)}
 .publish-options>button:hover{background:var(--brand-soft)}
@@ -195,65 +178,84 @@ function publishWork() {
   .mobile-tabbar.with-comment-dock { display: none; }
 }
 
-@media (width < 960px) {
+@media (width < 860px) {
   :global(.detail-layout .mobile-tabbar.with-comment-dock) { display: none; }
 }
 
-@media (width >= 960px) {
+@media (width >= 860px) {
   .mobile-tabbar { display: none; }
-  .desktop-rail {
-    position: fixed;
-    inset: 0 auto 0 0;
-    z-index: 35;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    width: var(--desktop-rail-width);
-    padding: 16px 14px 14px;
-    border-right: 1px solid var(--line);
-    background: var(--surface-glass);
-    backdrop-filter: blur(18px) saturate(160%);
+  .desktop-topbar {
+    position: fixed; inset: 0 0 auto; z-index: 40;
+    display: grid; align-items: center; gap: 16px;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, min(36vw, 520px)) minmax(0, 1fr);
+    height: 52px; padding: 0 18px 0 20px;
+    border-bottom: 1px solid var(--line); background: var(--surface);
   }
-  .rail-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px; white-space: nowrap; }
-  .rail-brand strong { font-size: 16px; }
-  .rail-brand :deep(svg) { width: 28px; height: 28px; flex: none; }
-  .rail-brand span { margin-left: auto; padding: 2px 7px; border-radius: 999px; color: var(--brand); background: var(--brand-soft); font-size: 11px; }
-  .rail-search, .rail-publish { flex: none; display: flex; align-items: center; gap: 8px; border-radius: 999px; }
-  .rail-search { min-height: 36px; padding: 0 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); font-size: 13px; }
-  .rail-search kbd { margin-left: auto; padding: 0 5px; border-radius: 4px; background: var(--surface); color: var(--ink-3); font-family: inherit; font-size: 11px; }
-  .rail-search:hover { border-color: var(--line-strong); }
-  .rail-publish { justify-content: center; min-height: 40px; padding: 0 12px; border: 0; font-weight: 650; }
-  .rail-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior-y: contain; padding: 2px; margin-inline: -2px; scrollbar-width: thin; }
-  .rail-group { display: grid; gap: 2px; }
-  .rail-products { flex: none; padding-top: 10px; border-top: 1px solid var(--line); }
-  .rail-label { padding: 4px 10px; color: var(--ink-3); font-size: 11px; font-weight: 600; }
-  .rail-link { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 12px; color: var(--ink-2); font-size: 14px; }
-  .rail-link:hover, .rail-subtabs a:hover { color: var(--ink); background: var(--surface-2); }
-  .rail-link.active { color: var(--brand); background: var(--brand-soft); font-weight: 650; }
-  .rail-icon { flex: none; display: grid; place-items: center; width: 25px; height: 25px; border-radius: 7px; background: var(--surface-2); }
-  .active .rail-icon { background: color-mix(in srgb, var(--brand-fill) 14%, transparent); }
-  .rail-chevron { margin-left: auto; }
-  .rail-chevron.expanded { transform: rotate(90deg); }
-  .rail-subtabs { display: grid; gap: 2px; padding-inline-start: 26px; margin: 2px 0 6px; }
-  .rail-subtabs a { align-content: center; min-width: 0; min-height: 28px; overflow: hidden; padding: 0 10px; border-radius: 7px; color: var(--ink-3); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
-  .rail-subtabs a[aria-current] { color: var(--ink); font-weight: 700; }
-  .rail-bottom { flex: none; display: grid; gap: 7px; padding-top: 10px; border-top: 1px solid var(--line); }
-  .rail-account { display: flex; align-items: center; gap: 8px; }
-  .rail-account > a:first-child { display: flex; }
-  .rail-account-copy { flex: 1; min-width: 0; }
-  .rail-name { display: block; overflow: hidden; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
-  .rail-points { display: block; color: var(--brand); font-size: 12px; }
-  .rail-sign-in, .rail-bell, .rail-utils > * { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--ink-2); font-size: 12px; }
-  .rail-sign-in { flex: 1; justify-content: flex-start; font-size: 14px; }
-  .rail-bell { position: relative; min-width: 34px; background: var(--surface-2); }
-  .rail-bell i { position: absolute; top: 7px; right: 7px; width: 5px; height: 5px; border-radius: 50%; background: var(--brand-fill); }
-  .rail-utils { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-  .rail-sign-in:hover, .rail-utils > :hover { background: var(--surface-2); color: var(--ink); }
-  .rail-bell:hover, .rail-name:hover, .rail-points:hover { color: var(--brand); }
-}
-@media (width >= 960px) and (max-height: 760px) {
-  .desktop-rail { gap: 10px; }
-  .rail-link { min-height: 36px; }
-  .rail-subtabs a { min-height: 26px; }
+  .topbar-brand { display: flex; align-items: center; justify-self: start; gap: 9px; white-space: nowrap; }
+  .topbar-brand :deep(.mark) { width: 24px; height: 24px; }
+  .topbar-brand strong { font-size: 14.5px; font-weight: 700; letter-spacing: -.01em; }
+  .topbar-search {
+    display: flex; align-items: center; gap: 8px; min-width: 0; height: 34px; padding: 0 12px;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--ink-3); font-size: 12.5px;
+  }
+  .topbar-search:hover { border-color: var(--line-strong); color: var(--ink); }
+  .topbar-search > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topbar-search kbd { flex: none; margin-inline-start: auto; padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); font-size: 10.5px; }
+  .topbar-actions { display: flex; align-items: center; justify-self: end; gap: 8px; white-space: nowrap; }
+  .wish-button, .publish-button, .topbar-account {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 32px; padding: 0 13px;
+    border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 12.5px; font-weight: 550;
+  }
+  .publish-button { padding: 0 14px; border: 0; background: var(--brand-fill); color: var(--brand-ink); font-weight: 600; }
+  .wish-button:hover, .topbar-account:hover { background: var(--surface-2); }
+  .publish-button:hover { background: var(--brand-hover); }
+  .topbar-account { padding: 0 8px; border: 0; }
+  .desktop-rail {
+    position: fixed; inset: 52px auto 0 0; z-index: 35;
+    display: flex; flex-direction: column; gap: 8px;
+    width: var(--desktop-rail-width); padding: 12px 10px;
+    border-right: 1px solid var(--line); background: var(--surface); font-family: var(--community-font);
+  }
+  :global(html[data-theme="dark"]) .desktop-rail { background: #141821; }
+  .rail-scroll { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; }
+  .rail-group { display: grid; gap: 1px; }
+  .rail-label { padding: 4px 10px 2px; color: var(--ink-3); font-size: 11px; font-weight: 600; letter-spacing: .02em; }
+  .rail-divider { margin: 6px 4px; height: 1px; background: var(--line); }
+  .rail-row { display: flex; align-items: center; border-radius: 8px; }
+  .rail-link { display: flex; flex: 1; align-items: center; gap: 8px; min-height: 31px; min-width: 0; padding: 0 10px; border-radius: 8px; font-size: 13px; font-weight: 500; letter-spacing: -.005em; }
+  .rail-row:hover, .rail-group > .rail-link:hover, .rail-subtabs a:hover { background: var(--surface-2); }
+  .rail-row.active, .rail-link.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+  .rail-icon { flex: none; width: 16px; color: var(--ink-3); }
+  .rail-row.active :is(.rail-icon, .rail-chevron), .rail-link.active .rail-icon { color: var(--brand); }
+  .rail-chevron {
+    display: grid; place-items: center; flex: none; width: 23px; height: 23px; margin-inline-end: 6px;
+    border: 0; border-radius: 5px; background: none; color: var(--ink-3);
+  }
+  .rail-chevron:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink); }
+  .rail-chevron svg { transition: transform .16s ease; }
+  .rail-chevron[aria-expanded="true"] svg { transform: rotate(90deg); }
+  .rail-subtabs { display: grid; gap: 1px; margin: 2px 0 6px; padding-inline-start: 24px; }
+  .rail-subtabs a {
+    display: flex; align-items: center; min-height: 28px; padding: 0 10px;
+    border-radius: 7px; color: var(--ink-2); font-size: 12.5px; font-weight: 450;
+  }
+  .rail-subtabs a[aria-current] { background: var(--surface-2); color: var(--ink); font-weight: 650; }
+  .rail-bottom { display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .rail-account { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 6px; }
+  .rail-account-copy { display: grid; min-width: 0; }
+  .rail-name { overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+  .rail-points { color: var(--ink-3); font-size: 11px; }
+  .rail-sign-in {
+    display: flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 4px;
+    border: 0; border-radius: 7px; background: transparent; color: var(--ink); font-size: 13px; font-weight: 600;
+  }
+  .rail-bell { position: relative; display: grid; place-items: center; width: 31px; height: 31px; margin-inline-start: auto; border-radius: 8px; background: var(--surface-2); }
+  .rail-bell i { position: absolute; inset: 5px 5px auto auto; width: 6px; height: 6px; border-radius: 50%; background: var(--brand-fill); box-shadow: 0 0 0 1.5px var(--surface); }
+  .rail-utils { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .rail-utils > * {
+    display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px;
+    border: 0; border-radius: 7px; background: transparent; color: var(--ink-2); font-size: 12px;
+  }
+  .rail-utils > *:hover, .rail-bell:hover, .rail-sign-in:hover { background: var(--surface-2); color: var(--ink); }
 }
 </style>

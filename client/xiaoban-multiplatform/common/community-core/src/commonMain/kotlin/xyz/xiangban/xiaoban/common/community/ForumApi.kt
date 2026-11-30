@@ -112,8 +112,12 @@ class ForumApi(private val client: HttpClient, private val config: CommunityConf
         home: Boolean = true,
         featured: Boolean = false,
         activeOnly: Boolean = false,
-    ): Page<Topic> =
-        get("/api/topics${query("sort" to sort, "category" to category, "tag" to tag, "help_status" to helpStatus, "home" to (if (home) true else null), "featured" to (if (featured) true else null), "page" to page, "active_only" to activeOnly.takeIf { it })}")
+        following: Boolean = false,
+    ): Page<Topic> = get("/api/topics" + query(
+        "sort" to sort, "category" to category, "tag" to tag, "help_status" to helpStatus,
+        "home" to home.takeIf { it }, "featured" to featured.takeIf { it }, "page" to page,
+        "active_only" to activeOnly.takeIf { it }, "following" to following.takeIf { it },
+    ))
 
     suspend fun votePoll(topicId: Long, option: Int): Poll =
         write(HttpMethod.Put, "/api/topics/$topicId/poll/vote", buildJsonObject { put("option", option) })
@@ -209,9 +213,9 @@ class ForumApi(private val client: HttpClient, private val config: CommunityConf
     private suspend fun write(method: HttpMethod, path: String, body: JsonObject? = null): JsonObject =
         http.send(method, path, JsonObject.serializer(), body = (body ?: buildJsonObject { }).toString(), token = token())
 
-    /** 发新帖，返回帖子编号。分类必须是没有子分类的那一级。 */
+    /** 发新帖，返回帖子编号。广场不选二级栏目时仅传 section=discuss。 */
     suspend fun createTopic(
-        categoryId: Int,
+        categoryId: Int? = null,
         title: String,
         body: String,
         tags: List<String> = emptyList(),
@@ -223,10 +227,14 @@ class ForumApi(private val client: HttpClient, private val config: CommunityConf
         pollDays: Int? = null,
         attachments: List<ForumAttachment> = emptyList(),
         requestId: String? = null,
+        section: String? = null,
     ): Long {
         validateTopicAttachments(attachments)
         val resp = write(HttpMethod.Post, "/api/topics", buildJsonObject {
-            put("category_id", categoryId); put("title", title); put("body", body)
+            if (categoryId != null) put("category_id", categoryId)
+            if (section != null) put("section", section)
+            put("title", title)
+            put("body", body)
             if (requestId != null) put("request_id", requestId)
             if (tags.isNotEmpty()) put("tags", buildJsonArray { tags.forEach { add(JsonPrimitive(it)) } })
             if (bounty != null) put("help", buildJsonObject { put("bounty", bounty); put("days", bountyDays) })

@@ -147,50 +147,132 @@ impl Harness {
 }
 
 #[tokio::test]
-async fn uncategorized_topics_stay_in_their_own_boards() -> Result<(), Box<dyn std::error::Error>> {
+async fn community_redesign_rehomes_history_and_supports_the_new_square_feed() -> Result<(), Box<dyn std::error::Error>> {
     let Some(h) = harness().await? else { return Ok(()) };
     crate::taxonomy::migrate(&h.pool).await?;
     crate::taxonomy::migrate_sections(&h.pool).await?;
-    tokio::try_join!(
-        crate::taxonomy::add_uncategorized_boards(&h.pool),
-        crate::taxonomy::add_uncategorized_boards(&h.pool),
-    )?;
-
-    let (status, categories) = call(&h.app, "GET", "/api/categories", None, Value::Null).await;
-    assert_eq!(status, StatusCode::OK);
-    let defaults: Vec<_> = categories.as_array().unwrap().iter()
-        .filter(|board| board["kind"] == crate::taxonomy::UNCATEGORIZED_KIND)
-        .collect();
-    assert_eq!(defaults.len(), 3);
-    let member = h.member().await?;
-    for (section, specific) in [("ideas", "create-wallpaper"), ("discuss", "learn"), ("resources", "resource-help")] {
-        let board = defaults.iter().find(|board| board["section"] == section).unwrap();
-        let slug = format!("{section}-uncategorized");
-        assert_eq!(board["slug"], slug.as_str());
-        assert_eq!(board["name"], "默认");
-        let (status, created) = call(&h.app, "POST", "/api/topics", Some(&member), json!({
-            "category_id": board["id"], "title": "Uncategorized topic", "body": "This post belongs to the default board."
-        })).await;
-        assert_eq!(status, StatusCode::OK, "{created}");
-
-        let (_, list) = call(&h.app, "GET", &format!("/api/topics?category={slug}&active_only=true"), None, Value::Null).await;
-        assert_eq!(list["total"], 1);
-        assert_eq!(list["items"][0]["id"], created["id"]);
-        assert_eq!(list["items"][0]["category"]["id"], board["id"]);
-        assert!(list["items"][0]["help"].is_null());
-        let (_, other) = call(&h.app, "GET", &format!("/api/topics?category={specific}"), None, Value::Null).await;
-        assert_eq!(other["total"], 0);
-    }
-
-    let board_id = defaults[0]["id"].as_i64().unwrap();
-    let uri = format!("/api/admin/categories/{board_id}");
-    let (status, _) = call(&h.app, "PATCH", &uri, Some(&h.admin_t), json!({"section": "site"})).await;
-    assert_eq!(status, StatusCode::BAD_REQUEST);
-    let (status, _) = call(&h.app, "PATCH", &uri, Some(&h.admin_t), json!({"posting_enabled": false})).await;
-    assert_eq!(status, StatusCode::OK);
     crate::taxonomy::add_uncategorized_boards(&h.pool).await?;
-    let (status, _) = call(&h.app, "POST", "/api/topics", Some(&member), json!({
-        "category_id": board_id, "title": "Closed uncategorized board", "body": "This post must not be published."
+    crate::taxonomy::flatten_community_boards(&h.pool).await?;
+    crate::taxonomy::add_deals_board(&h.pool).await?;
+    let author = Uuid::new_v4();
+    let reader = Uuid::new_v4();
+    sqlx::query("INSERT INTO users(uid,nickname,trust_level) VALUES ($1,'Author',1),($2,'Reader',1)")
+        .bind(author).bind(reader).execute(&h.pool).await?;
+    sqlx::query("INSERT INTO categories(slug,name) VALUES ('other-uncategorized','Other')")
+        .execute(&h.pool).await?;
+    let mut moved = Vec::new();
+    for (old, tag, destination) in [
+        ("discuss-uncategorized", Some("设计"), "design"),
+        ("discuss-uncategorized", Some("3D"), "design"),
+        ("discuss-uncategorized", None, "discuss"),
+        ("other-uncategorized", None, "discuss"),
+        ("casual-deals", None, "discuss"),
+        ("resource-movies", None, "discuss"),
+        ("resources-uncategorized", None, "discuss"),
+        ("ideas-uncategorized", None, "create"),
+    ] {
+        let old_id: i32 = sqlx::query_scalar("SELECT id FROM categories WHERE slug=$1")
+            .bind(old).fetch_one(&h.pool).await?;
+        let id: i64 = sqlx::query_scalar(
+            "INSERT INTO topics(category_id,author_uid,title,body_md,body_html,featured)
+             VALUES ($1,$2,'Existing topic','unchanged body','unchanged body',$3) RETURNING id",
+        ).bind(old_id).bind(author).bind(tag.is_some()).fetch_one(&h.pool).await?;
+        if let Some(tag) = tag {
+            sqlx::query("WITH tag AS (INSERT INTO tags(name) VALUES ($1) RETURNING id)
+                         INSERT INTO topic_tags(topic_id,tag_id) SELECT $2,id FROM tag")
+                .bind(tag).bind(id).execute(&h.pool).await?;
+        }
+        let draft_id = Uuid::new_v4();
+        sqlx::query("INSERT INTO editor_drafts(id,author_uid,external_id,category_id,title,body_md,topic_id)
+                     VALUES ($1,$2,$3,$4,'Existing draft','unchanged draft',$5)")
+            .bind(draft_id).bind(author).bind(draft_id.to_string()).bind(old_id).bind(id).execute(&h.pool).await?;
+        moved.push((old, old_id, id, draft_id, destination));
+    }
+    sqlx::query("INSERT INTO category_redirects(old_id,old_slug,category_id) VALUES(-1,'historical-movies',$1)")
+        .bind(moved[5].1).execute(&h.pool).await?;
+
+    crate::taxonomy::migrate_redesign(&h.pool).await?;
+    crate::taxonomy::migrate_redesign(&h.pool).await?;
+    let (_, boards) = call(&h.app, "GET", "/api/categories", None, Value::Null).await;
+    let boards = boards.as_array().unwrap();
+    let root = boards.iter().find(|board| board["slug"] == "discuss").unwrap();
+    assert!(root["parent_id"].is_null());
+    assert_eq!(root["name"], "广场");
+    assert!(boards.iter().all(|board| !crate::taxonomy::retired_board(board["slug"].as_str().unwrap())));
+    for (old, old_id, id, draft_id, destination) in moved {
+        let (_, topic) = call(&h.app, "GET", &format!("/api/topics/{id}"), None, Value::Null).await;
+        assert_eq!(topic["category"]["slug"], destination);
+        assert_eq!(topic["body_md"], "unchanged body");
+        let draft: (String, String, i64) = sqlx::query_as(
+            "SELECT c.slug, d.body_md, d.topic_id FROM editor_drafts d JOIN categories c ON c.id=d.category_id WHERE d.id=$1",
+        ).bind(draft_id).fetch_one(&h.pool).await?;
+        let default = if destination == "create" { "create" } else { "discuss" };
+        assert_eq!((draft.0.as_str(), draft.1.as_str(), draft.2), (default, "unchanged draft", id));
+        let redirect: (String, String) = sqlx::query_as("SELECT r.old_slug,c.slug FROM category_redirects r
+                                                      JOIN categories c ON c.id=r.category_id WHERE r.old_id=$1")
+            .bind(old_id).fetch_one(&h.pool).await?;
+        assert_eq!((redirect.0.as_str(), redirect.1.as_str()), (old, default));
+    }
+    let redirected: i32 = sqlx::query_scalar("SELECT category_id FROM category_redirects WHERE old_id=-1")
+        .fetch_one(&h.pool).await?;
+    assert_eq!(i64::from(redirected), root["id"].as_i64().unwrap());
+
+    let author_token = (h.make_token)(author);
+    let reader_token = (h.make_token)(reader);
+    let (status, published) = call(&h.app, "POST", "/api/topics", Some(&reader_token), json!({
+        "section":"discuss", "title":"A new square post", "body":"This is posted in the square without a category."
+    })).await;
+    assert_eq!(status, StatusCode::OK, "{published}");
+    let (_, topic) = call(&h.app, "GET", &format!("/api/topics/{}", published["id"]), None, Value::Null).await;
+    assert_eq!(topic["category"]["id"], root["id"]);
+    let (status, _) = call(&h.app, "POST", "/api/topics", Some(&author_token), json!({
+        "section":"resources", "title":"Invalid toolbox post", "body":"A toolbox post needs a valid board ID."
+    })).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+
+    let feed = "/api/topics?category=discuss,design,learn,casual-chat,casual-help,site&active_only=true&sort=latest&following=true&featured=true";
+    let (status, _) = call(&h.app, "GET", feed, None, Value::Null).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    let (_, empty) = call(&h.app, "GET", feed, Some(&reader_token), Value::Null).await;
+    assert_eq!(empty["total"], 0);
+    let (status, _) = call(&h.app, "PUT", &format!("/api/users/{author}/follow"), Some(&reader_token), Value::Null).await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, followed) = call(&h.app, "GET", feed, Some(&reader_token), Value::Null).await;
+    assert_eq!(status, StatusCode::OK, "{followed}");
+    assert_eq!(followed["total"], 2);
+    let (status, admin) = call(&h.app, "GET", "/api/admin/topics?category=resource-movies", Some(&h.admin_t), Value::Null).await;
+    assert_eq!(status, StatusCode::OK, "{admin}");
+    assert_eq!(admin["total"], 6);
+
+    for (uri, location) in [
+        ("/news", "/intel?tab=news"),
+        ("/open-source?repo=owner%2Frepo&tab=old", "/intel?tab=opensource&repo=owner%2Frepo"),
+        ("/rankings?issue=42", "/intel?tab=rankings&issue=42"),
+    ] {
+        let response = h.app.clone().oneshot(Request::builder().uri(uri).body(Body::empty())?).await?;
+        assert_eq!(response.status(), StatusCode::PERMANENT_REDIRECT);
+        assert_eq!(response.headers()["location"], location);
+    }
+    h.finish().await
+}
+
+#[tokio::test]
+async fn square_root_respects_posting_policy_after_migration() -> Result<(), Box<dyn std::error::Error>> {
+    let Some(h) = harness().await? else { return Ok(()) };
+    crate::taxonomy::migrate_redesign(&h.pool).await?;
+    let board_id: i32 = sqlx::query_scalar("SELECT id FROM categories WHERE slug='discuss'")
+        .fetch_one(&h.pool).await?;
+    let uri = format!("/api/admin/categories/{board_id}");
+    let (status, _) = call(&h.app, "PATCH", &uri, Some(&h.admin_t), json!({"section":"site"})).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let (status, _) = call(&h.app, "POST", "/api/admin/categories", Some(&h.admin_t),
+        json!({"name":"Removed board","slug":"casual-deals","kind":"normal"})).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let (status, _) = call(&h.app, "PATCH", &uri, Some(&h.admin_t), json!({"posting_enabled":false})).await;
+    assert_eq!(status, StatusCode::OK);
+    crate::taxonomy::migrate_redesign(&h.pool).await?;
+    let (status, _) = call(&h.app, "POST", "/api/topics", Some(&h.member().await?), json!({
+        "section":"discuss", "title":"Closed square board", "body":"This post must remain unpublished."
     })).await;
     assert_eq!(status, StatusCode::FORBIDDEN);
     h.finish().await
@@ -309,7 +391,7 @@ async fn community_board_flattening_preserves_content_and_prevents_new_subcatego
         let (_, list) = call(&h.app, "GET", &format!("/api/topics?category={query}"), None, Value::Null).await;
         assert_eq!(list["total"], count, "{query}: {list}");
     }
-    for (old, destination) in [("learn-codex","/c/learn"),("old-tutorials","/c/learn"),("site-feedback","/c/site"),("create","/ideas")] {
+    for (old, destination) in [("learn-codex","/c/learn"),("old-tutorials","/c/learn"),("site-feedback","/c/site"),("create","/")] {
         let request = Request::builder().uri(format!("/c/{old}")).body(Body::empty())?;
         let response = h.app.clone().oneshot(request).await?;
         assert_eq!(response.status(), StatusCode::PERMANENT_REDIRECT);
@@ -777,6 +859,7 @@ async fn restricted_discussion_images_follow_the_readers_permissions() -> Result
 #[tokio::test]
 async fn topics_carry_images_polls_and_help_stats() -> Result<(), Box<dyn std::error::Error>> {
     let Some(h) = harness().await? else { return Ok(()) };
+    crate::taxonomy::migrate_redesign(&h.pool).await?;
     let app = &h.app;
     let alice = h.member().await?;
     let bob = h.member().await?;
@@ -784,34 +867,28 @@ async fn topics_carry_images_polls_and_help_stats() -> Result<(), Box<dyn std::e
         let pool = h.pool.clone();
         async move { sqlx::query_as::<_, (i32,)>("SELECT id FROM categories WHERE slug = $1").bind(slug).fetch_one(&pool).await.map(|r| r.0) }
     };
-    let (fun, work, help) = (cat("casual-fun").await?, cat("casual-work").await?, cat("share-help").await?);
-
-    // 休闲板块有设计稿里的全部筛选项。
-    let (_, cats) = call(app, "GET", "/api/categories", None, Value::Null).await;
-    for slug in ["casual-work", "casual-offwork", "casual-indie", "casual-gear", "casual-loss", "casual-fun", "casual-media", "casual-think", "casual-help", "casual-chat"] {
-        assert!(cats.as_array().unwrap().iter().any(|c| c["slug"] == slug), "缺少 {slug}");
-    }
+    let (chat, design, help) = (cat("casual-chat").await?, cat("design").await?, cat("resource-help").await?);
 
     // 带三宫格图片和投票的休闲帖。
     let imgs: Vec<String> = (0..4).map(|_| format!("/api/images/{}", Uuid::new_v4())).collect();
     let body = format!("晚霞很好看，大家怎么看这件事呢\n\n{}", imgs.iter().map(|i| format!("![]({i})")).collect::<Vec<_>>().join("\n"));
-    let topic = json!({ "category_id": fun, "title": "今天几点下班呀", "body": body,
+    let topic = json!({ "category_id": chat, "title": "今天几点下班呀", "body": body,
         "poll": { "options": ["学一门新手艺", "多陪家人", "继续工作"], "days": 3 } });
     let (s, created) = call(app, "POST", "/api/topics", Some(&alice), topic).await;
     assert_eq!(s, StatusCode::OK, "{created}");
     let id = created["id"].as_i64().unwrap();
 
-    let (s, _) = call(app, "POST", "/api/topics", Some(&alice), json!({ "category_id": work, "title": "单选项投票", "body": "只有一个选项的投票应该被拒绝",
+    let (s, _) = call(app, "POST", "/api/topics", Some(&alice), json!({ "category_id": design, "title": "单选项投票", "body": "只有一个选项的投票应该被拒绝",
         "poll": { "options": ["只有一个"] } })).await;
     assert_eq!(s, StatusCode::BAD_REQUEST);
-    let (s, _) = call(app, "POST", "/api/topics", Some(&alice), json!({ "category_id": work, "title": "重复选项投票", "body": "重复的选项应该被拒绝的",
+    let (s, _) = call(app, "POST", "/api/topics", Some(&alice), json!({ "category_id": design, "title": "重复选项投票", "body": "重复的选项应该被拒绝的",
         "poll": { "options": ["同一个", "同一个"] } })).await;
     assert_eq!(s, StatusCode::BAD_REQUEST);
-    let (s, _) = call(app, "POST", "/api/topics", Some(&alice), json!({ "category_id": work, "title": "普通职场帖", "body": "一个没有投票也没有图片的帖子" })).await;
+    let (s, _) = call(app, "POST", "/api/topics", Some(&alice), json!({ "category_id": design, "title": "普通设计帖", "body": "一个没有投票也没有图片的帖子" })).await;
     assert_eq!(s, StatusCode::OK);
 
     // 列表：配图最多 3 张，投票带票数；没登录时没有 my_vote。
-    let (_, list) = call(app, "GET", "/api/topics?category=casual", None, Value::Null).await;
+    let (_, list) = call(app, "GET", "/api/topics?category=discuss,design,learn,casual-chat,casual-help,site", None, Value::Null).await;
     assert_eq!(list["total"], 2);
     let item = list["items"].as_array().unwrap().iter().find(|t| t["id"] == id).unwrap().clone();
     assert_eq!(item["images"].as_array().unwrap().len(), 3);
@@ -821,9 +898,9 @@ async fn topics_carry_images_polls_and_help_stats() -> Result<(), Box<dyn std::e
     assert_eq!(item["poll"]["my_vote"], Value::Null);
 
     // 多个分类用逗号分隔。
-    let (_, both) = call(app, "GET", "/api/topics?category=casual-fun,casual-work", None, Value::Null).await;
+    let (_, both) = call(app, "GET", "/api/topics?category=casual-chat,design", None, Value::Null).await;
     assert_eq!(both["total"], 2);
-    let (_, one) = call(app, "GET", "/api/topics?category=casual-fun", None, Value::Null).await;
+    let (_, one) = call(app, "GET", "/api/topics?category=casual-chat", None, Value::Null).await;
     assert_eq!(one["total"], 1);
 
     // 投票：要登录、选项要存在、每人一次。
@@ -848,7 +925,7 @@ async fn topics_carry_images_polls_and_help_stats() -> Result<(), Box<dyn std::e
     let (_, detail) = call(app, "GET", &format!("/api/topics/{id}"), Some(&bob), Value::Null).await;
     assert_eq!(detail["poll"]["total"], 2);
     assert_eq!(detail["poll"]["my_vote"], 1);
-    let (_, list) = call(app, "GET", "/api/topics?category=casual-fun", Some(&alice), Value::Null).await;
+    let (_, list) = call(app, "GET", "/api/topics?category=casual-chat", Some(&alice), Value::Null).await;
     assert_eq!(list["items"][0]["poll"]["my_vote"], 1);
 
     // 投票结束后不能再投。

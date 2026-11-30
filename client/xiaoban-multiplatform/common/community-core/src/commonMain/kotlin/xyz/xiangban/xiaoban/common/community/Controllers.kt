@@ -110,7 +110,14 @@ class FeedController(private val api: ForumApi, private val scope: CoroutineScop
 }
 
 /** 讨论列表。 */
-data class DiscussState(val topics: List<Topic> = emptyList(), val loading: Boolean = false, val error: String? = null, val hasMore: Boolean = false, val sort: String = "latest")
+data class DiscussState(
+    val topics: List<Topic> = emptyList(),
+    val loading: Boolean = false,
+    val error: String? = null,
+    val hasMore: Boolean = false,
+    val sort: String = "latest",
+    val loadedPage: Int = 0,
+)
 
 /**
  * [category] 不为空时只看这个分类（含子分类）的帖子，如资源分享用 `share`，多个用逗号分隔；
@@ -152,8 +159,20 @@ class DiscussController(
         _state.value = _state.value.copy(loading = true, error = null)
         scope.launch {
             try {
-                val p = if (sort == "following") api.followingTopics(requested, activeOnly = activeOnly) else api.topics(sort = if (sort == "featured") "new" else sort, category = category, page = requested, tag = tag, helpStatus = helpStatus, home = home, featured = sort == "featured", activeOnly = activeOnly)
-                if (mine == generation) _state.value = _state.value.copy(topics = (if (replace) emptyList() else _state.value.topics) + p.items, hasMore = p.hasMore, loading = false)
+                val p = api.topics(
+                    sort = if (sort == "featured" || sort == "following") "latest" else sort,
+                    category = category, page = requested, tag = tag, helpStatus = helpStatus,
+                    home = home, featured = sort == "featured", activeOnly = activeOnly, following = sort == "following",
+                )
+                if (mine == generation) {
+                    val topics = if (replace) p.items else _state.value.topics + p.items
+                    _state.value = _state.value.copy(
+                        topics = topics.distinctBy(Topic::id),
+                        hasMore = p.hasMore && requested < 1000,
+                        loading = false,
+                        loadedPage = requested,
+                    )
+                }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {

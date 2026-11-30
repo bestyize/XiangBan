@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
@@ -36,7 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,9 +58,10 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import xyz.xiangban.xiaoban.common.community.DiscussController
-import xyz.xiangban.xiaoban.common.community.ForumCategories
+import xyz.xiangban.xiaoban.common.community.DiscussRootSlug
+import xyz.xiangban.xiaoban.common.community.ForumDiscussionFeed
+import xyz.xiangban.xiaoban.common.community.ForumDiscussionTabs
 import xyz.xiangban.xiaoban.common.community.LikeState
-import xyz.xiangban.xiaoban.common.community.Load
 import xyz.xiangban.xiaoban.common.community.Pack
 import xyz.xiangban.xiaoban.common.community.Poll
 import xyz.xiangban.xiaoban.common.community.cardTitle
@@ -70,7 +72,6 @@ import xyz.xiangban.xiaoban.common.community.kindLabel
 import xyz.xiangban.xiaoban.common.community.messageOf
 
 internal const val AllDiscussions = "all"
-internal const val NoActiveBoard = "__no_active_category__"
 
 /** 白底卡片之间留 8dp、两边留 12dp；底部让出悬浮导航的高度。 */
 internal val FeedPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 24.dp + NavInset)
@@ -257,52 +258,47 @@ internal fun SkillCard(pack: Pack, onClick: () -> Unit) {
     }
 }
 
-private const val ActiveDiscussionTag = "active-tag"
+private val DiscussionTabs = listOf(AllDiscussions to "全部") + ForumDiscussionTabs
+private val DiscussionSorts = listOf(
+    "latest" to "最新回复", "hot" to "热门", "featured" to "精选", "following" to "关注",
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun DiscussTab(env: CommunityEnv, catalog: ForumCategories, sub: String, selectSub: (String) -> Unit, open: (Route) -> Unit) {
+internal fun DiscussTab(env: CommunityEnv, sub: String, selectSub: (String) -> Unit, open: (Route) -> Unit) {
     val session by env.session.state.collectAsState()
     val scope = rememberCoroutineScope()
     var tag by rememberSaveable { mutableStateOf("") }
-    var page by rememberSaveable { mutableIntStateOf(1) }
+    var sort by rememberSaveable { mutableStateOf("latest") }
     val likes = remember(session.accountId) { mutableStateMapOf<Long, LikeState>() }
     val liking = remember(session.accountId) { mutableStateMapOf<Long, Unit>() }
     var toast by remember(session.accountId) { mutableStateOf<String?>(null) }
-    val activeTab = catalog.discussionTab(sub)
-    val activeBoard = activeTab?.category
-    val tagFilter = activeTab?.topicTag
-    val selected = if (tag.isNotBlank()) ActiveDiscussionTag else activeTab?.key ?: AllDiscussions
-    val category = activeBoard?.slug ?: catalog.discussionFeedBoards
-        .joinToString(",") { it.slug }.ifBlank { NoActiveBoard }
-    val topicTag = tagFilter ?: tag.ifBlank { null }
-    val loader = rememberLoader(env, listOf(category, topicTag, page, session.accountId)) {
-        env.forum.topics(sort = "new", category = category, page = page, tag = topicTag,
-            home = activeBoard == null, activeOnly = true)
+    val category = if (sub == AllDiscussions) ForumDiscussionFeed else sub
+    val controller = remember(env, category, tag, sort, session.accountId) {
+        DiscussController(env.forum, scope, category = category, tag = tag.ifBlank { null }, home = false, activeOnly = true)
     }
-    val state by loader.state.collectAsState()
-    val topics = buildList {
-        add(AllDiscussions to "全部")
-        if (tag.isNotBlank()) add(ActiveDiscussionTag to "# $tag ×")
-        catalog.discussionTabs.forEach { add(it.key to it.label) }
+    val state by controller.state.collectAsState()
+    val loginNeeded = sort == "following" && !session.loggedIn
+    LaunchedEffect(controller, loginNeeded) {
+        if (!loginNeeded) controller.select(sort)
     }
 
     fun selectTopic(key: String) {
         tag = ""
-        page = 1
-        if (key == ActiveDiscussionTag) return
         selectSub(key)
     }
 
     fun selectCategory(topic: Topic) {
         val slug = topic.category.slug
-        val tab = catalog.discussionTab(slug)
-        if (tab != null) selectTopic(tab.key) else open(Route.Articles(slug, topic.category.name))
+        when {
+            slug == DiscussRootSlug -> selectTopic(AllDiscussions)
+            ForumDiscussionTabs.any { it.first == slug } -> selectTopic(slug)
+        }
     }
 
     fun refresh() {
         likes.clear()
-        loader.reload()
+        controller.refresh()
     }
 
     fun toggleLike(topic: Topic) {
@@ -328,44 +324,66 @@ internal fun DiscussTab(env: CommunityEnv, catalog: ForumCategories, sub: String
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            CommunityTabRow(topics, selected, onSelect = ::selectTopic)
+            CommunityTabRow(DiscussionTabs, sub, onSelect = ::selectTopic)
             Hairline()
-            PullToRefreshBox(
-                isRefreshing = state is Load.Loading, onRefresh = ::refresh, modifier = Modifier.weight(1f).fillMaxWidth(),
-            ) {
-                LoadBox(state, ::refresh) { result ->
-                    LazyColumn(
-                        Modifier.fillMaxSize(),
-                        contentPadding = CommunityFeedPadding,
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+            CommunityTabRow(DiscussionSorts, sort, Modifier.padding(horizontal = 12.dp, vertical = 2.dp), filter = true) { sort = it }
+            if (tag.isNotBlank()) TextButton(onClick = { tag = "" }) { Text("# $tag ×") }
+            if (loginNeeded) {
+                CenterMessage("登录后查看你关注的人发布的帖子", "登录", { open(Route.Login) }, Modifier.weight(1f).fillMaxWidth())
+            } else {
+                key(controller) {
+                    val listState = rememberLazyListState()
+                    PullToRefreshBox(
+                        isRefreshing = state.loading && state.topics.isEmpty(), onRefresh = ::refresh,
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
                     ) {
-                        if (result.items.isEmpty()) item {
-                            DiscussionEmpty(
-                                allTopics = selected == AllDiscussions,
-                                showAll = { selectTopic(AllDiscussions) },
-                                modifier = Modifier.fillParentMaxHeight(0.9f),
-                            )
-                        }
-                        items(result.items.distinctBy { it.id }, key = { it.id }) { topic ->
-                            val like = likes[topic.id]
-                            DiscussionPostCard(
-                                env = env,
-                                topic = topic,
-                                liked = like?.liked ?: topic.liked,
-                                likeCount = like?.likeCount ?: topic.likeCount,
-                                liking = topic.id in liking,
-                                onOpen = { open(Route.Topic(topic.id)) },
-                                onComments = { open(Route.Topic(topic.id, showComments = true)) },
-                                onLike = { toggleLike(topic) },
-                                onCategory = { selectCategory(topic) },
-                                onTag = {
-                                    selectTopic(AllDiscussions)
-                                    tag = it
-                                },
-                            )
-                        }
-                        if (page > 1 || result.hasMore) item {
-                            NotePager(page, result.hasMore) { page = it }
+                        LazyColumn(
+                            Modifier.fillMaxSize(), state = listState, contentPadding = CommunityFeedPadding,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            when {
+                                state.loading && state.topics.isEmpty() ->
+                                    item { Spinner(Modifier.fillMaxWidth().height(160.dp)) }
+                                state.error != null && state.topics.isEmpty() -> item {
+                                    CenterMessage(state.error.orEmpty(), "重试", ::refresh, Modifier.fillMaxWidth().padding(vertical = 48.dp))
+                                }
+                                state.topics.isEmpty() -> item {
+                                    if (sort == "following") CenterMessage("关注的人还没有发布帖子", modifier = Modifier.fillParentMaxHeight(0.85f))
+                                    else DiscussionEmpty(
+                                        allTopics = sub == AllDiscussions && tag.isBlank(),
+                                        showAll = { selectTopic(AllDiscussions) },
+                                        modifier = Modifier.fillParentMaxHeight(0.85f),
+                                    )
+                                }
+                                else -> {
+                                    items(state.topics, key = { it.id }) { topic ->
+                                        val like = likes[topic.id]
+                                        DiscussionPostCard(
+                                            env = env, topic = topic, liked = like?.liked ?: topic.liked,
+                                            likeCount = like?.likeCount ?: topic.likeCount, liking = topic.id in liking,
+                                            onOpen = { open(Route.Topic(topic.id)) },
+                                            onComments = { open(Route.Topic(topic.id, showComments = true)) },
+                                            onLike = { toggleLike(topic) }, onCategory = { selectCategory(topic) },
+                                            onTag = { selectSub(AllDiscussions); tag = it },
+                                        )
+                                    }
+                                    item(key = "discussion-load-more") {
+                                        if (state.error != null) {
+                                            TextButton(onClick = controller::loadMore) { Text("加载失败，重试") }
+                                        } else if (state.hasMore) {
+                                            LaunchedEffect(state.loadedPage) { controller.loadMore() }
+                                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                                                if (state.loading) Spinner(Modifier.height(44.dp))
+                                                else TextButton(onClick = controller::loadMore) { Text("加载更多") }
+                                            }
+                                        } else if (state.loadedPage > 1) {
+                                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                                                TextButton(onClick = { scope.launch { listState.scrollToItem(0) } }) { Text("回到顶部 ↑") }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }

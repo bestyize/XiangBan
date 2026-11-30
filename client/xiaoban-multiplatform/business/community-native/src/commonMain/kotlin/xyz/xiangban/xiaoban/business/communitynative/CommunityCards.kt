@@ -108,7 +108,7 @@ internal fun VisualTopicCard(env: CommunityEnv, topic: Topic, noteCover: Boolean
         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
 
             if (topic.pinned || topic.featured) Text(if (topic.pinned) "置顶" else "精选", style = XType.Caption, color = Brand)
-            Text(topic.cardTitle, style = XType.Secondary, fontWeight = FontWeight.Normal, maxLines = if (topic.category.slug in setOf("resource-movies", "share-movies")) 3 else 2, overflow = TextOverflow.Ellipsis)
+            Text(topic.cardTitle, style = XType.Secondary, fontWeight = FontWeight.Normal, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (image == null && topic.excerpt.isNotBlank() && topic.excerpt != topic.cardTitle) Text(topic.excerpt, style = XType.Caption, color = LocalExtraColors.current.ink3, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (onCategory != null) LinkText(topic.category.name, onCategory)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -156,15 +156,8 @@ internal fun DiscussionPostCard(
     onCategory: () -> Unit,
     onTag: (String) -> Unit,
 ) {
-    val categoryLabel = when (topic.category.slug) {
-        "learn" -> "教程"
-        "casual-screen" -> "影视"
-        "casual-feelings" -> "情感"
-        "casual-indie" -> "副业"
-        "casual-gear" -> "数码"
-        "casual-chat" -> "闲聊"
-        else -> topic.category.name
-    }
+    val categoryLabel = ForumDiscussionTabs.firstOrNull { it.first == topic.category.slug }?.second
+        ?: if (topic.category.slug == DiscussRootSlug) "# 广场" else topic.category.name
     val tag = topic.tags.firstOrNull { it.isNotBlank() && it != topic.category.name && it != categoryLabel }
     var failed by remember(topic.id, topic.images) { mutableIntStateOf(0) }
     val image = topic.images.distinct().getOrNull(failed)?.let(env.forum::imageUrl)
@@ -208,11 +201,9 @@ internal fun DiscussionPostCard(
                 ) {
                     if (categoryLabel.isNotBlank()) {
                         val (ink, fill) = when (topic.category.slug) {
-                            "design", "3d" -> feedCategoryColors(0xFF6D4AFF, 0xFFBDA8FF, 0xFF7152D8, .12f)
+                            "design" -> feedCategoryColors(0xFF6D4AFF, 0xFFBDA8FF, 0xFF7152D8, .12f)
                             "learn" -> feedCategoryColors(0xFF05964B, 0xFF7CE6A9, 0xFF07C160, .13f)
-                            "casual-deals" -> feedCategoryColors(0xFFA8640C, 0xFFF0B65A, 0xFFA8640C, .12f)
-                            "casual-indie", "casual-gear" -> feedCategoryColors(0xFF2F6FDB, 0xFF8DB6FF, 0xFF2F6FDB, .12f)
-                            "casual-games" -> feedCategoryColors(0xFFD93A44, 0xFFFF959B, 0xFFD93A44, .12f)
+                            "casual-help" -> feedCategoryColors(0xFF2F6FDB, 0xFF8DB6FF, 0xFF2F6FDB, .12f)
                             else -> feedSecondary to feedFill
                         }
                         FeedTag(categoryLabel, Modifier.widthIn(max = 98.dp)

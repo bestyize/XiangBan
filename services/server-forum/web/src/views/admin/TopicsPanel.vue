@@ -66,10 +66,8 @@ function toggleOne(id: number, checked: boolean) {
 }
 
 function moveTargets(t: AdminTopic) {
-  const kind = catById.value.get(t.category_id)?.kind
-  return postableCategories(categories.value).filter(
-    c => c.kind === kind || c.kind === 'uncategorized' || kind === 'uncategorized',
-  )
+  const isWish = catById.value.get(t.category_id)?.slug === 'resource-help'
+  return postableCategories(categories.value).filter(category => !isWish || category.slug === 'resource-help')
 }
 
 function categoryLabel(c: AdminCategory) {

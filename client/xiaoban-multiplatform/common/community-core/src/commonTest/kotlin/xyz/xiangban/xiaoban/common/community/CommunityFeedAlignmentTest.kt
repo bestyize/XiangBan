@@ -1,107 +1,98 @@
 package xyz.xiangban.xiaoban.common.community
 
+import io.ktor.http.content.TextContent
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import kotlin.test.*
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class CommunityFeedAlignmentTest {
-    @Test fun `featured and followed discussions use the same contracts as web`() = runTest {
+    @Test fun `discussion filters keep the same category and tag when paging`() = runTest {
         val server = FakeServer()
-        val empty = """{"items":[],"page":1,"page_size":30,"total":0}"""
-        server.on("/api/topics", body = empty)
-        server.on("/api/me/following/topics", body = empty)
+        server.on("/api/topics", body = """{"items":[],"page":1,"page_size":1,"total":2}""")
+        server.on({ it.url.encodedPath == "/api/topics" && it.url.parameters["page"] == "2" },
+            body = """{"items":[],"page":2,"page_size":1,"total":2}""")
         val api = ForumApi(server.client, CommunityConfig()) { "session-token" }
-        api.topics(sort = "new", featured = true)
+        val controller = DiscussController(api, this, category = ForumDiscussionFeed, tag = "桌面小鱼缸", home = false, activeOnly = true)
+
+        controller.select("featured")
+        assertNull(controller.state.first { !it.loading }.error)
         assertEquals("true", server.requests.last().url.parameters["featured"])
-        api.followingTopics(2)
-        assertEquals("/api/me/following/topics", server.requests.last().url.encodedPath)
-        assertEquals("2", server.requests.last().url.parameters["page"])
-        assertEquals("Bearer session-token", server.requests.last().headers["Authorization"])
-        api.followingTopics(3, category = "learn,casual-games", tag = "桌面小鱼缸", home = true, activeOnly = true)
-        assertEquals("learn,casual-games", server.requests.last().url.parameters["category"])
-        assertEquals("桌面小鱼缸", server.requests.last().url.parameters["tag"])
-        assertEquals("true", server.requests.last().url.parameters["home"])
-        assertEquals("true", server.requests.last().url.parameters["active_only"])
-        api.topics(category = "learn", home = false, activeOnly = true)
-        assertEquals("learn", server.requests.last().url.parameters["category"])
-        assertNull(server.requests.last().url.parameters["home"])
-        assertNull(server.requests.last().url.parameters["featured"])
-        assertEquals("true", server.requests.last().url.parameters["active_only"])
+        assertEquals("latest", server.requests.last().url.parameters["sort"])
+
+        controller.select("following")
+        assertNull(controller.state.first { !it.loading }.error)
+        controller.loadMore()
+        assertEquals(2, controller.state.first { !it.loading }.loadedPage)
+        val request = server.requests.last()
+        assertEquals("/api/topics", request.url.encodedPath)
+        assertEquals("latest", request.url.parameters["sort"])
+        assertEquals("2", request.url.parameters["page"])
+        assertEquals("true", request.url.parameters["following"])
+        assertEquals("Bearer session-token", request.headers["Authorization"])
+        assertEquals("discuss,design,learn,casual-chat,casual-help,site", request.url.parameters["category"])
+        assertEquals("桌面小鱼缸", request.url.parameters["tag"])
+        assertEquals("true", request.url.parameters["active_only"])
+        assertNull(request.url.parameters["home"])
+        assertNull(request.url.parameters["featured"])
     }
 
-    @Test fun `category metadata preserves posting restrictions and legacy defaults`() {
+    @Test fun `posting directly to discussion omits category id`() = runTest {
+        val server = FakeServer()
+        server.on("/api/topics", body = """{"id":42}""")
+        val api = ForumApi(server.client, CommunityConfig()) { "session-token" }
+        assertEquals(42L, api.createTopic(section = DiscussRootSlug, title = "一个讨论话题", body = "这是一段足够长的正文内容"))
+        val payload = (server.requests.last().body as TextContent).text
+        assertTrue(payload.contains(""""section":"discuss""""))
+        assertFalse(payload.contains("category_id"))
+    }
+
+    @Test fun `category metadata preserves posting restrictions`() {
         val modern = CommunityJson.decodeFromString<Category>(
-            """{"id":7,"parent_id":2,"slug":"resource-movies","name":"影视","section":"resources","status":"archived","posting_enabled":false}""",
+            """{"id":7,"slug":"resource-help","name":"许愿池","section":"resources","status":"archived","posting_enabled":false}""",
         )
         assertEquals("resources", modern.section)
         assertEquals("archived", modern.status)
         assertFalse(modern.postingEnabled)
 
-        val legacy = CommunityJson.decodeFromString<Category>("""{"id":7,"slug":"resource-movies","name":"影视"}""")
+        val legacy = CommunityJson.decodeFromString<Category>("""{"id":7,"slug":"resource-help","name":"许愿池"}""")
         assertNull(legacy.section)
         assertEquals("active", legacy.status)
         assertTrue(legacy.postingEnabled)
     }
 
-    @Test fun `browsing and posting use the same live boards and permissions`() {
-        val game = Category(2, slug = "create-game", name = "游戏", section = "ideas")
-        val custom = Category(3, slug = "project-journal", name = "项目手记", section = "ideas", minPostLevel = 1)
-        val closed = Category(4, slug = "resources", name = "资源", section = "resources", postingEnabled = false)
-        val movies = Category(5, 4, "resource-movies", "影视")
-        val archived = Category(6, slug = "site", name = "站务", section = "site", status = "archived")
-        val feedback = Category(8, slug = "feedback", name = "建议", section = "site", adminOnly = true)
-        val catalog = ForumCategories(listOf(game, custom, movies, closed, archived, feedback))
-
-        assertEquals(listOf(game, custom), catalog.boardsIn(ForumSection.Ideas))
-        assertEquals(listOf(movies), catalog.boardsIn(ForumSection.Resources))
-        assertEquals(listOf(feedback), catalog.boardsIn(ForumSection.Site))
-        assertNull(catalog.parent(game))
-        assertTrue(catalog.canPost(game, 0))
-        assertFalse(catalog.canPost(custom, 0))
-        assertTrue(catalog.canPost(custom, 1))
-        assertFalse(catalog.canPost(movies, 3))
-        assertFalse(catalog.canPost(archived, 3))
-        assertFalse(catalog.canPost(feedback, 2))
-        assertTrue(catalog.canPost(feedback, 3))
-    }
-
-    @Test fun `discuss browsing and posting use the same flat board order and resolve old selections`() {
-        val learn = Category(1, slug = "learn", name = "学习和教程", section = "discuss")
-        val work = Category(4, slug = "casual-work", name = "职场", section = "discuss")
-        val travel = Category(5, slug = "casual-travel", name = "旅行", section = "discuss")
-        val game = Category(6, slug = "casual-games", name = "游戏", section = "discuss", allowShortTitle = true)
-        val site = Category(7, slug = "site", name = "站务", section = "site")
-        val deals = Category(8, slug = "casual-deals", name = "羊毛", section = "discuss")
-        val archived = Category(9, slug = "casual-old", name = "旧板块", section = "discuss", status = "archived")
-        val books = Category(10, slug = "casual-books", name = "读书", section = "discuss")
-        val movies = Category(11, slug = "casual-screen", name = "屏幕内外", section = "discuss")
-        val uncategorized = Category(12, slug = "discuss-uncategorized", name = "默认", section = "discuss", kind = "uncategorized")
-        val catalog = ForumCategories(listOf(work, travel, game, archived, learn, site, deals, books, movies, uncategorized))
-
-        assertEquals(listOf("默认", "设计", "游戏", "3D", "教程", "羊毛", "旅行", "影视", "职场", "站务"), catalog.discussionTabs.map { it.label })
-        assertEquals(listOf(uncategorized, game, learn, deals, travel, movies, work, site), catalog.discussionBoards)
-        assertEquals(listOf(work, travel, game, learn, deals, movies, uncategorized), catalog.discussionFeedBoards)
-        assertNull(catalog.discussionTab(books.slug))
-        assertEquals(deals, catalog.discussionTab("casual-deals")?.category)
-        assertEquals(learn, catalog.discussionTab("learn-codex")?.category)
-        assertEquals(site, catalog.discussionTab("site-feedback")?.category)
-        assertTrue(catalog.canPost(learn, 3))
-        assertTrue(catalog.allowsShortTitle(game))
-        assertNull(catalog.defaultBoard(listOf(game, learn, travel), 3))
-    }
-
-    @Test fun `only the actual uncategorized board can be the default`() {
-        val normal = Category(1, slug = "resource-movies", name = "影视", section = "resources")
-        val uncategorized = CommunityJson.decodeFromString<Category>(
-            """{"id":2,"slug":"resources-uncategorized","name":"默认","section":"resources","kind":"uncategorized","min_post_level":1}""",
+    @Test fun `discussion order uses the official boards and keeps the root out of subtabs`() {
+        assertEquals(
+            listOf("design" to "设计", "learn" to "教程", "casual-chat" to "闲聊", "casual-help" to "互助", "site" to "站务"),
+            ForumDiscussionTabs,
         )
-        val archived = uncategorized.copy(status = "archived")
-        val help = Category(3, slug = "resource-help", name = "求助悬赏", section = "resources")
-        val catalog = ForumCategories(listOf(normal, uncategorized, help))
+        val discuss = Category(1, slug = DiscussRootSlug, name = "广场", section = "discuss")
+        val design = Category(2, parentId = 1, slug = "design", name = "设计", section = "discuss", minPostLevel = 1)
+        val wish = Category(3, slug = WishBoardSlug, name = "许愿池", section = "resources", postingEnabled = false)
+        val site = Category(4, slug = "site", name = "站务", section = "site", adminOnly = true)
+        val catalog = ForumCategories(listOf(discuss, design, wish, site))
 
-        assertEquals(listOf("影视", "求助"), catalog.resourceTabBoards.map(Category::navigationLabel))
-        assertEquals(uncategorized, catalog.defaultBoard(catalog.boardsIn(ForumSection.Resources), 1))
-        assertNull(catalog.defaultBoard(catalog.boardsIn(ForumSection.Resources), 0))
-        assertNull(catalog.defaultBoard(listOf(normal), 1))
-        assertNull(ForumCategories(listOf(normal, archived)).defaultBoard(listOf(normal, archived), 1))
+        assertTrue(catalog.canPost(discuss, 0))
+        assertFalse(catalog.canPost(design, 0))
+        assertTrue(catalog.canPost(design, 1))
+        assertFalse(catalog.canPost(wish, 3))
+        assertFalse(catalog.canPost(site, 2))
+        assertTrue(catalog.canPost(site, 3))
+    }
+
+    @Test fun `discovery keeps active work boards and filters old defaults`() {
+        val game = Category(1, slug = "create-game", name = "游戏", section = "ideas")
+        val ideasDefault = Category(2, slug = "ideas-uncategorized", name = "默认", section = "ideas")
+        val legacyDefault = Category(3, slug = "other-default", name = "默认", section = "ideas", kind = "uncategorized")
+        val archived = Category(4, slug = "create-wallpaper", name = "壁纸", section = "ideas", status = "archived")
+        val catalog = ForumCategories(listOf(game, ideasDefault, legacyDefault, archived))
+
+        assertEquals(listOf(game), catalog.boardsIn(ForumSection.Ideas))
+        assertNull(catalog.find(ideasDefault.slug))
+        assertNull(catalog.find(legacyDefault.slug))
+        assertFalse(catalog.canPost(archived, 3))
     }
 }

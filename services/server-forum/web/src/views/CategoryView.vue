@@ -13,7 +13,7 @@ import { useTopicList } from '@/lib/useList'
 import { useHead } from '@/lib/head'
 import { tagLabel } from '@/lib/format'
 import { articleLayout } from '@/lib/cardPresentation'
-import { canonicalCategory, categoryHref, categoryLabel, isHiddenDiscussionBoard, postableCategories } from '@/lib/communityStructure'
+import { canonicalCategory, categoryHref, categoryLabel, postableCategories } from '@/lib/communityStructure'
 
 const route = useRoute()
 const meta = useMeta()
@@ -60,7 +60,7 @@ function withQuery(patch: { sort?: string; tag?: string; help?: string }) {
 /** 一级分类有可发帖的子板块时允许打开编辑器。 */
 const composeTarget = computed(() => {
   const c = category.value
-  if (!c || c.status !== 'active' || !c.posting_enabled || isHiddenDiscussionBoard(c.slug)) return null
+  if (!c || c.status !== 'active' || !c.posting_enabled) return null
   const level = session.user?.trust_level ?? 3
   if (!postableCategories(meta.categories, level).some(board => board.id === c.id || board.parent_id === c.id)) return null
   return c.slug

@@ -72,15 +72,6 @@ import xyz.xiangban.xiaoban.common.community.formatStars
 import xyz.xiangban.xiaoban.common.community.kindLabel
 import xyz.xiangban.xiaoban.common.community.rankModels
 
-/** 社区首页栏目。 */
-internal enum class HomeSub(val key: String, val label: String) {
-    Ideas("ideas", "创意"), News("recommend", "资讯"), OpenSource("open-source", "精选"), Rank("rank", "排行榜"), Nav("nav", "导航");
-
-    companion object {
-        fun byKey(key: String) = entries.firstOrNull { it.key == key } ?: Ideas
-    }
-}
-
 /** 白底卡片之间留 8dp，两边留 12dp；底部让出悬浮导航的高度。 */
 private val ListPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 24.dp + NavInset)
 private val Gap = 8.dp

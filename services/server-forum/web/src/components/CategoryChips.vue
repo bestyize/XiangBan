@@ -14,7 +14,6 @@ const root = computed(() => current.value ? meta.navigation.find(n=>n.key===navi
 <template>
   <div class="chips-wrap">
     <nav class="row" aria-label="分类">
-      <RouterLink to="/" class="chip" :class="{ on: active === 'home' }">首页</RouterLink>
       <RouterLink
         v-for="node in meta.navigation"
         :key="node.key"

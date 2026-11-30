@@ -6,7 +6,7 @@ import { useTheme } from '@/lib/theme'
 const meta = useMeta()
 import { computed, ref, watch } from 'vue'
 import type { TopicItem } from '@/api/types'
-import { cardTitleLines, wallpaperRatio, type ArticleLayout } from '@/lib/cardPresentation'
+import { wallpaperRatio, type ArticleLayout } from '@/lib/cardPresentation'
 import { timeAgo, compactCount, pinScopeLabel, readLevelBadge } from '@/lib/format'
 import { api } from '@/api/forum'
 import { useSession } from '@/stores/session'
@@ -37,13 +37,12 @@ const image = computed(() => (props.topic.images || []).map(webLink).find((v): v
 const discussionTag = computed(() => props.topic.tags?.find(tag => tag.trim() && tag !== props.topic.category.name))
 const discussionTitle = computed(() => props.topic.title.trim() || '未命名讨论')
 const discussionAccents = new Map<string, AccentId>([
-  ['learn', 'green'], ['casual-deals', 'amber'], ['casual-indie', 'blue'], ['casual-games', 'red'],
+  ['design', 'purple'], ['learn', 'green'], ['casual-chat', 'red'], ['casual-help', 'blue'], ['site', 'blue'],
 ])
 const discussionColors = computed(() => {
   if (props.mode !== 'discussion') return undefined
   const category = canonicalCategory(props.topic.category.slug)
-  const hasDesignTag = props.topic.tags?.some(tag => ['设计', '3d'].includes(tag.trim().toLowerCase()))
-  const accent = discussionAccents.get(category) ?? (hasDesignTag ? 'purple' : undefined)
+  const accent = discussionAccents.get(category) ?? (category === 'discuss' ? 'amber' : undefined)
   if (!accent) return undefined
   const palette = paletteFor(accent, resolved.value === 'dark')
   return {
@@ -67,12 +66,20 @@ const status = computed(() => { const h=props.topic.help; if(!h) return ''; if(h
         <h2 class="discussion-card-title">
           <RouterLink :to="`/t/${topic.id}`" :title="discussionTitle">{{ discussionTitle }}</RouterLink>
         </h2>
+        <div class="discussion-desktop-meta">
+          <button v-if="topic.category.slug === 'discuss' && discussionTag" type="button" class="discussion-desktop-tag" @click="emit('selectTag', discussionTag)"># {{ discussionTag }}</button>
+          <RouterLink v-else class="discussion-desktop-tag" :to="categoryHref(topic.category, meta.categories)"># {{ categoryLabel(topic.category) }}</RouterLink>
+          <span>{{ topic.author.nickname }} · <time :datetime="topic.created_at">{{ timeAgo(topic.created_at) }}</time></span>
+        </div>
         <p v-if="topic.excerpt && topic.excerpt !== discussionTitle" class="discussion-card-excerpt">{{ topic.excerpt }}</p>
       </div>
       <div v-if="image" class="discussion-card-cover" aria-hidden="true">
         <img :src="image" alt="" loading="lazy" decoding="async" @error="broken.push(image!)">
       </div>
     </div>
+    <RouterLink class="discussion-desktop-replies" :to="`/t/${topic.id}#replies`" :title="`${topic.reply_count} 条回复`" :aria-label="`${topic.reply_count} 条回复`">
+      {{ compactCount(topic.reply_count) }}
+    </RouterLink>
     <footer class="discussion-card-footer">
       <div class="discussion-card-byline">
         <RouterLink class="discussion-card-category" :to="categoryHref(topic.category, meta.categories)"
@@ -101,7 +108,7 @@ const status = computed(() => { const h=props.topic.help; if(!h) return ''; if(h
     </footer>
     <p v-if="likeError" class="discussion-card-error" role="alert">{{ likeError }}</p>
   </article>
-  <article v-else class="topic-card" :class="[mode, `layout-${presentation}`, {'has-cover':image && presentation !== 'plain', 'visual-card':visual}]" :style="{'--cover-ratio':ratio,'--title-lines':cardTitleLines(topic.category.slug)}">
+  <article v-else class="topic-card" :class="[mode, `layout-${presentation}`, {'has-cover':image && presentation !== 'plain', 'visual-card':visual}]" :style="{'--cover-ratio': ratio}">
     <span v-if="mode === 'help' && !topic.help" class="flag guide">站方指南</span>
     <div v-if="topic.help" class="help-line"><span class="bounty">{{ topic.help.bounty ? `悬赏 ${topic.help.bounty} 分` : '无悬赏' }}</span><span class="status" :class="topic.help.status">{{ status }}</span><span v-if="status === '进行中'" class="expires">截止 {{ displayDate(topic.help.expires_at) }}</span></div>
     <div v-if="noteCover && !image" class="note-title" :class="`tone-${topic.id % 3}`" aria-hidden="true"><small>{{ categoryLabel(topic.category) }}</small><strong>{{ topic.title || topic.excerpt || '社区分享' }}</strong></div>
@@ -133,6 +140,29 @@ const status = computed(() => { const h=props.topic.help; if(!h) return ''; if(h
   box-shadow: var(--shadow-card, var(--shadow));
 }
 .discussion-card:hover .discussion-card-title a { color: var(--brand); }
+.discussion-desktop-meta, .discussion-desktop-replies { display: none; }
+@media (width >= 860px) {
+  article.discussion-card {
+    display: flex; align-items: center; gap: 14px; padding: 14px 18px;
+    border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none;
+  }
+  article.discussion-card:hover { background: var(--surface-2); }
+  .discussion-card-body { display: contents !important; }
+  .discussion-card-main .discussion-card-title { font-size: 14.5px; font-weight: 600; }
+  .discussion-card-excerpt, .discussion-card-footer, .discussion-card-error { display: none !important; }
+  .discussion-desktop-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--ink-3); font-size: 12px; line-height: 1.5; }
+  .discussion-desktop-tag {
+    position: relative; z-index: 1; display: inline-flex; align-items: center; padding: 1.5px 8px; border: 0; border-radius: 6px;
+    background: var(--surface-2); color: var(--ink-2); font-size: 11.5px; font-weight: 500;
+  }
+  .discussion-desktop-tag:hover { color: var(--brand); }
+  div.discussion-card-cover { width: 64px; height: 44px; border-radius: 8px; }
+  .discussion-desktop-replies {
+    position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 34px; height: 25px; padding: 0 9px;
+    border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+  }
+  .discussion-desktop-replies:hover { color: var(--brand); }
+}
 .discussion-card-body {
   display: flex;
   align-items: flex-start;
@@ -228,7 +258,7 @@ const status = computed(() => { const h=props.topic.help; if(!h) return ''; if(h
 .discussion-card-like[aria-pressed="true"] svg { fill: currentColor; }
 .discussion-card :is(.discussion-card-author, .discussion-card-category, .discussion-card-tag, .discussion-card-actions > *):hover { color: var(--brand); }
 .discussion-card-error { margin: 4px 0 0; color: var(--danger); font-size: 12px; }
-@media (width < 960px) {
+@media (width < 860px) {
   .discussion-card { padding: 12px 13px; gap: 9px; }
   .discussion-card-body { gap: 12px; }
   .discussion-card-cover { width: 74px; height: 92px; border-radius: 6px; }
@@ -236,7 +266,7 @@ const status = computed(() => { const h=props.topic.help; if(!h) return ''; if(h
   .discussion-card-category { padding: 1.5px 6px; font-size: 10px; line-height: 1.35; }
 }
 @media (width < 640px) {
-  .discussion-card-tag { display: none; }
+  .discussion-card-tag { max-width: 23%; font-size: 11px; }
 }
 @media (pointer: coarse) {
   .discussion-card-actions > * { min-width: 44px; min-height: 44px; }

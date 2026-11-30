@@ -47,7 +47,7 @@ function toggleSave() { if (d.value) bookmarks.toggle(d.value.full_name) }
 function jumpToComments() { document.getElementById('comments')?.scrollIntoView({ behavior:'smooth', block:'start' }) }
 function back() {
   if (window.history.state?.back) router.back()
-  else void router.push('/?tab=open-source&category=hot')
+  else void router.push('/intel?tab=opensource&category=hot')
 }
 useHead(() => ({ title:d.value ? `${d.value.full_name} · 开源热榜` : '项目详情', description: d.value ? about.value.text : '' }))
 </script>

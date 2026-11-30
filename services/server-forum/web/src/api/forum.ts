@@ -95,6 +95,7 @@ export interface ListParams extends Query {
   sort?: 'latest' | 'new' | 'hot'
   home?: boolean
   featured?: boolean
+  following?: boolean
   page?: number
   page_size?: number
 }

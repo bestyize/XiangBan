@@ -1,43 +1,144 @@
 //! Canonical visible categories. Legacy slugs are input aliases, never duplicate categories.
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
+#[cfg(test)]
+use crate::error::AppError;
 use serde::Deserialize;
 use sqlx::PgPool;
 use std::{collections::BTreeMap, sync::OnceLock};
 
+#[cfg(test)]
 pub const UNCATEGORIZED_KIND: &str = "uncategorized";
 
 #[derive(Deserialize)]
 struct Node { id: String, label: String }
+#[cfg(test)]
 #[derive(Deserialize)]
 struct Channel { id: String, parent: String, label: String, description: String }
+#[cfg(test)]
 #[derive(Deserialize)]
 struct Manifest { parents: Vec<Node>, channels: Vec<Channel>, aliases: BTreeMap<String, String> }
+#[cfg(test)]
 fn legacy_manifest() -> &'static Manifest {
     static VALUE: OnceLock<Manifest> = OnceLock::new();
     VALUE.get_or_init(|| serde_json::from_str(include_str!("taxonomy_v1.json")).expect("valid migration manifest"))
 }
-fn aliases() -> &'static BTreeMap<String, String> {
-    #[derive(Deserialize)]
-    struct Catalog { aliases: BTreeMap<String, String> }
+#[derive(Deserialize)]
+struct Board {
+    id: String,
+    parent: Option<String>,
+    label: String,
+    description: String,
+    section: String,
+    min_post_level: Option<i16>,
+    on_home: Option<bool>,
+    #[serde(default)]
+    award_points: bool,
+    #[serde(default)]
+    allow_short_title: bool,
+    #[serde(default)]
+    preset_tags: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct Catalog {
+    parents: Vec<Node>,
+    channels: Vec<Board>,
+    aliases: BTreeMap<String, String>,
+}
+
+fn catalog() -> &'static Catalog {
     static VALUE: OnceLock<Catalog> = OnceLock::new();
-    &VALUE.get_or_init(|| serde_json::from_str(include_str!("../editorial/channels.json")).expect("valid channel catalog")).aliases
+    VALUE.get_or_init(|| serde_json::from_str(include_str!("../editorial/channels.json")).expect("valid channel catalog"))
 }
 pub fn canonical(slug: &str) -> &str {
-    aliases().get(slug).map(String::as_str).unwrap_or(slug)
+    catalog().aliases.get(slug).map(String::as_str).unwrap_or(slug)
 }
 pub fn equivalents(raw: &str) -> Vec<String> {
     let mut result = Vec::new();
     for slug in raw.split(',').map(str::trim).filter(|s| !s.is_empty()) {
         let name = canonical(slug);
-        for value in [slug, name].into_iter().chain(aliases().iter().filter(|(_, v)| v.as_str() == name).map(|(k, _)| k.as_str())) {
+        for value in [slug, name].into_iter().chain(catalog().aliases.iter().filter(|(_, v)| v.as_str() == name).map(|(k, _)| k.as_str())) {
             if !result.iter().any(|s| s == value) { result.push(value.to_string()); }
         }
     }
     result
 }
 
+pub fn retired_board(slug: &str) -> bool {
+    canonical(slug) != slug || slug.ends_with("-uncategorized") ||
+        (slug.starts_with("casual-") && !matches!(slug, "casual-chat" | "casual-help"))
+}
+
+/// Seed the current boards directly, or upgrade existing boards and their references in one transaction.
+pub async fn migrate_redesign(pool: &PgPool) -> AppResult<()> {
+    const NAME: &str = "community-navigation-v3";
+    let mut tx = pool.begin().await?;
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))")
+        .bind(NAME).execute(&mut *tx).await?;
+    let done: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM data_migrations WHERE name=$1)")
+        .bind(NAME).fetch_one(&mut *tx).await?;
+    if done {
+        return Ok(());
+    }
+    sqlx::query("LOCK TABLE categories, topics, editor_drafts, category_redirects IN SHARE ROW EXCLUSIVE MODE")
+        .execute(&mut *tx).await?;
+
+    let catalog = catalog();
+    for parent in &catalog.parents {
+        sqlx::query("INSERT INTO categories(slug, name, section, sort_order, award_points)
+                     VALUES ($1, $2, 'resources', 90, false)
+                     ON CONFLICT(slug) DO UPDATE SET name=EXCLUDED.name, section=EXCLUDED.section,
+                         sort_order=EXCLUDED.sort_order, parent_id=NULL")
+            .bind(&parent.id).bind(&parent.label).execute(&mut *tx).await?;
+    }
+    for (order, board) in catalog.channels.iter().enumerate() {
+        sqlx::query("INSERT INTO categories (slug, name, description, section, parent_id, sort_order,
+                         min_post_level, on_home, award_points, allow_short_title, preset_tags)
+                     VALUES ($1,$2,$3,$4,(SELECT id FROM categories WHERE slug=$5),$6,$7,$8,$9,$10,$11)
+                     ON CONFLICT(slug) DO UPDATE SET name=EXCLUDED.name, section=EXCLUDED.section,
+                         parent_id=EXCLUDED.parent_id, sort_order=EXCLUDED.sort_order,
+                         allow_short_title=categories.allow_short_title OR EXCLUDED.allow_short_title")
+            .bind(&board.id).bind(&board.label).bind(&board.description).bind(&board.section).bind(&board.parent)
+            .bind(order as i32).bind(board.min_post_level.unwrap_or(1)).bind(board.on_home.unwrap_or(true))
+            .bind(board.award_points).bind(board.allow_short_title).bind(&board.preset_tags)
+            .execute(&mut *tx).await?;
+    }
+
+    sqlx::query("CREATE TEMP TABLE replaced_boards ON COMMIT DROP AS
+                 WITH RECURSIVE lineage AS (
+                     SELECT id, status='active' AS active FROM categories WHERE parent_id IS NULL
+                     UNION ALL
+                     SELECT c.id, p.active AND c.status='active'
+                     FROM categories c JOIN lineage p ON p.id=c.parent_id
+                 )
+                 SELECT c.id, c.slug, c.on_home, c.kind,
+                     COALESCE(lineage.active, c.status='active') AS active, dst.id AS destination_id
+                 FROM categories c LEFT JOIN lineage ON lineage.id=c.id
+                 JOIN categories dst ON dst.slug = COALESCE($1::jsonb->>c.slug,
+                     CASE WHEN c.kind='uncategorized' OR c.slug LIKE '%-uncategorized' OR
+                         (c.slug LIKE 'casual-%' AND c.slug NOT IN ('casual-chat','casual-help'))
+                         THEN 'discuss' END)")
+        .bind(sqlx::types::Json(&catalog.aliases)).execute(&mut *tx).await?;
+
+    sqlx::raw_sql(include_str!("community_navigation_v3.sql")).execute(&mut *tx).await?;
+
+    let canonical_slugs = catalog.parents.iter().map(|p| &p.id)
+        .chain(catalog.channels.iter().map(|b| &b.id)).collect::<Vec<_>>();
+    sqlx::query("UPDATE categories SET status='archived', posting_enabled=false
+                 WHERE NOT (slug=ANY($1)) AND slug NOT LIKE 'create-%' AND status='active'")
+        .bind(canonical_slugs).execute(&mut *tx).await?;
+    sqlx::query("INSERT INTO data_migrations(name) VALUES($1)").bind(NAME).execute(&mut *tx).await?;
+    sqlx::query("INSERT INTO admin_audit(admin,action,target_type,target_id,detail)
+                 VALUES('migration','community.navigation.migrate','categories',$1,
+                        'Initialized current community boards; kept articles, drafts, and historical aliases')")
+        .bind(NAME).execute(&mut *tx).await?;
+    tx.commit().await?;
+    Ok(())
+}
+
 /// Rename rows in place so topics, drafts, permissions, reports and help escrows keep their IDs.
 /// Run once after the original seeds; later administrator edits are never overwritten.
+#[cfg(test)]
 pub async fn migrate(pool: &PgPool) -> AppResult<()> {
     const NAME: &str = "canonical-community-channels-v1";
     let mut tx = pool.begin().await?;
@@ -76,6 +177,7 @@ pub async fn migrate(pool: &PgPool) -> AppResult<()> {
 }
 
 /// Initialize navigation policy once; subsequent administrator changes remain authoritative.
+#[cfg(test)]
 pub async fn migrate_sections(pool: &PgPool) -> AppResult<()> {
     const NAME: &str = "community-sections-v2";
     let mut tx = pool.begin().await?;
@@ -97,6 +199,7 @@ pub async fn migrate_sections(pool: &PgPool) -> AppResult<()> {
 }
 
 /// Add the app-post board to already migrated databases without overwriting administrator edits.
+#[cfg(test)]
 pub async fn add_app_channel(pool: &PgPool) -> AppResult<()> {
     const NAME: &str = "community-create-app-v1";
     let mut tx = pool.begin().await?;
@@ -116,6 +219,7 @@ pub async fn add_app_channel(pool: &PgPool) -> AppResult<()> {
 /// 「开源讨论」(resource-open) 板块已下线。线上库是手工清除的；其他环境走这里：
 /// 板块里没有任何帖子、草稿和子分类才删除，否则只归档并停止发帖，绝不删除内容。
 /// `share-software` 是它的旧名，新库种子里会先建出来，一并处理。
+#[cfg(test)]
 pub async fn retire_open_source_board(pool: &PgPool) -> AppResult<()> {
     const NAME: &str = "remove-resource-open-v1";
     let mut tx = pool.begin().await?;
@@ -144,6 +248,7 @@ pub async fn retire_open_source_board(pool: &PgPool) -> AppResult<()> {
 }
 
 /// Each publishing section has a board for posts without a more specific category.
+#[cfg(test)]
 pub async fn add_uncategorized_boards(pool: &PgPool) -> AppResult<()> {
     const NAME: &str = "community-uncategorized-boards-v1";
     let mut tx = pool.begin().await?;
@@ -167,6 +272,7 @@ pub async fn add_uncategorized_boards(pool: &PgPool) -> AppResult<()> {
 }
 
 /// Run after the historical seeds and section migrations.
+#[cfg(test)]
 pub async fn flatten_community_boards(pool: &PgPool) -> AppResult<()> {
     const NAME: &str = "community-flat-boards-v1";
     let mut tx = pool.begin().await?;
@@ -184,6 +290,7 @@ pub async fn flatten_community_boards(pool: &PgPool) -> AppResult<()> {
 }
 
 /// Add a regular discussion board for sharing deals on new and existing databases.
+#[cfg(test)]
 pub async fn add_deals_board(pool: &PgPool) -> AppResult<()> {
     let mut tx = pool.begin().await?;
     let migration = sqlx::query(
@@ -203,11 +310,85 @@ pub async fn add_deals_board(pool: &PgPool) -> AppResult<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn navigation_catalog_has_the_expected_sections_and_tabs() {
+        let manifest: serde_json::Value = serde_json::from_str(include_str!("../editorial/channels.json")).unwrap();
+        let navigation = manifest["navigation"].as_array().unwrap();
+        let expected: &[(&str, &str, &str, &[(&str, &str)])] = &[
+            ("discover", "发现", "/", &[]),
+            ("discuss", "广场", "/discuss", &[("all", "全部"), ("design", "设计"), ("learn", "教程"),
+                ("casual-chat", "闲聊"), ("casual-help", "互助"), ("site", "站务")]),
+            ("intel", "情报", "/intel", &[("news", "资讯"), ("opensource", "开源"), ("rankings", "排行榜")]),
+            ("resources", "工具箱", "/resources", &[("resource-help", "许愿池"), ("software", "开源软件"), ("nav", "导航")]),
+        ];
+        assert_eq!(navigation.len(), expected.len());
+        for (section, &(id, label, path, tabs)) in navigation.iter().zip(expected) {
+            assert_eq!(section["id"], id);
+            assert_eq!(section["label"], label);
+            assert_eq!(section["path"], path);
+            let listed_tabs = section["tabs"].as_array().unwrap();
+            assert_eq!(listed_tabs.len(), tabs.len());
+            for (tab, &(id, label)) in listed_tabs.iter().zip(tabs) {
+                assert_eq!(tab["id"], id);
+                assert_eq!(tab["label"], label);
+            }
+        }
+    }
+
+    #[test]
+    fn legacy_resource_slugs_resolve_to_current_boards() {
+        assert_eq!(canonical("share"), "resources");
+        assert_eq!(canonical("share-movies"), "discuss");
+        assert_eq!(canonical("share-music"), "discuss");
+        assert_eq!(canonical("share-learn"), "learn");
+        assert_eq!(canonical("share-help"), "resource-help");
+        let live = |slug: &str| catalog().channels.iter().any(|board| board.id == slug)
+            || catalog().parents.iter().any(|parent| parent.id == slug);
+        assert!(catalog().aliases.iter().all(|(old, target)| !live(old) && live(target)));
+    }
+
+    #[test]
+    fn pack_post_categories_keep_their_legacy_aliases_and_access() {
+        assert_eq!(canonical("xiaoban"), "create");
+        for (legacy, current) in [("xiaoban-wallpaper", "create-wallpaper"), ("xiaoban-game", "create-game")] {
+            assert_eq!(canonical(legacy), current);
+            let board = catalog().channels.iter().find(|board| board.id == current).unwrap();
+            assert_eq!(board.section, "ideas");
+            assert_eq!(board.min_post_level, Some(0));
+        }
+    }
+
     #[test]
     fn aliases_are_bidirectional_without_duplicate_rows() {
         assert_eq!(canonical("share-help"), "resource-help");
         assert_eq!(equivalents("share-help"), equivalents("resource-help").into_iter().rev().collect::<Vec<_>>());
-        assert_eq!(canonical("casual-work"), "casual-work");
+        assert_eq!(canonical("casual-work"), "discuss");
+        assert!(catalog().aliases.values().all(|target| canonical(target) == target));
+    }
+
+    #[tokio::test]
+    async fn fresh_navigation_seed_only_creates_current_boards() -> Result<(), Box<dyn std::error::Error>> {
+        let Ok(url) = std::env::var("TEST_DATABASE_URL") else { return Ok(()) };
+        let schema = format!("navigation_test_{}", uuid::Uuid::new_v4().simple());
+        let admin = sqlx::PgPool::connect(&url).await?;
+        sqlx::query(&format!("CREATE SCHEMA {schema}")).execute(&admin).await?;
+        let pool = crate::db::connect(&url, Some(&schema)).await?;
+        crate::db::migrate(&pool).await?;
+        tokio::try_join!(migrate_redesign(&pool), migrate_redesign(&pool))?;
+        let rows: Vec<(String, String, String)> = sqlx::query_as(
+            "SELECT slug, name, section FROM categories ORDER BY sort_order, id",
+        ).fetch_all(&pool).await?;
+        assert_eq!(rows.len(), catalog().channels.len() + catalog().parents.len());
+        assert_eq!(rows.iter().take(7).map(|(s, n, sec)| (s.as_str(), n.as_str(), sec.as_str())).collect::<Vec<_>>(), [
+            ("discuss", "广场", "discuss"), ("design", "设计", "discuss"), ("learn", "教程", "discuss"),
+            ("casual-chat", "闲聊", "discuss"), ("casual-help", "互助", "discuss"),
+            ("site", "站务", "site"), ("resource-help", "许愿池", "resources"),
+        ]);
+        assert!(rows.iter().all(|(slug, _, _)| !retired_board(slug)));
+        pool.close().await;
+        sqlx::query(&format!("DROP SCHEMA {schema} CASCADE")).execute(&admin).await?;
+        Ok(())
     }
     #[tokio::test]
     async fn taxonomy_preserves_ids_history_and_legacy_queries() -> Result<(), Box<dyn std::error::Error>> {

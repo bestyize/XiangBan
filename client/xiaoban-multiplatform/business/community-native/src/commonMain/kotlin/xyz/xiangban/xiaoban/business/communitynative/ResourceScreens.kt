@@ -1,12 +1,6 @@
 package xyz.xiangban.xiaoban.business.communitynative
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items as gridItems
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,8 +21,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -37,7 +29,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -58,21 +49,21 @@ import xyz.xiangban.xiaoban.common.community.Load
 import xyz.xiangban.xiaoban.common.community.ToolArtifact
 import xyz.xiangban.xiaoban.common.community.ToolDetail
 import xyz.xiangban.xiaoban.common.community.Topic
-import xyz.xiangban.xiaoban.common.community.agoText
+import xyz.xiangban.xiaoban.common.community.WishBoardSlug
 import xyz.xiangban.xiaoban.common.community.cardTitle
 import xyz.xiangban.xiaoban.common.community.formatDownloadSize
 import xyz.xiangban.xiaoban.common.community.nowMillis
 import xyz.xiangban.xiaoban.common.community.parseIsoMillis
 import xyz.xiangban.xiaoban.common.community.remainText
 
-internal const val SoftwareResourceTab = "directory:software"
+internal const val SoftwareResourceTab = "software"
 
 @Composable
 internal fun ResourceTab(env: CommunityEnv, sub: String, open: (Route) -> Unit) {
     when (sub) {
         SoftwareResourceTab -> SoftwareDirectoryTab(env, open)
-        "resource-help", "share-help" -> HelpTab(env, sub, open)
-        else -> ResourceBoardFeed(env, sub, open)
+        WishBoardSlug -> HelpTab(env, open)
+        "nav" -> NavTab(env)
     }
 }
 
@@ -96,7 +87,7 @@ private fun ToolIcon(name: String, developer: String, size: androidx.compose.ui.
     BrandTile(logo, name, size = size, corner = corner, dashed = logo == null && openai)
 }
 
-// ───────────── 求助悬赏 ─────────────
+// ───────────── 许愿池 ─────────────
 
 private fun HelpInfo.expiredByTime(): Boolean = status == "open" && (parseIsoMillis(expiresAt) ?: Long.MAX_VALUE) <= nowMillis()
 
@@ -119,12 +110,15 @@ internal fun helpRemain(help: HelpInfo): String = when {
 }
 
 @Composable
-private fun HelpTab(env: CommunityEnv, category: String, open: (Route) -> Unit) {
+private fun HelpTab(env: CommunityEnv, open: (Route) -> Unit) {
     val scope = rememberCoroutineScope()
-    val controller = remember(env, category) { DiscussController(env.forum, scope, category = category, home = false, activeOnly = true) }
+    val session by env.session.state.collectAsState()
+    val controller = remember(env, session.accountId) {
+        DiscussController(env.forum, scope, category = WishBoardSlug, home = false, activeOnly = true)
+    }
     val stats = rememberLoader(env, "help-stats") { env.forum.helpStats() }
     val statsState by stats.state.collectAsState()
-    TopicFeed(controller, "还没有人发求助", open, contentPadding = CommunityFeedPadding, spacing = 12.dp, header = {
+    TopicFeed(controller, "还没有人许愿", open, contentPadding = CommunityFeedPadding, spacing = 12.dp, header = {
         Row(Modifier.fillMaxWidth().communityFeedCard(18.dp).padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             val s = (statsState as? Load.Ready<HelpStats>)?.value
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -137,7 +131,7 @@ private fun HelpTab(env: CommunityEnv, category: String, open: (Route) -> Unit) 
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 XIcon(XIcons.Plus, tint = Color.White, size = 16.dp)
-                Text("发求助", style = XType.Body, fontWeight = FontWeight.SemiBold, color = Color.White)
+                Text("提个许愿", style = XType.Body, fontWeight = FontWeight.SemiBold, color = Color.White)
             }
         }
     }) { HelpCard(it, open) }
@@ -180,59 +174,6 @@ private fun HelpCard(topic: Topic, open: (Route) -> Unit) {
             maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text("${topic.author.nickname} 发起 · ${topic.replyCount} 个回答", style = feedText(12), color = feedMuted,
             maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ResourceBoardFeed(env: CommunityEnv, category: String, open: (Route) -> Unit) {
-    val session by env.session.state.collectAsState()
-    var page by rememberSaveable(category) { mutableIntStateOf(1) }
-    val loader = rememberLoader(env, Triple(category, page, session.accountId)) {
-        env.forum.topics(sort = "new", category = category, page = page, home = false, activeOnly = true)
-    }
-    val state by loader.state.collectAsState()
-    PullToRefreshBox(isRefreshing = state is Load.Loading, onRefresh = loader::reload, modifier = Modifier.fillMaxSize()) {
-        LoadBox(state, loader::reload) { result ->
-            if (category in setOf("resource-movies", "casual-media")) {
-                LazyVerticalGrid(GridCells.Adaptive(145.dp), Modifier.fillMaxSize(), contentPadding = CommunityFeedPadding,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (result.items.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
-                        CenterMessage("这里还没有资源", modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp))
-                    }
-                    gridItems(result.items, key = { it.id }) { topic ->
-                        CommunityWorkCard(topic.cardTitle, topic.images.firstOrNull()?.let(env.forum::imageUrl),
-                            topic.category.name, topic.author.nickname, topic.createdAt,
-                            avatarUrl = topic.author.avatarUrl?.takeIf(String::isNotBlank)?.let(env.forum::imageUrl)) {
-                            open(Route.Topic(topic.id))
-                        }
-                    }
-                    if (page > 1 || result.hasMore) item(span = { GridItemSpan(maxLineSpan) }) {
-                        NotePager(page, result.hasMore) { page = it }
-                    }
-                }
-            } else {
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = CommunityFeedPadding, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (result.items.isEmpty()) item {
-                        CenterMessage("这里还没有资源", modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp))
-                    }
-                    items(result.items, key = { it.id }) { topic ->
-                        Column(Modifier.fillMaxWidth().communityFeedCard(18.dp).clickable { open(Route.Topic(topic.id)) }
-                            .padding(horizontal = 18.dp, vertical = 15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                topic.tags.firstOrNull()?.takeIf(String::isNotBlank)?.let { FeedTag(it) }
-                                Text(agoText(topic.createdAt), style = feedText(12), color = feedMuted)
-                            }
-                            Text(topic.cardTitle, style = feedText(14.5, 21.025), color = feedInk, fontWeight = FontWeight(650),
-                                maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text("${topic.author.nickname} 分享 · ${topic.replyCount} 条交流", style = feedText(12), color = feedMuted,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                    }
-                    if (page > 1 || result.hasMore) item { NotePager(page, result.hasMore) { page = it } }
-                }
-            }
-        }
     }
 }
 

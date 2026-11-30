@@ -6,59 +6,66 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.addPathNodes
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import xyz.xiangban.xiaoban.common.community.ForumCategories
+import xyz.xiangban.xiaoban.common.community.ForumDiscussionTabs
 import xyz.xiangban.xiaoban.common.community.ForumSection
 import xyz.xiangban.xiaoban.common.community.Load
-import xyz.xiangban.xiaoban.common.community.navigationLabel
+import xyz.xiangban.xiaoban.common.community.WishBoardSlug
 
-private enum class CommunitySection(val label: String) { Home("首页"), Discuss("讨论"), Resources("资源") }
+private enum class CommunitySection(val label: String) {
+    Discover("发现"), Discuss("广场"), Intel("情报"), Resources("工具箱")
+}
 
-/**
- * 社区：顶部是 首页 / 讨论 / 资源，首页默认展示创意。
- * 内容可以滚到底部的悬浮导航下面，所以各列表自己在末尾留出空白。
- */
+private enum class IntelTab(val key: String, val label: String) {
+    News("news", "资讯"), OpenSource("opensource", "开源"), Rank("rankings", "排行榜")
+}
+
+private val IntelTabs = IntelTab.entries.map { it.key to it.label }
+private val ResourceTabs = listOf(WishBoardSlug to "许愿池", SoftwareResourceTab to "开源软件", "nav" to "导航")
+
+/** 各列表在末尾为悬浮导航留出空白，可以滚到导航下方。 */
 @Composable
 fun CommunityScreen(env: CommunityEnv, open: (Route) -> Unit, onPostDestination: (Route.NewPost) -> Unit = {}) {
-    var section by rememberSaveable { mutableStateOf(CommunitySection.Home.name) }
-    var homeSub by rememberSaveable { mutableStateOf(HomeSub.Ideas.key) }
-    // 旧版会把热榜存为独立的首页标签。
-    val legacyHotSelected = homeSub == "hot"
-    var hotRankingOpenCount by rememberSaveable { mutableIntStateOf(if (legacyHotSelected) 1 else 0) }
+    var section by rememberSaveable { mutableStateOf(CommunitySection.Discover.name) }
+    var intelSub by rememberSaveable { mutableStateOf(IntelTab.News.key) }
+    var hotRankingOpenCount by rememberSaveable { mutableIntStateOf(if (intelSub == "hot") 1 else 0) }
     var discussSub by rememberSaveable { mutableStateOf(AllDiscussions) }
-    var resourceSub by rememberSaveable { mutableStateOf(SoftwareResourceTab) }
-    val current = CommunitySection.entries.firstOrNull { it.name == section } ?: CommunitySection.Home
-    val currentHome = when {
-        section == "Ideas" -> HomeSub.Ideas
-        legacyHotSelected -> HomeSub.OpenSource
-        else -> HomeSub.byKey(homeSub)
+    var resourceSub by rememberSaveable { mutableStateOf(WishBoardSlug) }
+    val intelTab = when (intelSub) {
+        "hot", "open-source" -> IntelTab.OpenSource
+        "rank" -> IntelTab.Rank
+        else -> IntelTab.entries.firstOrNull { it.key == intelSub } ?: IntelTab.News
+    }
+    val current = when {
+        section == "Home" && intelSub == "nav" -> CommunitySection.Resources
+        section == "Home" && intelSub != "ideas" -> CommunitySection.Intel
+        else -> CommunitySection.entries.firstOrNull { it.name == section } ?: CommunitySection.Discover
+    }
+    val discussionTab = when (discussSub) {
+        "tag:design", "tag:3d", "3d" -> "design"
+        else -> ForumDiscussionTabs.firstOrNull { it.first == discussSub }?.first ?: AllDiscussions
+    }
+    val resourceTab = when {
+        section == "Home" && intelSub == "nav" -> "nav"
+        resourceSub in setOf("directory:software", "open", "resource-open") -> SoftwareResourceTab
+        else -> ResourceTabs.firstOrNull { it.first == resourceSub }?.first ?: WishBoardSlug
     }
     val loader = rememberLoader(env, "forum-categories") { ForumCategories(env.forum.categories()) }
     val categoryState by loader.state.collectAsState()
-    val catalog = (categoryState as? Load.Ready)?.value
     val session by env.session.state.collectAsState()
     val notificationRevision by env.social.notificationRevision.collectAsState()
     val unread = if (session.loggedIn) {
@@ -68,98 +75,58 @@ fun CommunityScreen(env: CommunityEnv, open: (Route) -> Unit, onPostDestination:
         val state by notificationLoader.state.collectAsState()
         (state as? Load.Ready)?.value ?: 0
     } else 0
-    val resourceBoards = catalog?.boardsIn(ForumSection.Resources).orEmpty()
-    val resourceTab = resourceBoards.firstOrNull { it.slug == resourceSub }?.slug ?: SoftwareResourceTab
     SideEffect {
-        onPostDestination(when (current) {
-            CommunitySection.Home -> if (currentHome == HomeSub.Ideas) Route.NewPost(ForumSection.Ideas) else Route.NewPost()
-            CommunitySection.Discuss -> Route.NewPost(ForumSection.Discuss, catalog?.discussionTab(discussSub)?.category?.slug)
-            CommunitySection.Resources -> Route.NewPost(ForumSection.Resources, catalog?.find(resourceTab)?.slug)
-        })
+        onPostDestination(
+            if (current == CommunitySection.Resources) Route.NewPost(ForumSection.Resources, WishBoardSlug)
+            else Route.NewPost(ForumSection.Discuss),
+        )
     }
 
     fun openHotRanking() {
         hotRankingOpenCount++
-        homeSub = HomeSub.OpenSource.key
+        intelSub = IntelTab.OpenSource.key
+        section = CommunitySection.Intel.name
     }
 
-    LaunchedEffect(Unit) {
-        if (section == "Ideas") {
-            section = CommunitySection.Home.name
-            homeSub = HomeSub.Ideas.key
-        }
-        discussSub = when (discussSub) {
-            "create" -> {
-                if (current == CommunitySection.Discuss) {
-                    section = CommunitySection.Home.name
-                    homeSub = HomeSub.Ideas.key
-                }
-                AllDiscussions
+    Column(Modifier.fillMaxSize().background(communityCanvas)) {
+        CommunityHeader(
+            current = current,
+            unread = unread,
+            onSelect = { section = it.name },
+            onSearch = { open(Route.Search) },
+            onNotifications = { open(if (session.loggedIn) Route.Notifications else Route.Login) },
+        )
+        when (current) {
+            CommunitySection.Discover, CommunitySection.Discuss -> Unit
+            CommunitySection.Intel -> CommunityTabRow(IntelTabs, intelTab.key) { intelSub = it }
+            CommunitySection.Resources -> CommunityTabRow(ResourceTabs, resourceTab) {
+                resourceSub = it
+                section = CommunitySection.Resources.name
             }
-            "casual-media" -> {
-                if (current == CommunitySection.Discuss) section = CommunitySection.Resources.name
-                resourceSub = "resource-movies"
-                AllDiscussions
-            }
-            "design", "3d" -> "tag:$discussSub"
-            else -> discussSub
         }
-        resourceSub = when (resourceSub) {
-            "media" -> "resource-movies"
-            "help" -> "resource-help"
-            "open", "resource-open" -> SoftwareResourceTab
-            else -> resourceSub
-        }
-    }
-
-    val background = if (current == CommunitySection.Home && currentHome == HomeSub.Rank) MaterialTheme.colorScheme.background
-        else if (ThemeState.dark) Color(0xFF0F1219) else Color(0xFFF2F5FA)
-    Box(Modifier.fillMaxSize().background(background)) {
-        Column(Modifier.fillMaxSize()) {
-            CommunityHeader(
-                current = current,
-                unread = unread,
-                onSelect = { section = it.name },
-                onBrand = { section = CommunitySection.Home.name; homeSub = HomeSub.Ideas.key },
-                onSearch = { open(Route.Search) },
-                onNotifications = { open(if (session.loggedIn) Route.Notifications else Route.Login) },
-            )
-            when (current) {
-                CommunitySection.Home -> {
-                    CommunityTabRow(HomeSub.entries.map { it.key to it.label }, currentHome.key) { homeSub = it }
-                    Hairline()
-                }
-                CommunitySection.Discuss -> Unit
-                CommunitySection.Resources -> {
-                    val tabs = listOf(SoftwareResourceTab to "开源软件") +
-                        catalog?.resourceTabBoards.orEmpty().map { it.slug to it.navigationLabel }
-                    CommunityTabRow(tabs, resourceTab) { resourceSub = it }
-                    Hairline()
-                }
+        if (current != CommunitySection.Discuss) Hairline()
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            RetainedTabPage(selected = current == CommunitySection.Discover) {
+                IdeasFeed(env, categoryState, loader::reload, open)
             }
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                HomeSub.entries.forEach { page ->
-                    key(page.key) {
-                        RetainedTabPage(selected = current == CommunitySection.Home && page == currentHome) {
-                            when (page) {
-                                HomeSub.Ideas -> IdeasFeed(env, categoryState, loader::reload, open)
-                                HomeSub.News -> NewsTab(env, open, ::openHotRanking)
-                                HomeSub.OpenSource -> OpenSourceTab(env, open, hotRankingOpenCount)
-                                HomeSub.Rank -> RankTab(env, open)
-                                HomeSub.Nav -> NavTab(env)
-                            }
+            IntelTab.entries.forEach { page ->
+                key(page.key) {
+                    RetainedTabPage(selected = current == CommunitySection.Intel && page == intelTab) {
+                        when (page) {
+                            IntelTab.News -> NewsTab(env, open, ::openHotRanking)
+                            IntelTab.OpenSource -> OpenSourceTab(env, open, hotRankingOpenCount)
+                            IntelTab.Rank -> RankTab(env, open)
                         }
                     }
                 }
-                when (current) {
-                    CommunitySection.Home -> Unit
-                    CommunitySection.Discuss -> LoadBox(categoryState, loader::reload) {
-                        DiscussTab(env, it, discussSub, { discussSub = it }, open)
-                    }
-                    CommunitySection.Resources -> Column(Modifier.fillMaxSize()) {
-                        val failure = categoryState as? Load.Failed
-                        if (failure != null) Banner(failure.message, warn = true, actionText = "重试", onAction = loader::reload)
-                        ResourceTab(env, resourceTab, open)
+            }
+            RetainedTabPage(selected = current == CommunitySection.Discuss) {
+                DiscussTab(env, discussionTab, { discussSub = it }, open)
+            }
+            ResourceTabs.forEach { (tab, _) ->
+                key(tab) {
+                    RetainedTabPage(selected = current == CommunitySection.Resources && tab == resourceTab) {
+                        ResourceTab(env, tab, open)
                     }
                 }
             }
@@ -172,41 +139,43 @@ private fun CommunityHeader(
     current: CommunitySection,
     unread: Int,
     onSelect: (CommunitySection) -> Unit,
-    onBrand: () -> Unit,
     onSearch: () -> Unit,
     onNotifications: () -> Unit,
 ) {
     val surface = communityBarSurface
-    Row(
+    BoxWithConstraints(
         Modifier.fillMaxWidth().background(surface).statusBarsPadding().height(46.dp).padding(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+        contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.width(72.dp), contentAlignment = Alignment.CenterStart) {
-            Box(Modifier.size(34.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onBrand),
-                contentAlignment = Alignment.Center) {
-                CommunityMark()
-            }
-        }
-        BoxWithConstraints(Modifier.weight(1f)) {
-            val spacing = if (maxWidth < 152.dp) 6.dp else 18.dp
-            Row(Modifier.fillMaxWidth().selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(spacing, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically) {
-                CommunitySection.entries.forEach { section ->
-                    val active = section == current
-                    Box(Modifier.height(46.dp).selectable(active, role = Role.Tab, onClick = { onSelect(section) })
-                        .padding(horizontal = 2.dp), contentAlignment = Alignment.Center) {
-                        CommunityNavLabel(section.label, active, feedText(15, 22.5))
-                    }
+        val compact = maxWidth < 350.dp
+        val iconWidth = if (compact) 28.dp else 34.dp
+        val actionWidth = iconWidth * 2 + 4.dp
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = actionWidth).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(if (compact) 3.dp else 14.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CommunitySection.entries.forEach { section ->
+                val active = section == current
+                Box(
+                    Modifier.height(46.dp).selectable(active, role = Role.Tab, onClick = { onSelect(section) })
+                        .padding(horizontal = 2.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CommunityNavLabel(
+                        section.label, active,
+                        if (compact) feedText(14, 22.5) else feedText(if (active) 16 else 15, 22.5),
+                        showUnderline = false,
+                    )
                 }
             }
         }
-        Row(Modifier.width(72.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Box(Modifier.size(34.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onSearch),
+        Row(Modifier.align(Alignment.CenterEnd), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Box(Modifier.width(iconWidth).height(34.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onSearch),
                 contentAlignment = Alignment.Center) {
                 XIcon(XIcons.NavSearch, tint = feedInk, size = 17.dp, description = "搜索社区")
             }
-            Box(Modifier.size(34.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onNotifications),
+            Box(Modifier.width(iconWidth).height(34.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onNotifications),
                 contentAlignment = Alignment.Center) {
                 XIcon(XIcons.NavBell, tint = feedInk, size = 17.dp,
                     description = if (unread > 0) "通知，${unread}条未读" else "通知")
@@ -215,23 +184,4 @@ private fun CommunityHeader(
             }
         }
     }
-}
-
-@Composable
-private fun CommunityMark() {
-    val brand = Brand
-    val mark = remember(brand) {
-        ImageVector.Builder("CommunityMark", 25.dp, 25.dp, 64f, 64f)
-            .addPath(
-                pathData = addPathNodes("M10 8h44a4 4 0 0 1 4 4v13a7 7 0 0 0 0 14v13a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V39a7 7 0 0 0 0-14V12a4 4 0 0 1 4-4z"),
-                fill = SolidColor(brand),
-            )
-            .addPath(
-                pathData = addPathNodes("M21 33l8 8 15-17"),
-                stroke = SolidColor(Color.White), strokeLineWidth = 6f,
-                strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round,
-            )
-            .build()
-    }
-    Icon(mark, contentDescription = "超级小伴首页", modifier = Modifier.size(25.dp), tint = Color.Unspecified)
 }

@@ -47,8 +47,7 @@ internal fun EditorialListScreen(env: CommunityEnv, category: String, title: Str
     Column(Modifier.fillMaxSize()) {
         ScreenBar(title, back)
         when {
-            category == "casual" || category.startsWith("casual-") || category in setOf("resource-movies", "resource-music") ->
-                CasualWaterfall(env, controller, open)
+            category == "resource-music" -> CasualWaterfall(env, controller, open)
             else -> TopicFeed(controller, "暂无图文分享", open) { TopicCard(env, it, open, {}) }
         }
     }

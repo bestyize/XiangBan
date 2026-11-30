@@ -30,31 +30,53 @@
 .community-page .community-button{font-weight:550}
 .community-page .community-meta{font-variant-numeric:tabular-nums}
 .community-page .community-back{gap:6px;margin:2px 0 8px;padding:0 4px}
-@media (width < 960px) {
-  .site-layout.community-root .app-main { padding-top: 0; }
-  .site-layout.community-root .page-section-tabs {
-    --tab-justify: safe center;
-    position: sticky;
-    top: calc(var(--header-h) + env(safe-area-inset-top));
-    z-index: 29;
-    gap: 4px;
-    margin-inline: -20px;
-    margin-bottom: 8px;
-    padding: 2px 10px 8px;
-    border-bottom: 1px solid var(--community-divider);
-  }
-  .site-layout.community-root .page-section-tabs :is(.tab-item, .tab-more) {
-    min-height: 0;
-    max-width: none;
-    padding: 5px 10px;
-    border-radius: 999px;
-    color: var(--community-muted);
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.5;
-  }
-  .site-layout.community-root .page-section-tabs .tab-item:hover:not(.on) { background: transparent; }
-  .site-layout.community-root .page-section-tabs .tab-item.on { color: var(--ink); font-weight: 700; }
-}
-@media(max-width:767px){.community-page .community-detail{padding:18px 16px}.community-page .community-detail h1{font-size:23px}.site-layout.community-root .page-section-tabs{margin-inline:-6px}}
+@media(max-width:767px){.community-page .community-detail{padding:18px 16px}.community-page .community-detail h1{font-size:23px}}
 @media(min-width:1100px){.community-page{max-width:1240px}}
+
+/* 发现和情报的卡片沿用原来的配色与阴影。 */
+:where(.home-page .community-post-feed, .intel-page .intel-content) {
+  --surface: #ffffff;
+  --surface-2: #f2f2f2;
+  --ink: #222222;
+  --ink-2: #666666;
+  --ink-3: #9a9a9a;
+  --community-muted: #8a8a8e;
+  --community-divider: #ededed;
+  --line: #ededed;
+  --line-strong: #cfcfcf;
+  --shadow-card: 0 6px 24px -8px rgb(18 18 23 / 8%), 0 1px 3px rgb(18 18 23 / 4%);
+  --brand-soft: color-mix(in srgb, var(--brand-fill) 10%, var(--surface));
+  --focus: var(--brand);
+  color: var(--ink);
+}
+html[data-theme="dark"] :where(.home-page .community-post-feed, .intel-page .intel-content) {
+  --surface: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --ink: #ececec;
+  --ink-2: #9a9aa0;
+  --ink-3: #6e6e73;
+  --community-muted: #7e7e84;
+  --community-divider: #2e2e30;
+  --line: #2e2e30;
+  --line-strong: #3a3a3c;
+  --shadow-card: 0 8px 26px -8px rgb(0 0 0 / 45%);
+}
+html[data-theme="light"][data-accent="red"] :where(.home-page .community-post-feed, .intel-page .intel-content) {
+  --brand: #e3203c;
+  --brand-fill: #e3203c;
+  --brand-hover: #f0506a;
+}
+html[data-theme="dark"][data-accent="red"] :where(.home-page .community-post-feed, .intel-page .intel-content) {
+  --brand-fill: #ee4b5f;
+  --brand-hover: #f76b7d;
+}
+html[data-theme="light"][data-accent="green"] :where(.home-page .community-post-feed, .intel-page .intel-content) {
+  --brand: #1e6a45;
+  --brand-fill: #2e8b5e;
+  --brand-hover: #3fa172;
+}
+html[data-theme="dark"][data-accent="green"] :where(.home-page .community-post-feed, .intel-page .intel-content) {
+  --brand: #72d6a2;
+  --brand-fill: #34a36d;
+  --brand-hover: #48b981;
+}

@@ -50,8 +50,8 @@ watch([resolved, accent], ([value, selected]) => {
   document.documentElement.dataset.theme = value
   document.documentElement.dataset.accent = selected
   const p = paletteFor(selected, value === 'dark')
-  for (const [name, color] of Object.entries({ brand:accentInk(p, value === 'dark'), 'brand-fill':p.btn, 'brand-hover':p.btnHi, 'brand-ink':buttonInk(p.btn) })) document.documentElement.style.setProperty(`--${name}`, color)
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', value === 'dark' ? '#111111' : '#fafafa')
+  for (const [name, color] of Object.entries({ brand:accentInk(p, value === 'dark'), 'brand-fill':p.btn, 'brand-hover':p.btnHi, 'brand-ink':buttonInk(p.btn), 'brand-soft':p.soft })) document.documentElement.style.setProperty(`--${name}`, color)
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', value === 'dark' ? '#111318' : '#f7f8fa')
 }, { immediate: true })
 
 export function setPreference(value: ThemePreference) {

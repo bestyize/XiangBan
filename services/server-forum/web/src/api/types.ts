@@ -205,7 +205,8 @@ export interface UserReply {
 
 export interface TopicInput {
   request_id?: string
-  category_id: number
+  category_id?: number
+  section?: 'discuss'
   title: string
   body: string
   tags: string[]
