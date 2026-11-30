@@ -11,9 +11,20 @@
     <div class="wb-left">
       <div class="wb-brand">
         <span class="wb-logo" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="20" height="20">
-            <path fill="currentColor" d="M10 8h44a4 4 0 0 1 4 4v13a7 7 0 0 0 0 14v13a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V39a7 7 0 0 0 0-14V12a4 4 0 0 1 4-4z"/>
-            <path fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" d="M21 33l8 8 15-17"/>
+          <svg viewBox="0 0 120 120" width="20" height="20">
+            <defs>
+              <linearGradient id="wb-xb-bg" x1="12%" y1="6%" x2="88%" y2="96%">
+                <stop offset="0%" stop-color="#FF6584" />
+                <stop offset="100%" stop-color="#F9744B" />
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="120" height="120" rx="27" fill="url(#wb-xb-bg)" />
+            <g transform="translate(55.5 62.5) scale(0.96)">
+              <path fill="#FFFFFF" d="M -3.2 -30.2 Q 0 -34 3.2 -30.2 C 7.6 -15.6 15.6 -7.6 30.2 -3.2 Q 34 0 30.2 3.2 C 15.6 7.6 7.6 15.6 3.2 30.2 Q 0 34 -3.2 30.2 C -7.6 15.6 -15.6 7.6 -30.2 3.2 Q -34 0 -30.2 -3.2 C -15.6 -7.6 -7.6 -15.6 -3.2 -30.2 Z" />
+            </g>
+            <g transform="translate(82.5 35.5) scale(0.47)">
+              <path fill="#FFFFFF" d="M -3.8 -29.8 Q 0 -34 3.8 -29.8 C 8.5 -15 15 -8.5 29.8 -3.8 Q 34 0 29.8 3.8 C 15 8.5 8.5 15 3.8 29.8 Q 0 34 -3.8 29.8 C -8.5 15 -15 8.5 -29.8 3.8 Q -34 0 -29.8 -3.8 C -15 -8.5 -8.5 -15 -3.8 -29.8 Z" />
+            </g>
           </svg>
         </span>
         <strong>小伴社区 · 活力社区风</strong>
@@ -31,13 +42,13 @@
       <label class="wb-page-jump" aria-label="快速跳转页面">
         <span>页面</span>
         <select id="wb-page-select">
-          <option value="ideas">首页 · 创意</option>
-          <option value="news">首页 · 资讯</option>
-          <option value="opensource">首页 · 精选</option>
-          <option value="rankings">首页 · 排行榜</option>
-          <option value="nav">首页 · 导航</option>
-          <option value="discuss">社区 · 讨论</option>
-          <option value="resources">社区 · 资源</option>
+          <option value="ideas">社区 · 发现</option>
+          <option value="discuss">社区 · 广场</option>
+          <option value="news">情报 · 资讯</option>
+          <option value="opensource">情报 · 开源</option>
+          <option value="rankings">情报 · 排行榜</option>
+          <option value="resources">社区 · 工具箱</option>
+          <option value="nav">工具箱 · 导航</option>
           <option value="apps">应用广场</option>
           <option value="ai">小伴 AI</option>
           <option value="me">我的</option>

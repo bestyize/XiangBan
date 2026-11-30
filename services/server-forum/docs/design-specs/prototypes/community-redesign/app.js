@@ -210,8 +210,8 @@
       id: 109,
       title: 'kiro白嫖一个月pro，能用claude opus 5.5！',
       excerpt: 'Free 账号第一次升级 Pro（原价 $20/月），当月剩下的天数直接 $0 免单，还额外多送 500 Trial Credits（一年有效），记得月初 1 号开最划算。',
-      category: '羊毛',
-      tabs: ['casual-deals'],
+      category: '广场',
+      tabs: [],
       tone: 'deal',
       tag: 'Kiro',
       author: '小伴编辑',
@@ -226,8 +226,8 @@
       id: 110,
       title: 'AWS Quick, 免绑卡白用30天opus5.5',
       excerpt: '不用 AWS 云账号也不用绑信用卡，邮箱或 Google 登录就免费用 30 天 Plus，里面能直接选 Claude Opus 5.5；有亚马逊卖家主账号的年底前能领一年。',
-      category: '羊毛',
-      tabs: ['casual-deals'],
+      category: '广场',
+      tabs: [],
       tone: 'deal',
       tag: 'AWS',
       author: '小伴编辑',
@@ -256,8 +256,8 @@
       id: 102,
       title: '《潮汐书房》窗口光影质感是怎么压到这么轻量的？',
       excerpt: '拆开看了一下资源包体积非常克制，木地板和水面反射却很有氛围，很好奇烘焙贴图和实时光源是怎么分工的。',
-      category: '3D',
-      tabs: ['3d', 'design'],
+      category: '设计',
+      tabs: ['design'],
       tone: 'design',
       tag: '3D 质感',
       author: '临风',
@@ -272,8 +272,8 @@
       id: 103,
       title: '分享我用单个 HTML 打包进应用广场的小工具工作流',
       excerpt: '写好纯前端小页面后，在「发布 → 分享已有作品」直接选单个 UTF-8 HTML，网页会自动转成 V2 ZIP 包，桌面和手机都能直接导入。',
-      category: '副业',
-      tabs: ['casual-indie'],
+      category: '广场',
+      tabs: [],
       tone: 'dev',
       tag: 'V2 应用包',
       author: '半杯茶',
@@ -286,7 +286,7 @@
       id: 104,
       title: '大家在桌面养桌面伙伴时，平时喜欢开几个实例、放什么位置？',
       excerpt: '我习惯右上角放一个绿叶盆栽看视线跟随，左下角留给系统监控小组件，你们有什么不遮挡 IDE 的摆法吗？',
-      category: '闲聊灌水',
+      category: '闲聊',
       tabs: ['casual-chat'],
       tone: 'game',
       tag: '桌面布置',
@@ -300,8 +300,8 @@
       id: 105,
       title: '《星夜骑士》第二坡道的加速光球怎么一次连跳吃到？',
       excerpt: '卡在 1,840 分两天了，每次过教堂弯道都会少一颗光球，求大佬分享按键节奏。',
-      category: '游戏',
-      tabs: ['casual-games'],
+      category: '广场',
+      tabs: [],
       tone: 'game',
       tag: '攻略讨论',
       author: '星图',
@@ -313,7 +313,7 @@
     {
       id: 106,
       title: '超级小伴社区板块与发帖规范说明（2026-11 更新）',
-      excerpt: '整理了创意作品发布、开源项目转载署名及求助悬赏结算的常见规则说明，欢迎新同学在发帖前查阅并提出改进建议。',
+      excerpt: '整理了创意作品发布、开源项目转载署名及许愿池悬赏结算的常见规则说明，欢迎新同学在发帖前查阅并提出改进建议。',
       category: '站务',
       tabs: ['site'],
       tone: 'dev',
@@ -328,8 +328,8 @@
       id: 107,
       title: 'Mac mini M4 作为桌面小伴常驻工作站的静音与外设方案分享',
       excerpt: '双 4K 显示器配一根雷雳一线通，小伴壁纸和语音助手长开一星期风扇几乎零转速，顺手记录一下功耗与键鼠切换细节。',
-      category: '数码装备',
-      tabs: ['casual-gear'],
+      category: '广场',
+      tabs: [],
       tone: 'design',
       tag: '桌面硬件',
       author: 'Kite',
@@ -344,8 +344,8 @@
       id: 108,
       title: '桌面端多显示器切换分辨率后，小组件坐标记忆的一点观察',
       excerpt: '外接显示器插拔瞬间小组件会自动吸附回安全工作区，不会跑出屏幕外丢失窗口，顺便问下大家常用哪几个边距参数？',
-      category: '默认',
-      tabs: ['discuss-uncategorized'],
+      category: '广场',
+      tabs: [],
       tone: 'learn',
       tag: '使用体验',
       author: '晴窗',
@@ -353,6 +353,202 @@
       time: '3 天前',
       replies: 6,
       likes: 11
+    },
+    {
+      id: 111,
+      title: '设计评审：极简轻讨论流在 1440px 宽屏下正文字号与行距如何取舍？',
+      excerpt: '对比了 14px 和 14.5px 在 Retina 屏幕下的信息密度，去掉冗余摘要后单屏可多容纳一倍标题，整体扫读压力小了很多。',
+      category: '设计',
+      tabs: ['design'],
+      tone: 'design',
+      tag: '排版规范',
+      author: '苏禾',
+      avatarBg: '#7152D8',
+      time: '4 天前',
+      replies: 21,
+      likes: 43
+    },
+    {
+      id: 112,
+      title: '用 30 行脚本把本地 Markdown 笔记同步成小伴桌面每日提醒',
+      excerpt: '利用本地文件监听和轻量接口触发小伴提醒弹窗，写完晨间计划保存即可自动入列，无需额外后台服务。',
+      category: '教程',
+      tabs: ['learn'],
+      tone: 'learn',
+      tag: '效率脚本',
+      author: '林澈',
+      avatarBg: '#07C160',
+      time: '4 天前',
+      replies: 16,
+      likes: 37
+    },
+    {
+      id: 113,
+      title: '求助：macOS 打包应用后托盘图标在浅色菜单栏下不够清晰怎么办？',
+      excerpt: '设置了 Template Image 但深浅切换时边缘有一圈白边，是不是需要单独导出 2x 透明通道 PNG？',
+      category: '互助',
+      tabs: ['casual-help'],
+      tone: 'dev',
+      tag: '桌面适配',
+      author: '北辰',
+      avatarBg: '#2F6FDB',
+      time: '5 天前',
+      replies: 11,
+      likes: 14
+    },
+    {
+      id: 114,
+      title: '晒一下秋日雨夜桌面搭配：冷灰侧边栏配深海动态壁纸',
+      excerpt: '换完这套克制中性配色后，开着写代码一晚上眼睛都不累，右侧小组件透明度设在 72% 刚刚好。',
+      category: '闲聊',
+      tabs: ['casual-chat'],
+      tone: 'game',
+      tag: '桌面日常',
+      author: '柚子茶',
+      avatarBg: '#D93A44',
+      time: '5 天前',
+      replies: 28,
+      likes: 52
+    },
+    {
+      id: 115,
+      title: '关于「许愿池」悬赏采纳与积分退回机制的 11 月优化公告',
+      excerpt: '超过截止时间仍未采纳满意方案时，剩余悬赏积分会自动按原路径退回发起人账户，避免长期挂起。',
+      category: '站务',
+      tabs: ['site'],
+      tone: 'dev',
+      tag: '规则更新',
+      author: '站务君',
+      avatarBg: '#16181f',
+      time: '6 天前',
+      replies: 19,
+      likes: 64
+    },
+    {
+      id: 116,
+      title: '在移动端和桌面端共用同一套主题色 Token 的实际踩坑记录',
+      excerpt: '特别是琥珀色和石墨色在夜间模式下的对比度校准，总结了一份可以直接套用的语义变量表。',
+      category: '设计',
+      tabs: ['design'],
+      tone: 'design',
+      tag: '主题系统',
+      author: '临风',
+      avatarBg: '#7152D8',
+      time: '6 天前',
+      replies: 15,
+      likes: 29
+    },
+    {
+      id: 117,
+      title: '新手向：从零创建一个支持透明背景的协议 2 桌面时钟组件',
+      excerpt: '完整演示目录结构、manifest 声明以及如何在桌面设置中固定位置和开启鼠标穿透。',
+      category: '教程',
+      tabs: ['learn'],
+      tone: 'learn',
+      tag: '协议 2',
+      author: '阿栗',
+      avatarBg: '#07C160',
+      time: '1 周前',
+      replies: 24,
+      likes: 47
+    },
+    {
+      id: 118,
+      title: '周末大家一般会花多少时间折腾自己的工作区和工具链？',
+      excerpt: '原本只想调个终端字体，结果一路改到了窗口管理和小伴自定义语音包，很好奇大家的日常习惯。',
+      category: '闲聊',
+      tabs: ['casual-chat'],
+      tone: 'game',
+      tag: '周末杂谈',
+      author: '木杉',
+      avatarBg: '#D93A44',
+      time: '1 周前',
+      replies: 35,
+      likes: 33
+    },
+    {
+      id: 119,
+      title: '帮看：SVG 双星图标缩小到 16px 时小星尖角发糊怎么微调路径？',
+      excerpt: '试着把 viewBox 对齐到整数像素网格并稍微放宽腰线控制点，效果比直接缩放锐利不少，欢迎设计师朋友指点。',
+      category: '互助',
+      tabs: ['casual-help'],
+      tone: 'design',
+      tag: '图标精修',
+      author: '阿墨',
+      avatarBg: '#A8640C',
+      time: '1 周前',
+      replies: 8,
+      likes: 22
+    },
+    {
+      id: 120,
+      title: '小伴 AI 连续对话里的文件变更摘要卡片，大家还希望增加哪些快捷动作？',
+      excerpt: '目前支持直达代码行和查看 Diff，收集一批高频需求准备排进下一期迭代。',
+      category: '广场',
+      tabs: [],
+      tone: 'dev',
+      tag: '产品共建',
+      author: '小伴编辑',
+      avatarBg: '#D93A44',
+      time: '1 周前',
+      replies: 27,
+      likes: 51
+    },
+    {
+      id: 121,
+      title: '如何把 Three.js 水面反射帧率在核显笔记本上稳定在 60fps？',
+      excerpt: '把反射贴图分辨率降到 0.5x 并关闭动态阴影二次采样后，GPU 占用直接掉了一半。',
+      category: '教程',
+      tabs: ['learn'],
+      tone: 'learn',
+      tag: '性能优化',
+      author: 'Kite',
+      avatarBg: '#2F6FDB',
+      time: '2 周前',
+      replies: 13,
+      likes: 39
+    },
+    {
+      id: 122,
+      title: '双栏布局下，左侧导航全展开后如何控制视觉噪音与呼吸感？',
+      excerpt: '把分组标题和二级选中底色压成低饱和中性灰，只留唯一的高亮焦点，整体就非常接近原生桌面软件。',
+      category: '设计',
+      tabs: ['design'],
+      tone: 'design',
+      tag: '信息架构',
+      author: '苏禾',
+      avatarBg: '#7152D8',
+      time: '2 周前',
+      replies: 17,
+      likes: 45
+    },
+    {
+      id: 123,
+      title: '社区开源项目月度巡礼推荐入口开放提名，欢迎自荐或推荐好工具',
+      excerpt: '符合开源协议、文档清晰且对个人开发者实用的项目都可以提交给编辑部收录至「情报 · 开源」。',
+      category: '站务',
+      tabs: ['site'],
+      tone: 'dev',
+      tag: '开源征集',
+      author: '站务君',
+      avatarBg: '#16181f',
+      time: '2 周前',
+      replies: 12,
+      likes: 36
+    },
+    {
+      id: 124,
+      title: '有没有好用的开源离线音频降噪小工具，适合给小伴语音包做预处理？',
+      excerpt: '希望支持批量处理 WAV/MP3 且保留人声呼吸细节，macOS 和 Windows 都能跑最好。',
+      category: '互助',
+      tabs: ['casual-help'],
+      tone: 'dev',
+      tag: '音频工具',
+      author: '星图',
+      avatarBg: '#A8640C',
+      time: '2 周前',
+      replies: 10,
+      likes: 18
     }
   ];
 
@@ -542,9 +738,9 @@
   ];
 
   const RESOURCE_UNCATEGORIZED = [
-    { id: 401, title: '小伴桌面常用透明微件参考配色与圆角规范表（浅色 / 深色）', tag: '默认 · 设计素材', time: '今天 10:15', author: '晴窗', replies: 8 },
-    { id: 402, title: '开源中文字体授权清单整理：思源黑体、霞鹜文楷与像素点阵字体合集', tag: '默认 · 字体资料', time: '昨天 21:40', author: '阿墨', replies: 15 },
-    { id: 403, title: 'Windows 与 macOS 本地 AI 运行环境显存占用速查对照表', tag: '默认 · 工具对照', time: '11-17', author: '半杯茶', replies: 11 }
+    { id: 401, title: '小伴桌面常用透明微件参考配色与圆角规范表（浅色 / 深色）', tag: '设计素材', time: '今天 10:15', author: '晴窗', replies: 8 },
+    { id: 402, title: '开源中文字体授权清单整理：思源黑体、霞鹜文楷与像素点阵字体合集', tag: '字体资料', time: '昨天 21:40', author: '阿墨', replies: 15 },
+    { id: 403, title: 'Windows 与 macOS 本地 AI 运行环境显存占用速查对照表', tag: '工具对照', time: '11-17', author: '半杯茶', replies: 11 }
   ];
 
   const PLAZA_GAMES = [
@@ -649,6 +845,8 @@
   const ICON_PATHS = {
     home: ['M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z'],
     compass: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z', 'm16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3Z'],
+    trend: ['M3 17l6-6 4 4 8-8', 'M14 7h7v7'],
+    wrench: ['M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z'],
     chat: ['M20.8 12a8.8 8.8 0 0 1-8.8 8.8H3.4l1.7-3.4A8.8 8.8 0 1 1 20.8 12Z'],
     folder: ['M3 6h6l2 3h10v11H3Z'],
     grid: ['M4 4h6v6H4Z', 'M14 4h6v6h-6Z', 'M4 14h6v6H4Z', 'M14 14h6v6h-6Z'],
@@ -689,8 +887,36 @@
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths.map(d => `<path d="${d}"/>`).join('')}</svg>`;
   }
 
+  let brandLogoSeq = 0;
   function brandLogoSvg(size = 28) {
-    return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><path fill="var(--brand-fill)" d="M10 8h44a4 4 0 0 1 4 4v13a7 7 0 0 0 0 14v13a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V39a7 7 0 0 0 0-14V12a4 4 0 0 1 4-4z"/><path fill="none" stroke="var(--brand-ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M21 33l8 8 15-17"/></svg>`;
+    brandLogoSeq += 1;
+    const uid = `xb-${brandLogoSeq}`;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <linearGradient id="${uid}-bg" x1="12%" y1="6%" x2="88%" y2="96%">
+          <stop offset="0%" stop-color="#FF6584"/>
+          <stop offset="100%" stop-color="#F9744B"/>
+        </linearGradient>
+        <radialGradient id="${uid}-aura" cx="50%" cy="44%" r="48%">
+          <stop offset="0%" stop-color="#FFE0A3" stop-opacity="0.24"/>
+          <stop offset="100%" stop-color="#FFE0A3" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="${uid}-sheen" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+          <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="120" height="120" rx="27" fill="url(#${uid}-bg)"/>
+      <rect x="0" y="0" width="120" height="120" rx="27" fill="url(#${uid}-aura)"/>
+      <rect x="0" y="0" width="120" height="120" rx="27" fill="url(#${uid}-sheen)"/>
+      <rect x="0.75" y="0.75" width="118.5" height="118.5" rx="26.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="1.5"/>
+      <g transform="translate(55.5 62.5) scale(0.96)">
+        <path fill="#FFFFFF" d="M -3.2 -30.2 Q 0 -34 3.2 -30.2 C 7.6 -15.6 15.6 -7.6 30.2 -3.2 Q 34 0 30.2 3.2 C 15.6 7.6 7.6 15.6 3.2 30.2 Q 0 34 -3.2 30.2 C -7.6 15.6 -15.6 7.6 -30.2 3.2 Q -34 0 -30.2 -3.2 C -15.6 -7.6 -7.6 -15.6 -3.2 -30.2 Z"/>
+      </g>
+      <g transform="translate(82.5 35.5) scale(0.47)">
+        <path fill="#FFFFFF" d="M -3.8 -29.8 Q 0 -34 3.8 -29.8 C 8.5 -15 15 -8.5 29.8 -3.8 Q 34 0 29.8 3.8 C 15 8.5 8.5 15 3.8 29.8 Q 0 34 -3.8 29.8 C -8.5 15 -15 8.5 -29.8 3.8 Q -34 0 -29.8 -3.8 C -15 -8.5 -8.5 -15 -3.8 -29.8 Z"/>
+      </g>
+    </svg>`;
   }
 
   function platformIcon(name) {
@@ -741,16 +967,24 @@
   }
 
   const params = new URLSearchParams(window.location.search);
+  const rawPageParam = params.get('page');
+  const initialPage = rawPageParam === 'nav'
+    ? 'resources'
+    : (VALID_PAGES.has(rawPageParam) ? rawPageParam : 'ideas');
+  const initialResourceTab = rawPageParam === 'nav' ? 'nav' : 'software';
   const state = {
     device: VALID_DEVICES.has(params.get('device')) ? params.get('device') : 'both',
     theme: VALID_THEMES.has(params.get('theme')) ? params.get('theme') : 'light',
     accent: VALID_ACCENTS.has(params.get('accent')) ? params.get('accent') : 'red',
-    page: VALID_PAGES.has(params.get('page')) ? params.get('page') : 'ideas',
+    page: initialPage,
     role: VALID_ROLES.has(params.get('role')) ? params.get('role') : 'author',
     osCategory: '推荐',
     navCat: 'models',
     discussTab: 'all',
-    resourceTab: 'software',
+    discussSort: 'latest',
+    discussLoaded: 10,
+    discussLoading: false,
+    resourceTab: rawPageParam === 'nav' ? initialResourceTab : 'resource-help',
     softwareCat: '全部',
     appsFeedFilter: '精选',
     appsAllGames: false,
@@ -774,6 +1008,11 @@
     commentsByItem: new Map(),
     overlay: null, // 'spec' | 'search' | 'publish' | null
     searchQuery: '',
+    expandedRailGroups: new Set(['discuss', 'intel', 'resources']),
+    publishSection: 'discuss', // 'discuss' | 'resources'
+    publishSubTab: '', // '' means no secondary tab selected -> goes into '全部'
+    publishTitle: '',
+    publishBody: '',
     collapsed: false
   };
 
@@ -802,50 +1041,37 @@
   /* ==========================================================================
      内容片段渲染（活力视觉社区风 · PC + H5）
      ========================================================================== */
-  const HOME_TABS = [
-    { key: 'ideas', label: '创意', action: 'go-page' },
+  const INTEL_TABS = [
     { key: 'news', label: '资讯', action: 'go-page' },
-    { key: 'opensource', label: '精选', action: 'go-page' },
-    { key: 'rankings', label: '排行榜', action: 'go-page' },
-    { key: 'nav', label: '导航', action: 'go-page' }
+    { key: 'opensource', label: '开源', action: 'go-page' },
+    { key: 'rankings', label: '排行榜', action: 'go-page' }
   ];
 
   const DISCUSS_TABS = [
     { key: 'all', label: '全部', action: 'discuss-tab' },
-    { key: 'discuss-uncategorized', label: '默认', action: 'discuss-tab' },
     { key: 'design', label: '设计', action: 'discuss-tab' },
-    { key: 'casual-games', label: '游戏', action: 'discuss-tab' },
-    { key: '3d', label: '3D', action: 'discuss-tab' },
     { key: 'learn', label: '教程', action: 'discuss-tab' },
-    { key: 'casual-deals', label: '羊毛', action: 'discuss-tab' },
-    { key: 'casual-travel', label: '旅行', action: 'discuss-tab' },
-    { key: 'casual-screen', label: '影视', action: 'discuss-tab' },
-    { key: 'casual-feelings', label: '情感', action: 'discuss-tab' },
-    { key: 'casual-food', label: '美食', action: 'discuss-tab' },
-    { key: 'casual-work', label: '职场', action: 'discuss-tab' },
-    { key: 'site', label: '站务', action: 'discuss-tab' },
-    { key: 'casual-gear', label: '数码装备', action: 'discuss-tab' },
-    { key: 'casual-indie', label: '副业', action: 'discuss-tab' },
+    { key: 'casual-chat', label: '闲聊', action: 'discuss-tab' },
     { key: 'casual-help', label: '互助', action: 'discuss-tab' },
-    { key: 'casual-chat', label: '闲聊灌水', action: 'discuss-tab' }
+    { key: 'site', label: '站务', action: 'discuss-tab' }
   ];
 
   const RESOURCE_TABS = [
+    { key: 'resource-help', label: '许愿池', action: 'res-tab' },
     { key: 'software', label: '开源软件', action: 'res-tab' },
-    { key: 'resources-uncategorized', label: '默认', action: 'res-tab' },
-    { key: 'resource-movies', label: '影视', action: 'res-tab' },
-    { key: 'resource-help', label: '求助悬赏', action: 'res-tab' }
+    { key: 'nav', label: '导航', action: 'res-tab' }
   ];
 
   function secondaryTabsOfSection(sec) {
-    if (sec === 'home') return { items: HOME_TABS, active: state.page, attr: 'data-page', label: '首页子栏目' };
-    if (sec === 'discuss') return { items: DISCUSS_TABS, active: state.discussTab, attr: 'data-val', label: '讨论子栏目' };
-    if (sec === 'resources') return { items: RESOURCE_TABS, active: state.resourceTab, attr: 'data-val', label: '资源子栏目' };
+    if (sec === 'intel') return { items: INTEL_TABS, active: state.page, attr: 'data-page', label: '情报子栏目' };
+    if (sec === 'discuss') return { items: DISCUSS_TABS, active: state.discussTab, attr: 'data-val', label: '广场子栏目' };
+    if (sec === 'resources') return { items: RESOURCE_TABS, active: state.resourceTab, attr: 'data-val', label: '工具箱子栏目' };
     return null;
   }
 
   function sectionKeyOfPage(page) {
-    if (HOME_TABS.some(t => t.key === page)) return 'home';
+    if (page === 'ideas') return 'home';
+    if (INTEL_TABS.some(t => t.key === page)) return 'intel';
     if (page === 'discuss') return 'discuss';
     if (page === 'resources') return 'resources';
     return page;
@@ -950,7 +1176,7 @@
         <section class="surface-card">
           <div class="section-head">
             <h2>开源热榜</h2>
-            <button type="button" class="section-link" data-action="go-page" data-page="opensource">更多精选 ${icon('arrow', 13)}</button>
+            <button type="button" class="section-link" data-action="go-page" data-page="opensource">更多开源 ${icon('arrow', 13)}</button>
           </div>
           ${HOT_REPOS_PREVIEW.map(r => `
             <div class="repo-mini-row" data-action="open-os" data-slug="${esc(r.name)}">
@@ -1159,52 +1385,166 @@
     `;
   }
 
-  function renderDiscussPage() {
-    const filtered = state.discussTab === 'all'
-      ? DISCUSS_TOPICS
+  function renderPcSectionHead(title, sub, pillsHtml = '') {
+    return `
+      <div class="pc-page-head">
+        <div class="pc-page-title-row">
+          <h1>${esc(title)}</h1>
+          <span class="pc-page-sub">${esc(sub)}</span>
+        </div>
+        ${pillsHtml ? `<div class="pc-pill-bar" role="tablist">${pillsHtml}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function renderDiscussPage(device) {
+    let list = state.discussTab === 'all'
+      ? [...DISCUSS_TOPICS]
       : DISCUSS_TOPICS.filter(t => (t.tabs || []).includes(state.discussTab));
 
-    const currentLabel = DISCUSS_TABS.find(t => t.key === state.discussTab)?.label || '讨论';
-    const rows = filtered.map(t => {
-      const liked = isLiked('topic-' + t.id);
-      const likes = likeDelta('topic-' + t.id, t.likes || 0);
-      return `
-        <article class="vb-topic-card" data-action="open-topic" data-id="${t.id}">
-          <div class="vb-topic-body">
-            <div class="vb-topic-main">
-              <button type="button" class="topic-title" data-action="open-topic" data-id="${t.id}">${esc(t.title)}</button>
-              <p class="vb-topic-excerpt">${esc(t.excerpt)}</p>
-            </div>
-            ${t.cover ? `<div class="vb-topic-cover" aria-hidden="true"><img src="${t.cover}" alt="" loading="lazy"></div>` : ''}
+    if (state.discussSort === 'hot') {
+      list.sort((a, b) => (b.replies + b.likes) - (a.replies + a.likes));
+    } else if (state.discussSort === 'featured') {
+      list = list.filter(t => (t.likes || 0) >= 25);
+    } else if (state.discussSort === 'following') {
+      const followed = list.filter(t => state.followedAuthors.has(t.author));
+      if (followed.length) list = followed;
+    }
+
+    const currentLabel = DISCUSS_TABS.find(t => t.key === state.discussTab)?.label || '广场';
+    const sorts = [
+      { key: 'latest', label: '最新回复' },
+      { key: 'hot', label: '热门' },
+      { key: 'featured', label: '精选' },
+      { key: 'following', label: '关注' }
+    ];
+
+    const headHtml = device === 'desktop'
+      ? renderPcSectionHead(
+          '广场',
+          '交流想法、设计分享、教程经验与日常互助',
+          DISCUSS_TABS.map(t => `
+            <button type="button" class="pc-pill-tab ${state.discussTab === t.key ? 'is-active' : ''}"
+              data-action="discuss-tab" data-val="${esc(t.key)}">${esc(t.label)}</button>
+          `).join('')
+        )
+      : '';
+
+    const visible = list.slice(0, state.discussLoaded);
+    const hasMore = visible.length < list.length;
+
+    let loadBarHtml = '';
+    if (visible.length) {
+      if (state.discussLoading) {
+        loadBarHtml = `
+          <div class="topic-load-bar is-loading">
+            <span class="load-spinner" aria-hidden="true"></span>
+            <span>正在加载下一批帖子…</span>
           </div>
-          <div class="topic-foot">
-            <div class="topic-byline">
-              <span class="cat-badge" data-tone="${t.tone}">${esc(t.category)}</span>
-              <span class="topic-tag"># ${esc(t.tag)}</span>
-              <span class="topic-identity">
-                <span class="mini-avatar" style="background:${t.avatarBg}">${esc(t.author[0])}</span>
-                <span class="topic-author-text">${esc(t.author)} · ${esc(t.time)}</span>
-              </span>
+        `;
+      } else if (hasMore) {
+        loadBarHtml = `
+          <div class="topic-load-bar">
+            <span>已展示 ${visible.length} / ${list.length} 条 · 下滑到底自动加载</span>
+            <button type="button" class="topic-load-btn" data-action="discuss-load-more">加载更多</button>
+          </div>
+        `;
+      } else if (list.length > 10) {
+        loadBarHtml = `
+          <div class="topic-load-bar is-done">
+            <span>已加载全部 ${list.length} 条帖子</span>
+            <button type="button" class="topic-load-btn" data-action="scroll-top">回到顶部 ↑</button>
+          </div>
+        `;
+      }
+    }
+
+    if (device === 'mobile') {
+      const mobileCards = visible.map(t => {
+        const liked = isLiked('topic-' + t.id);
+        const likes = likeDelta('topic-' + t.id, t.likes || 0);
+        return `
+          <article class="vb-topic-card" data-action="open-topic" data-id="${t.id}">
+            <div class="vb-topic-body">
+              <div class="vb-topic-main">
+                <button type="button" class="topic-title" data-action="open-topic" data-id="${t.id}">${esc(t.title)}</button>
+                <p class="vb-topic-excerpt">${esc(t.excerpt)}</p>
+              </div>
+              ${t.cover ? `<div class="vb-topic-cover" aria-hidden="true"><img src="${t.cover}" alt="" loading="lazy"></div>` : ''}
             </div>
-            <div class="topic-metrics">
-              <button type="button" class="metric-btn" data-action="open-topic" data-id="${t.id}">${icon('chat', 13)} ${t.replies}</button>
-              <button type="button" class="metric-btn ${liked ? 'is-liked' : ''}" data-action="toggle-like" data-key="topic-${t.id}">${icon('heart', 13)}${likes ? `<span>${likes}</span>` : ''}</button>
+            <div class="topic-foot">
+              <div class="topic-byline">
+                <span class="cat-badge" data-tone="${t.tone}">${esc(t.category)}</span>
+                <span class="topic-tag"># ${esc(t.tag)}</span>
+                <span class="topic-identity">
+                  <span class="mini-avatar" style="background:${t.avatarBg}">${esc(t.author[0])}</span>
+                  <span class="topic-author-text">${esc(t.author)} · ${esc(t.time)}</span>
+                </span>
+              </div>
+              <div class="topic-metrics">
+                <button type="button" class="metric-btn" data-action="open-topic" data-id="${t.id}">${icon('chat', 13)} ${t.replies}</button>
+                <button type="button" class="metric-btn ${liked ? 'is-liked' : ''}" data-action="toggle-like" data-key="topic-${t.id}">${icon('heart', 13)}${likes ? `<span>${likes}</span>` : ''}</button>
+              </div>
             </div>
+          </article>
+        `;
+      }).join('');
+
+      return `
+        <div class="discuss-wrap">
+          <div class="vb-topic-list">
+            ${mobileCards
+              ? `${mobileCards}${loadBarHtml}`
+              : `<div class="empty-state-card"><strong>「${esc(currentLabel)}」暂无示例内容</strong><p>点击底部「+」发布该板块的首篇帖子。</p></div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    const rows = visible.map(t => {
+      const catLabel = t.category === '广场' ? (t.tag || '广场') : t.category;
+      return `
+        <article class="topic-row" data-action="open-topic" data-id="${t.id}">
+          <div class="topic-row-main">
+            <button type="button" class="topic-row-title" data-action="open-topic" data-id="${t.id}">${esc(t.title)}</button>
+            <div class="topic-row-meta">
+              <span class="topic-cat-tag"># ${esc(catLabel)}</span>
+              <span>${esc(t.author)} · ${esc(t.time)}</span>
+            </div>
+          </div>
+          <div class="topic-row-aside">
+            ${t.cover ? `<div class="topic-row-thumb" aria-hidden="true"><img src="${t.cover}" alt="" loading="lazy"></div>` : ''}
+            <span class="topic-reply-pill" title="${t.replies} 条回复">${t.replies}</span>
           </div>
         </article>
       `;
     }).join('');
 
     return `
+      ${headHtml}
       <div class="discuss-wrap">
-        <div class="vb-topic-list">
-          ${rows || `<div class="empty-state-card"><strong>「${esc(currentLabel)}」暂无示例讨论</strong><p>点击左上角「发布灵感」或在真实上线后发布该板块的首篇讨论。</p></div>`}
+        <div class="discuss-meta-bar">
+          <span aria-hidden="true"></span>
+          <div class="discuss-sort-group" role="group" aria-label="排序方式">
+            ${sorts.map(s => `
+              <button type="button" class="discuss-sort-btn ${state.discussSort === s.key ? 'is-active' : ''}"
+                data-action="discuss-sort" data-val="${s.key}">${s.label}</button>
+            `).join('')}
+          </div>
         </div>
+        ${rows
+          ? `<div class="topic-sheet">${rows}${loadBarHtml}</div>`
+          : `<div class="empty-state-card"><strong>「${esc(currentLabel)}」暂无示例内容</strong><p>点击顶部「发布 / 创作」发布该板块的首篇帖子。</p></div>`
+        }
       </div>
     `;
   }
 
   function renderResourcesPage() {
+    if (state.resourceTab === 'nav') {
+      return renderNavPage();
+    }
     if (state.resourceTab === 'software') {
       const cats = ['全部', 'AI', '影音', '网络', '工具', '效率', '开发', '游戏', '其它'];
       const filtered = state.softwareCat === '全部'
@@ -1259,44 +1599,19 @@
       `;
     }
 
-    if (state.resourceTab === 'resources-uncategorized') {
-      return `
-        <div style="display:grid;gap:12px;max-width:840px">
-          ${RESOURCE_UNCATEGORIZED.map(r => `
-            <article class="help-card" data-action="toast" data-msg="打开默认资源贴：${esc(r.title)}">
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                <span class="tag-chip">${esc(r.tag)}</span>
-                <span class="section-meta">${esc(r.time)}</span>
-              </div>
-              <button type="button" class="topic-title" data-action="toast" data-msg="打开默认资源贴：${esc(r.title)}">${esc(r.title)}</button>
-              <div class="section-meta">${esc(r.author)} 分享 · ${r.replies} 条交流</div>
-            </article>
-          `).join('')}
-        </div>
-      `;
-    }
-
-    if (state.resourceTab === 'resource-help') {
-      return `
-        <div style="display:grid;gap:12px;max-width:840px">
-          ${HELP_BOUNTIES.map(h => `
-            <article class="help-card" data-action="toast" data-msg="查看悬赏详情：${esc(h.title)}">
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                <span class="bounty-pill">悬赏 ${h.bounty} 积分</span>
-                <span class="status-pill ${h.status === '已采纳' ? 'is-solved' : ''}">${esc(h.status)}</span>
-                <span class="section-meta">${esc(h.expires)}</span>
-              </div>
-              <button type="button" class="topic-title" data-action="toast" data-msg="查看悬赏详情：${esc(h.title)}">${esc(h.title)}</button>
-              <div class="section-meta">${esc(h.author)} 发起 · ${h.answers} 个回答</div>
-            </article>
-          `).join('')}
-        </div>
-      `;
-    }
-
     return `
-      <div class="vb-ideas-grid">
-        ${WORKS.slice(4, 7).map(renderWorkCard).join('')}
+      <div style="display:grid;gap:12px;max-width:840px">
+        ${HELP_BOUNTIES.map(h => `
+          <article class="help-card" data-action="toast" data-msg="查看许愿池详情：${esc(h.title)}">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="bounty-pill">悬赏 ${h.bounty} 积分</span>
+              <span class="status-pill ${h.status === '已采纳' ? 'is-solved' : ''}">${esc(h.status)}</span>
+              <span class="section-meta">${esc(h.expires)}</span>
+            </div>
+            <button type="button" class="topic-title" data-action="toast" data-msg="查看许愿池详情：${esc(h.title)}">${esc(h.title)}</button>
+            <div class="section-meta">${esc(h.author)} 发起 · ${h.answers} 个回答</div>
+          </article>
+        `).join('')}
       </div>
     `;
   }
@@ -1796,13 +2111,39 @@
   function renderActiveContent(device) {
     if (state.detail) return renderDetailView(device);
     switch (state.page) {
-      case 'ideas': return renderIdeasPage();
-      case 'news': return renderNewsPage();
-      case 'opensource': return renderOpenSourcePage();
-      case 'rankings': return renderRankingsPage();
+      case 'ideas': return (device === 'desktop' ? renderPcSectionHead('发现', 'Spotlight、微观展厅与可运行桌面作品') : '') + renderIdeasPage();
+      case 'news':
+      case 'opensource':
+      case 'rankings': {
+        const intelHead = device === 'desktop'
+          ? renderPcSectionHead(
+              '情报',
+              '前沿 AI 日报、开源项目精选与大模型天梯',
+              INTEL_TABS.map(t => `
+                <button type="button" class="pc-pill-tab ${state.page === t.key ? 'is-active' : ''}"
+                  data-action="go-page" data-page="${t.key}">${esc(t.label)}</button>
+              `).join('')
+            )
+          : '';
+        if (state.page === 'news') return intelHead + renderNewsPage();
+        if (state.page === 'opensource') return intelHead + renderOpenSourcePage();
+        return intelHead + renderRankingsPage();
+      }
       case 'nav': return renderNavPage();
-      case 'discuss': return renderDiscussPage();
-      case 'resources': return renderResourcesPage();
+      case 'discuss': return renderDiscussPage(device);
+      case 'resources': {
+        const resHead = device === 'desktop'
+          ? renderPcSectionHead(
+              '工具箱',
+              '许愿池悬赏、开源软件库与常用 AI 导航',
+              RESOURCE_TABS.map(t => `
+                <button type="button" class="pc-pill-tab ${state.resourceTab === t.key ? 'is-active' : ''}"
+                  data-action="res-tab" data-val="${esc(t.key)}">${esc(t.label)}</button>
+              `).join('')
+            )
+          : '';
+        return resHead + renderResourcesPage();
+      }
       case 'apps': return renderAppsPage();
       case 'ai': return renderAiPage();
       case 'me': return renderMePage();
@@ -1819,50 +2160,58 @@
     return `
       <div class="app-shell ${framed ? 'is-framed' : 'is-unframed'}"
         data-scheme="vibrant" data-device="desktop" data-theme="${state.theme}" data-accent="${state.accent}">
-        <aside class="pc-rail" aria-label="主导航">
-          <div class="rail-brand">
-            <span class="rail-brand-mark">${brandLogoSvg(28)}</span>
-            <strong>超级小伴</strong>
-            <small>社区</small>
+        <header class="pc-topbar" aria-label="顶部导航栏">
+          <button type="button" class="pc-top-brand" data-action="go-page" data-page="ideas">
+            <span class="rail-brand-mark">${brandLogoSvg(24)}</span>
+            <strong>小伴社区</strong>
+          </button>
+          <button type="button" class="pc-top-search" data-action="open-search">
+            ${icon('search', 14)}
+            <span>搜索作品、开源项目、导航或帖子…</span>
+            <span class="search-kbd">⌘K</span>
+          </button>
+          <div class="pc-top-actions">
+            <button type="button" class="pc-top-ghost-btn" data-action="open-wish">提个许愿</button>
+            <button type="button" class="pc-top-cta-btn" data-action="open-publish">
+              ${icon('plus', 14)}<span>发布 / 创作</span>
+            </button>
           </div>
-          <button type="button" class="rail-search-btn" data-action="open-search">
-            ${icon('search', 14)}<span>搜索</span><span class="search-kbd">⌘K</span>
-          </button>
-          <button type="button" class="rail-publish-cta" data-action="open-publish">
-            ${icon('plus', 15)} <span>发布灵感</span>
-          </button>
-          <div class="rail-nav-scroll">
+        </header>
+        <aside class="pc-rail" aria-label="主导航">
+          <div class="rail-nav-scroll" data-scroll-key="rail">
             <div class="rail-group">
-              <div class="rail-label">社区</div>
               <button type="button" class="rail-link ${sec === 'home' ? 'is-active' : ''}" data-action="go-page" data-page="ideas">
-                <span class="rail-icon">${icon('compass', 15)}</span><span>首页</span><span class="rail-chevron">${icon('arrow', 13)}</span>
+                <span class="rail-nav-ico">${icon('spark', 15)}</span><span>发现</span>
               </button>
-              ${sec === 'home' ? `
-                <div class="rail-sub">
-                  ${HOME_TABS.map(t => `
-                    <button type="button" class="rail-sub-link ${state.page === t.key && !state.detail ? 'is-active' : ''}"
-                      data-action="go-page" data-page="${t.key}">${t.label}</button>
-                  `).join('')}
-                </div>
-              ` : ''}
-              <button type="button" class="rail-link ${sec === 'discuss' ? 'is-active' : ''}" data-action="go-page" data-page="discuss">
-                <span class="rail-icon">${icon('chat', 15)}</span><span>讨论</span><span class="rail-chevron">${icon('arrow', 13)}</span>
+              <button type="button" class="rail-link ${sec === 'discuss' ? 'is-current-group' : ''} ${state.expandedRailGroups.has('discuss') ? 'is-expanded' : ''}" data-action="go-page" data-page="discuss">
+                <span class="rail-nav-ico">${icon('chat', 15)}</span><span>广场</span><span class="rail-chevron" data-rail-toggle="discuss" title="折叠/展开">${icon('arrow', 11)}</span>
               </button>
-              ${sec === 'discuss' ? `
+              ${state.expandedRailGroups.has('discuss') ? `
                 <div class="rail-sub">
                   ${DISCUSS_TABS.map(t => `
-                    <button type="button" class="rail-sub-link ${state.discussTab === t.key && !state.detail ? 'is-active' : ''}"
+                    <button type="button" class="rail-sub-link ${sec === 'discuss' && state.discussTab === t.key && !state.detail ? 'is-active' : ''}"
                       data-action="${t.action}" data-val="${esc(t.key)}">${esc(t.label)}</button>
                   `).join('')}
                 </div>
               ` : ''}
-              <button type="button" class="rail-link ${sec === 'resources' ? 'is-active' : ''}" data-action="go-page" data-page="resources">
-                <span class="rail-icon">${icon('folder', 15)}</span><span>资源</span><span class="rail-chevron">${icon('arrow', 13)}</span>
+              <button type="button" class="rail-link ${sec === 'intel' ? 'is-current-group' : ''} ${state.expandedRailGroups.has('intel') ? 'is-expanded' : ''}" data-action="go-page" data-page="news">
+                <span class="rail-nav-ico">${icon('trend', 15)}</span><span>情报</span><span class="rail-chevron" data-rail-toggle="intel" title="折叠/展开">${icon('arrow', 11)}</span>
               </button>
-              ${sec === 'resources' ? `
+              ${state.expandedRailGroups.has('intel') ? `
+                <div class="rail-sub">
+                  ${INTEL_TABS.map(t => `
+                    <button type="button" class="rail-sub-link ${sec === 'intel' && state.page === t.key && !state.detail ? 'is-active' : ''}"
+                      data-action="go-page" data-page="${t.key}">${t.label}</button>
+                  `).join('')}
+                </div>
+              ` : ''}
+              <button type="button" class="rail-link ${sec === 'resources' ? 'is-current-group' : ''} ${state.expandedRailGroups.has('resources') ? 'is-expanded' : ''}" data-action="go-page" data-page="resources">
+                <span class="rail-nav-ico">${icon('wrench', 15)}</span><span>工具箱</span><span class="rail-chevron" data-rail-toggle="resources" title="折叠/展开">${icon('arrow', 11)}</span>
+              </button>
+              ${state.expandedRailGroups.has('resources') ? `
                 <div class="rail-sub">
                   ${RESOURCE_TABS.map(t => `
-                    <button type="button" class="rail-sub-link ${state.resourceTab === t.key && !state.detail ? 'is-active' : ''}"
+                    <button type="button" class="rail-sub-link ${sec === 'resources' && state.resourceTab === t.key && !state.detail ? 'is-active' : ''}"
                       data-action="${t.action}" data-val="${esc(t.key)}">${esc(t.label)}</button>
                   `).join('')}
                 </div>
@@ -1872,13 +2221,13 @@
             <div class="rail-group">
               <div class="rail-label">产品空间</div>
               <button type="button" class="rail-link ${sec === 'apps' ? 'is-active' : ''}" data-action="go-page" data-page="apps">
-                <span class="rail-icon">${icon('grid', 15)}</span><span>应用</span>
+                <span class="rail-nav-ico">${icon('grid', 15)}</span><span>应用</span>
               </button>
               <button type="button" class="rail-link ${sec === 'ai' ? 'is-active' : ''}" data-action="go-page" data-page="ai">
-                <span class="rail-icon">${icon('spark', 15)}</span><span>小伴 AI</span>
+                <span class="rail-nav-ico">${icon('compass', 15)}</span><span>小伴 AI</span>
               </button>
               <button type="button" class="rail-link ${sec === 'me' ? 'is-active' : ''}" data-action="go-page" data-page="me">
-                <span class="rail-icon">${icon('me', 15)}</span><span>我的</span>
+                <span class="rail-nav-ico">${icon('me', 15)}</span><span>我的</span>
               </button>
             </div>
           </div>
@@ -1918,7 +2267,7 @@
 
   function renderMobileApp() {
     const sec = sectionKeyOfPage(state.page);
-    const inCommunity = ['home', 'discuss', 'resources'].includes(sec);
+    const inCommunity = ['home', 'intel', 'discuss', 'resources'].includes(sec);
     const detailItem = getDetailModel();
     const subTabs = secondaryTabsOfSection(sec);
 
@@ -1947,11 +2296,12 @@
       headerHtml = `
         <header class="h5-header">
           <div class="h5-top-row">
-            <button type="button" class="h5-brand-btn" data-action="go-page" data-page="ideas" aria-label="超级小伴">${brandLogoSvg(25)}</button>
+            <span aria-hidden="true"></span>
             <div class="h5-primary-switch" role="navigation" aria-label="社区主切换">
-              <button type="button" class="h5-primary-btn ${sec === 'home' ? 'is-active' : ''}" data-action="go-page" data-page="ideas">首页</button>
-              <button type="button" class="h5-primary-btn ${sec === 'discuss' ? 'is-active' : ''}" data-action="go-page" data-page="discuss">讨论</button>
-              <button type="button" class="h5-primary-btn ${sec === 'resources' ? 'is-active' : ''}" data-action="go-page" data-page="resources">资源</button>
+              <button type="button" class="h5-primary-btn ${sec === 'home' ? 'is-active' : ''}" data-action="go-page" data-page="ideas">发现</button>
+              <button type="button" class="h5-primary-btn ${sec === 'discuss' ? 'is-active' : ''}" data-action="go-page" data-page="discuss">广场</button>
+              <button type="button" class="h5-primary-btn ${sec === 'intel' ? 'is-active' : ''}" data-action="go-page" data-page="news">情报</button>
+              <button type="button" class="h5-primary-btn ${sec === 'resources' ? 'is-active' : ''}" data-action="go-page" data-page="resources">工具箱</button>
             </div>
             <div class="h5-top-actions">
               <button type="button" class="h5-icon-btn" aria-label="搜索" data-action="open-search">${icon('search', 17)}</button>
@@ -2112,7 +2462,7 @@
       const h = host.clientHeight;
       if (!w || !h) return;
       const scale = Math.min(1, w / 1280);
-      const vh = Math.max(600, Math.round(h / scale));
+      const vh = Math.max(320, Math.round(h / scale));
       stage.style.width = '1280px';
       stage.style.height = `${vh}px`;
       stage.style.transform = `scale(${scale})`;
@@ -2151,7 +2501,9 @@
     });
 
     const pageSel = document.getElementById('wb-page-select');
-    if (pageSel) pageSel.value = state.page;
+    if (pageSel) {
+      pageSel.value = (state.page === 'resources' && state.resourceTab === 'nav') ? 'nav' : state.page;
+    }
 
     const themeBtn = document.getElementById('wb-theme-btn');
     const themeIcon = document.getElementById('wb-theme-icon');
@@ -2183,10 +2535,10 @@
                 <tr><th>模块 / 维度</th><th>设计要点</th></tr>
               </thead>
               <tbody>
-                <tr><td>PC 端布局</td><td>左侧毛玻璃导航轨（社区直达 + 产品空间 + 主题切换）+ 顶部单行栏（频道药丸 Tab、居中搜索触发条、积分与通知）</td></tr>
-                <tr><td>移动 H5 顶栏</td><td>Logo 居左、「首页 / 讨论 / 资源」严格居中、搜索与通知纯图标无背景底色收于右上角</td></tr>
-                <tr><td>创意首页</td><td>2:1 沉浸式视觉主推矩阵 + 4 列（H5 双列）统一 3:2 封面视觉卡片流与可点击小红心</td></tr>
-                <tr><td>讨论与资源</td><td>独立浮起圆角卡片（16px 圆角 + 柔和阴影）、彩色板块胶囊与两行正文摘要；开源精选按有图与紧凑项目分区排布</td></tr>
+                <tr><td>PC 端布局</td><td>顶部通栏（小伴社区品牌、居中全局搜索条、提个许愿与发布入口）+ 左侧 macOS 风格极简导航栏（默认全展开二级目录、一二级分层高亮与底部状态区）</td></tr>
+                <tr><td>移动 H5 顶栏</td><td>「发现 / 广场 / 情报 / 工具箱」严格居中、搜索与通知纯图标无背景底色收于右上角</td></tr>
+                <tr><td>发现页</td><td>2:1 沉浸式视觉主推矩阵 + 4 列（H5 双列）统一 3:2 封面视觉卡片流与可点击小红心</td></tr>
+                <tr><td>广场与工具箱</td><td>已取消「默认」及休闲泛娱乐子栏目；广场保留全部/设计/教程/闲聊/互助/站务（发帖可不选二级 TAB，未选的放在「全部」中），工具箱保留许愿池/开源软件/导航</td></tr>
                 <tr><td>详情页体验入口</td><td>将核心体验/访问/下载操作从灰底信息条提升为品牌实心胶囊主按钮（PC 与标题同行居右 42px，H5 标题下通栏 46px 保证首屏可见），「说明」等辅助条回退为中性弱色避免视觉抢镜</td></tr>
                 <tr><td>主题与双模式</td><td>完整保留客户端 6 套主题色（小伴红 / 薄荷绿 / 海湾蓝 / 暮紫 / 琥珀 / 石墨）与高对比度日夜双模式</td></tr>
               </tbody>
@@ -2198,20 +2550,60 @@
     }
 
     if (state.overlay === 'publish') {
+      const isRes = state.publishSection === 'resources';
+      const secName = isRes ? '工具箱' : '广场';
+      const subOptions = isRes
+        ? RESOURCE_TABS.filter(t => t.key !== 'nav')
+        : DISCUSS_TABS.filter(t => t.key !== 'all');
+      const activeSubKey = isRes
+        ? (subOptions.some(t => t.key === state.publishSubTab) ? state.publishSubTab : (subOptions[0]?.key || ''))
+        : state.publishSubTab;
+      const selectedSub = subOptions.find(t => t.key === activeSubKey);
+      const destHint = selectedSub
+        ? (isRes ? `将发布至「${secName} · ${selectedSub.label}」` : `将归入「${secName} · ${selectedSub.label}」，同时在「全部」中展示`)
+        : `未选二级栏目，发布后将直接放在「${secName} · 全部」里`;
+
       root.innerHTML = `
         <div class="wb-modal-backdrop" data-action="backdrop-close">
-          <div class="wb-modal" style="max-width:440px" role="dialog" aria-modal="true" aria-label="发布入口">
+          <div class="wb-modal" style="max-width:520px" role="dialog" aria-modal="true" aria-label="发布内容">
             <div class="wb-modal-head">
-              <h2>分享一点新鲜事</h2>
+              <h2>发布社区内容</h2>
               <button type="button" class="wb-close" data-action="close-overlay" aria-label="关闭">×</button>
             </div>
-            <div style="display:grid;gap:10px">
-              <button type="button" class="search-result-btn" style="border:1px solid rgba(128,128,128,0.2);padding:14px" data-action="toast-close" data-msg="已进入发帖编辑器（设计稿演示）">
-                <div><strong>发布讨论帖</strong><div style="font-size:12px;opacity:0.7">交流想法、分享桌面经验或发起悬赏求助</div></div>
-                <span>→</span>
-              </button>
-              <button type="button" class="search-result-btn" style="border:1px solid rgba(128,128,128,0.2);padding:14px" data-action="toast-close" data-msg="已进入作品上传弹窗：支持单 HTML 或 V2 ZIP">
-                <div><strong>分享已有作品</strong><div style="font-size:12px;opacity:0.7">上传单个 HTML 或小伴桌面导出 V2 ZIP 包</div></div>
+            <form class="wb-pub-form" data-action="submit-publish">
+              <div>
+                <span class="wb-pub-label">一级栏目</span>
+                <div class="wb-pub-pills">
+                  <button type="button" class="wb-pub-pill ${!isRes ? 'is-active' : ''}" data-action="pub-sec" data-val="discuss">广场</button>
+                  <button type="button" class="wb-pub-pill ${isRes ? 'is-active' : ''}" data-action="pub-sec" data-val="resources">工具箱</button>
+                </div>
+              </div>
+              <div>
+                <span class="wb-pub-label">${isRes ? '二级栏目' : '二级栏目（可选，不选则归入全部）'}</span>
+                <div class="wb-pub-pills">
+                  ${isRes ? '' : `<button type="button" class="wb-pub-pill ${!activeSubKey ? 'is-active' : ''}" data-action="pub-sub" data-val="">不选二级栏目</button>`}
+                  ${subOptions.map(t => `
+                    <button type="button" class="wb-pub-pill ${activeSubKey === t.key ? 'is-active' : ''}" data-action="pub-sub" data-val="${esc(t.key)}">${esc(t.label)}</button>
+                  `).join('')}
+                </div>
+                <p class="wb-pub-hint">${esc(destHint)}</p>
+              </div>
+              <div>
+                <label class="wb-pub-label" for="wb-pub-title">标题</label>
+                <input id="wb-pub-title" class="wb-pub-input" type="text" value="${esc(state.publishTitle)}" placeholder="输入帖子标题（演示可直接点击发布）">
+              </div>
+              <div>
+                <label class="wb-pub-label" for="wb-pub-body">内容简介</label>
+                <textarea id="wb-pub-body" class="wb-pub-textarea" placeholder="写点想法、工具心得或悬赏需求…">${esc(state.publishBody)}</textarea>
+              </div>
+              <div class="wb-pub-foot">
+                <span style="font-size:12px;opacity:0.65">${selectedSub ? `${secName} · ${selectedSub.label}` : `${secName} · 全部`}</span>
+                <button type="submit" class="wb-pub-submit">发布</button>
+              </div>
+            </form>
+            <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(128,128,128,0.18)">
+              <button type="button" class="wb-pub-alt" data-action="toast-close" data-msg="已进入作品上传弹窗：支持单 HTML 或 V2 ZIP">
+                <span><strong>分享已有作品</strong>（上传单个 HTML 或 V2 ZIP 包）</span>
                 <span>→</span>
               </button>
             </div>
@@ -2249,7 +2641,7 @@
     const q = state.searchQuery.trim().toLowerCase();
     const hits = [
       ...WORKS.map(w => ({ kind: '作品', title: w.title, action: `open-work:${w.id}` })),
-      ...DISCUSS_TOPICS.map(t => ({ kind: '讨论', title: t.title, action: `open-topic:${t.id}` })),
+      ...DISCUSS_TOPICS.map(t => ({ kind: '广场', title: t.title, action: `open-topic:${t.id}` })),
       ...OPEN_SOURCE_PROJECTS.map(p => ({ kind: '开源', title: `${p.name} — ${p.summary}`, action: `open-os:${p.full_name}` }))
     ].filter(item => !q || item.title.toLowerCase().includes(q)).slice(0, 8);
 
@@ -2304,7 +2696,54 @@
   /* ==========================================================================
      全局交互事件委托
      ========================================================================== */
+  function getDiscussFilteredTotal() {
+    let list = state.discussTab === 'all'
+      ? DISCUSS_TOPICS
+      : DISCUSS_TOPICS.filter(t => (t.tabs || []).includes(state.discussTab));
+    if (state.discussSort === 'featured') {
+      list = list.filter(t => (t.likes || 0) >= 25);
+    } else if (state.discussSort === 'following') {
+      const followed = list.filter(t => state.followedAuthors.has(t.author));
+      if (followed.length) list = followed;
+    }
+    return list.length;
+  }
+
+  function triggerDiscussLoadMore() {
+    if (state.discussLoading) return;
+    if (state.discussLoaded >= getDiscussFilteredTotal()) return;
+    state.discussLoading = true;
+    render(false);
+    setTimeout(() => {
+      state.discussLoading = false;
+      state.discussLoaded += 8;
+      render(false);
+    }, 320);
+  }
+
+  document.addEventListener('scroll', event => {
+    const el = event.target;
+    if (!(el instanceof Element)) return;
+    if (!el.matches('.pc-content-scroll, .h5-scroll')) return;
+    if (state.page !== 'discuss' || state.detail || state.discussLoading) return;
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 40) {
+      triggerDiscussLoadMore();
+    }
+  }, true);
+
   document.addEventListener('click', event => {
+    const railToggle = event.target.closest('[data-rail-toggle]');
+    if (railToggle) {
+      event.stopPropagation();
+      const group = railToggle.getAttribute('data-rail-toggle');
+      if (group) {
+        if (state.expandedRailGroups.has(group)) state.expandedRailGroups.delete(group);
+        else state.expandedRailGroups.add(group);
+        render(false);
+      }
+      return;
+    }
+
     if (state.pcMoreOpen && !event.target.closest('.xhs-more-wrap')) {
       state.pcMoreOpen = false;
       if (!event.target.closest('[data-action], [data-set-device], [data-set-accent], [data-set-role]')) {
@@ -2370,6 +2809,12 @@
         state.replyTo = '';
         state.composerDraft = '';
         state.page = btn.getAttribute('data-page');
+        {
+          const nextSec = sectionKeyOfPage(state.page);
+          if (['discuss', 'intel', 'resources'].includes(nextSec)) {
+            state.expandedRailGroups.add(nextSec);
+          }
+        }
         render(true);
         break;
       case 'os-cat':
@@ -2397,7 +2842,23 @@
         state.detail = null;
         state.page = 'discuss';
         state.discussTab = btn.getAttribute('data-val');
+        state.discussLoaded = 10;
+        state.discussLoading = false;
         render(Boolean(changedPage));
+        break;
+      }
+      case 'discuss-sort':
+        state.discussSort = btn.getAttribute('data-val') || 'latest';
+        state.discussLoaded = 10;
+        state.discussLoading = false;
+        render(false);
+        break;
+      case 'discuss-load-more':
+        triggerDiscussLoadMore();
+        break;
+      case 'scroll-top': {
+        const scroller = btn.closest('.pc-content-scroll, .h5-scroll');
+        scroller?.scrollTo({ top: 0, behavior: 'smooth' });
         break;
       }
       case 'res-tab': {
@@ -2682,10 +3143,33 @@
         state.overlay = 'search';
         renderOverlay();
         break;
-      case 'open-publish':
+      case 'open-wish':
+        state.publishSection = 'resources';
+        state.publishSubTab = 'resource-help';
         state.overlay = 'publish';
         renderOverlay();
         break;
+      case 'open-publish':
+        state.publishSection = sectionKeyOfPage(state.page) === 'resources' ? 'resources' : 'discuss';
+        state.publishSubTab = state.publishSection === 'resources' ? 'resource-help' : '';
+        state.overlay = 'publish';
+        renderOverlay();
+        break;
+      case 'pub-sec':
+        state.publishSection = btn.getAttribute('data-val') === 'resources' ? 'resources' : 'discuss';
+        state.publishSubTab = state.publishSection === 'resources' ? 'resource-help' : '';
+        renderOverlay();
+        break;
+      case 'pub-sub': {
+        const nextSub = btn.getAttribute('data-val') || '';
+        if (state.publishSection === 'resources') {
+          if (nextSub) state.publishSubTab = nextSub;
+        } else {
+          state.publishSubTab = (nextSub && state.publishSubTab === nextSub) ? '' : nextSub;
+        }
+        renderOverlay();
+        break;
+      }
       case 'backdrop-close':
         if (event.target === btn) {
           state.overlay = null;
@@ -2722,6 +3206,59 @@
   });
 
   document.addEventListener('submit', event => {
+    const pubForm = event.target.closest('[data-action="submit-publish"]');
+    if (pubForm) {
+      event.preventDefault();
+      const title = (state.publishTitle || '').trim() || (state.publishSection === 'resources' ? '未指定二级栏目的工具箱分享示例' : '未指定二级栏目的广场新帖示例');
+      const body = (state.publishBody || '').trim() || '发帖时未选择二级栏目，发布后自动放在「全部」列表中展示。';
+      const subKey = state.publishSubTab;
+      if (state.publishSection === 'resources') {
+        const resSubKey = subKey || 'resource-help';
+        if (resSubKey === 'software') {
+          state.resourceTab = 'software';
+        } else {
+          HELP_BOUNTIES.unshift({
+            id: Date.now(),
+            title,
+            bounty: 50,
+            status: '进行中',
+            expires: '7 天后截止',
+            answers: 0,
+            author: '阿伴创作者（我）'
+          });
+          state.resourceTab = 'resource-help';
+        }
+        state.page = 'resources';
+      } else {
+        const subLabel = DISCUSS_TABS.find(t => t.key === subKey)?.label;
+        DISCUSS_TOPICS.unshift({
+          id: Date.now(),
+          title,
+          excerpt: body,
+          category: subLabel || '广场',
+          tabs: subKey ? [subKey] : [],
+          tone: 'learn',
+          tag: subLabel ? subLabel : '全部',
+          author: '阿伴创作者（我）',
+          avatarBg: '#D93A44',
+          time: '刚刚',
+          replies: 0,
+          likes: 0
+        });
+        state.page = 'discuss';
+        state.discussTab = subKey || 'all';
+      }
+      state.detail = null;
+      state.overlay = null;
+      state.publishTitle = '';
+      state.publishBody = '';
+      state.publishSubTab = '';
+      render(true);
+      const secName = state.page === 'resources' ? '工具箱' : '广场';
+      showToast(subKey ? `已发布到「${secName}」对应栏目` : `未选二级栏目，已发布到「${secName} · 全部」`);
+      return;
+    }
+
     const form = event.target.closest('[data-action="submit-comment"]');
     if (!form) return;
     event.preventDefault();
@@ -2744,6 +3281,10 @@
     if (event.target.id === 'wb-search-field') {
       state.searchQuery = event.target.value;
       renderSearchResults();
+    } else if (event.target.id === 'wb-pub-title') {
+      state.publishTitle = event.target.value;
+    } else if (event.target.id === 'wb-pub-body') {
+      state.publishBody = event.target.value;
     } else if (event.target.classList?.contains('h5-composer-textarea')) {
       state.composerDraft = event.target.value;
       event.target.closest('form')?.querySelector('.h5-send-btn')?.classList.toggle('is-ready', Boolean(state.composerDraft.trim()));
@@ -2771,7 +3312,13 @@
 
   document.getElementById('wb-page-select')?.addEventListener('change', event => {
     state.detail = null;
-    state.page = event.target.value;
+    const val = event.target.value;
+    if (val === 'nav') {
+      state.page = 'resources';
+      state.resourceTab = 'nav';
+    } else {
+      state.page = val;
+    }
     render(true);
   });
 
