@@ -54,6 +54,7 @@ pub fn routes() -> Router<AppState> {
         .route("/discover/repo/{owner}/{repo}/comments/{id}", axum::routing::delete(super::discover_repo::delete))
         .route("/discover/repo/{owner}/{repo}/comments/{id}/like", put(super::discover_repo::like).delete(super::discover_repo::unlike))
         .route("/discover/models", get(models_board))
+        .route("/discover/reset-monitor", get(discover::reset_monitor::get))
         .route("/discover/nav", get(nav))
         .route("/discover/docs", get(docs))
         .route("/discover/hot-search", get(hot_search))
@@ -456,6 +457,9 @@ async fn admin_put(
     }
     if !discover::valid_key(&key) {
         return Err(AppError::BadRequest("key 只能用小写字母、数字、连字符和下划线".into()));
+    }
+    if kind == discover::reset_monitor::KIND {
+        discover::reset_monitor::check_key(&key)?;
     }
     let status = input.status.as_deref().unwrap_or("published");
     if !["draft", "published"].contains(&status) {

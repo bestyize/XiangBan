@@ -9,7 +9,9 @@ use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::Value;
 use sqlx::PgPool;
 
-pub const KINDS: &[&str] = &["banner", "news", "frontier", "nav", "doc", "vendor", "model", "model_board", "model_usage", "repo_issue", "tool", "hotword"];
+pub mod reset_monitor;
+
+pub const KINDS: &[&str] = &["banner", "news", "frontier", "nav", "doc", "vendor", "model", "model_board", "model_usage", "repo_issue", "tool", "hotword", reset_monitor::KIND];
 pub const MODEL_CAPABILITY_BOARD_KEY: &str = "artificial-analysis";
 
 /// 模型榜分档：(档位, 名称, 下限)。阈值由后端给出，客户端只负责显示。
@@ -464,6 +466,7 @@ pub fn validate(kind: &str, data: Value) -> AppResult<Value> {
     match kind {
         "model_board" => crate::collectors::model_sources::validate_model_board(data),
         "model_usage" => crate::collectors::model_sources::validate_model_usage(data),
+        reset_monitor::KIND => reset_monitor::validate(data),
         "banner" => go::<Banner>(data),
         "news" | "frontier" => go::<News>(data),
         "nav" => go::<Nav>(data),

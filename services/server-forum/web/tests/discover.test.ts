@@ -14,6 +14,7 @@ test('discover paths match the versioned mobile contract and escape keys once', 
   assert.equal(discoverPaths.home, '/discover/home/v2')
   assert.equal(discoverPaths.repos, '/discover/repos/v2')
   assert.equal(discoverPaths.issues, '/discover/repos/issues/v2')
+  assert.equal(discoverPaths.resetMonitor, '/discover/reset-monitor')
   assert.equal(discoverPaths.article('a/b?c#d'), '/discover/daily/a%2Fb%3Fc%23d')
   assert.equal(discoverPaths.comments('a/b'), '/discover/daily/a%2Fb/comments')
   assert.equal(discoverPaths.tool('tool#1'), '/tools/tool%231')

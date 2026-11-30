@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 发现页编排：左侧 12 类频道导航 + 右侧草稿/线上双视图列表 + 右侧宽抽屉（结构化表单 / Diff 对照 / 高级 JSON）。
+// 发现页编排：频道导航、草稿与线上列表、编辑与审核抽屉。
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import {
   adminApi,
@@ -9,6 +9,7 @@ import {
   type DiscoverRow,
   type DiscoverToken,
 } from '@/api/admin'
+import { resetPlatforms } from '@/lib/resetMonitor'
 import AdminDrawer from './AdminDrawer.vue'
 import AdminIcon from './AdminIcon.vue'
 import AdminModal from './AdminModal.vue'
@@ -28,7 +29,9 @@ const KINDS = [
   { key: 'hotword', label: '热门搜索', sample: '{"text":"桌面特效","tag":"热"}' },
   { key: 'model_board', label: '真实模型能力榜', sample: '{}' },
   { key: 'model_usage', label: 'OpenRouter 调用量榜', sample: '{}' },
+  { key: 'reset_monitor', label: '重置监控', sample: '{}' },
 ] as const
+const RESET_MONITOR_KEY = 'quota-reset'
 
 const kind = ref<string>(KINDS[0].key)
 const view = ref<'live' | 'drafts'>('drafts')
@@ -58,6 +61,7 @@ const confirmAction = ref<{ title: string; body: string; danger?: boolean; run: 
 const visibleRows = computed(() => (view.value === 'live' ? rows.value : drafts.value))
 const structuredKind = computed(() => ['banner', 'news', 'nav', 'doc', 'hotword', 'vendor'].includes(kind.value))
 const snapshotKind = computed(() => kind.value === 'model_board' || kind.value === 'model_usage')
+const resetMonitorKind = computed(() => kind.value === 'reset_monitor')
 const currentKindLabel = computed(() => KINDS.find(k => k.key === kind.value)?.label ?? kind.value)
 let loadSeq = 0
 
@@ -91,6 +95,7 @@ function isDraft(r: DiscoverRow | DiscoverDraft): r is DiscoverDraft {
 }
 function title(r: { data: Record<string, unknown> }) {
   const d = r.data
+  if (resetMonitorKind.value) return `重置监控${d.sample ? ' · 示例数据' : ''}`
   return String(
     d.title ?? d.name ?? d.text ?? (d.source ? `${d.source}${d.date ? ` · ${d.date}` : ''}` : d.issue_no ? `第 ${d.issue_no} 期` : ''),
   )
@@ -102,14 +107,16 @@ function fill(r?: DiscoverRow | DiscoverDraft) {
   editing.value = r?.key ?? ''
   editorTab.value = structuredKind.value ? 'form' : 'json'
   const draft = r && isDraft(r) ? r : null
-  form.key = r?.key ?? ''
+  form.key = r?.key ?? (resetMonitorKind.value ? RESET_MONITOR_KEY : '')
   form.sort_order = r?.sort_order ?? 0
   form.sample = !!r?.data.sample
   form.published_at = localTime(r?.published_at ?? null)
   form.source_name = draft?.source_name ?? ''
   form.source_url = draft?.source_url ?? ''
   form.expected_revision = draft?.revision ?? 0
-  const data = { ...(r?.data ?? JSON.parse(KINDS.find(k => k.key === kind.value)!.sample)) }
+  const data = { ...(r?.data ?? (resetMonitorKind.value
+    ? { as_of: new Date().toISOString(), platforms: resetPlatforms.map(({ id }) => ({ id, status: 'unknown', source: '', last_global_reset_at: null })), events: [] }
+    : JSON.parse(KINDS.find(k => k.key === kind.value)!.sample))) }
   delete data.sample
   form.json = JSON.stringify(data, null, 2)
   publishAfter.value = ''
@@ -118,22 +125,31 @@ function fill(r?: DiscoverRow | DiscoverDraft) {
 }
 async function edit(r?: DiscoverRow | DiscoverDraft) {
   liveData.value = null
-  if (!r) {
+  if (!r && !resetMonitorKind.value) {
     fill()
     return
   }
   busy.value = true
   const selectedKind = kind.value
   try {
-    const detail = await adminApi.discoverDraft(selectedKind, r.key)
+    const detail = await adminApi.discoverDraft(selectedKind, r?.key ?? RESET_MONITOR_KEY)
     if (selectedKind !== kind.value) return
     fill(detail.draft)
     liveData.value = detail.live?.data ?? null
   } catch (e) {
     if (selectedKind !== kind.value) return
     if (e instanceof AdminApiError && e.status === 404) {
-      fill(r)
-      liveData.value = r.data
+      try {
+        const live = selectedKind === 'reset_monitor' && !r
+          ? (await adminApi.discoverItems(selectedKind)).items.find(item => item.key === RESET_MONITOR_KEY)
+          : r
+        if (selectedKind === kind.value) {
+          fill(live)
+          liveData.value = live?.data ?? null
+        }
+      } catch (error) {
+        if (selectedKind === kind.value) notify(error instanceof Error ? error.message : '读取线上快照失败', 'error')
+      }
     } else {
       notify(e instanceof Error ? e.message : '读取草稿失败', 'error')
     }
@@ -338,7 +354,7 @@ onMounted(load)
             <AdminIcon name="refresh" :size="13" /> 刷新
           </button>
           <button class="btn btn-sm btn-primary" type="button" :disabled="busy || snapshotKind" @click="edit()">
-            <AdminIcon name="plus" :size="13" /> 新增草稿
+            <AdminIcon name="plus" :size="13" /> {{ resetMonitorKind ? '编辑快照' : '新增草稿' }}
           </button>
         </div>
       </div>
@@ -346,6 +362,7 @@ onMounted(load)
       <p v-if="snapshotKind" class="adm-callout">
         客观榜单快照请从 <RouterLink class="adm-link" to="/admin/collection">采编与健康</RouterLink> 触发采集，再在此查看草稿或线上快照。
       </p>
+      <p v-if="resetMonitorKind" class="adm-callout">录入有来源的平台状态与事件，校验后审核发布。演示快照请勾选「标记为示例数据」。</p>
 
       <div class="panel adm-card">
         <p v-if="loading" class="adm-empty">加载中…</p>
@@ -432,8 +449,8 @@ onMounted(load)
         <div v-show="editorTab === 'form'" class="adm-form-grid">
           <label class="field">
             <span>稳定 key</span>
-            <input v-model="form.key" class="input adm-mono" required pattern="[a-z0-9_\-]{1,60}" :disabled="!!editing" />
-            <small>重复导入同 key 会更新而非新增条目</small>
+            <input v-model="form.key" class="input adm-mono" required pattern="[a-z0-9_\-]{1,60}" :disabled="!!editing || resetMonitorKind" />
+            <small>{{ resetMonitorKind ? '此频道使用固定快照 key' : '重复导入同 key 会更新而非新增条目' }}</small>
           </label>
           <label class="field">
             <span>排序（小在前）</span>
@@ -460,9 +477,14 @@ onMounted(load)
         </div>
 
         <div v-show="editorTab === 'json'" class="adm-form-grid">
+          <label v-if="resetMonitorKind" class="field wide" style="display: flex; flex-direction: row; align-items: center; gap: 8px">
+            <input v-model="form.sample" type="checkbox" />
+            <span>标记为示例数据</span>
+          </label>
           <label class="field wide">
             <span>内容 JSON（与结构化表单实时同步）</span>
             <textarea v-model="form.json" class="textarea adm-mono" rows="16" spellcheck="false" />
+            <small v-if="resetMonitorKind">as_of、at 与 last_global_reset_at 使用 RFC 3339。核实到的记录填写来源；时间轴日期由服务器计算。</small>
           </label>
         </div>
 

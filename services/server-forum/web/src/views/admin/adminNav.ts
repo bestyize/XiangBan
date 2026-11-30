@@ -122,7 +122,7 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
         defaultSection: 'discover',
         label: '发现页编排',
         icon: 'compass',
-        description: '编排首页头图、小伴前沿、AI 日报、模型榜与导航等 12 类发现页草稿并审核发布',
+        description: '编排首页头图、小伴前沿、AI 日报、模型榜、重置监控与导航等频道草稿并审核发布',
       },
       {
         id: 'open-source',

@@ -28,6 +28,8 @@ test('community navigation matches the mobile sections and contact remains reach
   strictEqual(activeSectionTab('intel', {}), 'news')
   strictEqual(activeSectionTab('resources', {}), 'resource-help')
   deepStrictEqual(sectionTabLocation('intel', 'opensource'), { name: 'intel', query: { tab: 'opensource' } })
+  strictEqual(activeSectionTab('intel', { tab: 'reset' }), 'reset')
+  deepStrictEqual(sectionTabLocation('intel', 'reset'), { name: 'intel', query: { tab: 'reset' } })
   const route = { name: 'contact', params: {} }
   strictEqual(isCommunityRoot(route), false)
   strictEqual(areaOf(route), 'me')

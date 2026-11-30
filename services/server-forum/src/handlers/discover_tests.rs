@@ -147,6 +147,70 @@ impl Harness {
 }
 
 #[tokio::test]
+async fn reset_monitor_only_reads_validated_published_snapshots() -> Result<(), Box<dyn std::error::Error>> {
+    let Some(h) = harness().await? else { return Ok(()) };
+    let public = "/api/discover/reset-monitor";
+    let draft = "/api/admin/discover-workflow/drafts/reset_monitor/quota-reset";
+    let direct = "/api/admin/discover/reset_monitor/quota-reset";
+    let (status, empty) = call(&h.app, "GET", public, None, Value::Null).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(empty["sample"], false);
+    assert_eq!(empty["events"], json!([]));
+    assert_eq!(empty["platforms"].as_array().unwrap().len(), 3);
+    assert!(empty["platforms"].as_array().unwrap().iter().all(|p| p["status"] == "unknown"));
+
+    let data = json!({
+        "as_of":"2026-11-30T00:30:00+08:00",
+        "platforms":[{"id":"chatgpt","status":"recent","source":"QA 演示信源","count_30d":1,
+            "last_global_reset_at":"2026-11-29T16:15:00Z"}],
+        "events":[{"id":"qa-event","platform":"chatgpt","type":"global","at":"2026-11-29T16:15:00Z","title":"QA 演示事件"}],
+    });
+    let edit = json!({"data":data,"expected_revision":0,"sample":true});
+    assert_eq!(call(&h.app, "POST", public, None, edit.clone()).await.0, StatusCode::METHOD_NOT_ALLOWED);
+    assert_eq!(call(&h.app, "PUT", draft, None, edit.clone()).await.0, StatusCode::UNAUTHORIZED);
+    assert_eq!(call(&h.app, "PUT", "/api/admin/discover/reset_monitor/other", Some(&h.admin_t), json!({"data":data})).await.0, StatusCode::BAD_REQUEST);
+    let (status, preview) = call(&h.app, "PUT", "/api/admin/discover-workflow/preview/reset_monitor", Some(&h.admin_t),
+        json!({"data":data,"sample":true})).await;
+    assert_eq!(status, StatusCode::OK, "{preview}");
+    assert_eq!(preview["data"]["events"][0]["day_index"], 29);
+    assert_eq!(preview["data"]["sample"], true);
+    let (status, saved) = call(&h.app, "PUT", draft, Some(&h.admin_t), edit).await;
+    assert_eq!(status, StatusCode::OK, "{saved}");
+    assert_eq!(call(&h.app, "GET", public, None, Value::Null).await.1["events"], json!([]));
+    let (status, reviewed) = call(&h.app, "POST", &format!("{draft}/review"), Some(&h.admin_t),
+        json!({"expected_revision":saved["revision"]})).await;
+    assert_eq!(status, StatusCode::OK, "{reviewed}");
+    let (status, published) = call(&h.app, "GET", public, None, Value::Null).await;
+    assert_eq!(status, StatusCode::OK, "{published}");
+    assert_eq!(published, preview["data"]);
+    let audit_count: i64 = sqlx::query_scalar("SELECT count(*) FROM admin_audit WHERE action='discover.publish' AND target_id='reset_monitor/quota-reset'")
+        .fetch_one(&h.pool).await?;
+    assert_eq!(audit_count, 1);
+
+    let future = chrono::Utc::now() + chrono::Duration::hours(1);
+    assert_eq!(call(&h.app, "PUT", direct, Some(&h.admin_t), json!({"data":data,"published_at":future})).await.0, StatusCode::OK);
+    let (_, hidden) = call(&h.app, "GET", public, None, Value::Null).await;
+    assert_eq!(hidden["events"], json!([]));
+    assert_eq!(hidden["sample"], false);
+
+    let mut old = data;
+    old["as_of"] = json!("2020-01-02T01:30:00+08:00");
+    old["platforms"][0]["last_global_reset_at"] = json!("2020-01-02T00:15:00+08:00");
+    old["events"][0]["at"] = old["platforms"][0]["last_global_reset_at"].clone();
+    let before = chrono::Utc::now();
+    let (status, result) = call(&h.app, "PUT", direct, Some(&h.admin_t),
+        json!({"data":old,"published_at":before})).await;
+    assert_eq!(status, StatusCode::OK, "{result}");
+    let (status, live) = call(&h.app, "GET", public, None, Value::Null).await;
+    assert_eq!(status, StatusCode::OK, "{live}");
+    let rendered_at: chrono::DateTime<chrono::Utc> = live["as_of"].as_str().unwrap().parse()?;
+    assert!(rendered_at >= before && rendered_at <= chrono::Utc::now());
+    assert_eq!(live["events"][0]["day_index"], Value::Null);
+    assert_eq!(live["platforms"][0]["count_30d"], 1);
+    h.finish().await
+}
+
+#[tokio::test]
 async fn community_redesign_rehomes_history_and_supports_the_new_square_feed() -> Result<(), Box<dyn std::error::Error>> {
     let Some(h) = harness().await? else { return Ok(()) };
     crate::taxonomy::migrate(&h.pool).await?;

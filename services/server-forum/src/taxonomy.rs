@@ -319,7 +319,7 @@ mod tests {
             ("discover", "发现", "/", &[]),
             ("discuss", "广场", "/discuss", &[("all", "全部"), ("design", "设计"), ("learn", "教程"),
                 ("casual-chat", "闲聊"), ("casual-help", "互助"), ("site", "站务")]),
-            ("intel", "情报", "/intel", &[("news", "资讯"), ("opensource", "开源"), ("rankings", "模型榜")]),
+            ("intel", "情报", "/intel", &[("news", "资讯"), ("opensource", "开源"), ("rankings", "模型榜"), ("reset", "重置监控")]),
             ("resources", "工具箱", "/resources", &[("resource-help", "许愿池"), ("software", "开源软件"), ("nav", "导航")]),
         ];
         assert_eq!(navigation.len(), expected.len());

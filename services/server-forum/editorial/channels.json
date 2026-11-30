@@ -276,6 +276,10 @@
         {
           "id": "rankings",
           "label": "模型榜"
+        },
+        {
+          "id": "reset",
+          "label": "重置监控"
         }
       ]
     },

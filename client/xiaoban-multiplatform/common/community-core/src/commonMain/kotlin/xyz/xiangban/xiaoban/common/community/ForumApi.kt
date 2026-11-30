@@ -193,6 +193,8 @@ class ForumApi(private val client: HttpClient, private val config: CommunityConf
     suspend fun liveModelBoard(): LiveModelBoard = get("/api/discover/models/v2")
     suspend fun modelUsage(date: String? = null): ModelUsageBoard = get("/api/discover/model-usage${query("date" to date)}")
     suspend fun modelUsageDates(): ModelUsageDates = get("/api/discover/model-usage/dates")
+    suspend fun resetMonitor(): ResetMonitor =
+        http.send(HttpMethod.Get, "/api/discover/reset-monitor", ResetMonitor.serializer())
     suspend fun navLinks(): NavGroups = get("/api/discover/nav")
     suspend fun hotSearch(): HotWords = get("/api/discover/hot-search")
     suspend fun docs(): DocGroups = get("/api/discover/docs")

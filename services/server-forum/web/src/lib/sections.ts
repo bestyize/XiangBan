@@ -10,7 +10,7 @@ export type Section = (typeof communitySections)[number]['key']
 export const sectionSubtitles: Record<Section, string> = {
   home: 'Spotlight、微观展厅与可运行桌面作品',
   discuss: '交流想法、设计分享、教程经验与日常互助',
-  intel: '前沿 AI 日报、开源项目精选与大模型天梯',
+  intel: '前沿 AI 日报、开源精选、大模型天梯与额度重置雷达',
   resources: '许愿池悬赏、开源软件库与常用 AI 导航',
 }
 export function sectionTabs(section: Section) {

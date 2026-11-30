@@ -39,6 +39,7 @@ kotlin {
             api(project(":common:share"))
             implementation(project(":common:webview"))
             implementation(libs.compose.runtime)
+            implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.compose.components.resources)
             implementation(libs.compose.foundation)
             implementation(libs.compose.animation)

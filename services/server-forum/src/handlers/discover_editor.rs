@@ -282,6 +282,9 @@ fn validate(e: &Editor, kind: &str, key: &str, input: &mut Input) -> AppResult<(
             "key 只能用小写字母、数字、连字符和下划线".into(),
         ));
     }
+    if kind == discover::reset_monitor::KIND {
+        discover::reset_monitor::check_key(key)?;
+    }
     if kind == "model_board" && key != discover::MODEL_CAPABILITY_BOARD_KEY {
         return Err(AppError::BadRequest(
             format!("能力榜标识必须为 {}", discover::MODEL_CAPABILITY_BOARD_KEY),
@@ -451,6 +454,7 @@ async fn preview(
     };
     let preview_key = match kind.as_str() {
         "model_board" => discover::MODEL_CAPABILITY_BOARD_KEY.to_string(),
+        discover::reset_monitor::KIND => discover::reset_monitor::KEY.into(),
         "repo_issue" if input.data["source"] == "GitHub" => format!(
             "github-rolling-{}",
             input.data["observation_end"].as_str().unwrap_or_default()

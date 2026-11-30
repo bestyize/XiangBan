@@ -4,6 +4,7 @@ export const discoverPaths = {
   issues: '/discover/repos/issues/v2',
   nav: '/discover/nav', docs: '/discover/docs', tools: '/tools',
   models: '/discover/models/v2', usage: '/discover/model-usage',
+  resetMonitor: '/discover/reset-monitor',
   article: (key: string) => `/discover/daily/${encodeURIComponent(key)}`,
   tool: (key: string) => `/tools/${encodeURIComponent(key)}`,
   comments: (key: string) => `/discover/daily/${encodeURIComponent(key)}/comments`,

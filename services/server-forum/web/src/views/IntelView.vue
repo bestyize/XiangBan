@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, defineAsyncComponent, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { discoverApi } from '@/api/discover'
 import CommunitySectionHead from '@/components/community/CommunitySectionHead.vue'
@@ -19,6 +19,7 @@ import { intelTab, intelTabs } from '@/lib/communityStructure'
 import { newsHomePath } from '@/lib/homeNavigation'
 import '@/components/community/community.css'
 
+const ResetMonitor = defineAsyncComponent(() => import('@/components/community/ResetMonitor.vue'))
 const route = useRoute()
 const tab = computed(() => intelTab(route.query.tab))
 const archive = computed(() => route.query.archive)
@@ -39,6 +40,7 @@ useHead(() => ({ title: intelTabs.find(item => item.key === tab.value)?.label ??
     <div class="intel-content">
       <OpenSourceFeed v-if="tab === 'opensource'" />
       <ModelPreview v-else-if="tab === 'rankings'" />
+      <ResetMonitor v-else-if="tab === 'reset'" />
       <template v-else-if="archive === 'weekly' || archive === 'projects'">
         <RouterLink :to="newsHomePath" class="community-back">← 返回资讯</RouterLink>
         <WeeklyFeed v-if="archive === 'weekly'" />

@@ -1,6 +1,7 @@
 import { request } from './forum'
 import type { Page } from './types'
 import type { PackItem } from './content'
+import type { ResetSnapshot } from '@/lib/resetMonitor'
 import { discoverPaths as path } from '@/components/community/contract'
 
 export interface NewsItem { key: string; title: string; source?: string; url?: string; summary?: string; body_html?: string; cover_url?: string; published_at?: string; source_published_at?: string | null; time_basis?: string; sample?: boolean }
@@ -58,6 +59,7 @@ export const discoverApi = {
   tool: (key: string) => get<ToolDetail>(path.tool(key)),
   models: () => get<ModelBoard>(path.models),
   usage: () => get<UsageBoard>(path.usage),
+  resetMonitor: (signal: AbortSignal) => request<ResetSnapshot>('GET', path.resetMonitor, undefined, false, undefined, signal),
   comments: (key: string, page = 1) => get<Page<NewsComment>>(`${path.comments(key)}?page=${page}`, true),
   comment: (key: string, body: string, reply_to?: number, image_ids?: string[]) => request<{ id: number }>('POST', path.comments(key), { body, reply_to, image_ids }),
   likeComment: (key: string, id: number, on: boolean) => request(on ? 'PUT' : 'DELETE', `${path.comments(key)}/${id}/like`),

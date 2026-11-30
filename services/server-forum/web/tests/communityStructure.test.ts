@@ -27,13 +27,14 @@ test('publishes the fixed tabs in navigation order, with the square root in the 
   deepStrictEqual(discussionTabs.map(item => [item.key, item.label]), [
     ['all', '全部'], ['design', '设计'], ['learn', '教程'], ['casual-chat', '闲聊'], ['casual-help', '互助'], ['site', '站务'],
   ])
-  deepStrictEqual(intelTabs.map(item => [item.key, item.label]), [['news', '资讯'], ['opensource', '开源'], ['rankings', '模型榜']])
+  deepStrictEqual(intelTabs.map(item => [item.key, item.label]), [['news', '资讯'], ['opensource', '开源'], ['rankings', '模型榜'], ['reset', '重置监控']])
   deepStrictEqual(resourceTabs.map(item => [item.key, item.label]), [['resource-help', '许愿池'], ['software', '开源软件'], ['nav', '导航']])
   strictEqual(discussionScope, 'discuss,design,learn,casual-chat,casual-help,site')
   strictEqual(resourceTab(undefined), 'resource-help')
   strictEqual(intelTab(undefined), 'news')
   strictEqual(resourceTab('nav'), 'nav')
   strictEqual(intelTab('rankings'), 'rankings')
+  strictEqual(intelTab('reset'), 'reset')
   deepStrictEqual(navigationSections(rows).map(group => [group.name, group.href, group.children.map(item => item.slug)]), [
     ['发现', '/', []], ['广场', '/discuss', ['design', 'learn', 'site']], ['情报', '/intel', []], ['工具箱', '/resources', ['resource-help']],
   ])

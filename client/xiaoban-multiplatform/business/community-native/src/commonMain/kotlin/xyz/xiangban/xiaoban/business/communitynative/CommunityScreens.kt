@@ -30,7 +30,7 @@ private enum class CommunitySection(val label: String) {
 }
 
 private enum class IntelTab(val key: String, val label: String) {
-    News("news", "资讯"), OpenSource("opensource", "开源"), Rank("rankings", "模型榜")
+    News("news", "资讯"), OpenSource("opensource", "开源"), Rank("rankings", "模型榜"), Reset("reset", "重置监控")
 }
 
 private val IntelTabs = IntelTab.entries.map { it.key to it.label }
@@ -122,6 +122,9 @@ fun CommunityScreen(
                             )
                             IntelTab.OpenSource -> OpenSourceTab(env, open, hotRankingOpenCount)
                             IntelTab.Rank -> RankTab(env, open)
+                            IntelTab.Reset -> ResetMonitorTab(
+                                env, visible = visible && current == CommunitySection.Intel && page == intelTab,
+                            )
                         }
                     }
                 }
