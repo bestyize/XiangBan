@@ -1,5 +1,17 @@
 [
   {
+    "id": "antigravity-global-20261201",
+    "platform": "antigravity",
+    "type": "global",
+    "at": "2026-12-01T06:19:52Z",
+    "title": "反重力 Antigravity 精简旧模型并全员全局重置 Gemini 额度",
+    "summary": "Varun Mohan（@_mohansolo）宣布面向所有 Antigravity 用户执行全员 Gemini 额度全局重置，同时移除 Gemini 3.8 Flash 与 Argon 等旧模型，精简模型选择器并将算力集中到 Neon 等主力模型。",
+    "scope": "所有 Antigravity 用户",
+    "interval_days": 5.0,
+    "source_name": "Varun Mohan (X)",
+    "source_url": "https://x.com/_mohansolo/status/2127648858826223888"
+  },
+  {
     "id": "antigravity-models-20261130",
     "platform": "antigravity",
     "type": "policy",
@@ -45,6 +57,28 @@
     "scope": "Go / Plus / Pro / Business 用户",
     "source_name": "Thibault Sottiaux (X)",
     "source_url": "https://x.com/thsottiaux/status/2125784147889393806"
+  },
+  {
+    "id": "antigravity-cache-policy-20261125",
+    "platform": "antigravity",
+    "type": "policy",
+    "at": "2026-11-25T17:24:07Z",
+    "title": "反重力 Antigravity 再度提升 Neon 缓存命中率，5 天有效用量提升近 75%",
+    "summary": "Varun Mohan（@_mohansolo）宣布 Neon 缓存命中率再提升 4.5%，同等额度下可多完成 28% 任务；结合近 5 天的缓存与 Harness 优化，订阅内 Neon 有效可用额度累计提升近 75%。",
+    "scope": "所有 Antigravity 用户",
+    "source_name": "Varun Mohan (X)",
+    "source_url": "https://x.com/_mohansolo/status/2125641696377712968"
+  },
+  {
+    "id": "antigravity-harness-policy-20261124",
+    "platform": "antigravity",
+    "type": "policy",
+    "at": "2026-11-24T21:13:53Z",
+    "title": "反重力 Antigravity 优化 Harness，Neon 单任务消耗降 12%",
+    "summary": "Varun Mohan（@_mohansolo）宣布新版 AGY Harness 上线，Neon 单任务配额消耗降低 12%，任务完成速度提升 17%。",
+    "scope": "所有 Antigravity 用户",
+    "source_name": "Varun Mohan (X)",
+    "source_url": "https://x.com/_mohansolo/status/2125337132021780867"
   },
   {
     "id": "codex-business-20261124",
