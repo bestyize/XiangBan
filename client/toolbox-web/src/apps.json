@@ -1,0 +1,92 @@
+{
+  "siteName": "XiangBan Cloud",
+  "siteTitle": "相伴云端工具箱 — 纯前端开源工具公益站",
+  "siteDescription": "免安装、零上传、100% 浏览器本地运行的开源专业工具公益导航站，收录 PhotoCraft、VectorCraft、PdfCraft、CADCraft、Excalidraw 与 Draw.io。",
+  "defaultToolsBaseUrl": "https://tools.xiangban.xyz",
+  "apps": [
+    {
+      "id": "photocraft",
+      "name": "PhotoCraft",
+      "subtitle": "开源 Photoshop · 真实 PSD 图层修图",
+      "tech": "Rust + WebAssembly",
+      "license": "Apache-2.0",
+      "repo": "https://github.com/storytold/photocraft",
+      "repoLabel": "storytold/photocraft",
+      "icon": "icons/photocraft.png",
+      "iconClass": "icon-photocraft",
+      "path": "/photocraft/",
+      "query": "",
+      "requiresCrossOriginIsolation": true
+    },
+    {
+      "id": "vectorcraft",
+      "name": "VectorCraft",
+      "subtitle": "开源 Illustrator · 钢笔与矢量插画",
+      "tech": "Rust + WebAssembly",
+      "license": "Apache-2.0",
+      "repo": "https://github.com/storytold/vectorcraft",
+      "repoLabel": "storytold/vectorcraft",
+      "icon": "icons/vectorcraft.png",
+      "iconClass": "icon-vectorcraft",
+      "path": "/vectorcraft/",
+      "query": "",
+      "requiresCrossOriginIsolation": true
+    },
+    {
+      "id": "pdfcraft",
+      "name": "PdfCraft",
+      "subtitle": "开源 PDF 工作台 · 阅读 / 合并 / 拆分 / 加密",
+      "tech": "Rust + WebAssembly",
+      "license": "Apache-2.0",
+      "repo": "https://github.com/storytold/pdfcraft",
+      "repoLabel": "storytold/pdfcraft",
+      "icon": "icons/pdfcraft.png",
+      "iconClass": "icon-pdfcraft",
+      "path": "/pdfcraft/",
+      "query": "",
+      "requiresCrossOriginIsolation": true
+    },
+    {
+      "id": "cadcraft",
+      "name": "CADCraft",
+      "subtitle": "开源 AutoCAD · 工程制图与图纸查看",
+      "tech": "Rust + WebAssembly",
+      "license": "Apache-2.0",
+      "repo": "https://github.com/storytold/cadcraft",
+      "repoLabel": "storytold/cadcraft",
+      "icon": "icons/cadcraft.png",
+      "iconClass": "icon-cadcraft",
+      "path": "/cadcraft/",
+      "query": "",
+      "requiresCrossOriginIsolation": true
+    },
+    {
+      "id": "excalidraw",
+      "name": "Excalidraw",
+      "subtitle": "极简手绘风无限白板 · 原型与草图",
+      "tech": "纯前端 React + Canvas",
+      "license": "MIT",
+      "repo": "https://github.com/excalidraw/excalidraw",
+      "repoLabel": "excalidraw/excalidraw",
+      "icon": "icons/excalidraw.png",
+      "iconClass": "icon-excalidraw",
+      "path": "/excalidraw/",
+      "query": "",
+      "requiresCrossOriginIsolation": false
+    },
+    {
+      "id": "drawio",
+      "name": "Draw.io",
+      "subtitle": "专业流程图 / 架构图 / UML 离线版",
+      "tech": "纯前端离线版 (offline=1)",
+      "license": "Apache-2.0",
+      "repo": "https://github.com/jgraph/drawio",
+      "repoLabel": "jgraph/drawio",
+      "icon": "icons/drawio.png",
+      "iconClass": "icon-drawio",
+      "path": "/drawio/",
+      "query": "?offline=1&lang=zh&splash=0",
+      "requiresCrossOriginIsolation": false
+    }
+  ]
+}
