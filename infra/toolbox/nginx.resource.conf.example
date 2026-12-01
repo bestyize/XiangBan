@@ -1,8 +1,8 @@
-# 资源机宿主机 Nginx 静态工具包分发配置（HTTPS 终态）：tools.xiangban.xyz
-# 放进 /etc/nginx/conf.d/tools.xiangban.xyz.conf
+# 资源机 Nginx 静态工具包片段（嵌入 res.xiangban.xyz HTTPS server 块）：
+# 放进 /etc/nginx/snippets/xiangban-toolbox.conf，并在 /etc/nginx/sites-available/res.xiangban.xyz 中 include。
 #
 # 目录约定（由 infra/toolbox/deploy-resources.sh 同步）：
-#   /var/www/tools.xiangban.xyz/
+#   /var/www/res.xiangban.xyz/toolbox/
 #     ├── photocraft/   (ArtCraft PhotoCraft WASM 静态包，需 COOP/COEP)
 #     ├── vectorcraft/  (ArtCraft VectorCraft WASM 静态包，需 COOP/COEP)
 #     ├── pdfcraft/     (ArtCraft PdfCraft WASM 静态包，需 COOP/COEP)
@@ -10,100 +10,57 @@
 #     ├── excalidraw/   (Excalidraw 纯前端构建产物)
 #     └── drawio/       (Draw.io src/main/webapp 纯静态离线包)
 
-server {
-    listen 80;
-    listen [::]:80;
-    server_name tools.xiangban.xyz;
-
-    location /.well-known/acme-challenge/ {
-        root /var/www/certbot;
-    }
-
-    location / {
-        return 301 https://$host$request_uri;
-    }
+location = /toolbox {
+    return 302 https://tools.xiangban.xyz/;
 }
 
-server {
-    listen 443 ssl;
-    listen [::]:443 ssl;
-    http2 on;
-    server_name tools.xiangban.xyz;
+location = /toolbox/ {
+    return 302 https://tools.xiangban.xyz/;
+}
 
-    ssl_certificate     /etc/letsencrypt/live/tools.xiangban.xyz/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/tools.xiangban.xyz/privkey.pem;
-    ssl_protocols       TLSv1.2 TLSv1.3;
-    ssl_ciphers         HIGH:!aNULL:!MD5;
-    ssl_session_cache   shared:SSL:10m;
-    ssl_session_timeout 10m;
-
-    root /var/www/tools.xiangban.xyz;
-    index index.html;
-
-    # 确保 .wasm / .mjs 返回正确 MIME（部分老系统默认 mime.types 缺失）
-    include /etc/nginx/mime.types;
-    types {
-        application/wasm wasm;
-        application/javascript mjs;
-    }
-
-    # 优先发送本地预压缩好的 .gz（如果宿主机 Nginx 编译了 ngx_brotli 模块，取消下一行注释可再省 60%+ WASM 流量）
-    # brotli_static on;
+# 1. 需要 SharedArrayBuffer / 多线程 WASM 的工具（ArtCraft 全家桶）
+#    返回 COOP + COEP + CORP: cross-origin，既支持直接打开也支持被 tools.xiangban.xyz 跨源 iframe 内嵌
+location ~ ^/toolbox/(photocraft|vectorcraft|pdfcraft|cadcraft)(/.*)?$ {
     gzip_static on;
     gzip on;
     gzip_vary on;
     gzip_min_length 1024;
-    gzip_types
-        text/plain
-        text/css
-        application/javascript
-        application/json
-        application/xml
-        application/wasm
-        image/svg+xml
-        font/woff2;
+    gzip_types text/plain text/css application/javascript application/json application/xml application/wasm image/svg+xml font/woff2;
 
-    # 根路径重定向回上海导航站
-    location = / {
-        return 302 https://app.xiangban.xyz/;
+    add_header Cross-Origin-Opener-Policy "same-origin" always;
+    add_header Cross-Origin-Embedder-Policy "require-corp" always;
+    add_header Cross-Origin-Resource-Policy "cross-origin" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    if ($uri ~* "\.(wasm|js|mjs|css|data|woff2|png|svg|webp)$") {
+        expires 30d;
     }
-
-    # =========================================================================
-    # 1. 需要 SharedArrayBuffer / 多线程 WASM 的工具（ArtCraft 全家桶）
-    #    必须返回 COOP + COEP 跨源隔离头，否则浏览器无法启动 WASM 线程
-    # =========================================================================
-    location ~ ^/(photocraft|vectorcraft|pdfcraft|cadcraft)(/.*)?$ {
-        add_header Cross-Origin-Opener-Policy "same-origin" always;
-        add_header Cross-Origin-Embedder-Policy "require-corp" always;
-        add_header Cross-Origin-Resource-Policy "same-origin" always;
-        add_header X-Content-Type-Options "nosniff" always;
-        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-
-        # HTML 不强缓存，便于升级工具版本；大体积 .wasm/.js/.data 强缓存
-        if ($uri ~* "\.(wasm|js|mjs|css|data|woff2|png|svg|webp)$") {
-            expires 30d;
-        }
-        try_files $uri $uri/ =404;
+    if ($uri ~* "(/|/index\.html|/(service-worker|sw)\.js)$") {
+        expires -1;
     }
+    try_files $uri $uri/ =404;
+}
 
-    # =========================================================================
-    # 2. Excalidraw 与 Draw.io（纯前端，无需 COOP/COEP，避免影响离线字体/插件加载）
-    # =========================================================================
-    location ~ ^/(excalidraw|drawio)(/.*)?$ {
-        add_header X-Content-Type-Options "nosniff" always;
-        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+# 2. Excalidraw 与 Draw.io（纯前端，同样允许被开启了 COEP 的 tools.xiangban.xyz 跨源 iframe 内嵌）
+location ~ ^/toolbox/(excalidraw|drawio|drawio-web)(/.*)?$ {
+    gzip_static on;
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css application/javascript application/json application/xml image/svg+xml font/woff2;
 
-        if ($uri ~* "\.(wasm|js|mjs|css|woff2|png|svg|webp|xml)$") {
-            expires 30d;
-        }
-        try_files $uri $uri/ =404;
+    add_header Cross-Origin-Opener-Policy "same-origin" always;
+    add_header Cross-Origin-Embedder-Policy "require-corp" always;
+    add_header Cross-Origin-Resource-Policy "cross-origin" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    if ($uri ~* "\.(wasm|js|mjs|css|woff2|png|svg|webp|xml)$") {
+        expires 30d;
     }
-
-    # 如需防止外部站点盗链资源机流量，可在 server 块中按需开启：
-    # valid_referers none blocked server_names app.xiangban.xyz *.xiangban.xyz;
-    # if ($invalid_referer) { return 403; }
-
-    location / {
-        try_files $uri $uri/ =404;
+    if ($uri ~* "(/|/index\.html|/(service-worker|sw)\.js)$") {
+        expires -1;
     }
+    try_files $uri $uri/ =404;
 }

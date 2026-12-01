@@ -11,7 +11,7 @@ const DIST = join(ROOT, 'dist');
 const appsRaw = readFileSync(join(SRC, 'apps.json'), 'utf8');
 const config = JSON.parse(appsRaw);
 
-const toolsBaseUrl = (process.env.TOOLS_BASE_URL || config.defaultToolsBaseUrl || 'https://tools.xiangban.xyz')
+const toolsBaseUrl = (process.env.TOOLS_BASE_URL || config.defaultToolsBaseUrl || 'https://res.xiangban.xyz/toolbox')
   .trim()
   .replace(/\/+$/, '');
 

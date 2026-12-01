@@ -81,7 +81,142 @@ fetch_artcraft_web() {
   local zip_path="${WORK_DIR}/${asset_name}"
   curl -fL --progress-bar "${asset_url}" -o "${zip_path}"
   extract_zip_clean "${zip_path}" "${OUT_DIR}/${id}"
+  # 部分上游分片包（如 photocraft）主 JS 位于 app/ 下并相对导入 ./snippets/...，但 zip 仅在根目录带了 snippets/
+  if [[ -d "${OUT_DIR}/${id}/app" && -d "${OUT_DIR}/${id}/snippets" && ! -d "${OUT_DIR}/${id}/app/snippets" ]]; then
+    cp -a "${OUT_DIR}/${id}/snippets" "${OUT_DIR}/${id}/app/snippets"
+  fi
+  # 部署默认简体中文：仅当用户未显式设置过 interface.language 时预设为 zh-hans，不覆盖后续手动切换
+  if [[ "${id}" == "photocraft" && -f "${OUT_DIR}/${id}/index.html" ]]; then
+    inject_photocraft_default_lang "${OUT_DIR}/${id}/index.html"
+  fi
+  if [[ -f "${OUT_DIR}/${id}/index.html" ]]; then
+    inject_iframe_file_compat "${OUT_DIR}/${id}"
+  fi
   echo "✓ [${id}] 已就绪 -> ${OUT_DIR}/${id}/"
+}
+
+inject_iframe_file_compat() {
+  local tool_dir="$1"
+  local html_file="${tool_dir}/index.html"
+  [[ -f "${html_file}" ]] || return 0
+  python3 - "$tool_dir" <<'PY'
+import hashlib
+import os
+import re
+import sys
+
+tool_dir = sys.argv[1]
+html_path = os.path.join(tool_dir, "index.html")
+text = open(html_path, "r", encoding="utf-8").read()
+marker = "/* xiangban-iframe-file-compat */"
+
+if marker not in text:
+    snippet = (
+        "<script>\n"
+        f"{marker}\n"
+        "(function () {\n"
+        "  var isCrossOriginFrame = false;\n"
+        "  try {\n"
+        "    isCrossOriginFrame = window.self !== window.top && !window.top.location.hostname;\n"
+        "  } catch (_) {\n"
+        "    isCrossOriginFrame = true;\n"
+        "  }\n"
+        "  if (!isCrossOriginFrame) return;\n"
+        "  ['showOpenFilePicker', 'showSaveFilePicker', 'showDirectoryPicker'].forEach(function (api) {\n"
+        "    [window, typeof Window !== 'undefined' ? Window.prototype : null].forEach(function (obj) {\n"
+        "      if (!obj) return;\n"
+        "      try { delete obj[api]; } catch (_) {}\n"
+        "      if (api in obj) {\n"
+        "        try {\n"
+        "          Object.defineProperty(obj, api, { value: undefined, writable: true, configurable: true });\n"
+        "        } catch (_) {\n"
+        "          try { obj[api] = undefined; } catch (_) {}\n"
+        "        }\n"
+        "      }\n"
+        "    });\n"
+        "  });\n"
+        "  try {\n"
+        "    if (typeof HTMLInputElement !== 'undefined' && HTMLInputElement.prototype && typeof HTMLInputElement.prototype.showPicker === 'function') {\n"
+        "      var origShowPicker = HTMLInputElement.prototype.showPicker;\n"
+        "      HTMLInputElement.prototype.showPicker = function () {\n"
+        "        if (this && this.type === 'file') {\n"
+        "          this.click();\n"
+        "          return;\n"
+        "        }\n"
+        "        try {\n"
+        "          return origShowPicker.apply(this, arguments);\n"
+        "        } catch (err) {\n"
+        "          if (this && this.type === 'file') {\n"
+        "            this.click();\n"
+        "            return;\n"
+        "          }\n"
+        "          throw err;\n"
+        "        }\n"
+        "      };\n"
+        "    }\n"
+        "  } catch (_) {}\n"
+        "})();\n"
+        "</script>\n"
+    )
+    m = re.search(r"<head[^>]*>", text, flags=re.IGNORECASE)
+    if m:
+        pos = m.end()
+        text = text[:pos] + "\n" + snippet + text[pos:]
+    else:
+        text = snippet + text
+    with open(html_path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+md5_hex = hashlib.md5(open(html_path, "rb").read()).hexdigest()
+
+for sw_name in ("service-worker.js", "sw.js"):
+    sw_path = os.path.join(tool_dir, sw_name)
+    if not os.path.isfile(sw_path):
+        continue
+    sw_text = open(sw_path, "r", encoding="utf-8").read()
+    new_sw_text = re.sub(
+        r'((?:"url"|url)\s*:\s*"index\.html"\s*,\s*(?:"revision"|revision)\s*:\s*")([0-9a-f]{32})((?:-[^"]*)?")',
+        rf"\g<1>{md5_hex}\g<3>",
+        sw_text,
+        count=1,
+    )
+    if new_sw_text != sw_text:
+        with open(sw_path, "w", encoding="utf-8") as f:
+            f.write(new_sw_text)
+PY
+}
+
+inject_photocraft_default_lang() {
+  local html_file="$1"
+  python3 - "$html_file" <<'PY'
+import sys
+path = sys.argv[1]
+text = open(path, "r", encoding="utf-8").read()
+marker = "/* xiangban-default-zh-hans */"
+if marker in text:
+    sys.exit(0)
+snippet = (
+    "<script>\n"
+    f"{marker}\n"
+    "(function () {\n"
+    "  try {\n"
+    "    var k = 'photocraft.preferences';\n"
+    "    var raw = localStorage.getItem(k);\n"
+    "    var p = raw ? JSON.parse(raw) : {};\n"
+    "    if (!p || typeof p !== 'object' || Array.isArray(p)) p = {};\n"
+    "    if (!p.interface || typeof p.interface !== 'object' || Array.isArray(p.interface)) p.interface = {};\n"
+    "    if (!p.interface.language) {\n"
+    "      p.interface.language = 'zh-hans';\n"
+    "      localStorage.setItem(k, JSON.stringify(p));\n"
+    "    }\n"
+    "  } catch (_) {}\n"
+    "})();\n"
+    "</script>\n"
+)
+target = '<script type="module">'
+assert target in text, "module script tag not found"
+open(path, "w", encoding="utf-8").write(text.replace(target, snippet + target, 1))
+PY
 }
 
 fetch_drawio() {
@@ -107,11 +242,13 @@ fetch_drawio() {
   rm -rf "${OUT_DIR}/drawio"
   mkdir -p "${OUT_DIR}/drawio"
   cp -a "${webapp_dir}/." "${OUT_DIR}/drawio/"
+  inject_iframe_file_compat "${OUT_DIR}/drawio"
   echo "✓ [drawio] (${tag}) 纯静态包已就绪 -> ${OUT_DIR}/drawio/"
 }
 
 fetch_excalidraw() {
-  echo "==> [excalidraw] 本地拉取并构建 Excalidraw 静态前端 (base=/excalidraw/)..."
+  local base_path="${EXCALIDRAW_BASE:-/toolbox/excalidraw/}"
+  echo "==> [excalidraw] 本地拉取并构建 Excalidraw 静态前端 (base=${base_path})..."
   if ! has_cmd git || ! has_cmd node; then
     echo "⚠️  [excalidraw] 需要本地安装 git 与 node (及 yarn/npm)，已跳过。" >&2
     return 0
@@ -120,17 +257,28 @@ fetch_excalidraw() {
   local repo_dir="${WORK_DIR}/excalidraw"
   git clone --depth 1 https://github.com/excalidraw/excalidraw.git "${repo_dir}"
 
+  local yarn_runner=()
   if has_cmd yarn; then
-    (
-      cd "${repo_dir}"
-      yarn install --frozen-lockfile || yarn install
-      VITE_APP_DISABLE_TRACKING=true PUBLIC_URL=/excalidraw/ yarn build:app:docker || \
-        (cd excalidraw-app && npx vite build --base=/excalidraw/)
-    )
+    yarn_runner=(yarn)
+  elif has_cmd npx; then
+    yarn_runner=(npx --yes yarn)
   else
-    echo "⚠️  [excalidraw] 未检测到 yarn（建议 corepack enable 或 npm i -g yarn），跳过自动构建。" >&2
+    echo "⚠️  [excalidraw] 未检测到 yarn 或 npx，跳过自动构建。" >&2
     return 0
   fi
+
+  local yarn_extra=()
+  if [[ -n "${YARN_REGISTRY:-}" ]]; then
+    yarn_extra+=(--registry="${YARN_REGISTRY}")
+  fi
+
+  (
+    cd "${repo_dir}"
+    "${yarn_runner[@]}" install --frozen-lockfile --network-timeout 60000 "${yarn_extra[@]}" || \
+      "${yarn_runner[@]}" install --network-timeout 60000 "${yarn_extra[@]}"
+    VITE_APP_DISABLE_TRACKING=true PUBLIC_URL="${base_path}" "${yarn_runner[@]}" --cwd ./excalidraw-app build:app:docker --base="${base_path}" || \
+      (cd excalidraw-app && npx vite build --base="${base_path}")
+  )
 
   local build_dir="${repo_dir}/excalidraw-app/build"
   if [[ ! -d "${build_dir}" ]]; then
@@ -144,6 +292,7 @@ fetch_excalidraw() {
   rm -rf "${OUT_DIR}/excalidraw"
   mkdir -p "${OUT_DIR}/excalidraw"
   cp -a "${build_dir}/." "${OUT_DIR}/excalidraw/"
+  inject_iframe_file_compat "${OUT_DIR}/excalidraw"
   echo "✓ [excalidraw] 纯静态包已就绪 -> ${OUT_DIR}/excalidraw/"
 }
 

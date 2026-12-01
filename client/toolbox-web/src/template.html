@@ -35,6 +35,12 @@
       </div>
 
       <div class="menubar-right">
+        <a class="menubar-item menubar-portal" href="https://xiaban.xyz" target="_blank" rel="noopener noreferrer" title="前往小伴产品总站 xiaban.xyz">
+          <span class="menubar-portal-dot" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7z"/><circle cx="19" cy="18" r="2" fill="currentColor" stroke="none"/></svg>
+          </span>
+          <span>小伴门户 ↗</span>
+        </a>
         <button type="button" class="menubar-item hide-mobile" id="menu-privacy-btn" title="所有计算均在本地浏览器完成，文件不上传服务器">
           <span class="status-dot"></span>
           <span>本地运行 · 零上传</span>
@@ -59,16 +65,19 @@
     <!-- Dropdown Menus -->
     <div class="dropdown-menu" id="dropdown-brand" role="menu">
       <div class="menu-row" data-action="open-about"><span>关于 {{SITE_NAME}} 公益工具箱</span></div>
+      <div class="menu-row" data-action="open-portal"><span>前往小伴产品门户 (xiaban.xyz)</span><span class="shortcut">↗</span></div>
       <div class="menu-sep"></div>
       <div class="menu-row" data-action="new-folder"><span>新建文件夹</span><span class="shortcut">⇧⌘N</span></div>
       <div class="menu-row" data-action="arrange-grid"><span>按网格整理图标</span></div>
       <div class="menu-row" data-action="reset-layout"><span>重置默认桌面布局</span></div>
       <div class="menu-sep"></div>
       <div class="menu-row" data-action="cycle-wallpaper"><span>切换桌面壁纸</span></div>
+      <div class="menu-sep"></div>
+      <div class="menu-row" data-action="close-all-windows"><span>关闭全部窗口</span></div>
     </div>
 
     <div class="dropdown-menu" id="dropdown-apps" role="menu">
-      <div class="menu-header">纯前端开源应用</div>
+      <div class="menu-header">应用与门户</div>
       <div id="dropdown-apps-list"></div>
     </div>
 
@@ -94,10 +103,11 @@
 
     <!-- Context Menu: App Icon -->
     <div class="dropdown-menu" id="app-context-menu" role="menu">
-      <div class="menu-row" data-app-ctx="launch"><span>新标签页打开 ↗</span></div>
+      <div class="menu-row" data-app-ctx="launch"><span>打开应用</span></div>
+      <div class="menu-row" data-app-ctx="launch-tab"><span>新标签页打开 ↗</span></div>
       <div class="menu-row" data-app-ctx="info"><span>查看工具详情与源码</span></div>
       <div class="menu-sep"></div>
-      <div class="menu-row" data-app-ctx="copy-url"><span>复制工具直链</span></div>
+      <div class="menu-row" data-app-ctx="copy-url"><span>复制直链地址</span></div>
     </div>
 
     <!-- Context Menu: Folder -->
@@ -113,10 +123,13 @@
       <h1 class="sr-only">{{SITE_TITLE}}</h1>
       <button type="button" class="privacy-pill" id="privacy-pill">
         <span class="status-dot"></span>
-        <span>纯前端开源工具公益站 · 点击图标新标签打开 · 拖图标叠加可建文件夹</span>
+        <span>纯前端开源工具公益站 · 点击图标应用内打开 · 拖图标叠加可建文件夹</span>
       </button>
       <!-- Desktop icons & folders rendered by JS -->
     </main>
+
+    <!-- Windows Container -->
+    <div id="windows-layer"></div>
 
     <!-- Selection Marquee -->
     <div id="marquee" aria-hidden="true"></div>
@@ -204,7 +217,10 @@
             <div><span>开放源码</span><strong>所有工具均来自上游开源项目</strong></div>
           </div>
           <div class="about-credits" id="about-credits"></div>
-          <button type="button" class="btn-primary" id="about-ok-btn">知道了</button>
+          <div class="btn-row">
+            <a class="btn-secondary" href="https://xiaban.xyz" target="_blank" rel="noopener noreferrer">小伴门户 xiaban.xyz ↗</a>
+            <button type="button" class="btn-primary" id="about-ok-btn">知道了</button>
+          </div>
         </div>
       </div>
     </div>

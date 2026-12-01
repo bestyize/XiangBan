@@ -1,8 +1,8 @@
-# 相伴云端工具箱前端（`app.xiangban.xyz`）
+# 相伴云端工具箱前端（`tools.xiangban.xyz`）
 
 仿 macOS 桌面交互的纯前端开源工具公益导航站。
 
-- **定位**：上海云服务器托管极轻量静态导航入口（`app.xiangban.xyz`），点击桌面圆角图标直接在新标签页全屏打开部署在资源机（默认 `https://tools.xiangban.xyz/<app>/`）上的真实纯前端开源工具。
+- **定位**：上海云服务器托管极轻量静态导航入口（`tools.xiangban.xyz`），点击桌面圆角图标直接在新标签页全屏打开部署在资源机（默认 `https://res.xiangban.xyz/toolbox/<app>/`）上的真实纯前端开源工具。
 - **零第三方依赖**：纯原生 HTML / CSS / ES Module，Node.js 直接构建与自检，无需 `npm install`。
 - **首批收录工具**（均采用上游仓库官方 256×256 原版图标）：
   - `PhotoCraft`（`storytold/photocraft`，Rust + WASM）
@@ -25,11 +25,11 @@
 ## 本地开发与验证
 
 ```sh
-# 本地构建并自检产物（默认资源机域名 https://tools.xiangban.xyz）
+# 本地构建并自检产物（默认资源机地址 https://res.xiangban.xyz/toolbox）
 npm --prefix client/toolbox-web test
 
-# 指定自定义资源机域名构建
-TOOLS_BASE_URL=https://res.xiangban.xyz npm --prefix client/toolbox-web run build
+# 指定自定义资源机地址构建
+TOOLS_BASE_URL=https://res.xiangban.xyz/toolbox npm --prefix client/toolbox-web run build
 
 # 本地预览（默认 http://127.0.0.1:4178/）
 npm --prefix client/toolbox-web run dev

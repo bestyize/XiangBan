@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# 相伴云端工具箱 — 同步本地准备好的纯前端工具静态包至资源机（tools.xiangban.xyz）
+# 相伴云端工具箱 — 同步本地准备好的纯前端工具静态包至资源机（res.xiangban.xyz/toolbox/）
 # 配合 ./infra/toolbox/fetch-tools.sh 使用。
 #
 # 用法示例：
@@ -10,13 +10,13 @@ set -euo pipefail
 #   RES_HOST=ubuntu@<资源机IP> ONLY=photocraft ./infra/toolbox/deploy-resources.sh
 # 可选变量：
 #   SRC_DIR=infra/toolbox/dist
-#   REMOTE_DIR=/var/www/tools.xiangban.xyz
+#   REMOTE_DIR=/var/www/res.xiangban.xyz/toolbox
 #   SSH_PORT=22
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC_DIR="${SRC_DIR:-${SCRIPT_DIR}/dist}"
 RES_HOST="${RES_HOST:-}"
-REMOTE_DIR="${REMOTE_DIR:-/var/www/tools.xiangban.xyz}"
+REMOTE_DIR="${REMOTE_DIR:-/var/www/res.xiangban.xyz/toolbox}"
 SSH_PORT="${SSH_PORT:-22}"
 SSH_KEY="${SSH_KEY:-}"
 ONLY="${ONLY:-}"
@@ -60,4 +60,4 @@ else
   rsync -avz --delete -e "ssh ${SSH_OPTS[*]}" "${SRC_DIR}/" "${RES_HOST}:${REMOTE_DIR}/"
 fi
 
-echo "✓ 资源机同步完成。请验证 https://tools.xiangban.xyz/<tool>/ 以及 WASM 工具的 COOP/COEP 响应头。"
+echo "✓ 资源机同步完成。请验证 https://res.xiangban.xyz/toolbox/<tool>/ 以及 WASM 工具的 COOP/COEP 响应头。"

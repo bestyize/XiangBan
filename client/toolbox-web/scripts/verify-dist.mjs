@@ -33,14 +33,14 @@ if (!Array.isArray(config.apps) || config.apps.length === 0) {
 }
 
 for (const app of config.apps) {
-  if (!app.id || !app.name || !app.icon || !app.path) {
+  if (!app.id || !app.name || !app.icon || (!app.path && !app.externalUrl)) {
     throw new Error(`Invalid app entry: ${JSON.stringify(app)}`);
   }
   const iconFull = join(DIST, app.icon);
   if (!existsSync(iconFull)) {
     throw new Error(`Missing icon file for ${app.id}: ${app.icon}`);
   }
-  const url = `${config.toolsBaseUrl}${app.path}${app.query || ''}`;
+  const url = app.externalUrl || `${config.toolsBaseUrl}${app.path}${app.query || ''}`;
   new URL(url);
 }
 

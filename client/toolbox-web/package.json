@@ -2,7 +2,7 @@
   "name": "toolbox-web",
   "version": "0.1.0",
   "private": true,
-  "description": "相伴云端工具箱（app.xiangban.xyz）：仿 macOS 桌面交互的纯前端开源工具公益导航站，上海机托管入口、资源机独立分发工具包",
+  "description": "相伴云端工具箱（tools.xiangban.xyz）：仿 macOS 桌面交互的纯前端开源工具公益导航站，上海机托管入口、资源机独立分发工具包",
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",

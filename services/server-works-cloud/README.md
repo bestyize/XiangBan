@@ -9,7 +9,7 @@
 
 - **强制登录生成**：`POST /api/works` 与 `POST /api/apk/export` 均通过相伴统一账号中心（[server-account](../server-account/README.md)）JWKS 公钥离线验签 EdDSA JWT，未登录一律返回 `401`。前端采用「后置登录」：允许先选文件，点击生成时弹出统一账号登录框，登录成功后保留所选文件并自动续跑。
 - **作品沙箱托管**：
-  - 生产环境使用通配子域（`<slug>.app.xiangban.xyz`）实现独立 Origin 隔离；未配置通配域名时回退为 `/w/<slug>/`。
+  - 线上使用单域名 `app.xiangban.xyz` 的 `/w/<slug>/` 路径沙箱托管（不依赖通配三级子域；若内部或独立域名启用了 `WORKS_CLOUD_WILDCARD_DOMAIN` 亦兼容 `<slug>.<domain>`）。
   - 响应自动附带 `Content-Security-Policy`、`X-Content-Type-Options: nosniff`、`Referrer-Policy: no-referrer`。
   - 密码门禁校验通过后仅向当前子域/路径种 `HttpOnly; SameSite=Lax` 通行 Cookie，不向根域共享登录态。
   - 压缩包校验拦截目录穿越（`..`）、符号链接、重复路径与压缩炸弹（单上传 ≤ 50 MB、解压 ≤ 128 MB、条目 ≤ 2000）。

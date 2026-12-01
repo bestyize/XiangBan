@@ -22,10 +22,9 @@ cargo build --release --manifest-path services/server-works-cloud/Cargo.toml
 - `.env`（参考 `services/server-works-cloud/.env.example`）
 - 可选：预编译的离线模板壳 APK（配置 `WORKS_CLOUD_APK_TEMPLATE_PATH`）
 
-## 3. Nginx 与通配子域配置
+## 3. Nginx 与单域名配置
 
 参考同目录 [`nginx.conf.example`](nginx.conf.example)：
 
-- `app.xiangban.xyz`：承载极简单页工具、API 与 `/account-api/` 同源反代（指向 `https://account.xiangban.xyz/api/`）；
-- `*.app.xiangban.xyz`：承载已发布作品的独立 Origin 沙箱运行态（需配置通配 HTTPS 证书）。
-- **安全提醒**：严禁向 `.xiangban.xyz` 根域写入任何账号登录 Cookie，避免与 `*.app.xiangban.xyz` 内的用户上传作品发生跨子域风险。
+- `app.xiangban.xyz`：同时承载极简单页工具、API、`/account-api/` 同源反代（指向 `https://account.xiangban.xyz/api/`），以及 `/w/<slug>/` 已发布作品沙箱运行态（`WORKS_CLOUD_WILDCARD_DOMAIN` 留空，不使用通配三级子域）。
+- **安全提醒**：严禁向 `.xiangban.xyz` 根域写入任何账号登录 Cookie，避免与同域下 `/w/<slug>/` 托管的用户上传作品发生 Cookie 共享风险（后端仅使用 Bearer JWT，密码门禁 Cookie 仅限于 `/w/<slug>/` 路径）。

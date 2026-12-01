@@ -2,7 +2,7 @@
   "siteName": "XiangBan Cloud",
   "siteTitle": "相伴云端工具箱 — 纯前端开源工具公益站",
   "siteDescription": "免安装、零上传、100% 浏览器本地运行的开源专业工具公益导航站，收录 PhotoCraft、VectorCraft、PdfCraft、CADCraft、Excalidraw 与 Draw.io。",
-  "defaultToolsBaseUrl": "https://tools.xiangban.xyz",
+  "defaultToolsBaseUrl": "https://res.xiangban.xyz/toolbox",
   "apps": [
     {
       "id": "photocraft",
@@ -84,8 +84,21 @@
       "repoLabel": "jgraph/drawio",
       "icon": "icons/drawio.png",
       "iconClass": "icon-drawio",
-      "path": "/drawio/",
-      "query": "?offline=1&lang=zh&splash=0",
+      "path": "/drawio-web/",
+      "query": "?offline=1&lang=zh&splash=0&pwa=0",
+      "requiresCrossOriginIsolation": false
+    },
+    {
+      "id": "xiaban-portal",
+      "name": "小伴门户",
+      "subtitle": "AI 创作 · 社区 · 客户端 · xiaban.xyz ↗",
+      "tech": "小伴产品总站",
+      "license": "xiaban.xyz ↗",
+      "repo": "https://xiaban.xyz",
+      "repoLabel": "xiaban.xyz",
+      "icon": "icons/xiaban.svg",
+      "iconClass": "icon-xiaban",
+      "externalUrl": "https://xiaban.xyz",
       "requiresCrossOriginIsolation": false
     }
   ]

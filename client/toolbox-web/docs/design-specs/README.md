@@ -1,6 +1,6 @@
 # 相伴云端工具箱设计稿索引
 
-本目录保存 `client/toolbox-web`（`app.xiangban.xyz`）的可交互设计原型。
+本目录保存 `client/toolbox-web`（`tools.xiangban.xyz`）的可交互设计原型。
 
 | 设计稿 | 状态 | 说明 |
 | --- | --- | --- |

@@ -12,6 +12,7 @@
 
   const desktopEl = document.getElementById('desktop');
   const desktopArea = document.getElementById('desktop-area');
+  const windowsLayer = document.getElementById('windows-layer');
   const dockEl = document.getElementById('dock');
   const tooltipEl = document.getElementById('icon-tooltip');
   const toastEl = document.getElementById('toast');
@@ -39,7 +40,8 @@
   let activeCtxAppId = null;
   let lastCtxPos = { x: 160, y: 120 };
   let toastTimer = null;
-  const launchedApps = new Set();
+  let zCounter = 120;
+  const openWindows = new Map();
 
   function getAppById(id) {
     return APPS.find(a => a.id === id);
@@ -47,6 +49,7 @@
 
   function getAppLaunchUrl(app) {
     if (!app) return '#';
+    if (app.externalUrl) return app.externalUrl;
     if (app.url && /^https?:\/\//i.test(app.url)) return app.url;
     const path = app.path.startsWith('/') ? app.path : '/' + app.path;
     return `${TOOLS_BASE_URL}${path}${app.query || ''}`;
@@ -61,15 +64,216 @@
     }, 2400);
   }
 
-  /* ========= Launch Tool in New Fullscreen Tab ========= */
-  function launchApp(appId) {
+  /* ========= Embedded macOS Window Manager & Launch ========= */
+  function focusWindow(targetWin) {
+    openWindows.forEach(w => w.classList.remove('focused'));
+    if (targetWin) {
+      targetWin.style.display = 'flex';
+      targetWin.style.zIndex = ++zCounter;
+      targetWin.classList.add('focused');
+    }
+    syncDockDots();
+  }
+
+  function closeAllWindows() {
+    openWindows.forEach(win => win.remove());
+    openWindows.clear();
+    syncDockDots();
+  }
+
+  function openAppWindow(appId, opts = {}) {
+    const app = getAppById(appId);
+    if (!app) return;
+    if (app.externalUrl) {
+      window.open(app.externalUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    closeFolderModal();
+
+    if (openWindows.has(appId)) {
+      const existing = openWindows.get(appId);
+      const isHidden = existing.style.display === 'none';
+      if (opts.toggleFromDock && !isHidden && existing.classList.contains('focused')) {
+        existing.style.display = 'none';
+        existing.classList.remove('focused');
+        return;
+      }
+      focusWindow(existing);
+      return;
+    }
+
+    const targetUrl = getAppLaunchUrl(app);
+    const isLight = app.id === 'excalidraw' || app.id === 'drawio';
+
+    const win = document.createElement('section');
+    win.className = 'mac-window focused';
+    win.setAttribute('aria-label', app.name);
+    const offset = (openWindows.size % 5) * 24;
+    const w = Math.min(1040, window.innerWidth - 44);
+    const h = Math.min(680, window.innerHeight - 130);
+    win.style.left = `${Math.max(8, Math.round((window.innerWidth - w) / 2 + offset))}px`;
+    win.style.top = `${Math.max(36, Math.round((window.innerHeight - h) / 2 - 12 + offset))}px`;
+    win.style.width = `${w}px`;
+    win.style.height = `${h}px`;
+
+    win.innerHTML = `
+      <div class="win-titlebar">
+        <div class="traffic-lights">
+          <button type="button" class="tl-btn tl-close" title="关闭">×</button>
+          <button type="button" class="tl-btn tl-min" title="最小化到 Dock">−</button>
+          <button type="button" class="tl-btn tl-max" title="铺满桌面 / 还原">+</button>
+        </div>
+        <div class="win-title-center">
+          <span>${app.name}</span>
+          <span class="win-badge">纯前端本地运行</span>
+        </div>
+        <div class="win-actions">
+          <button type="button" class="win-action-btn js-win-reload" title="重新加载应用">↻</button>
+          <button type="button" class="win-action-btn js-win-fullscreen" title="浏览器真全屏 (ESC 退出)">⛶</button>
+          <a class="win-action-btn" href="${targetUrl}" target="_blank" rel="noopener noreferrer">新标签打开 ↗</a>
+        </div>
+      </div>
+      <div class="win-body ${isLight ? 'light-bg' : ''}">
+        <iframe class="win-iframe" src="${targetUrl}" title="${app.name}" allow="cross-origin-isolated; clipboard-read; clipboard-write; fullscreen" allowfullscreen></iframe>
+        <div class="win-iframe-loading">
+          <div class="win-spinner"></div>
+          <div>正在启动 ${app.name} 本地引擎…</div>
+        </div>
+      </div>
+      <div class="win-resize win-resize-e" data-dir="e"></div>
+      <div class="win-resize win-resize-s" data-dir="s"></div>
+      <div class="win-resize win-resize-se" data-dir="se"></div>
+    `;
+
+    const frame = win.querySelector('.win-iframe');
+    const loadingMask = win.querySelector('.win-iframe-loading');
+    frame.addEventListener('load', () => loadingMask.classList.add('hidden'));
+
+    win.querySelector('.js-win-reload').addEventListener('click', e => {
+      e.stopPropagation();
+      loadingMask.classList.remove('hidden');
+      frame.src = targetUrl;
+    });
+
+    win.querySelector('.js-win-fullscreen').addEventListener('click', e => {
+      e.stopPropagation();
+      if (document.fullscreenElement === win) {
+        if (document.exitFullscreen) document.exitFullscreen();
+      } else if (win.requestFullscreen) {
+        win.requestFullscreen().catch(() => {
+          win.classList.toggle('maximized');
+        });
+      } else {
+        win.classList.toggle('maximized');
+      }
+    });
+
+    win.addEventListener('pointerdown', () => focusWindow(win));
+
+    win.querySelector('.tl-close').addEventListener('click', e => {
+      e.stopPropagation();
+      if (document.fullscreenElement === win && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      win.remove();
+      openWindows.delete(appId);
+      const topWin = Array.from(openWindows.values()).filter(item => item.style.display !== 'none').pop();
+      if (topWin) focusWindow(topWin);
+      else syncDockDots();
+    });
+
+    win.querySelector('.tl-min').addEventListener('click', e => {
+      e.stopPropagation();
+      if (document.fullscreenElement === win && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      win.style.display = 'none';
+      win.classList.remove('focused');
+    });
+
+    win.querySelector('.tl-max').addEventListener('click', e => {
+      e.stopPropagation();
+      win.classList.toggle('maximized');
+    });
+
+    const bar = win.querySelector('.win-titlebar');
+    bar.addEventListener('pointerdown', e => {
+      if (e.target.closest('button, a') || win.classList.contains('maximized')) return;
+      const sx = e.clientX;
+      const sy = e.clientY;
+      const ox = parseFloat(win.style.left);
+      const oy = parseFloat(win.style.top);
+      win.classList.add('is-interacted');
+      bar.setPointerCapture(e.pointerId);
+
+      const move = ev => {
+        win.style.left = `${Math.max(-240, Math.min(window.innerWidth - 120, ox + ev.clientX - sx))}px`;
+        win.style.top = `${Math.max(30, Math.min(window.innerHeight - 60, oy + ev.clientY - sy))}px`;
+      };
+      const up = () => {
+        win.classList.remove('is-interacted');
+        bar.removeEventListener('pointermove', move);
+        bar.removeEventListener('pointerup', up);
+      };
+      bar.addEventListener('pointermove', move);
+      bar.addEventListener('pointerup', up);
+    });
+
+    bar.addEventListener('dblclick', e => {
+      if (!e.target.closest('button, a')) win.classList.toggle('maximized');
+    });
+
+    win.querySelectorAll('.win-resize').forEach(handle => {
+      handle.addEventListener('pointerdown', e => {
+        if (win.classList.contains('maximized')) return;
+        e.stopPropagation();
+        const dir = handle.dataset.dir;
+        const sx = e.clientX;
+        const sy = e.clientY;
+        const ow = win.offsetWidth;
+        const oh = win.offsetHeight;
+        win.classList.add('is-interacted');
+        handle.setPointerCapture(e.pointerId);
+
+        const move = ev => {
+          if (dir.includes('e')) {
+            win.style.width = `${Math.max(440, Math.min(window.innerWidth - parseFloat(win.style.left) - 8, ow + ev.clientX - sx))}px`;
+          }
+          if (dir.includes('s')) {
+            win.style.height = `${Math.max(320, Math.min(window.innerHeight - parseFloat(win.style.top) - 8, oh + ev.clientY - sy))}px`;
+          }
+        };
+        const up = () => {
+          win.classList.remove('is-interacted');
+          handle.removeEventListener('pointermove', move);
+          handle.removeEventListener('pointerup', up);
+        };
+        handle.addEventListener('pointermove', move);
+        handle.addEventListener('pointerup', up);
+      });
+    });
+
+    windowsLayer.appendChild(win);
+    openWindows.set(appId, win);
+    focusWindow(win);
+  }
+
+  function launchApp(appId, opts = {}) {
+    const app = getAppById(appId);
+    if (!app) return;
+    if (app.externalUrl) {
+      window.open(app.externalUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    openAppWindow(appId, opts);
+  }
+
+  function launchAppInNewTab(appId) {
     const app = getAppById(appId);
     if (!app) return;
     const targetUrl = getAppLaunchUrl(app);
-    launchedApps.add(app.id);
-    syncDockDots();
     window.open(targetUrl, '_blank', 'noopener,noreferrer');
-    showToast(`已在新标签页打开 ${app.name} · 浏览器本地运行`);
+    showToast(`已在新标签页打开 ${app.name}`);
   }
 
   /* ========= Clock ========= */
@@ -649,23 +853,37 @@
   /* ========= Dock ========= */
   function renderDock() {
     dockEl.innerHTML = '';
-    APPS.forEach(app => {
+    APPS.filter(app => !app.externalUrl).forEach(app => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'dock-item' + (launchedApps.has(app.id) ? ' opened' : '');
+      btn.className = 'dock-item' + (openWindows.has(app.id) ? ' opened' : '');
       btn.dataset.appId = app.id;
       btn.dataset.name = app.name;
       btn.setAttribute('aria-label', `打开 ${app.name}`);
       const dot = document.createElement('div');
       dot.className = 'dock-dot';
       btn.append(createSquircleIcon(app), dot);
-      btn.addEventListener('click', () => launchApp(app.id));
+      btn.addEventListener('click', () => launchApp(app.id, { toggleFromDock: true }));
       dockEl.appendChild(btn);
     });
 
     const sep = document.createElement('div');
     sep.className = 'dock-divider';
     dockEl.appendChild(sep);
+
+    APPS.filter(app => app.externalUrl).forEach(app => {
+      const portalBtn = document.createElement('button');
+      portalBtn.type = 'button';
+      portalBtn.className = 'dock-item';
+      portalBtn.dataset.appId = app.id;
+      portalBtn.dataset.name = `${app.name} · ${app.repoLabel || 'xiaban.xyz'}`;
+      portalBtn.setAttribute('aria-label', `打开 ${app.name}`);
+      const dot = document.createElement('div');
+      dot.className = 'dock-dot';
+      portalBtn.append(createSquircleIcon(app), dot);
+      portalBtn.addEventListener('click', () => launchApp(app.id));
+      dockEl.appendChild(portalBtn);
+    });
 
     const aboutBtn = document.createElement('button');
     aboutBtn.type = 'button';
@@ -688,7 +906,7 @@
 
   function syncDockDots() {
     dockEl.querySelectorAll('.dock-item[data-app-id]').forEach(el => {
-      el.classList.toggle('opened', launchedApps.has(el.dataset.appId));
+      el.classList.toggle('opened', openWindows.has(el.dataset.appId));
     });
   }
 
@@ -729,7 +947,7 @@
     nameSpan.textContent = app.name;
     const licSpan = document.createElement('span');
     licSpan.className = 'shortcut';
-    licSpan.textContent = '↗';
+    licSpan.textContent = app.externalUrl ? '↗' : '窗口';
     row.append(nameSpan, licSpan);
     row.addEventListener('click', () => {
       closeMenus();
@@ -744,12 +962,14 @@
       const action = el.dataset.action;
       closeMenus();
       if (action === 'open-about') openAbout();
+      else if (action === 'open-portal') window.open('https://xiaban.xyz', '_blank', 'noopener,noreferrer');
       else if (action === 'new-folder') createNewFolder();
       else if (action === 'new-folder-at-cursor') createNewFolder(lastCtxPos.x, lastCtxPos.y);
       else if (action === 'arrange-grid') arrangeDesktopGrid();
       else if (action === 'reset-layout') resetDefaultLayout();
       else if (action === 'cycle-wallpaper') cycleWallpaper();
       else if (action === 'open-spotlight') openSpotlight();
+      else if (action === 'close-all-windows') closeAllWindows();
     });
   });
 
@@ -767,6 +987,7 @@
       closeMenus();
       if (!app) return;
       if (action === 'launch') launchApp(app.id);
+      else if (action === 'launch-tab') launchAppInNewTab(app.id);
       else if (action === 'info') openAppInfo(app.id);
       else if (action === 'copy-url') {
         const url = getAppLaunchUrl(app);
@@ -890,7 +1111,7 @@
 
       const hint = document.createElement('span');
       hint.style.cssText = 'font-size:11.5px; opacity:0.65;';
-      hint.textContent = '新标签打开 ↵';
+      hint.textContent = app.externalUrl ? '新标签打开 ↗' : '应用内打开 ↵';
 
       row.append(left, hint);
       row.addEventListener('click', () => {
@@ -961,7 +1182,7 @@
     const openBtn = document.createElement('button');
     openBtn.type = 'button';
     openBtn.className = 'btn-primary';
-    openBtn.textContent = '新标签页打开 ↗';
+    openBtn.textContent = app.externalUrl ? '新标签页打开 ↗' : '在窗口中打开';
     openBtn.addEventListener('click', () => {
       closeAppInfo();
       launchApp(app.id);
@@ -972,7 +1193,7 @@
     repoLink.href = app.repo;
     repoLink.target = '_blank';
     repoLink.rel = 'noopener noreferrer';
-    repoLink.textContent = 'GitHub 源码';
+    repoLink.textContent = app.externalUrl ? '访问门户' : 'GitHub 源码';
 
     row.append(openBtn, repoLink);
     appInfoContent.append(iconWrap, h2, p, specs, row);
@@ -1005,7 +1226,7 @@
 
   // Render open-source credits inside About modal
   const creditsEl = document.getElementById('about-credits');
-  APPS.forEach(app => {
+  APPS.filter(app => !app.externalUrl).forEach(app => {
     const a = document.createElement('a');
     a.className = 'credit-link';
     a.href = app.repo;

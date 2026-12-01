@@ -139,6 +139,14 @@
       background: rgba(255, 255, 255, 0.48);
       border-color: rgba(255, 255, 255, 0.72);
     }
+    #desktop[data-wallpaper="sand"] .menubar-portal {
+      background: rgba(255, 255, 255, 0.72);
+      border-color: rgba(0, 0, 0, 0.1);
+      color: #1d1d1f;
+    }
+    #desktop[data-wallpaper="sand"] .menubar-portal:hover {
+      background: rgba(255, 255, 255, 0.94);
+    }
 
     /* ========= Top macOS Menu Bar ========= */
     .menubar {
@@ -201,6 +209,29 @@
     .menubar-clock {
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.01em;
+    }
+
+    .menubar-portal {
+      text-decoration: none;
+      color: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 0 10px;
+      height: 21px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 560;
+      margin-right: 4px;
+    }
+
+    .menubar-portal:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .menubar-portal-dot {
+      color: #ff6b4a;
+      display: inline-flex;
+      align-items: center;
     }
 
     /* Dropdown Menu */
@@ -571,24 +602,41 @@
       color: #1e293b;
     }
 
+    .dock-portal-icon {
+      background: linear-gradient(145deg, #1c1e26 0%, #2a2224 55%, #e85d44 135%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
     /* ========= macOS App Window ========= */
     .mac-window {
       position: fixed;
-      width: min(860px, calc(100vw - 40px));
-      height: min(560px, calc(100vh - 140px));
+      width: min(900px, calc(100vw - 40px));
+      height: min(580px, calc(100vh - 136px));
+      min-width: 440px;
+      min-height: 320px;
       border-radius: 14px;
       background: rgba(28, 30, 38, 0.92);
       backdrop-filter: blur(36px) saturate(160%);
       -webkit-backdrop-filter: blur(36px) saturate(160%);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow:
-        0 30px 80px rgba(0, 0, 0, 0.48),
-        0 6px 20px rgba(0, 0, 0, 0.26),
-        inset 0 0.5px 0 rgba(255, 255, 255, 0.24);
+        0 20px 50px rgba(0, 0, 0, 0.36),
+        0 4px 14px rgba(0, 0, 0, 0.2),
+        inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
       display: flex;
       flex-direction: column;
       overflow: hidden;
       animation: windowPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .mac-window.focused {
+      border-color: rgba(255, 255, 255, 0.26);
+      box-shadow:
+        0 32px 84px rgba(0, 0, 0, 0.54),
+        0 8px 24px rgba(0, 0, 0, 0.3),
+        inset 0 0.5px 0 rgba(255, 255, 255, 0.28);
     }
 
     .mac-window.maximized {
@@ -597,6 +645,14 @@
       width: 100vw !important;
       height: calc(100vh - 30px) !important;
       border-radius: 0;
+    }
+
+    .mac-window.maximized .win-resize {
+      display: none;
+    }
+
+    .mac-window.is-interacted iframe.win-iframe {
+      pointer-events: none;
     }
 
     @keyframes windowPop {
@@ -674,7 +730,7 @@
       align-items: center;
       justify-content: flex-end;
       gap: 6px;
-      width: 180px;
+      min-width: 180px;
     }
 
     .win-action-btn {
@@ -687,6 +743,13 @@
       cursor: pointer;
       transition: background 0.15s ease;
       text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .win-action-btn.active {
+      background: rgba(10, 132, 255, 0.34);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #ffffff;
     }
 
     .win-action-btn:hover {
@@ -740,6 +803,13 @@
       font-size: 13px;
       color: rgba(255, 255, 255, 0.65);
       background: transparent;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .tool-chip:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
     }
 
     .tool-chip.active {
@@ -895,6 +965,135 @@
       color: rgba(255, 255, 255, 0.56);
       background: rgba(255, 255, 255, 0.03);
       border-top: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .win-zoom-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .win-zoom-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 11px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .win-zoom-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* Real Embedded App Iframe Container */
+    .win-iframe-wrap {
+      position: relative;
+      flex: 1;
+      display: none;
+      background: #14161d;
+      overflow: hidden;
+    }
+
+    .win-iframe-wrap.active {
+      display: flex;
+    }
+
+    .win-iframe-wrap.light-bg {
+      background: #ffffff;
+    }
+
+    iframe.win-iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .win-iframe-loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(20, 22, 29, 0.92);
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 12.5px;
+      text-align: center;
+      padding: 20px;
+      transition: opacity 0.25s ease;
+    }
+
+    .win-iframe-loading.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .win-spinner {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2.5px solid rgba(255, 255, 255, 0.16);
+      border-top-color: #38bdf8;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .win-resize {
+      position: absolute;
+      z-index: 15;
+    }
+
+    .win-resize-e {
+      top: 40px;
+      right: 0;
+      bottom: 14px;
+      width: 6px;
+      cursor: ew-resize;
+    }
+
+    .win-resize-s {
+      left: 14px;
+      right: 14px;
+      bottom: 0;
+      height: 6px;
+      cursor: ns-resize;
+    }
+
+    .win-resize-se {
+      right: 0;
+      bottom: 0;
+      width: 14px;
+      height: 14px;
+      cursor: nwse-resize;
+    }
+
+    .layer-item {
+      cursor: pointer;
+    }
+
+    .layer-eye {
+      border: none;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      opacity: 0.65;
+      font-size: 12px;
+      padding: 0 2px;
+    }
+
+    .layer-eye.off {
+      opacity: 0.25;
+      text-decoration: line-through;
     }
 
     /* ========= Spotlight Modal ========= */
@@ -1044,6 +1243,30 @@
 
     .about-specs span:first-child {
       color: rgba(255, 255, 255, 0.58);
+    }
+
+    .about-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn-ghost {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 550;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.16);
     }
 
 
@@ -1348,9 +1571,11 @@
     @media (max-width: 720px) {
       .hide-mobile { display: none !important; }
       .privacy-pill { display: none; }
+      .mac-window { min-width: 0; min-height: 0; width: calc(100vw - 20px); height: calc(100vh - 110px); }
+      .win-resize { display: none; }
       .studio-shell { grid-template-columns: 1fr; }
       .studio-toolbar, .studio-inspector { display: none; }
-      .win-actions { width: auto; }
+      .win-actions { min-width: auto; }
       .dock { gap: 6px; padding: 7px 10px; }
       .dock-item .squircle-icon { width: 42px; height: 42px; border-radius: 11px; }
       .dock-item .squircle-icon svg { width: 24px; height: 24px; }
@@ -1382,6 +1607,12 @@
       </div>
 
       <div class="menubar-right">
+        <a class="menubar-item menubar-portal" href="https://xiaban.xyz" target="_blank" rel="noopener noreferrer" title="前往小伴产品总站 xiaban.xyz">
+          <span class="menubar-portal-dot" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7z"/><circle cx="19" cy="18" r="2" fill="currentColor" stroke="none"/></svg>
+          </span>
+          <span>小伴门户 ↗</span>
+        </a>
         <div class="menubar-item hide-mobile" id="menu-privacy-btn" title="所有计算均在本地浏览器完成">
           <span class="status-dot"></span>
           <span>本地运行 · 零上传</span>
@@ -1408,6 +1639,10 @@
       <div class="menu-row" onclick="openAbout(); closeMenus();">
         <span>关于 XiangBan 公益工具箱</span>
       </div>
+      <div class="menu-row" onclick="window.open('https://xiaban.xyz', '_blank', 'noopener,noreferrer'); closeMenus();">
+        <span>前往小伴产品门户 (xiaban.xyz)</span>
+        <span class="shortcut">↗</span>
+      </div>
       <div class="menu-sep"></div>
       <div class="menu-row" onclick="createNewFolder(); closeMenus();">
         <span>新建文件夹</span>
@@ -1429,7 +1664,7 @@
     </div>
 
     <div class="dropdown-menu" id="dropdown-apps" style="left: 152px;">
-      <div class="menu-header">纯前端开源应用（6）</div>
+      <div class="menu-header">应用与门户（7）</div>
       <div id="dropdown-apps-list"></div>
     </div>
 
@@ -1535,12 +1770,15 @@
         <h2 style="font-size:18px; font-weight:700; margin-bottom:4px;">XiangBan Cloud Toolbox</h2>
         <p style="font-size:12.5px; color:rgba(255,255,255,0.68);">开源专业工具 · 纯前端公益在线站（设计稿原型）</p>
         <div class="about-specs">
-          <div><span>入口节点</span><strong>上海云服务器（app.xiangban.xyz）</strong></div>
-          <div><span>资源下发</span><strong>独立静态资源机（WASM / Brotli）</strong></div>
+          <div><span>入口节点</span><strong>上海云服务器（tools.xiangban.xyz）</strong></div>
+          <div><span>资源下发</span><strong>独立静态资源机（res.xiangban.xyz/toolbox/）</strong></div>
           <div><span>运行方式</span><strong>100% 浏览器本地计算（不上传文件）</strong></div>
           <div><span>收录工具</span><strong>6 款著名开源工具（Apache-2.0 / MIT）</strong></div>
         </div>
-        <button class="btn-primary" onclick="closeAbout()">知道了</button>
+        <div class="about-actions">
+          <a class="btn-ghost" href="https://xiaban.xyz" target="_blank" rel="noopener noreferrer">小伴门户 xiaban.xyz ↗</a>
+          <button class="btn-primary" onclick="closeAbout()">知道了</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1630,6 +1868,21 @@
         layers: [],
         iconClass: 'icon-drawio',
         svg: `<img src="data:image/png;base64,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" alt="drawio official icon" draggable="false" />`
+      },
+      {
+        id: 'xiaban-portal',
+        name: '小伴门户',
+        subtitle: 'AI 创作 · 社区 · 客户端 · xiaban.xyz ↗',
+        tech: '小伴产品总站',
+        license: 'xiaban.xyz ↗',
+        theme: 'dark',
+        repo: 'xiaban.xyz',
+        resource: 'xiaban.xyz',
+        size: '全端矩阵 · 一键直达',
+        layers: [],
+        externalUrl: 'https://xiaban.xyz',
+        iconClass: 'icon-xiaban',
+        svg: `<img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%231d1f28'/%3E%3Cstop offset='55%25' stop-color='%23251e24'/%3E%3Cstop offset='100%25' stop-color='%23542a26'/%3E%3C/linearGradient%3E%3CradialGradient id='glow' cx='75%25' cy='80%25' r='68%25'%3E%3Cstop offset='0%25' stop-color='%23ff6b4a' stop-opacity='0.52'/%3E%3Cstop offset='100%25' stop-color='%23ff6b4a' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='star' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='100%25' stop-color='%23ffe4dc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='256' height='256' fill='url(%23bg)'/%3E%3Crect width='256' height='256' fill='url(%23glow)'/%3E%3Cpath d='M118 46 L133.5 94.5 L182 110 L133.5 125.5 L118 174 L102.5 125.5 L54 110 L102.5 94.5 Z' fill='url(%23star)'/%3E%3Ccircle cx='182' cy='180' r='20' fill='%23ff6b4a'/%3E%3Cpath d='M182 167 L186 176 L195 180 L186 184 L182 193 L178 184 L169 180 L178 176 Z' fill='%23ffffff'/%3E%3C/svg%3E" alt="小伴门户官方图标" draggable="false" />`
       }
     ];
 
@@ -2140,7 +2393,7 @@
     /* ========= Dock ========= */
     function renderDock() {
       dockEl.innerHTML = '';
-      APPS.forEach(app => {
+      APPS.filter(app => !app.externalUrl).forEach(app => {
         const item = document.createElement('div');
         item.className = 'dock-item' + (openWindows.has(app.id) ? ' running' : '');
         item.dataset.appId = app.id;
@@ -2149,13 +2402,26 @@
           <div class="squircle-icon ${app.iconClass}">${app.svg}</div>
           <div class="dock-dot"></div>
         `;
-        item.addEventListener('click', () => openAppWindow(app.id));
+        item.addEventListener('click', () => openAppWindow(app.id, { toggleFromDock: true }));
         dockEl.appendChild(item);
       });
 
       const sep = document.createElement('div');
       sep.className = 'dock-divider';
       dockEl.appendChild(sep);
+
+      APPS.filter(app => app.externalUrl).forEach(app => {
+        const portalItem = document.createElement('div');
+        portalItem.className = 'dock-item';
+        portalItem.dataset.appId = app.id;
+        portalItem.dataset.name = `${app.name} · ${app.repo}`;
+        portalItem.innerHTML = `
+          <div class="squircle-icon ${app.iconClass}">${app.svg}</div>
+          <div class="dock-dot"></div>
+        `;
+        portalItem.addEventListener('click', () => openAppWindow(app.id));
+        dockEl.appendChild(portalItem);
+      });
 
       const aboutBtn = document.createElement('div');
       aboutBtn.className = 'dock-item';
@@ -2181,34 +2447,74 @@
     }
 
     /* ========= App Window Management ========= */
-    function openAppWindow(appId) {
+    function focusWindow(targetWin) {
+      openWindows.forEach(w => w.classList.remove('focused'));
+      if (targetWin) {
+        targetWin.style.display = 'flex';
+        targetWin.style.zIndex = ++zCounter;
+        targetWin.classList.add('focused');
+      }
+      syncDockDots();
+    }
+
+    function getAppLaunchUrl(app) {
+      if (app.externalUrl) return app.externalUrl;
+      if (app.id === 'drawio') return `https://res.xiangban.xyz/toolbox/${app.id}/?offline=1&lang=zh&splash=0`;
+      return `https://res.xiangban.xyz/toolbox/${app.id}/`;
+    }
+
+    function openAppWindow(appId, opts = {}) {
       const app = APPS.find(a => a.id === appId);
       if (!app) return;
+      if (app.externalUrl) {
+        window.open(app.externalUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
 
       if (openWindows.has(appId)) {
         const existing = openWindows.get(appId);
-        existing.style.display = 'flex';
-        existing.style.zIndex = ++zCounter;
+        const isHidden = existing.style.display === 'none';
+        if (opts.toggleFromDock && !isHidden && existing.classList.contains('focused')) {
+          existing.style.display = 'none';
+          existing.classList.remove('focused');
+          return;
+        }
+        focusWindow(existing);
         return;
       }
 
       const win = document.createElement('section');
-      win.className = 'mac-window';
+      win.className = 'mac-window focused';
       const offset = (openWindows.size % 5) * 26;
-      const w = Math.min(860, window.innerWidth - 40);
-      const h = Math.min(560, window.innerHeight - 140);
-      win.style.left = Math.max(16, Math.round((window.innerWidth - w) / 2 + offset)) + 'px';
-      win.style.top = Math.max(42, Math.round((window.innerHeight - h) / 2 - 14 + offset)) + 'px';
-      win.style.zIndex = ++zCounter;
+      const w = Math.min(900, window.innerWidth - 40);
+      const h = Math.min(580, window.innerHeight - 136);
+      win.style.left = Math.max(10, Math.round((window.innerWidth - w) / 2 + offset)) + 'px';
+      win.style.top = Math.max(38, Math.round((window.innerHeight - h) / 2 - 14 + offset)) + 'px';
+      win.style.width = w + 'px';
+      win.style.height = h + 'px';
 
+      const launchUrl = getAppLaunchUrl(app);
       const isLight = app.theme === 'light';
+      const tools = [
+        { glyph: '↖', name: '选择 / 移动 (V)' },
+        { glyph: '✎', name: '画笔 / 自由绘制 (B)' },
+        { glyph: '▢', name: '矩形 / 选区 (M)' },
+        { glyph: '◯', name: '椭圆 / 形状 (U)' },
+        { glyph: 'T', name: '文字工具 (T)' },
+        { glyph: '✂', name: '裁剪 / 切片 (C)' }
+      ];
       const layersHtml = app.layers.length
         ? `
           <aside class="studio-inspector">
             <div class="inspector-title">图层 / 对象</div>
-            ${app.layers.map((l, idx) => `<div class="layer-item ${idx === 0 ? 'active' : ''}"><span>${l}</span><span style="opacity:.5">👁</span></div>`).join('')}
+            ${app.layers.map((l, idx) => `
+              <div class="layer-item ${idx === 0 ? 'active' : ''}" data-layer="${l}">
+                <span>${l}</span>
+                <button type="button" class="layer-eye" title="切换可见性">👁</button>
+              </div>
+            `).join('')}
             <div class="inspector-title" style="margin-top:8px;">运行节点</div>
-            <div class="layer-item" style="flex-direction:column; align-items:flex-start; gap:3px;">
+            <div class="layer-item" style="flex-direction:column; align-items:flex-start; gap:3px; cursor:default;">
               <span style="font-size:11px; opacity:.6;">静态资源分发</span>
               <span style="font-family:monospace; font-size:11px; color:#93c5fd;">${app.resource}</span>
             </div>
@@ -2220,7 +2526,7 @@
         <div class="win-titlebar">
           <div class="traffic-lights">
             <button class="tl-btn tl-close" title="关闭">×</button>
-            <button class="tl-btn tl-min" title="最小化">−</button>
+            <button class="tl-btn tl-min" title="最小化到 Dock">−</button>
             <button class="tl-btn tl-max" title="全屏 / 还原">+</button>
           </div>
           <div class="win-title-center">
@@ -2228,24 +2534,22 @@
             <span class="win-badge">纯前端本地运行</span>
           </div>
           <div class="win-actions">
-            <button class="win-action-btn" onclick="alert('正式上线后，此处将在独立新标签页全屏打开 ${app.name}（https://app.xiangban.xyz/${app.id}/）')">新标签打开 ↗</button>
+            <button type="button" class="win-action-btn js-reload-btn" style="display:none;" title="刷新内嵌页面">↻</button>
+            <button type="button" class="win-action-btn js-mode-toggle" title="切换实景 iframe 内嵌与交互演示">实景内嵌</button>
+            <button type="button" class="win-action-btn js-native-fs" title="浏览器全屏 (ESC 退出)">⛶</button>
+            <a class="win-action-btn" href="${launchUrl}" target="_blank" rel="noopener noreferrer">新标签打开 ↗</a>
           </div>
         </div>
         <div class="win-body">
           <div class="studio-shell ${isLight ? 'light-canvas' : ''}">
             <div class="studio-toolbar">
-              <div class="tool-chip active">↖</div>
-              <div class="tool-chip">✎</div>
-              <div class="tool-chip">▢</div>
-              <div class="tool-chip">◯</div>
-              <div class="tool-chip">T</div>
-              <div class="tool-chip">✂</div>
+              ${tools.map((t, i) => `<div class="tool-chip ${i === 0 ? 'active' : ''}" title="${t.name}" data-tool="${t.name}">${t.glyph}</div>`).join('')}
             </div>
             <div class="studio-stage">
               <div class="squircle-icon ${app.iconClass}" style="width:64px; height:64px; border-radius:16px;">${app.svg}</div>
               <div class="preview-card">
                 <h3>${app.name}</h3>
-                <p>${app.subtitle}。<br/>正式接入后，此窗口将直接承载真实工具画布（或全屏进入应用），文件全程仅在你的浏览器本地处理。</p>
+                <p>${app.subtitle}。<br/>已支持以 macOS 应用窗口内嵌运行（可拖动、缩放边缘、最小化到 Dock 及全屏切换），文件全程仅在本地浏览器处理。</p>
                 <div class="meta-grid">
                   <div class="meta-box"><span>运行技术</span><strong>${app.tech}</strong></div>
                   <div class="meta-box"><span>开源协议</span><strong>${app.license}</strong></div>
@@ -2253,34 +2557,146 @@
                   <div class="meta-box"><span>资源策略</span><strong>${app.size}</strong></div>
                 </div>
                 <div class="launch-bar">
-                  <button class="btn-primary" onclick="this.textContent='✓ 已模拟就绪（可拖拽标题栏或全屏体验）'">模拟加载本地引擎</button>
+                  <button type="button" class="btn-primary js-enter-live">加载真实应用 (iframe)</button>
+                  <a class="btn-ghost" style="color:${isLight ? '#1e293b' : '#ffffff'}; border-color:${isLight ? '#cbd5e1' : 'rgba(255,255,255,0.2)'};" href="${launchUrl}" target="_blank" rel="noopener noreferrer">独立标签打开 ↗</a>
                 </div>
               </div>
             </div>
             ${layersHtml}
           </div>
+          <div class="win-iframe-wrap ${isLight ? 'light-bg' : ''}">
+            <div class="win-iframe-loading">
+              <div class="win-spinner"></div>
+              <div>正在加载 ${app.name} 本地引擎…</div>
+              <div style="font-size:11px; opacity:.62; max-width:340px;">若当前设计稿沙箱禁止外域 iframe，可点击右上角「切回演示」或「新标签打开 ↗」</div>
+            </div>
+          </div>
           <div class="win-statusbar">
-            <span>入口：app.xiangban.xyz/${app.id}</span>
-            <span>COOP/COEP 隔离就绪 · 文件零上传</span>
+            <span class="js-status-left">工具：${tools[0].name} · ${app.resource}</span>
+            <div class="win-zoom-ctrl">
+              <button type="button" class="win-zoom-btn js-zoom-out" title="缩小">−</button>
+              <span class="js-zoom-val" style="min-width:34px; text-align:center;">100%</span>
+              <button type="button" class="win-zoom-btn js-zoom-in" title="放大">+</button>
+              <span style="margin-left:6px; opacity:.75;">COOP/COEP · 零上传</span>
+            </div>
           </div>
         </div>
+        <div class="win-resize win-resize-e" data-dir="e"></div>
+        <div class="win-resize win-resize-s" data-dir="s"></div>
+        <div class="win-resize win-resize-se" data-dir="se"></div>
       `;
 
-      // Bring to front on press
-      win.addEventListener('pointerdown', () => {
-        win.style.zIndex = ++zCounter;
+      const studioShell = win.querySelector('.studio-shell');
+      const iframeWrap = win.querySelector('.win-iframe-wrap');
+      const loadingMask = win.querySelector('.win-iframe-loading');
+      const modeToggleBtn = win.querySelector('.js-mode-toggle');
+      const reloadBtn = win.querySelector('.js-reload-btn');
+      const statusLeft = win.querySelector('.js-status-left');
+      const previewCard = win.querySelector('.preview-card');
+      let isLiveMode = false;
+      let zoomPct = 100;
+
+      function setLiveMode(enable) {
+        isLiveMode = enable;
+        if (enable) {
+          studioShell.style.display = 'none';
+          iframeWrap.classList.add('active');
+          modeToggleBtn.classList.add('active');
+          modeToggleBtn.textContent = '切回演示';
+          reloadBtn.style.display = 'inline-block';
+          statusLeft.textContent = `实景内嵌：${launchUrl}`;
+          if (!iframeWrap.querySelector('iframe')) {
+            loadingMask.classList.remove('hidden');
+            const frame = document.createElement('iframe');
+            frame.className = 'win-iframe';
+            frame.src = launchUrl;
+            frame.title = app.name;
+            frame.allow = 'cross-origin-isolated; clipboard-read; clipboard-write; fullscreen';
+            frame.addEventListener('load', () => loadingMask.classList.add('hidden'));
+            iframeWrap.insertBefore(frame, loadingMask);
+          }
+        } else {
+          iframeWrap.classList.remove('active');
+          studioShell.style.display = '';
+          modeToggleBtn.classList.remove('active');
+          modeToggleBtn.textContent = '实景内嵌';
+          reloadBtn.style.display = 'none';
+          const activeTool = win.querySelector('.tool-chip.active')?.dataset.tool || tools[0].name;
+          statusLeft.textContent = `工具：${activeTool} · ${app.resource}`;
+        }
+      }
+
+      modeToggleBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        setLiveMode(!isLiveMode);
       });
+      win.querySelector('.js-enter-live').addEventListener('click', () => setLiveMode(true));
+      reloadBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        const frame = iframeWrap.querySelector('iframe');
+        if (frame) {
+          loadingMask.classList.remove('hidden');
+          frame.src = launchUrl;
+        }
+      });
+      const fsBtn = win.querySelector('.js-native-fs');
+      fsBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        if (document.fullscreenElement === win) {
+          document.exitFullscreen?.();
+        } else {
+          win.requestFullscreen?.().catch(() => {});
+        }
+      });
+
+      // Interactive toolbar, layers, and zoom in demo mode
+      win.querySelectorAll('.tool-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          win.querySelectorAll('.tool-chip').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          if (!isLiveMode) {
+            statusLeft.textContent = `工具：${chip.dataset.tool} · ${app.resource}`;
+          }
+        });
+      });
+
+      win.querySelectorAll('.layer-item[data-layer]').forEach(layer => {
+        layer.addEventListener('click', e => {
+          if (e.target.closest('.layer-eye')) {
+            e.target.closest('.layer-eye').classList.toggle('off');
+            return;
+          }
+          win.querySelectorAll('.layer-item[data-layer]').forEach(l => l.classList.remove('active'));
+          layer.classList.add('active');
+        });
+      });
+
+      const zoomValEl = win.querySelector('.js-zoom-val');
+      function applyZoom(next) {
+        zoomPct = Math.max(70, Math.min(130, next));
+        zoomValEl.textContent = `${zoomPct}%`;
+        previewCard.style.transform = `scale(${zoomPct / 100})`;
+        previewCard.style.transition = 'transform 0.16s ease';
+      }
+      win.querySelector('.js-zoom-out').addEventListener('click', () => applyZoom(zoomPct - 10));
+      win.querySelector('.js-zoom-in').addEventListener('click', () => applyZoom(zoomPct + 10));
+
+      // Bring to front on press
+      win.addEventListener('pointerdown', () => focusWindow(win));
 
       // Traffic light controls
       win.querySelector('.tl-close').addEventListener('click', e => {
         e.stopPropagation();
         win.remove();
         openWindows.delete(appId);
-        syncDockDots();
+        const topWin = Array.from(openWindows.values()).filter(w => w.style.display !== 'none').pop();
+        if (topWin) focusWindow(topWin);
+        else syncDockDots();
       });
       win.querySelector('.tl-min').addEventListener('click', e => {
         e.stopPropagation();
         win.style.display = 'none';
+        win.classList.remove('focused');
       });
       win.querySelector('.tl-max').addEventListener('click', e => {
         e.stopPropagation();
@@ -2290,18 +2706,20 @@
       // Drag window by titlebar
       const bar = win.querySelector('.win-titlebar');
       bar.addEventListener('pointerdown', e => {
-        if (e.target.closest('button') || win.classList.contains('maximized')) return;
+        if (e.target.closest('button, a') || win.classList.contains('maximized')) return;
         const sx = e.clientX;
         const sy = e.clientY;
         const ox = parseFloat(win.style.left);
         const oy = parseFloat(win.style.top);
+        win.classList.add('is-interacted');
         bar.setPointerCapture(e.pointerId);
 
         const move = ev => {
-          win.style.left = Math.max(-200, Math.min(window.innerWidth - 120, ox + ev.clientX - sx)) + 'px';
+          win.style.left = Math.max(-240, Math.min(window.innerWidth - 120, ox + ev.clientX - sx)) + 'px';
           win.style.top = Math.max(30, Math.min(window.innerHeight - 60, oy + ev.clientY - sy)) + 'px';
         };
         const up = () => {
+          win.classList.remove('is-interacted');
           bar.removeEventListener('pointermove', move);
           bar.removeEventListener('pointerup', up);
         };
@@ -2310,12 +2728,43 @@
       });
 
       bar.addEventListener('dblclick', e => {
-        if (!e.target.closest('button')) win.classList.toggle('maximized');
+        if (!e.target.closest('button, a')) win.classList.toggle('maximized');
+      });
+
+      // Resize window from edges/corner
+      win.querySelectorAll('.win-resize').forEach(handle => {
+        handle.addEventListener('pointerdown', e => {
+          if (win.classList.contains('maximized')) return;
+          e.stopPropagation();
+          const dir = handle.dataset.dir;
+          const sx = e.clientX;
+          const sy = e.clientY;
+          const ow = win.offsetWidth;
+          const oh = win.offsetHeight;
+          win.classList.add('is-interacted');
+          handle.setPointerCapture(e.pointerId);
+
+          const move = ev => {
+            if (dir.includes('e')) {
+              win.style.width = Math.max(440, Math.min(window.innerWidth - parseFloat(win.style.left) - 8, ow + ev.clientX - sx)) + 'px';
+            }
+            if (dir.includes('s')) {
+              win.style.height = Math.max(320, Math.min(window.innerHeight - parseFloat(win.style.top) - 8, oh + ev.clientY - sy)) + 'px';
+            }
+          };
+          const up = () => {
+            win.classList.remove('is-interacted');
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('pointerup', up);
+          };
+          handle.addEventListener('pointermove', move);
+          handle.addEventListener('pointerup', up);
+        });
       });
 
       windowsLayer.appendChild(win);
       openWindows.set(appId, win);
-      syncDockDots();
+      focusWindow(win);
     }
 
     function closeAllWindows() {

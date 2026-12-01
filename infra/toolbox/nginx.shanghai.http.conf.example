@@ -1,18 +1,19 @@
-# 上海云服务器宿主机 Nginx 配置（HTTP 证书申请引导版）：app.xiangban.xyz
-# 放进 /etc/nginx/conf.d/app.xiangban.xyz.conf
+# 上海云服务器宿主机 Nginx 配置（HTTP 证书申请引导版）：tools.xiangban.xyz
+# 放进 /etc/nginx/conf.d/tools.xiangban.xyz.conf
 # 申请完 Let's Encrypt 证书后，替换为 nginx.shanghai.conf.example
 
 server {
     listen 80;
     listen [::]:80;
-    server_name app.xiangban.xyz;
+    server_name tools.xiangban.xyz;
 
-    root /var/www/app.xiangban.xyz;
+    root /var/www/tools.xiangban.xyz;
     index index.html;
     error_page 404 /404.html;
 
-    location /.well-known/acme-challenge/ {
-        root /var/www/certbot;
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/xiangban-replica-acme;
+        try_files $uri =404;
     }
 
     location / {
