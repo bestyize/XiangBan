@@ -20,6 +20,8 @@ dev-portal 目录是小伴开发者中心（dev.xiaban.xyz）的香港机静态�
 
 toolbox 目录是相伴云端工具箱（`app.xiangban.xyz` 上海机导航入口 + `tools.xiangban.xyz` 资源机纯前端开源工具包）的双机静态部署模板、工具包拉取预压缩与同步脚本，见 [infra/toolbox/README.md](toolbox/README.md)。
 
+works-cloud 目录是小伴作品云的 Nginx 通配反代模板与本地预构建部署说明，见[部署说明](works-cloud/README.md)。
+
 从根目录显式指定 -f infra/compose.yaml，并按需要附加 -f infra/deploy/compose.vmware-prebuilt.yaml。其他服务操作说明见 [docs/deployment](../docs/deployment/README.md)。保存模板与配置，不存真实凭据、数据库、包体和临时日志；实际部署以当次任务为范围。
 
 images 目录是服务端镜像的统一打包：services.json 是清单，gen-dockerfiles.py 生成各服务的运行时 Dockerfile，build-image.sh 编译并导出镜像，GitHub Actions 的 BuildXiaoBanWallpaper 工作流用同一套。流程见 [docs/deployment/RELEASE_AND_DEPLOY.md](../docs/deployment/RELEASE_AND_DEPLOY.md)。

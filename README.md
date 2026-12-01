@@ -16,6 +16,7 @@
 | [services/server-forum](services/server-forum/README.md) | 一期已实现，已部署 | 超级小伴社区（chat.xiangban.xyz）：发现、讨论与资源，包含学习、创作、休闲和站方资讯；Rust Axum + PostgreSQL + Vue 3，登录走统一账号中心，带管理后台和 SEO 页面 |
 | [services/server-ai](services/server-ai/README.md) | 一期已实现，部署状态待核实 | AI 网关与额度系统：账号中心验签，经 New API 调用上游模型；按「账号 × 产品」隔离的试用、月卡与加油包额度，档位对用户隐藏真实模型；Rust Axum + PostgreSQL + Vue 3 管理后台。设计见 [docs/architecture/ai-gateway.md](docs/architecture/ai-gateway.md) |
 | [services/server-account](services/server-account/README.md) | 已实现 | 统一账号中心与管理后台，邮箱/手机号验证码验证身份、用户名与密码登录，Rust Axum + PostgreSQL + Vue 3，签发 EdDSA JWT；壁纸网站等客户端已接入 |
+| [services/server-works-cloud](services/server-works-cloud/README.md) | 已实现 | 小伴作品云（极简单页版）：登录相伴统一账号后拖入 HTML/ZIP 3 秒生成独立子域网页链接（支持有效期与密码门禁）或导出独立 V2 签名离线 Android APK；Rust Axum + Vue 3 + Vite，部署见 [infra/works-cloud](infra/works-cloud/README.md) |
 | [libs/agent-kernel](libs/agent-kernel/README.md) | 0.3.0，已接入小伴桌面 | 跨产品复用的 Rust Agent 内核：宿主注入模型、工具与存储，支持三种模型协议、权限、文件、网页、Shell、skills、子 Agent、MCP 与 stdio；可选运行日志与受管进程，不含产品逻辑 |
 | [libs/agent-proactivity](libs/agent-proactivity/README.md) | 0.1.0，基础设施已接入桌面 | 独立 Rust 主动感知策略引擎：事件聚合、授权/免打扰、统一注意力预算、去重、反馈；默认关闭主动展示，暂不新增悬停气泡或 Agent 后台调用 |
 

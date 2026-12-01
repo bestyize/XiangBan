@@ -1,0 +1,5 @@
+/target/
+/works_cloud_data/
+/.env
+/web/node_modules/
+/web/dist/
