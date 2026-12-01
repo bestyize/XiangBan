@@ -5,11 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{SITE_TITLE}}</title>
   <meta name="description" content="{{SITE_DESCRIPTION}}" />
+  <meta name="keywords" content="{{SITE_KEYWORDS}}" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="author" content="小伴 XiangBan" />
+  <meta name="theme-color" content="#1e222c" />
+  <link rel="canonical" href="{{SITE_URL}}/" />
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icons/photocraft.png" />
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="{{SITE_BRAND}}" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:url" content="{{SITE_URL}}/" />
   <meta property="og:title" content="{{SITE_TITLE}}" />
   <meta property="og:description" content="{{SITE_DESCRIPTION}}" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta property="og:image" content="{{SITE_URL}}/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="{{SITE_BRAND}} — 免安装零上传的纯前端开源专业工具箱" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{SITE_TITLE}}" />
+  <meta name="twitter:description" content="{{SITE_DESCRIPTION}}" />
+  <meta name="twitter:image" content="{{SITE_URL}}/og-cover.png" />
   <link rel="stylesheet" href="/assets/styles.css?v={{BUILD_HASH}}" />
+  <script type="application/ld+json">{{SEO_JSONLD}}</script>
 </head>
 <body>
   <div id="desktop" data-wallpaper="sequoia">
@@ -126,6 +146,7 @@
         <span>纯前端开源工具公益站 · 点击图标应用内打开 · 拖图标叠加可建文件夹</span>
       </button>
       <!-- Desktop icons & folders rendered by JS -->
+      {{SEO_STATIC_CONTENT}}
     </main>
 
     <!-- Windows Container -->

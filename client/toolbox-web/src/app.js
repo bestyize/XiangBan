@@ -1075,12 +1075,17 @@
   /* ========= Spotlight ========= */
   function renderSpotlight(query = '') {
     const q = query.trim().toLowerCase();
-    const matched = APPS.filter(a =>
-      !q ||
-      a.name.toLowerCase().includes(q) ||
-      a.subtitle.toLowerCase().includes(q) ||
-      a.tech.toLowerCase().includes(q)
-    );
+    const matched = APPS.filter(a => {
+      if (!q) return true;
+      const haystack = [
+        a.name,
+        a.subtitle,
+        a.tech,
+        ...(Array.isArray(a.keywords) ? a.keywords : []),
+        ...(Array.isArray(a.formats) ? a.formats : [])
+      ].join(' ').toLowerCase();
+      return haystack.includes(q);
+    });
     spotlightList.innerHTML = '';
 
     if (!matched.length) {
@@ -1264,4 +1269,20 @@
   desktopItems = loadDesktopState();
   renderDesktopIcons();
   renderDock();
+
+  // Support deep-link auto-launch from SEO landing pages: /?open=<appId>
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const openId = (params.get('open') || '').trim().toLowerCase();
+    if (openId) {
+      const targetApp = getAppById(openId);
+      if (targetApp && !targetApp.externalUrl) {
+        openAppWindow(targetApp.id);
+        params.delete('open');
+        const nextSearch = params.toString();
+        const nextUrl = window.location.pathname + (nextSearch ? `?${nextSearch}` : '') + window.location.hash;
+        window.history.replaceState(null, '', nextUrl);
+      }
+    }
+  } catch (_) {}
 })();

@@ -1,7 +1,24 @@
 {
   "siteName": "XiangBan Cloud",
-  "siteTitle": "相伴云端工具箱 — 纯前端开源工具公益站",
-  "siteDescription": "免安装、零上传、100% 浏览器本地运行的开源专业工具公益导航站，收录 PhotoCraft、VectorCraft、PdfCraft、CADCraft、Excalidraw 与 Draw.io。",
+  "siteBrand": "相伴云端工具箱",
+  "siteUrl": "https://tools.xiangban.xyz",
+  "siteTitle": "相伴云端工具箱 — 免费在线 PS / PDF / CAD / 矢量 / 白板 / 流程图纯前端工具站",
+  "siteDescription": "免安装、零上传、100% 浏览器本地运行的免费开源专业工具公益站：在线 PS 修图与 PSD 编辑（PhotoCraft）、矢量插画（VectorCraft）、PDF 合并拆分加密（PdfCraft）、CAD DWG/DXF 看图制图（CADCraft）、手绘白板（Excalidraw）与离线流程图（Draw.io）。",
+  "siteKeywords": [
+    "相伴云端工具箱",
+    "在线工具箱",
+    "免费在线PS",
+    "在线PSD编辑",
+    "在线矢量绘图",
+    "免费在线PDF合并拆分",
+    "在线CAD看图",
+    "DWG在线查看",
+    "Excalidraw中文",
+    "Draw.io在线流程图",
+    "纯前端本地工具",
+    "零上传隐私工具",
+    "开源免费工具"
+  ],
   "defaultToolsBaseUrl": "https://res.xiangban.xyz/toolbox",
   "apps": [
     {
@@ -16,7 +33,17 @@
       "iconClass": "icon-photocraft",
       "path": "/photocraft/",
       "query": "",
-      "requiresCrossOriginIsolation": true
+      "requiresCrossOriginIsolation": true,
+      "category": "DesignApplication",
+      "seoTitle": "PhotoCraft 免费在线 PS 修图工具 — 支持 PSD 图层编辑 · 本地零上传 | 相伴云端工具箱",
+      "seoDescription": "免安装、免登录的免费在线 Photoshop 替代工具 PhotoCraft，基于 Rust + WebAssembly 在本地浏览器运行，支持真实 PSD 图层、蒙版、滤镜与导出 PNG/JPEG，文件不上传服务器。",
+      "keywords": ["在线PS", "免费在线修图", "PSD在线编辑", "PhotoCraft", "Photoshop网页版替代", "开源修图软件"],
+      "formats": ["PSD", "PNG", "JPG", "WebP", "GIF"],
+      "highlights": [
+        "完整图层、混合模式、选区与蒙版编辑，兼容常见 PSD 工程文件",
+        "基于 Rust + WebAssembly 多线程加速，100% 在本地浏览器计算",
+        "文件全程不离开你的设备，无水印、无导出次数限制、免登录即用"
+      ]
     },
     {
       "id": "vectorcraft",
@@ -30,7 +57,17 @@
       "iconClass": "icon-vectorcraft",
       "path": "/vectorcraft/",
       "query": "",
-      "requiresCrossOriginIsolation": true
+      "requiresCrossOriginIsolation": true,
+      "category": "DesignApplication",
+      "seoTitle": "VectorCraft 免费在线矢量绘图工具 — 开源 Illustrator 替代 · SVG 编辑 | 相伴云端工具箱",
+      "seoDescription": "免费开源的网页版矢量图形设计工具 VectorCraft，支持贝塞尔钢笔路径、图标与插画排版、SVG 导出，纯前端本地运行零上传，免安装即可开始矢量设计。",
+      "keywords": ["在线矢量绘图", "SVG在线编辑", "Illustrator在线替代", "VectorCraft", "免费在线做图标", "开源矢量软件"],
+      "formats": ["SVG", "PDF", "PNG", "JPG"],
+      "highlights": [
+        "支持专业贝塞尔钢笔路径、布尔运算、渐变填充与精确对齐",
+        "适合 Logo、图标、矢量插画与印刷级矢量稿件编辑导出",
+        "纯浏览器本地运行，无需注册账号，设计稿绝不上传云端"
+      ]
     },
     {
       "id": "pdfcraft",
@@ -44,7 +81,17 @@
       "iconClass": "icon-pdfcraft",
       "path": "/pdfcraft/",
       "query": "",
-      "requiresCrossOriginIsolation": true
+      "requiresCrossOriginIsolation": true,
+      "category": "UtilitiesApplication",
+      "seoTitle": "PdfCraft 免费在线 PDF 工具 — 合并 / 拆分 / 加密 / 批注 · 本地零上传 | 相伴云端工具箱",
+      "seoDescription": "注重隐私的免费在线 PDF 工作台 PdfCraft，支持 PDF 阅读、页面合并拆分、重排旋转、加密解密与本地处理，全部在浏览器内完成，合同与敏感文档绝不上传服务器。",
+      "keywords": ["免费在线PDF合并", "PDF在线拆分", "PDF在线加密", "本地PDF处理", "PdfCraft", "零上传PDF工具"],
+      "formats": ["PDF", "PNG", "JPG"],
+      "highlights": [
+        "支持 PDF 阅读、多文档合并、按页拆分、页面旋转重排与文档加密",
+        "所有 PDF 解析与写入都在本地浏览器内存执行，特别适合合同、发票与涉密资料",
+        "完全免费无文件大小或每日次数限制，无广告、不加水印"
+      ]
     },
     {
       "id": "cadcraft",
@@ -58,7 +105,17 @@
       "iconClass": "icon-cadcraft",
       "path": "/cadcraft/",
       "query": "",
-      "requiresCrossOriginIsolation": true
+      "requiresCrossOriginIsolation": true,
+      "category": "DesignApplication",
+      "seoTitle": "CADCraft 免费在线 CAD 看图与制图 — 支持 DWG / DXF 本地打开 | 相伴云端工具箱",
+      "seoDescription": "免安装大型客户端的免费在线 CAD 看图与制图工具 CADCraft，支持在浏览器本地打开与编辑 DWG / DXF 工程图纸、图层管理与测量，零上传保障图纸机密安全。",
+      "keywords": ["在线CAD看图", "DWG在线打开", "DXF在线查看", "免费网页CAD", "CADCraft", "AutoCAD网页替代"],
+      "formats": ["DWG", "DXF", "PDF"],
+      "highlights": [
+        "免安装 AutoCAD，直接在网页中本地打开 DWG / DXF 工程图纸",
+        "支持图层控制、精确尺寸绘图与工程图纸缩放查看",
+        "图纸数据 100% 留在本地设备，杜绝工程图纸外泄风险"
+      ]
     },
     {
       "id": "excalidraw",
@@ -72,7 +129,17 @@
       "iconClass": "icon-excalidraw",
       "path": "/excalidraw/",
       "query": "",
-      "requiresCrossOriginIsolation": false
+      "requiresCrossOriginIsolation": false,
+      "category": "ProductivityApplication",
+      "seoTitle": "Excalidraw 免费在线手绘白板 — 架构草图与原型绘制 · 免登录 | 相伴云端工具箱",
+      "seoDescription": "免费开源的 Excalidraw 极简手绘风无限画布白板，国内稳定直连，适合快速绘制系统架构草图、产品线框原型与头脑风暴图，支持导出高清 PNG / SVG。",
+      "keywords": ["Excalidraw", "手绘白板", "在线架构图", "产品原型草图", "免费在线白板", "思维草图工具"],
+      "formats": ["EXCALIDRAW", "PNG", "SVG"],
+      "highlights": [
+        "极具亲和力的手绘风格图形、箭头与文字，适合技术分享与产品原型",
+        "打开即用、免注册登录，自动本地保存草稿并支持一键导出 PNG / SVG",
+        "国内高速节点加载，比访问海外源站更稳定流畅"
+      ]
     },
     {
       "id": "drawio",
@@ -86,7 +153,17 @@
       "iconClass": "icon-drawio",
       "path": "/drawio-web/",
       "query": "?offline=1&lang=zh&splash=0&pwa=0",
-      "requiresCrossOriginIsolation": false
+      "requiresCrossOriginIsolation": false,
+      "category": "ProductivityApplication",
+      "seoTitle": "Draw.io 免费在线流程图与架构图 — UML / ER 图离线中文版 | 相伴云端工具箱",
+      "seoDescription": "开源离线中文版 Draw.io（diagrams.net），国内高速直连，免登录即可绘制流程图、系统架构图、UML 类图、时序图、ER 图与泳道图，支持本地打开与保存 .drawio / PNG / SVG。",
+      "keywords": ["Draw.io在线", "免费在线流程图", "架构图绘制工具", "UML在线画图", "ER图工具", "diagrams.net中文版"],
+      "formats": ["DRAWIO", "XML", "PNG", "SVG", "HTML"],
+      "highlights": [
+        "内置海量流程图、UML、云架构、网络拓扑、泳道图与 ER 图元件库",
+        "纯前端离线中文模式（offline=1），不依赖海外云盘，支持直接读写本地文件",
+        "支持导出高清 PNG、矢量 SVG 与可二次编辑的 .drawio 文件"
+      ]
     },
     {
       "id": "xiaban-portal",
