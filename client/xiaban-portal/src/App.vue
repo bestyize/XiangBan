@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted } from 'vue';
 import PortalHome from './views/PortalHome.vue';
 import DesktopDownloadView from './views/DesktopDownloadView.vue';
 import MobileDownloadView from './views/MobileDownloadView.vue';
+import ServiceView from './views/ServiceView.vue';
 import { currentView, syncRouteFromLocation } from './lib/router';
 import { toastText } from './lib/toast';
 
@@ -23,6 +24,7 @@ onBeforeUnmount(() => {
 <template>
   <DesktopDownloadView v-if="currentView === 'desktop'" />
   <MobileDownloadView v-else-if="currentView === 'mobile'" />
+  <ServiceView v-else-if="currentView === 'service'" />
   <PortalHome v-else />
 
   <Transition name="xb-toast">

@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>技术服务 · 顾问、工作流搭建与软件定制 | xiaban.xyz</title>
+<meta name="description" content="技术服务（xiaban.xyz/service）：面向个人与团队的技术顾问、AI 与自动化工作流搭建、定制软件与工具开发。985 硕士及一线互联网资深工程师团队直接对接交付。" />
+<style>
+:root {
+  --canvas: #FAF8F5;
+  --canvas-soft: #F2EEE8;
+  --surface: #FFFFFF;
+  --surface-tint: #F7F4EF;
+
+  --ink: #18171A;
+  --ink-2: #4A464E;
+  --ink-3: #68636D;
+
+  --accent: #C22947;
+  --accent-hover: #A31E39;
+  --accent-dot: linear-gradient(135deg, #FF5B7D 0%, #F9744B 100%);
+
+  --dock-bg: #18171A;
+  --dock-surface: #25232A;
+  --dock-ink: #FAF8F5;
+  --dock-ink-2: #C9C4CE;
+  --dock-line: rgba(250, 248, 245, 0.14);
+
+  --ok: #157A3D;
+  --ok-bg: #ECFDF3;
+
+  --line: rgba(24, 23, 26, 0.09);
+  --line-strong: rgba(24, 23, 26, 0.18);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --topbar-bg: rgba(250, 248, 245, 0.9);
+  --font: 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --mono: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  --canvas: #111113;
+  --canvas-soft: #18181C;
+  --surface: #1D1D22;
+  --surface-tint: #232329;
+
+  --ink: #F5F3F0;
+  --ink-2: #B9B4BE;
+  --ink-3: #948F9A;
+
+  --accent: #FF6B84;
+  --accent-hover: #FF8398;
+
+  --dock-bg: #1D1C22;
+  --dock-surface: #28262F;
+  --dock-ink: #FAF8F5;
+  --dock-ink-2: #C9C4CE;
+  --dock-line: rgba(250, 248, 245, 0.14);
+
+  --ok: #4ADE80;
+  --ok-bg: rgba(34, 197, 94, 0.14);
+
+  --line: rgba(245, 243, 240, 0.1);
+  --line-strong: rgba(245, 243, 240, 0.2);
+
+  --topbar-bg: rgba(17, 17, 19, 0.9);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+::selection {
+  background: rgba(194, 41, 71, 0.18);
+  color: var(--ink);
+}
+[data-theme="dark"] ::selection {
+  background: rgba(255, 107, 132, 0.28);
+  color: #FFFFFF;
+}
+
+html {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--canvas);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 999px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+img { display: block; max-width: 100%; }
+
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Prototype review bar */
+.proto-bar {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: #141316;
+  color: #E7E4EB;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 7px 16px;
+  font-size: 12px;
+}
+.proto-bar.is-hidden { display: none; }
+.proto-bar-in {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.proto-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.proto-tag {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 107, 132, 0.18);
+  color: #FF8DA1;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.proto-title {
+  color: #D2CDD7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.proto-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.proto-seg {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-pill);
+  padding: 4px;
+  gap: 3px;
+}
+.proto-btn {
+  height: 26px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  color: #BEB8C4;
+  font-size: 12px;
+  font-weight: 500;
+  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+  white-space: nowrap;
+}
+.proto-btn:hover { color: #FFFFFF; }
+.proto-btn.is-active {
+  background: #FFFFFF;
+  color: #141316;
+  font-weight: 600;
+}
+
+/* Preview viewport stage */
+.stage-shell {
+  min-height: calc(100vh - 44px);
+  background: var(--canvas);
+  display: flex;
+  flex-direction: column;
+}
+body.is-embedded .stage-shell { min-height: 100vh; }
+.stage-shell.is-framed {
+  background: #232127;
+  padding: 24px 16px 40px;
+}
+.stage-frame {
+  width: 100%;
+  min-height: inherit;
+  margin: 0 auto;
+  background: var(--canvas);
+  display: flex;
+  flex-direction: column;
+  transition: width 0.24s var(--ease);
+}
+.stage-shell.is-desktop-frame .stage-frame {
+  width: min(1280px, 100%);
+  min-height: auto;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.stage-shell.is-mobile-frame .stage-frame {
+  width: 390px;
+  max-width: 100%;
+  min-height: auto;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 28px;
+  overflow: hidden;
+}
+
+/* Portal topbar */
+.topbar {
+  position: sticky;
+  top: 44px;
+  z-index: 60;
+  background: var(--topbar-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+body.is-embedded .topbar,
+.stage-shell.is-framed .topbar { top: 0; }
+
+.topbar-in {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.brand-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.brand-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--accent-dot);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.crumb-sep { color: var(--ink-3); font-size: 13px; }
+.crumb-current {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.route-chip {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-3);
+  background: var(--canvas-soft);
+  border: 1px solid var(--line);
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.top-link {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  transition: color 0.15s var(--ease), background 0.15s var(--ease);
+  white-space: nowrap;
+}
+.top-link:hover {
+  color: var(--ink);
+  background: var(--canvas-soft);
+}
+.top-cta {
+  height: 34px;
+  padding: 0 15px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--canvas);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: opacity 0.15s var(--ease), transform 0.15s var(--ease);
+  white-space: nowrap;
+}
+.top-cta:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+/* Main single-screen wrapper */
+.wrap {
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+.service-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 36px 0 32px;
+}
+.service-view.is-hidden { display: none; }
+
+/* Compact header row */
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+.head-left {
+  max-width: 540px;
+}
+.head-left h1 {
+  font-size: clamp(26px, 3vw, 34px);
+  line-height: 1.22;
+  letter-spacing: -0.028em;
+  font-weight: 760;
+  color: var(--ink);
+}
+.head-sub {
+  margin-top: 8px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.pedigree-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.pedigree-caption {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.pedigree-caption strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+.company-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.company-tag {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--canvas-soft);
+  border: 1px solid var(--line);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+}
+
+/* 3 Side-by-Side Service Cards */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.svc-card {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  padding: 26px 24px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+  transition: border-color 0.18s var(--ease), transform 0.2s var(--ease);
+}
+.svc-card:hover {
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+.svc-card-top h2 {
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  font-weight: 740;
+  color: var(--ink);
+}
+.svc-lead {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--ink-2);
+  line-height: 1.55;
+}
+.svc-points {
+  list-style: none;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 11px;
+}
+.svc-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.svc-points svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--accent);
+}
+
+.svc-card-foot {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.svc-mode {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.svc-cta {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--canvas-soft);
+  border: 1px solid var(--line-strong);
+  font-size: 13px;
+  font-weight: 640;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.15s var(--ease), color 0.15s var(--ease), border-color 0.15s var(--ease);
+  white-space: nowrap;
+}
+.svc-cta:hover {
+  background: var(--ink);
+  color: var(--canvas);
+  border-color: var(--ink);
+}
+
+/* Single-row Contact Dock directly below the 3 cards */
+.contact-dock {
+  margin-top: 20px;
+  background: var(--dock-bg);
+  color: var(--dock-ink);
+  border: 1px solid var(--dock-line);
+  border-radius: var(--radius-lg);
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.dock-info h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--dock-ink);
+}
+.dock-info p {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--dock-ink-2);
+}
+.dock-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.dock-copy {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--dock-surface);
+  border: 1px solid var(--dock-line);
+  color: var(--dock-ink);
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
+}
+.dock-copy:hover {
+  border-color: rgba(250, 248, 245, 0.36);
+  background: #302E37;
+}
+.dock-copy.is-copied {
+  border-color: #4ADE80;
+  color: #4ADE80;
+}
+.dock-copy-k {
+  color: var(--dock-ink-2);
+  font-size: 12px;
+}
+.dock-copy.is-copied .dock-copy-k { color: #4ADE80; }
+.dock-copy-v {
+  font-family: var(--mono);
+  font-weight: 650;
+  font-size: 13px;
+}
+.dock-link {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  background: #FAF8F5;
+  color: #18171A;
+  font-size: 13.5px;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity 0.15s var(--ease), transform 0.15s var(--ease);
+  white-space: nowrap;
+}
+.dock-link:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+/* View 2: Portal Matrix Card Preview */
+.portal-view {
+  display: none;
+  flex: 1;
+  padding: 32px 0 36px;
+}
+.portal-view.is-active { display: block; }
+
+.portal-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.portal-hero h1 {
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  font-weight: 760;
+  margin-bottom: 6px;
+}
+.portal-hero p {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.filter-bar {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--canvas-soft);
+  border: 1px solid var(--line);
+  gap: 3px;
+}
+.filter-pill {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.filter-pill.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 650;
+  border: 1px solid var(--line);
+}
+
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.p-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s var(--ease), border-color 0.16s var(--ease);
+}
+.p-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+}
+.p-shot {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: var(--canvas-soft);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  display: block;
+  width: 100%;
+  padding: 0;
+}
+.p-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+.p-shot img.is-center {
+  object-position: center;
+}
+.p-dual-phone {
+  width: 100%;
+  height: 100%;
+  padding: 12px 14px 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  background: radial-gradient(65% 80% at 50% 0%, rgba(255, 118, 134, 0.12), transparent 72%), #f1ece5;
+}
+.p-phone {
+  width: 45%;
+  height: 94%;
+  border-radius: 14px 14px 0 0;
+  overflow: hidden;
+  border: 2px solid #1d1b20;
+  border-bottom: 0;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+.p-phone.is-sec {
+  width: 39%;
+  height: 82%;
+  transform: translateY(4px);
+}
+.p-game-split {
+  width: 100%;
+  height: 100%;
+  padding: 12px 14px 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  background: radial-gradient(65% 80% at 75% 10%, rgba(251, 146, 60, 0.15), transparent 70%), #f4efe8;
+}
+.p-game-side {
+  width: 44%;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-bottom: 10px;
+}
+.p-game-mini {
+  aspect-ratio: 16 / 10;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+}
+.p-badge {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 4;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(24, 23, 26, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #FAF8F5;
+  font-size: 11px;
+  font-weight: 600;
+}
+/* Refined architectural cover for 技术服务 (matching 开发者中心 / AI 订阅测评 editorial craft) */
+.service-cover {
+  width: 100%;
+  height: 100%;
+  background: #FAF8F5;
+  color: #18171A;
+  padding: 36px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+[data-theme="dark"] .service-cover {
+  background: #17161B;
+  color: #F5F3F0;
+}
+.sc-rows {
+  display: grid;
+  gap: 6px;
+}
+.sc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1px solid rgba(24, 23, 26, 0.09);
+  font-size: 12px;
+  font-weight: 620;
+  color: #18171A;
+}
+[data-theme="dark"] .sc-row {
+  background: #222128;
+  border-color: rgba(245, 243, 240, 0.1);
+  color: #F5F3F0;
+}
+.sc-row span {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: #68636D;
+}
+[data-theme="dark"] .sc-row span {
+  color: #A8A2B0;
+}
+.sc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #5A5560;
+  padding-top: 6px;
+}
+[data-theme="dark"] .sc-foot {
+  color: #B4AEBC;
+}
+.p-body {
+  padding: 15px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  width: 100%;
+}
+.p-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.p-head h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.p-head span {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+.p-desc {
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.55;
+}
+
+/* Minimal footer */
+.footer {
+  padding: 18px 0 24px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.footer-links a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 14px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 200;
+  background: #18171A;
+  color: #FAF8F5;
+  border: 1px solid rgba(250, 248, 245, 0.16);
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 560;
+  transition: opacity 0.2s var(--ease), transform 0.22s var(--ease);
+  max-width: calc(100vw - 32px);
+  text-align: center;
+}
+.toast.is-show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .cards-grid { grid-template-columns: 1fr; }
+  .portal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pedigree-box { align-items: flex-start; }
+  .company-list { justify-content: flex-start; }
+}
+
+@media (max-width: 640px) {
+  .wrap { width: calc(100% - 32px); }
+  .topbar-in { padding: 0 16px; }
+  .top-link, .route-chip { display: none; }
+  .service-view { padding: 24px 0 28px; }
+  .portal-grid { grid-template-columns: 1fr; }
+  .contact-dock { padding: 18px 16px; }
+  .dock-actions { width: 100%; flex-direction: column; align-items: stretch; }
+  .dock-copy, .dock-link { justify-content: center; }
+}
+
+/* Simulated 390px phone preview */
+.stage-shell.is-mobile-frame .wrap { width: calc(100% - 32px); }
+.stage-shell.is-mobile-frame .topbar-in { padding: 0 16px; }
+.stage-shell.is-mobile-frame .top-link,
+.stage-shell.is-mobile-frame .route-chip { display: none; }
+.stage-shell.is-mobile-frame .service-view { padding: 24px 0 28px; }
+.stage-shell.is-mobile-frame .cards-grid,
+.stage-shell.is-mobile-frame .portal-grid { grid-template-columns: 1fr; }
+.stage-shell.is-mobile-frame .pedigree-box { align-items: flex-start; }
+.stage-shell.is-mobile-frame .company-list { justify-content: flex-start; }
+.stage-shell.is-mobile-frame .contact-dock { padding: 18px 16px; }
+.stage-shell.is-mobile-frame .dock-actions { width: 100%; flex-direction: column; align-items: stretch; }
+.stage-shell.is-mobile-frame .dock-copy,
+.stage-shell.is-mobile-frame .dock-link { justify-content: center; }
+</style>
+</head>
+<body>
+
+<div class="proto-bar" id="protoBar" role="region" aria-label="设计稿预览工具栏">
+  <div class="proto-bar-in">
+    <div class="proto-meta">
+      <span class="proto-tag">设计原型 v2.0 · 单屏精简版</span>
+      <span class="proto-title">技术服务 · xiaban.xyz/service</span>
+    </div>
+    <div class="proto-controls">
+      <div class="proto-seg" role="group" aria-label="页面视图切换">
+        <button type="button" class="proto-btn is-active" data-view="service">技术服务页 (/service)</button>
+        <button type="button" class="proto-btn" data-view="portal">门户卡片预览 (xiaban.xyz)</button>
+      </div>
+      <div class="proto-seg" role="group" aria-label="视口宽度切换">
+        <button type="button" class="proto-btn is-active" data-vp="fluid">自适应</button>
+        <button type="button" class="proto-btn" data-vp="desktop">桌面 1280px</button>
+        <button type="button" class="proto-btn" data-vp="mobile">手机 390px</button>
+      </div>
+      <div class="proto-seg" role="group" aria-label="主题切换">
+        <button type="button" class="proto-btn is-active" data-theme-set="light">暖白浅色</button>
+        <button type="button" class="proto-btn" data-theme-set="dark">深邃暗色</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="stage-shell" id="stageShell">
+  <div class="stage-frame">
+    <header class="topbar">
+      <div class="topbar-in">
+        <div class="brand-crumb">
+          <a href="#portal" class="brand-home" id="brandHomeBtn" aria-label="返回小伴产品门户">
+            <span class="brand-mark">
+              <img src="https://res.xiangban.xyz/img/xiaban-portal/app-icon-new.webp" alt="小伴图标" width="28" height="28" onerror="this.style.display='none'" />
+            </span>
+            <span>小伴</span>
+          </a>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <span class="crumb-current" id="crumbCurrent">技术服务</span>
+          <span class="route-chip" id="routeChip">xiaban.xyz/service</span>
+        </div>
+        <div class="top-actions">
+          <a class="top-link" href="https://xiaban.xyz/" target="_blank" rel="noopener noreferrer">产品矩阵</a>
+          <a class="top-cta" href="https://chat.xiangban.xyz/contact" target="_blank" rel="noopener noreferrer">联系我们 ↗</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- View 1: 单屏三卡技术服务页 (/service) -->
+    <main class="service-view" id="serviceView">
+      <div class="wrap">
+        <header class="page-head">
+          <div class="head-left">
+            <h1>技术服务</h1>
+            <p class="head-sub">面向个人与团队，一线工程师直接对接交付、不层层转包，书面确认范围后开工。</p>
+          </div>
+          <div class="pedigree-box">
+            <p class="pedigree-caption"><strong>985 高校硕士</strong> · 核心及协作团队背景</p>
+            <div class="company-list" aria-label="团队背景企业">
+              <span class="company-tag">腾讯</span>
+              <span class="company-tag">阿里巴巴</span>
+              <span class="company-tag">字节跳动</span>
+              <span class="company-tag">美团</span>
+              <span class="company-tag">拼多多</span>
+              <span class="company-tag">小红书</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="cards-grid" aria-label="三类核心技术服务">
+          <article class="svc-card">
+            <div class="svc-card-top">
+              <h2>团队 / 个人技术顾问</h2>
+              <p class="svc-lead">带着具体架构、选型或报错问题来聊，直接给出可落地的工程判断。</p>
+              <ul class="svc-points">
+                <li>
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>系统架构、技术栈与 AI 落地路径选型诊断</span>
+                </li>
+                <li>
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>开发环境、模型配置与疑难报错一对一排查</span>
+                </li>
+                <li>
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>小团队代码评审与定向技术跟踪简报</span>
+                </li>
+              </ul>
+            </div>
+            <div class="svc-card-foot">
+              <span class="svc-mode">个人 / 团队均可</span>
+              <a class="svc-cta" href="https://chat.xiangban.xyz/contact" target="_blank" rel="noopener noreferrer">联系我们 ↗</a>
+            </div>
+          </article>
+
+          <article class="svc-card">
+            <div class="svc-card-top">
+              <h2>AI 与自动化工作流搭建</h2>
+              <p class="svc-lead">把高频重复的手工流程做成稳定可跑的自动化链路，按真实样本验收。</p>
+              <ul class="svc-points">
+                <li>
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Claude / Codex / MCP 与专属 Agent Skill 编排</span>
+                </li>
+                <li>
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>电商商品表、图片核对与表格资料自动化处理</span>
+                </li>
+                <li>
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>目标环境实机跑通、操作说明与上手带练</span>
+                </li>
+              </ul>
+            </div>
+            <div class="svc-card-foot">
+              <span class="svc-mode">按脱敏样本验收</span>
+              <a class="svc-cta" href="https://chat.xiangban.xyz/contact" target="_blank" rel="noopener noreferrer">联系我们 ↗</a>
+            </div>
+          </article>
+
+          <article class="svc-card">
+            <div class="svc-card-top">
+              <h2>定制软件与工具开发</h2>
+              <p class="svc-lead">定制可长期稳定运行的效率工具、跨端客户端与全栈业务系统。</p>
+              <ul class="svc-points">
+                <li>
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>买断式离线效率工具与本地业务看板定制</span>
+                </li>
+                <li>
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Win / macOS 桌面端、Android 客户端与签名打包</span>
+                </li>
+                <li>
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Rust / PostgreSQL / Vue 全栈 Web 服务交付</span>
+                </li>
+              </ul>
+            </div>
+            <div class="svc-card-foot">
+              <span class="svc-mode">书面范围与售后</span>
+              <a class="svc-cta" href="https://chat.xiangban.xyz/contact" target="_blank" rel="noopener noreferrer">联系我们 ↗</a>
+            </div>
+          </article>
+        </section>
+
+        <section class="contact-dock" aria-label="联系方式">
+          <div class="dock-info">
+            <h3>联系我们</h3>
+            <p>添加请备注「技术服务」及方向（顾问 / 工作流 / 软件定制），沟通后书面报价。</p>
+          </div>
+          <div class="dock-actions">
+            <button type="button" class="dock-copy" data-copy="sdjz00" data-copy-label="微信号">
+              <span class="dock-copy-k">微信</span>
+              <span class="dock-copy-v">sdjz00</span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="5.5" y="5.5" width="8" height="8" rx="1.6" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M10.5 5.5V3.9C10.5 3.13 9.87 2.5 9.1 2.5H3.9C3.13 2.5 2.5 3.13 2.5 3.9V9.1C2.5 9.87 3.13 10.5 3.9 10.5H5.5" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </button>
+            <button type="button" class="dock-copy" data-copy="728223384" data-copy-label="QQ 号">
+              <span class="dock-copy-k">QQ</span>
+              <span class="dock-copy-v">728223384</span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="5.5" y="5.5" width="8" height="8" rx="1.6" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M10.5 5.5V3.9C10.5 3.13 9.87 2.5 9.1 2.5H3.9C3.13 2.5 2.5 3.13 2.5 3.9V9.1C2.5 9.87 3.13 10.5 3.9 10.5H5.5" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </button>
+            <a class="dock-link" href="https://chat.xiangban.xyz/contact" target="_blank" rel="noopener noreferrer">
+              <span>前往联系我们页</span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- View 2: 门户卡片接入预览 (xiaban.xyz · 完整 3×3 九宫格，技术服务在最后一张) -->
+    <main class="portal-view" id="portalView" aria-label="小伴产品门户接入效果预览">
+      <div class="wrap">
+        <section class="portal-hero">
+          <div>
+            <h1>你的 AI 伙伴，与随手可玩的小世界</h1>
+            <p>完整 9 款产品 3×3 矩阵预览：「技术服务」作为最后一张卡片接入（点击第 9 张卡片直达技术服务页）。</p>
+          </div>
+          <div class="filter-bar">
+            <span class="filter-pill is-active">全部 <span class="mono">9</span></span>
+            <span class="filter-pill">客户端 <span class="mono">2</span></span>
+            <span class="filter-pill">网站 <span class="mono">5</span></span>
+            <span class="filter-pill">轻玩 H5 <span class="mono">2</span></span>
+          </div>
+        </section>
+
+        <section class="portal-grid">
+          <!-- 1. 小伴手机 App -->
+          <article class="p-card">
+            <div class="p-shot">
+              <div class="p-dual-phone">
+                <div class="p-phone"><img src="https://res.xiangban.xyz/img/xiaban-portal/mobile-ai-home.webp" alt="小伴手机 App" loading="lazy" /></div>
+                <div class="p-phone is-sec"><img src="https://res.xiangban.xyz/img/xiaban-portal/mobile-chat-build.webp" alt="小伴手机 App 创造" loading="lazy" /></div>
+              </div>
+              <span class="p-badge">Android · iOS 开发中</span>
+            </div>
+            <div class="p-body">
+              <div class="p-head"><h2>小伴（手机 App）</h2><span>xiaban.xyz/app</span></div>
+              <p class="p-desc">随身小伴 AI、一句话创造工具与游戏、内置游乐场、轻启跳过开屏广告与原生社区。</p>
+            </div>
+          </article>
+
+          <!-- 2. 小伴桌面 -->
+          <article class="p-card">
+            <div class="p-shot">
+              <img src="https://res.xiangban.xyz/img/xiaban-portal/desktop-dragon.webp" alt="小伴桌面" loading="lazy" />
+              <span class="p-badge">Win · macOS</span>
+            </div>
+            <div class="p-body">
+              <div class="p-head"><h2>小伴桌面</h2><span>xiaban.xyz/desktop</span></div>
+              <p class="p-desc">桌宠、动态壁纸、14 种特效、超级小伴悬浮助手与本地通用 Agent 创作。</p>
+            </div>
+          </article>
+
+          <!-- 3. 小伴社区 -->
+          <article class="p-card">
+            <div class="p-shot">
+              <img src="https://res.xiangban.xyz/img/xiaban-portal/site-community.webp" alt="小伴社区" loading="lazy" />
+              <span class="p-badge">Web · 移动网页版</span>
+            </div>
+            <div class="p-body">
+              <div class="p-head"><h2>小伴社区</h2><span>chat.xiangban.xyz</span></div>
+              <p class="p-desc">创意作品与微观展厅、小伴前沿、AI 日报、开源精选、模型榜与网页版小伴 AI。</p>
+            </div>
+          </article>
+
+          <!-- 4. 小伴游戏厅 -->
+          <article class="p-card">
+            <div class="p-shot">
+              <div class="p-game-split">
+                <div class="p-phone"><img src="https://res.xiangban.xyz/img/xiaban-portal/site-game.webp" alt="小伴游戏厅" loading="lazy" /></div>
+                <div class="p-game-side">
+                  <div class="p-game-mini"><img src="https://res.xiangban.xyz/img/xiaban-portal/work-ink-blade.webp" alt="水墨剑客" loading="lazy" /></div>
+                  <div class="p-game-mini"><img src="https://res.xiangban.xyz/img/xiaban-portal/work-dusk-glider.webp" alt="暮色滑翔" loading="lazy" /></div>
+                </div>
+              </div>
+              <span class="p-badge">PWA · 8 款零广告</span>
+            </div>
+            <div class="p-body">
+              <div class="p-head"><h2>小伴游戏厅</h2><span>game.xiaban.xyz</span></div>
+              <p class="p-desc">免登录即玩的 8 款官方精品小游戏（水墨剑客、倒杯快乐、暮色滑翔等），支持离线。</p>
+            </div>
+          </article>
+
+          <!-- 5. 人格贩卖机 -->
+          <article class="p-card">
+            <div class="p-shot">
+              <img class="is-center" src="https://res.xiangban.xyz/img/xiaban-portal/site-people.webp" alt="人格贩卖机" loading="lazy" />
+              <span class="p-badge">H5 · 12 套免费</span>
+            </div>
+            <div class="p-body">
+              <div class="p-head"><h2>人格贩卖机</h2><span>people.xiaban.xyz</span></div>
+              <p class="p-desc">12 套潮玩盲盒风趣味与人格测评，高清海报无水印导出，零门槛 URL 双人合盘。</p>
+            </div>
+          </article>
+
+          <!-- 6. 小伴壁纸站 -->
+          <article class="p-card">
+            <div class="p-shot">
+              <img src="https://res.xiangban.xyz/img/xiaban-portal/site-wallpaper.webp" alt="小伴壁纸站" loading="lazy" />
+              <span class="p-badge">Web · 4K 图库与视频</span>
+            </div>
+            <div class="p-body">
+              <div class="p-head"><h2>小伴壁纸站</h2><span>wallpaper.xiangban.xyz</span></div>
+              <p class="p-desc">深色画廊级 4K 静态壁纸与循环动态视频网站，免装即逛，登录账号跨端同步收藏。</p>
+            </div>
+          </article>
+
+          <!-- 7. AI 订阅测评 -->
+          <article class="p-card">
+            <div class="p-shot">
+              <img class="is-center" src="https://res.xiangban.xyz/img/xiaban-portal/site-ai-subscriptions-cover.webp" alt="AI 订阅测评" loading="lazy" />
+              <span class="p-badge">Web · 额度实测</span>
+            </div>
+            <div class="p-body">
+              <div class="p-head"><h2>AI 订阅测评</h2><span>aireset.xiaban.xyz</span></div>
+              <p class="p-desc">对比主流 AI 订阅的额度与 API 等值，查看额度重置记录。</p>
+            </div>
+          </article>
+
+          <!-- 8. 小伴开发者中心 -->
+          <article class="p-card">
+            <div class="p-shot">
+              <img class="is-center" src="https://res.xiangban.xyz/img/xiaban-portal/site-developer-center-cover.webp" alt="小伴开发者中心" loading="lazy" />
+              <span class="p-badge">Web · 创作工具</span>
+            </div>
+            <div class="p-body">
+              <div class="p-head"><h2>小伴开发者中心</h2><span>dev.xiaban.xyz</span></div>
+              <p class="p-desc">用模板和 Agent Skill 创作游戏、小程序与桌面资源，查看规范并校验 ZIP。</p>
+            </div>
+          </article>
+
+          <!-- 9. 技术服务（最后一张卡片） -->
+          <article class="p-card">
+            <button type="button" class="p-shot" id="openServiceFromCard" aria-label="打开技术服务页预览">
+              <img class="is-center" src="assets/site-tech-services-cover.webp" alt="自然光下的极简原木工程办公桌，摆放打开工作流界面的银色笔记本电脑、深灰笔记本与陶瓷杯" />
+              <span class="p-badge">Web · 顾问与定制</span>
+            </button>
+            <button type="button" class="p-body" id="openServiceFromBody">
+              <div class="p-head"><h2>技术服务</h2><span>xiaban.xyz/service</span></div>
+              <p class="p-desc">团队/个人技术顾问、AI 与自动化工作流搭建、定制软件与工具开发，一线互联网资深工程师直接对接交付。</p>
+            </button>
+          </article>
+        </section>
+      </div>
+    </main>
+
+    <div class="wrap">
+      <footer class="footer">
+        <span>© 小伴 · xiaban.xyz</span>
+        <div class="footer-links">
+          <a href="https://xiaban.xyz/" target="_blank" rel="noopener noreferrer">产品矩阵首页</a>
+          <a href="https://xiaban.xyz/desktop" target="_blank" rel="noopener noreferrer">小伴桌面</a>
+          <a href="https://chat.xiangban.xyz/" target="_blank" rel="noopener noreferrer">小伴社区</a>
+          <a href="https://chat.xiangban.xyz/contact" target="_blank" rel="noopener noreferrer">联系我们</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  let toastTimer = null;
+  const toastEl = document.getElementById('toast');
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 2200);
+  }
+
+  async function copyText(text, label, btn) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      showToast(`已复制${label}：${text}`);
+      if (btn) {
+        btn.classList.add('is-copied');
+        setTimeout(() => btn.classList.remove('is-copied'), 1600);
+      }
+    } catch {
+      showToast(`请手动复制${label}：${text}`);
+    }
+  }
+
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      copyText(btn.dataset.copy, btn.dataset.copyLabel || '内容', btn);
+    });
+  });
+
+  const serviceView = document.getElementById('serviceView');
+  const portalView = document.getElementById('portalView');
+  const stageShell = document.getElementById('stageShell');
+  const crumbCurrent = document.getElementById('crumbCurrent');
+  const routeChip = document.getElementById('routeChip');
+
+  function setView(view) {
+    const isPortal = view === 'portal';
+    serviceView.classList.toggle('is-hidden', isPortal);
+    portalView.classList.toggle('is-active', isPortal);
+    crumbCurrent.textContent = isPortal ? '产品矩阵' : '技术服务';
+    routeChip.textContent = isPortal ? 'xiaban.xyz' : 'xiaban.xyz/service';
+    document.querySelectorAll('[data-view]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.view === view);
+    });
+  }
+
+  document.querySelectorAll('[data-view]').forEach((btn) => {
+    btn.addEventListener('click', () => setView(btn.dataset.view));
+  });
+  document.getElementById('brandHomeBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    setView(portalView.classList.contains('is-active') ? 'service' : 'portal');
+  });
+  document.getElementById('openServiceFromCard').addEventListener('click', () => setView('service'));
+  document.getElementById('openServiceFromBody').addEventListener('click', () => setView('service'));
+
+  document.querySelectorAll('[data-vp]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const vp = btn.dataset.vp;
+      stageShell.classList.remove('is-framed', 'is-desktop-frame', 'is-mobile-frame');
+      if (vp === 'desktop') stageShell.classList.add('is-framed', 'is-desktop-frame');
+      if (vp === 'mobile') stageShell.classList.add('is-framed', 'is-mobile-frame');
+      document.querySelectorAll('[data-vp]').forEach((b) => b.classList.toggle('is-active', b === btn));
+    });
+  });
+
+  document.querySelectorAll('[data-theme-set]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.themeSet;
+      document.documentElement.setAttribute('data-theme', t);
+      document.querySelectorAll('[data-theme-set]').forEach((b) => b.classList.toggle('is-active', b === btn));
+    });
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('embed') === '1' || params.get('clean') === '1') {
+    document.getElementById('protoBar').classList.add('is-hidden');
+    document.body.classList.add('is-embedded');
+  }
+  if (params.get('view') === 'portal') setView('portal');
+  if (params.get('theme') === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.querySelectorAll('[data-theme-set]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.themeSet === 'dark');
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -55,13 +55,14 @@ export const WALLPAPER_URL = 'https://wallpaper.xiangban.xyz/';
 export const DOWNLOAD_URL = 'https://xiaban.xyz/download';
 export const MOBILE_URL = 'https://xiaban.xyz/app';
 export const DESKTOP_URL = 'https://xiaban.xyz/desktop';
+export const SERVICE_URL = 'https://xiaban.xyz/service';
 export const DEVELOPER_CENTER_URL = 'https://dev.xiaban.xyz/';
 const AI_SUBSCRIPTIONS_URL = 'https://aireset.xiaban.xyz/';
 
 export const FILTERS: Array<{ key: ProductCategory; label: string; count: number }> = [
-  { key: 'all', label: '全部', count: 8 },
+  { key: 'all', label: '全部', count: 9 },
   { key: 'client', label: '客户端', count: 2 },
-  { key: 'web', label: '网站', count: 4 },
+  { key: 'web', label: '网站', count: 5 },
   { key: 'h5', label: '轻玩 H5', count: 2 },
 ];
 
@@ -225,6 +226,25 @@ export const PRODUCTS: ProductItem[] = [
       { label: '开发者中心首页', src: assetUrl('site-developer-center.webp') },
     ],
   },
+  {
+    id: 'tech-services',
+    name: '技术服务',
+    domainLabel: 'xiaban.xyz/service',
+    badge: 'Web · 顾问与定制',
+    category: 'web',
+    description: '团队/个人技术顾问、AI 与自动化工作流搭建、定制软件与工具开发，一线互联网资深工程师直接对接交付。',
+    url: SERVICE_URL,
+    previewKind: 'full-center',
+    previewImages: {
+      primary: assetUrl('site-tech-services-cover.webp'),
+      primaryAlt: '自然光下的极简原木工程办公桌，摆放打开工作流界面的银色笔记本电脑、深灰笔记本与陶瓷杯',
+    },
+    lightboxTitle: '技术服务界面预览',
+    lightboxButtonLabel: '看预览',
+    shots: [
+      { label: '技术服务页', src: assetUrl('site-tech-services.webp') },
+    ],
+  },
 ];
 
 export const DOWNLOAD_OPTIONS: DownloadOption[] = [
@@ -254,4 +274,5 @@ export const FOOTER_LINKS: Array<{ label: string; url: string }> = [
   { label: '小伴壁纸站', url: WALLPAPER_URL },
   { label: 'AI 订阅测评', url: AI_SUBSCRIPTIONS_URL },
   { label: '开发者中心', url: DEVELOPER_CENTER_URL },
+  { label: '技术服务', url: SERVICE_URL },
 ];

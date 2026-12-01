@@ -41,6 +41,8 @@ PORTAL_IMAGES=(
   site-developer-center-cover.webp
   site-game.webp
   site-people.webp
+  site-tech-services.webp
+  site-tech-services-cover.webp
   site-wallpaper.webp
   work-dusk-glider.webp
   work-ink-blade.webp
@@ -94,4 +96,4 @@ echo "==> [3/3] 同步本地 dist/ 产物至香港机 ${HK_HOST}:${REMOTE_DIR}"
 ssh "${SSH_OPTS[@]}" "${HK_HOST}" "sudo mkdir -p '${REMOTE_DIR}' && sudo chown -R \$(whoami):\$(whoami) '${REMOTE_DIR}'"
 rsync -avz --delete -e "ssh ${SSH_OPTS[*]}" "${APP_DIR}/dist/" "${HK_HOST}:${REMOTE_DIR}/"
 
-echo "✓ 部署完成！请访问 https://xiaban.xyz/ 、/desktop 、/app 验证"
+echo "✓ 部署完成！请访问 https://xiaban.xyz/ 、/desktop 、/app 、/service 验证"

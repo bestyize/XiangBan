@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue';
 
-export type PortalView = 'home' | 'desktop' | 'mobile';
+export type PortalView = 'home' | 'desktop' | 'mobile' | 'service';
 
 function readPath(): string {
   if (typeof window === 'undefined') return '/';
@@ -34,6 +34,7 @@ export function resolveView(path: string): PortalView {
   const p = normalizePath(path);
   if (p === '/desktop' || p === '/pc') return 'desktop';
   if (p === '/app' || p === '/mobile') return 'mobile';
+  if (p === '/service' || p === '/services') return 'service';
   return 'home';
 }
 
