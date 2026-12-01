@@ -184,6 +184,18 @@ pub fn validate(data: Value) -> AppResult<Value> {
     go::<Snapshot>(data)
 }
 
+fn is_official_x_post(url: &reqwest::Url, handles: &[&str]) -> bool {
+    if url.host_str() != Some("x.com") || url.query().is_some() || url.fragment().is_some() {
+        return false;
+    }
+    let mut segs = url.path_segments().into_iter().flatten();
+    let (Some(handle), Some("status"), Some(id), None) = (segs.next(), segs.next(), segs.next(), segs.next()) else {
+        return false;
+    };
+    handles.iter().any(|allowed| handle.eq_ignore_ascii_case(allowed))
+        && !id.is_empty() && id.bytes().all(|byte| byte.is_ascii_digit())
+}
+
 fn check_evidence(event: &mut Event, required: bool) -> AppResult<()> {
     event.source_name = clean(&event.source_name, "记录来源", 100, required)?;
     event.source_url = clean(&event.source_url, "来源链接", 500, required)?;
@@ -194,12 +206,15 @@ fn check_evidence(event: &mut Event, required: bool) -> AppResult<()> {
         let host = url.host_str().unwrap_or_default();
         url.scheme() == "https" && url.port().is_none() && url.username().is_empty() && url.password().is_none()
             && match event.platform {
-                PlatformId::Chatgpt => matches!(host, "openai.com" | "help.openai.com" | "status.openai.com"),
-                PlatformId::Antigravity => matches!(host, "antigravity.google" | "blog.google" | "status.cloud.google.com"),
-                PlatformId::Claude => matches!(host, "anthropic.com" | "www.anthropic.com" | "support.claude.com" | "status.claude.com" | "claude.com"),
+                PlatformId::Chatgpt => matches!(host, "openai.com" | "help.openai.com" | "status.openai.com")
+                    || is_official_x_post(&url, &["OpenAI", "ChatGPT", "thsottiaux"]),
+                PlatformId::Antigravity => matches!(host, "antigravity.google" | "blog.google" | "status.cloud.google.com")
+                    || is_official_x_post(&url, &["antigravity", "_mohansolo"]),
+                PlatformId::Claude => matches!(host, "anthropic.com" | "www.anthropic.com" | "support.claude.com" | "status.claude.com" | "claude.com")
+                    || is_official_x_post(&url, &["claudeai", "ClaudeDevs", "anthropicai", "bcherny"]),
             }
     });
-    if valid { Ok(()) } else { Err(AppError::BadRequest("来源链接必须属于对应平台的官方网站".into())) }
+    if valid { Ok(()) } else { Err(AppError::BadRequest("来源链接必须属于对应平台的官方网站或官方账号".into())) }
 }
 
 impl Check for Event {
@@ -226,19 +241,33 @@ fn merge_official(snapshot: &mut Snapshot, events: Vec<Event>) {
     snapshot.events.sort_by(|a, b| b.at.cmp(&a.at).then_with(|| a.id.cmp(&b.id)));
     let today = snapshot.as_of.with_timezone(&Shanghai).date_naive();
     for platform in &mut snapshot.platforms {
-        let observations = snapshot.events.iter().filter(|event| event.platform == platform.id && !event.source_url.is_empty());
-        let Some(latest) = observations.clone().next() else { continue };
-        let global = observations.filter(|event| event.kind == EventType::Global && !event.date_only);
+        let observations: Vec<_> = snapshot.events.iter()
+            .filter(|event| event.platform == platform.id && !event.source_url.is_empty())
+            .collect();
+        let Some(latest) = observations.first() else { continue };
+        let global: Vec<_> = observations.iter().copied()
+            .filter(|event| event.kind == EventType::Global && !event.date_only)
+            .collect();
         if platform.source.is_empty() {
             platform.source = latest.source_name.clone();
             platform.summary = latest.title.clone();
-            platform.count_30d = global.clone().filter(|event| {
+            platform.count_30d = global.iter().filter(|event| {
                 (0..30).contains(&today.signed_duration_since(event.at.with_timezone(&Shanghai).date_naive()).num_days())
             }).count() as u16;
+            if platform.average_interval_days.is_none() && global.len() >= 2 {
+                let span_days = (global.first().unwrap().at - global.last().unwrap().at).num_seconds() as f64 / 86_400.0;
+                platform.average_interval_days = Some((span_days / (global.len() - 1) as f64 * 10.0).round() / 10.0);
+            }
         }
-        if let Some(last) = global.into_iter().next().filter(|event| platform.last_global_reset_at.is_none_or(|at| event.at > at)) {
+        if let Some(last) = global.first().copied().filter(|event| platform.last_global_reset_at.is_none_or(|at| event.at > at)) {
             platform.last_global_reset_at = Some(last.at);
-            platform.status = if snapshot.as_of.signed_duration_since(last.at).num_hours() < 72 { PlatformStatus::Recent } else { PlatformStatus::Unknown };
+            platform.status = if snapshot.as_of.signed_duration_since(last.at).num_hours() < 72 {
+                PlatformStatus::Recent
+            } else {
+                PlatformStatus::Stable
+            };
+        } else if platform.status == PlatformStatus::Unknown && observations.iter().any(|event| event.kind == EventType::Banked) {
+            platform.status = PlatformStatus::Compensation;
         }
     }
 }
@@ -317,5 +346,75 @@ mod tests {
         let mut data = snapshot();
         data["events"][0]["interval_days"] = json!(-0.5);
         assert!(matches!(validate(data), Err(AppError::BadRequest(_))));
+    }
+
+    #[test]
+    fn validates_official_x_posts_and_rejects_unverified_accounts() {
+        let valid_cases = [
+            ("chatgpt", "https://x.com/thsottiaux/status/2125853628250599730"),
+            ("antigravity", "https://x.com/_mohansolo/status/2125851902009311306"),
+            ("claude", "https://x.com/ClaudeDevs/status/2120275296637321476"),
+        ];
+        for (platform, source_url) in valid_cases {
+            let item = json!({
+                "id": format!("{platform}-x-test"),
+                "platform": platform,
+                "type": "banked",
+                "at": "2026-11-26T07:26:16Z",
+                "title": "官方 X 账号测试公告",
+                "source_name": "Official X",
+                "source_url": source_url,
+            });
+            assert!(validate_event(item).is_ok(), "rejected {source_url}");
+        }
+        let invalid_urls = [
+            "https://x.com/randomuser/status/2125851902009311306",
+            "https://x.com/_mohansolo",
+            "https://x.com/_mohansolo/status/notdigits",
+            "https://x.com/_mohansolo/status/2125851902009311306?ref=1",
+        ];
+        for source_url in invalid_urls {
+            let item = json!({
+                "id": "antigravity-x-invalid",
+                "platform": "antigravity",
+                "type": "global",
+                "at": "2026-11-26T07:19:24Z",
+                "title": "非官方链接测试",
+                "source_name": "X",
+                "source_url": source_url,
+            });
+            assert!(matches!(validate_event(item), Err(AppError::BadRequest(_))), "accepted {source_url}");
+        }
+    }
+
+    #[test]
+    fn merge_official_computes_stable_compensation_and_average_interval() {
+        let mut snap = Snapshot::empty();
+        snap.as_of = "2026-11-30T19:00:00Z".parse().unwrap();
+        let events: Vec<Event> = serde_json::from_value(json!([
+            {
+                "id": "agy-1", "platform": "antigravity", "type": "global",
+                "at": "2026-11-21T00:00:00Z", "title": "首次全局重置",
+                "source_name": "Varun Mohan (X)", "source_url": "https://x.com/_mohansolo/status/1"
+            },
+            {
+                "id": "agy-2", "platform": "antigravity", "type": "global",
+                "at": "2026-11-26T00:00:00Z", "title": "感恩节全局重置",
+                "source_name": "Varun Mohan (X)", "source_url": "https://x.com/_mohansolo/status/2"
+            },
+            {
+                "id": "claude-1", "platform": "claude", "type": "banked",
+                "at": "2026-11-10T21:59:58Z", "title": "全额补偿重置卡",
+                "source_name": "Claude Developers (X)", "source_url": "https://x.com/ClaudeDevs/status/3"
+            }
+        ])).unwrap();
+        merge_official(&mut snap, events);
+        let agy = snap.platforms.iter().find(|p| p.id == PlatformId::Antigravity).unwrap();
+        assert!(agy.status == PlatformStatus::Stable);
+        assert_eq!(agy.count_30d, 2);
+        assert_eq!(agy.average_interval_days, Some(5.0));
+        let claude = snap.platforms.iter().find(|p| p.id == PlatformId::Claude).unwrap();
+        assert!(claude.status == PlatformStatus::Compensation);
+        assert_eq!(claude.count_30d, 0);
     }
 }

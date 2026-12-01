@@ -1,5 +1,52 @@
 [
   {
+    "id": "antigravity-models-20261130",
+    "platform": "antigravity",
+    "type": "policy",
+    "at": "2026-11-30T00:00:00+08:00",
+    "date_only": true,
+    "title": "反重力公告多款旧模型于 11 月 30 日退出模型列表",
+    "summary": "Google 文档列明 Gemini 4 Argon、Gemini 3.8 Flash、GPT-OSS-120b 和 Claude 4.6 系列的退出日期。公告涉及模型可用范围。",
+    "scope": "受影响模型及其适用计划",
+    "source_name": "Google Antigravity 文档",
+    "source_url": "https://antigravity.google/docs/models"
+  },
+  {
+    "id": "codex-gpt62-banked-20261126",
+    "platform": "chatgpt",
+    "type": "banked",
+    "at": "2026-11-26T07:26:16Z",
+    "title": "OpenAI 补偿 GPT-6.2 计费调整的重置卡正式上线",
+    "summary": "Thibault Sottiaux（@thsottiaux）确认针对 GPT-6.2 Astra 与 Sol 计费口径修正的补偿重置卡已上线，可在设置或 Codex CLI 的 /usage 中按需兑换。",
+    "scope": "Go / Plus / Pro / Business 用户",
+    "interval_days": 1.5,
+    "source_name": "Thibault Sottiaux (X)",
+    "source_url": "https://x.com/thsottiaux/status/2125853628250599730"
+  },
+  {
+    "id": "antigravity-global-20261126",
+    "platform": "antigravity",
+    "type": "global",
+    "at": "2026-11-26T07:19:24Z",
+    "title": "反重力 Antigravity 感恩节全员 Gemini 全局额度重置",
+    "summary": "Varun Mohan（@_mohansolo）宣布感恩节面向所有 Antigravity 用户执行一次全员 Gemini 额度全局重置。",
+    "scope": "所有 Antigravity 用户",
+    "interval_days": 2.5,
+    "source_name": "Varun Mohan (X)",
+    "source_url": "https://x.com/_mohansolo/status/2125851902009311306"
+  },
+  {
+    "id": "codex-gpt62-billing-policy-20261126",
+    "platform": "chatgpt",
+    "type": "policy",
+    "at": "2026-11-26T02:50:10Z",
+    "title": "OpenAI 修正 GPT-6.2 Astra 与 Sol 计费口径",
+    "summary": "OpenAI 修复了自 11 月 17 日上线以来低估 Astra（用量快约 40%）与 Sol（快约 25%）的计费错误，不追溯补扣历史用量，并宣布向付费与 Go 用户发放 1 张重置卡致歉。",
+    "scope": "Go / Plus / Pro / Business 用户",
+    "source_name": "Thibault Sottiaux (X)",
+    "source_url": "https://x.com/thsottiaux/status/2125784147889393806"
+  },
+  {
     "id": "codex-business-20261124",
     "platform": "chatgpt",
     "type": "banked",
@@ -10,6 +57,89 @@
     "scope": "符合条件的 ChatGPT Business 用户",
     "source_name": "OpenAI 帮助中心",
     "source_url": "https://help.openai.com/en/articles/20001498-how-resets-work-in-codex"
+  },
+  {
+    "id": "antigravity-global-20261123",
+    "platform": "antigravity",
+    "type": "global",
+    "at": "2026-11-23T20:16:58Z",
+    "title": "反重力 Antigravity 升级分级模型并全局重置 Gemini 额度",
+    "summary": "Antigravity 向付费 Pro 开放 Carbon、向全员开放 Hydrogen，并将原 Pro 独立 Argon 配额合并进 Gemini 共享池，同步全局重置 Gemini 额度。",
+    "scope": "所有 Antigravity 用户",
+    "interval_days": 2.5,
+    "source_name": "Varun Mohan (X)",
+    "source_url": "https://x.com/_mohansolo/status/2124960419429458207"
+  },
+  {
+    "id": "antigravity-global-20261121",
+    "platform": "antigravity",
+    "type": "global",
+    "at": "2026-11-21T09:18:53Z",
+    "title": "反重力 Antigravity 缓存优化落地并全局重置 Gemini 额度",
+    "summary": "缓存升级上线使同等额度有效产出提升约 22%，Varun Mohan（@_mohansolo）宣布为所有用户重置 Gemini 额度。",
+    "scope": "所有 Antigravity 用户",
+    "interval_days": 3.4,
+    "source_name": "Varun Mohan (X)",
+    "source_url": "https://x.com/_mohansolo/status/2124070033534161407"
+  },
+  {
+    "id": "antigravity-cache-policy-20261120",
+    "platform": "antigravity",
+    "type": "policy",
+    "at": "2026-11-20T18:38:40Z",
+    "title": "反重力 Antigravity 扩大 Neon 缓存池提升额度利用率",
+    "summary": "Varun Mohan（@_mohansolo）公告大幅扩充 Neon 缓存池，预计使缓存命中率提升约 4%、同等额度产出提升至少 20%，并预告上线后补偿全局重置。",
+    "scope": "Antigravity 付费订阅计划",
+    "source_name": "Varun Mohan (X)",
+    "source_url": "https://x.com/_mohansolo/status/2123848516581892181"
+  },
+  {
+    "id": "antigravity-global-20261117",
+    "platform": "antigravity",
+    "type": "global",
+    "at": "2026-11-17T23:38:48Z",
+    "title": "反重力 Antigravity 一周年全模型全局额度重置",
+    "summary": "为庆祝 Antigravity 上线一周年，Varun Mohan（@_mohansolo）宣布面向全部用户跨所有模型执行全局额度重置。",
+    "scope": "所有 Antigravity 用户（全模型）",
+    "interval_days": 4.0,
+    "source_name": "Varun Mohan (X)",
+    "source_url": "https://x.com/_mohansolo/status/2122836883877347836"
+  },
+  {
+    "id": "antigravity-global-20261113",
+    "platform": "antigravity",
+    "type": "global",
+    "at": "2026-11-13T23:13:18Z",
+    "title": "反重力 Antigravity 密集发布后全局重置 Gemini 额度",
+    "summary": "伴随多智能体 Swarm 等高强度更新，Varun Mohan（@_mohansolo）宣布为所有用户全局重置 Gemini 额度。",
+    "scope": "所有 Antigravity 用户",
+    "interval_days": 7.0,
+    "source_name": "Varun Mohan (X)",
+    "source_url": "https://x.com/_mohansolo/status/2121380918355234957"
+  },
+  {
+    "id": "codex-banked-20261112",
+    "platform": "chatgpt",
+    "type": "banked",
+    "at": "2026-11-12T21:59:39Z",
+    "title": "OpenAI 激活新一轮 Codex 重置卡并陆续到账",
+    "summary": "Thibault Sottiaux（@thsottiaux）宣布随功能更新同步激活一张重置卡，后续陆续发放至符合条件的付费账户。",
+    "scope": "符合条件的 ChatGPT 付费订阅用户",
+    "interval_days": 10.9,
+    "source_name": "Thibault Sottiaux (X)",
+    "source_url": "https://x.com/thsottiaux/status/2120999993079451919"
+  },
+  {
+    "id": "claude-full-reset-20261110",
+    "platform": "claude",
+    "type": "banked",
+    "at": "2026-11-10T21:59:58Z",
+    "title": "Claude 向全部付费用户发放 1 次全模型全额重置卡",
+    "summary": "@ClaudeDevs 宣布为所有 Pro、Max、Ultra 和 Team 用户发放 1 次覆盖全模型与全部限额的免费完整重置（须在太平洋时间 12 月 10 日 14:00 前使用），弥补此前异常消耗与 Fable 专用重置无法缓解通用周限额的问题。",
+    "scope": "Pro / Max / Ultra / Team 订阅用户",
+    "interval_days": 1.1,
+    "source_name": "Claude Developers (X)",
+    "source_url": "https://x.com/ClaudeDevs/status/2120275296637321476"
   },
   {
     "id": "claude-fable-20261109",
@@ -24,15 +154,37 @@
     "source_url": "https://support.claude.com/en/articles/17506494-claude-fable-5-2-launch-offers"
   },
   {
-    "id": "antigravity-models-20261130",
+    "id": "antigravity-global-20261106",
     "platform": "antigravity",
-    "type": "policy",
-    "at": "2026-11-30T00:00:00+08:00",
-    "date_only": true,
-    "title": "反重力公告多款旧模型于 11 月 30 日退出模型列表",
-    "summary": "Google 文档列明 Gemini 4 Argon、Gemini 3.8 Flash、GPT-OSS-120b 和 Claude 4.6 系列的退出日期。公告涉及模型可用范围。",
-    "scope": "受影响模型及其适用计划",
-    "source_name": "Google Antigravity 文档",
-    "source_url": "https://antigravity.google/docs/models"
+    "type": "global",
+    "at": "2026-11-06T23:57:39Z",
+    "title": "反重力 Antigravity 全局重置 Gemini 与 Argon 额度",
+    "summary": "Google Antigravity 负责人 Varun Mohan（@_mohansolo）宣布全局重置所有用户的 Gemini 与 Argon 模型额度，便于周末继续开发。",
+    "scope": "所有 Antigravity 用户",
+    "source_name": "Varun Mohan (X)",
+    "source_url": "https://x.com/_mohansolo/status/2118855362518675720"
+  },
+  {
+    "id": "codex-banked-20261101-2",
+    "platform": "chatgpt",
+    "type": "banked",
+    "at": "2026-11-01T23:27:20Z",
+    "title": "OpenAI 28 天连续更新收官发放第 2 张重置卡",
+    "summary": "Thibault Sottiaux（@thsottiaux）宣布第 28 天「Banked 2/2」重置卡生效，作为连续发布收官补偿。",
+    "scope": "符合条件的 ChatGPT 付费订阅用户",
+    "interval_days": 0.9,
+    "source_name": "Thibault Sottiaux (X)",
+    "source_url": "https://x.com/thsottiaux/status/2117035794678546764"
+  },
+  {
+    "id": "codex-banked-20261101-1",
+    "platform": "chatgpt",
+    "type": "banked",
+    "at": "2026-11-01T00:43:20Z",
+    "title": "OpenAI 发放 28 天连续更新第 1 张补偿重置卡",
+    "summary": "Thibault Sottiaux（@thsottiaux）宣布发放「Banked 1/2」补偿重置卡，可保留在账户中按需手动兑换。",
+    "scope": "符合条件的 ChatGPT 付费订阅用户",
+    "source_name": "Thibault Sottiaux (X)",
+    "source_url": "https://x.com/thsottiaux/status/2116692529970311254"
   }
 ]
