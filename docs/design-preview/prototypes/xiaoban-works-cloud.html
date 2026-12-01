@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>小伴作品云 · 极简单页版</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+
+  :root {
+    --bg: #FAFAFA;
+    --surface: #FFFFFF;
+    --subtle: #F2F2F2;
+    --hover: #E9E9EC;
+    --line: rgba(17, 17, 17, 0.08);
+    --line-strong: rgba(17, 17, 17, 0.15);
+
+    --text: #141414;
+    --text-2: #52525B;
+    --text-3: #8A8A93;
+
+    --accent: #E5484D;
+    --accent-hover: #D1383D;
+    --accent-hi: #FF6B6B;
+    --accent-soft: rgba(229, 72, 77, 0.10);
+    --accent-ink: #C82830;
+
+    --ok: #15803D;
+    --ok-soft: #ECFDF5;
+    --danger: #DC2626;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 10px 30px rgba(0, 0, 0, 0.05);
+    --shadow-float: 0 20px 56px rgba(0, 0, 0, 0.18);
+
+    --font-sans: -apple-system, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', sans-serif;
+    --font-mono: 'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  }
+
+  html[data-theme="dark"] {
+    --bg: #111111;
+    --surface: #1C1C1E;
+    --subtle: #2C2C2E;
+    --hover: #36363A;
+    --line: rgba(255, 255, 255, 0.09);
+    --line-strong: rgba(255, 255, 255, 0.17);
+
+    --text: #F5F5F7;
+    --text-2: #A1A1AA;
+    --text-3: #71717A;
+
+    --accent-soft: rgba(229, 72, 77, 0.18);
+    --accent-ink: #FF8084;
+    --ok: #4ADE80;
+    --ok-soft: rgba(74, 222, 128, 0.12);
+    --danger: #F87171;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 36px rgba(0, 0, 0, 0.45);
+    --shadow-float: 0 24px 64px rgba(0, 0, 0, 0.65);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  button, input, select { font: inherit; color: inherit; }
+  button { border: 0; background: none; cursor: pointer; padding: 0; }
+  button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  svg { display: block; flex-shrink: 0; }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  .topbar {
+    width: 100%;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 15px; }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(155deg, var(--accent-hi), var(--accent));
+    color: #fff; display: grid; place-items: center;
+  }
+  .brand-tag {
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 500;
+    color: var(--text-3); background: var(--subtle); padding: 2px 7px; border-radius: 6px;
+  }
+  .top-actions { display: flex; align-items: center; gap: 6px; }
+  .ghost-btn {
+    height: 32px; padding: 0 10px; border-radius: 9px; font-size: 12.5px;
+    color: var(--text-2); display: inline-flex; align-items: center; gap: 5px;
+    transition: background .14s, color .14s; white-space: nowrap;
+  }
+  .ghost-btn:hover { background: var(--subtle); color: var(--text); }
+
+  .login-chip {
+    height: 32px; padding: 0 12px; border-radius: 999px;
+    background: var(--text); color: var(--surface);
+    font-size: 12.5px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 6px;
+    white-space: nowrap; transition: opacity .14s;
+  }
+  .login-chip:hover { opacity: 0.88; }
+
+  .user-chip {
+    height: 32px; padding: 0 10px 0 4px; border-radius: 999px;
+    background: var(--subtle); color: var(--text);
+    font-size: 12.5px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 7px;
+    white-space: nowrap; transition: background .14s;
+  }
+  .user-chip:hover { background: var(--hover); }
+  .user-av {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    font-size: 11px; font-weight: 600; display: grid; place-items: center;
+  }
+
+  .main {
+    flex: 1; width: 100%; max-width: 560px; margin: 0 auto;
+    padding: 20px 18px 56px; display: flex; flex-direction: column; justify-content: center; gap: 18px;
+  }
+  .hero { text-align: center; display: flex; flex-direction: column; gap: 8px; }
+  .hero h1 { margin: 0; font-size: 26px; line-height: 1.28; letter-spacing: -0.02em; font-weight: 700; }
+  .hero p { margin: 0; font-size: 13.5px; color: var(--text-2); }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+    padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 16px;
+  }
+  .pane { display: none; flex-direction: column; gap: 16px; }
+  .pane.is-active { display: flex; animation: fadeIn .18s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .dropzone {
+    border: 1.5px dashed var(--line-strong); border-radius: 16px; padding: 34px 20px;
+    background: var(--bg); display: flex; flex-direction: column; align-items: center;
+    text-align: center; gap: 10px; cursor: pointer; transition: border-color .16s, background .16s;
+  }
+  .dropzone:hover, .dropzone.is-dragover { border-color: var(--accent); background: var(--accent-soft); }
+  .drop-icon {
+    width: 44px; height: 44px; border-radius: 13px; background: var(--surface);
+    border: 1px solid var(--line); color: var(--text); display: grid; place-items: center;
+  }
+  .drop-title { font-size: 14.5px; font-weight: 600; }
+  .drop-sub { font-size: 12.5px; color: var(--text-3); }
+
+  .file-bar {
+    display: flex; align-items: center; gap: 11px; padding: 12px 14px;
+    border-radius: 14px; background: var(--subtle);
+  }
+  .file-badge {
+    width: 36px; height: 36px; border-radius: 10px; background: var(--surface);
+    color: var(--accent-ink); font-family: var(--font-mono); font-size: 11px;
+    font-weight: 700; display: grid; place-items: center; flex: none;
+  }
+  .file-info { min-width: 0; flex: 1; }
+  .file-name { font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-meta { font-size: 12px; color: var(--text-3); }
+
+  .sample-row {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    flex-wrap: wrap; font-size: 12px; color: var(--text-3);
+  }
+  .sample-chip {
+    height: 26px; padding: 0 10px; border-radius: 999px; background: var(--subtle);
+    color: var(--text-2); font-size: 12px; transition: background .14s, color .14s;
+  }
+  .sample-chip:hover { background: var(--hover); color: var(--text); }
+
+  .opts-row { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 8px; }
+  .flat-input {
+    width: 100%; height: 38px; padding: 0 12px; border-radius: 11px;
+    background: var(--subtle); border: 1px solid transparent; font-size: 13px;
+    transition: border-color .14s, background .14s;
+  }
+  .flat-input:focus { border-color: var(--accent); background: var(--surface); outline: none; }
+
+  .action-row { display: grid; grid-template-columns: 1.45fr 1fr; gap: 8px; }
+  .btn-primary {
+    height: 42px; padding: 0 16px; border-radius: 12px; background: var(--accent); color: #fff;
+    font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center;
+    justify-content: center; gap: 7px; transition: background .14s, transform .1s;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-primary:active { transform: scale(0.985); }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-secondary {
+    height: 42px; padding: 0 14px; border-radius: 12px; background: var(--subtle); color: var(--text);
+    font-size: 13px; font-weight: 500; display: inline-flex; align-items: center;
+    justify-content: center; gap: 6px; transition: background .14s;
+  }
+  .btn-secondary:hover { background: var(--hover); }
+  .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .auth-hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-3);
+    margin-top: -6px;
+  }
+
+  .progress-box {
+    padding: 28px 12px; display: flex; flex-direction: column; align-items: center;
+    text-align: center; gap: 14px;
+  }
+  .progress-track { width: 100%; max-width: 320px; height: 6px; border-radius: 999px; background: var(--subtle); overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: var(--accent); transition: width .35s cubic-bezier(.22, 1, .36, 1); }
+
+  .done-head { display: flex; align-items: center; gap: 10px; }
+  .ok-dot {
+    width: 34px; height: 34px; border-radius: 10px; background: var(--ok-soft);
+    color: var(--ok); display: grid; place-items: center; flex: none;
+  }
+  .link-box { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 13px; border-radius: 12px; background: var(--subtle); }
+  .link-text { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .copy-pill { height: 32px; padding: 0 13px; border-radius: 9px; background: var(--text); color: var(--surface); font-size: 12.5px; font-weight: 500; flex: none; }
+
+  .qr-strip {
+    display: flex; align-items: center; gap: 14px; padding: 12px 14px;
+    border-radius: 14px; border: 1px solid var(--line); background: var(--bg);
+  }
+  .qr-mock { width: 68px; height: 68px; border-radius: 10px; background: #fff; padding: 6px; border: 1px solid rgba(0,0,0,.08); flex: none; }
+
+  .apk-drawer {
+    display: none; flex-direction: column; gap: 10px; padding: 14px;
+    border-radius: 14px; background: var(--bg); border: 1px solid var(--line);
+  }
+  .apk-drawer.is-open { display: flex; animation: fadeIn .16s ease; }
+
+  .seg-2 { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 10px; background: var(--subtle); gap: 3px; }
+  .seg-2 button { height: 30px; border-radius: 8px; font-size: 12.5px; color: var(--text-2); transition: all .14s; }
+  .seg-2 button[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+  .recent-box { display: flex; flex-direction: column; gap: 8px; }
+  .recent-title { font-size: 12px; color: var(--text-3); padding: 0 4px; display: flex; justify-content: space-between; }
+  .recent-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 13px;
+    border-radius: 13px; background: var(--surface); border: 1px solid var(--line); font-size: 12.5px;
+  }
+  .recent-item .url { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* 弹窗（预览 + 统一账号登录，统一 24px 圆角） */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.36); backdrop-filter: blur(3px);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+  }
+  .modal-bg.is-open { display: flex; }
+
+  .auth-card {
+    width: 100%; max-width: 390px; border-radius: 24px;
+    background: var(--surface); border: 1px solid var(--line);
+    box-shadow: var(--shadow-float); padding: 22px;
+    display: flex; flex-direction: column; gap: 15px;
+    animation: fadeIn .16s ease;
+  }
+  .auth-context {
+    padding: 9px 12px; border-radius: 11px;
+    background: var(--accent-soft); color: var(--accent-ink);
+    font-size: 12.5px; font-weight: 500;
+    display: none; align-items: center; gap: 7px;
+  }
+  .auth-context.is-show { display: flex; }
+  .code-row { display: grid; grid-template-columns: 1fr 104px; gap: 8px; }
+  .code-btn {
+    height: 38px; border-radius: 11px; background: var(--subtle); color: var(--text);
+    font-size: 12.5px; font-weight: 500; transition: background .14s;
+  }
+  .code-btn:hover { background: var(--hover); }
+  .code-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .auth-err { font-size: 12px; color: var(--danger); display: none; margin-top: -6px; }
+  .auth-foot { text-align: center; font-size: 11.5px; color: var(--text-3); }
+
+  .preview-phone {
+    width: 375px; max-width: 100%; height: 600px; max-height: 88dvh; border-radius: 26px;
+    background: var(--surface); border: 1px solid var(--line); box-shadow: 0 24px 64px rgba(0,0,0,0.28);
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .preview-bar { height: 44px; padding: 0 14px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+  .preview-frame { flex: 1; border: 0; width: 100%; background: #fff; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(14px);
+    padding: 9px 15px; border-radius: 999px; background: var(--text); color: var(--surface);
+    font-size: 12.5px; font-weight: 500; opacity: 0; pointer-events: none; transition: all .18s ease; z-index: 90; white-space: nowrap;
+  }
+  .toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .portal-foot {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 0 18px 26px;
+    text-align: center;
+  }
+  .portal-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--text-2);
+    text-decoration: none;
+    transition: border-color .14s, color .14s, background .14s;
+  }
+  .portal-link:hover {
+    border-color: var(--line-strong);
+    color: var(--text);
+    background: var(--subtle);
+  }
+  .portal-link strong { color: var(--accent-ink); font-weight: 600; }
+
+  @media (max-width: 520px) {
+    .hero h1 { font-size: 22px; }
+    .opts-row, .action-row { grid-template-columns: 1fr; }
+    .card { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7z"/><circle cx="19" cy="18" r="2" fill="currentColor" stroke="none"/></svg>
+    </span>
+    <span>小伴作品云</span>
+    <span class="brand-tag">极简单页版</span>
+  </div>
+
+  <div class="top-actions">
+    <a class="ghost-btn" href="https://xiaban.xyz" target="_blank" rel="noopener" style="text-decoration:none" title="前往小伴产品总站 xiaban.xyz" onclick="toast('前往小伴门户 xiaban.xyz')">
+      小伴门户 ↗
+    </a>
+    <button type="button" class="ghost-btn" id="themeBtn" title="切换深浅模式">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <span id="themeText">浅色</span>
+    </button>
+    <!-- 未登录入口 -->
+    <button type="button" class="login-chip" id="topLoginBtn">登录</button>
+    <!-- 已登录状态（点击可退出方便测试拦截） -->
+    <button type="button" class="user-chip" id="topUserBtn" style="display:none" title="点击退出登录（方便重新演示登录拦截）">
+      <span class="user-av">林</span>
+      <span id="topUserName">林深</span>
+      <span class="mono" style="font-size:11px;color:var(--text-3)">#13586</span>
+    </button>
+  </div>
+</header>
+
+<main class="main">
+  <div class="hero">
+    <h1>拖入 HTML 或 ZIP，3 秒出网页 / 安卓 App</h1>
+    <p>生成微信秒开链接，也可一键打包成离线 Android APK</p>
+  </div>
+
+  <section class="card">
+    <div class="pane is-active" id="paneInput">
+      <input type="file" id="realFileInput" accept=".html,.htm,.zip" hidden />
+
+      <div class="dropzone" id="dropzone">
+        <div class="drop-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        </div>
+        <div class="drop-title">点击选择，或把文件拖到这里</div>
+        <div class="drop-sub">支持单文件 <span class="mono">.html</span> 与协议 2 <span class="mono">.zip</span> · 最大 50 MB</div>
+      </div>
+
+      <div class="file-bar" id="selectedFileBar" style="display:none">
+        <div class="file-badge" id="fileExtBadge">HTML</div>
+        <div class="file-info">
+          <div class="file-name" id="fileNameText">example.html</div>
+          <div class="file-meta mono" id="fileMetaText">42 KB · 就绪</div>
+        </div>
+        <button type="button" class="ghost-btn" id="clearFileBtn" title="重新选择">重选</button>
+      </div>
+
+      <div class="sample-row" id="sampleRow">
+        <span>没有文件？试一下：</span>
+        <button type="button" class="sample-chip" data-sample="board">Q4 交互看板.html</button>
+        <button type="button" class="sample-chip" data-sample="quiz">英语抽测卡.zip</button>
+      </div>
+
+      <div class="opts-row">
+        <select class="flat-input" id="expireSelect" title="链接有效期">
+          <option value="7d">7 天有效</option>
+          <option value="30d">30 天有效</option>
+          <option value="forever">长期有效</option>
+        </select>
+        <input type="text" class="flat-input mono" id="pwdInput" placeholder="访问密码（选填，留空免密直开）" maxlength="16" />
+      </div>
+
+      <div class="action-row">
+        <button type="button" class="btn-primary" id="publishLinkBtn" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          生成网页链接
+        </button>
+        <button type="button" class="btn-secondary" id="directApkBtn" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 18h.01"/><path d="M9 10l3 3 3-3"/><path d="M12 7v6"/></svg>
+          直接导 APK
+        </button>
+      </div>
+
+      <div class="auth-hint" id="authHintLine">需登录相伴账号后生成 · 选好文件点击按钮自动弹出登录</div>
+    </div>
+
+    <div class="pane" id="paneWorking">
+      <div class="progress-box">
+        <strong style="font-size:15px" id="workStatusTitle">正在生成独立网页链接…</strong>
+        <div class="progress-track"><div class="progress-fill" id="workProgressFill"></div></div>
+        <span class="mono" style="font-size:12px;color:var(--text-3)" id="workStatusSub">校验文件与账号凭证…</span>
+      </div>
+    </div>
+
+    <div class="pane" id="paneDone">
+      <div class="done-head">
+        <div class="ok-dot">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div style="min-width:0;flex:1">
+          <div style="font-weight:600;font-size:15px" id="doneTitle">网页已上线，可直接发微信</div>
+          <div style="font-size:12px;color:var(--text-3)" id="doneSub">7 天内有效 · 独立子域沙箱运行</div>
+        </div>
+        <button type="button" class="ghost-btn" id="resetBtn">再传一个</button>
+      </div>
+
+      <div class="link-box" id="doneLinkWrap">
+        <span class="link-text" id="doneUrlText">https://k8m2x.app.xiangban.xyz</span>
+        <button type="button" class="copy-pill" id="copyUrlBtn">复制链接</button>
+      </div>
+
+      <div class="qr-strip" id="doneQrWrap">
+        <svg class="qr-mock" viewBox="0 0 36 36" fill="#141414" aria-label="扫码打开">
+          <rect x="2" y="2" width="10" height="10" rx="1.5" fill="none" stroke="#141414" stroke-width="2.5"/>
+          <rect x="5" y="5" width="4" height="4"/>
+          <rect x="24" y="2" width="10" height="10" rx="1.5" fill="none" stroke="#141414" stroke-width="2.5"/>
+          <rect x="27" y="5" width="4" height="4"/>
+          <rect x="2" y="24" width="10" height="10" rx="1.5" fill="none" stroke="#141414" stroke-width="2.5"/>
+          <rect x="5" y="27" width="4" height="4"/>
+          <rect x="16" y="4" width="3" height="3"/><rect x="16" y="10" width="3" height="6"/>
+          <rect x="4" y="16" width="6" height="3"/><rect x="13" y="19" width="6" height="3"/>
+          <rect x="22" y="16" width="5" height="3"/><rect x="29" y="16" width="4" height="6"/>
+          <rect x="16" y="25" width="3" height="8"/><rect x="22" y="24" width="5" height="5"/>
+          <rect x="29" y="28" width="4" height="5"/>
+        </svg>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:12.5px;color:var(--text-2)">手机微信扫码直接打开，免下载免登录</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn-secondary" style="height:32px;padding:0 12px;font-size:12.5px" id="openPreviewBtn">立即预览</button>
+            <button type="button" class="btn-secondary" style="height:32px;padding:0 12px;font-size:12.5px" id="toggleApkDrawerBtn">同时导出 Android APK</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="apk-drawer" id="apkDrawer">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600">
+          <span>导出离线 Android APK</span>
+          <span style="font-size:11.5px;font-weight:400;color:var(--text-3)">独立证书签名 · 仅本人下载</span>
+        </div>
+        <div class="opts-row" style="grid-template-columns:1fr 132px">
+          <input type="text" class="flat-input" id="apkAppName" maxlength="24" placeholder="手机桌面显示的应用名" />
+          <div class="seg-2" id="apkOrientSeg">
+            <button type="button" data-orient="portrait" aria-pressed="true">竖屏</button>
+            <button type="button" data-orient="landscape" aria-pressed="false">横屏</button>
+          </div>
+        </div>
+        <button type="button" class="btn-primary" style="height:38px" id="buildApkBtn">打包并下载 .apk（约 1 秒）</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="recent-box" id="recentBox" style="display:none">
+    <div class="recent-title">
+      <span>当前账号最近生成</span>
+      <span>仅存于本机</span>
+    </div>
+    <div id="recentList" style="display:flex;flex-direction:column;gap:6px"></div>
+  </section>
+</main>
+
+<footer class="portal-foot">
+  <a class="portal-link" href="https://xiaban.xyz" target="_blank" rel="noopener" onclick="toast('前往小伴门户 xiaban.xyz')">
+    <span>想用 AI 直接生成 HTML 或小游戏？去</span>
+    <strong>小伴门户 xiaban.xyz →</strong>
+  </a>
+</footer>
+
+<!-- ── 相伴统一账号登录弹窗（直连 account.xiangban.xyz 规范） ── -->
+<div class="modal-bg" id="authModal">
+  <div class="auth-card">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="brand-mark" style="width:24px;height:24px;border-radius:7px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7z"/></svg>
+        </span>
+        <strong style="font-size:15px">登录相伴账号</strong>
+      </div>
+      <button type="button" class="ghost-btn" id="closeAuthBtn">取消</button>
+    </div>
+
+    <div class="auth-context" id="authContextBanner">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      <span id="authContextText">登录后将自动继续生成</span>
+    </div>
+
+    <div class="seg-2" id="authModeSeg">
+      <button type="button" data-mode="code" aria-pressed="true">邮箱验证码</button>
+      <button type="button" data-mode="password" aria-pressed="false">密码登录</button>
+    </div>
+
+    <!-- 验证码模式 -->
+    <div id="authCodeFields" style="display:flex;flex-direction:column;gap:10px">
+      <input type="email" class="flat-input" id="authEmailInput" value="linshen@example.com" placeholder="输入邮箱地址" />
+      <div class="code-row">
+        <input type="text" class="flat-input mono" id="authCodeInput" value="123456" maxlength="6" placeholder="6 位验证码" />
+        <button type="button" class="code-btn" id="sendCodeBtn">获取验证码</button>
+      </div>
+    </div>
+
+    <!-- 密码模式 -->
+    <div id="authPwdFields" style="display:none;flex-direction:column;gap:10px">
+      <input type="text" class="flat-input" id="authAccountInput" value="linshen" placeholder="用户名 / 邮箱 / 手机号" />
+      <input type="password" class="flat-input" id="authPassInput" value="••••••••" placeholder="登录密码" />
+    </div>
+
+    <div class="auth-err" id="authErr">请填写完整的账号与验证信息</div>
+
+    <button type="button" class="btn-primary" id="authSubmitBtn" style="width:100%">登录并继续</button>
+
+    <div class="auth-foot mono">account.xiangban.xyz · 与小伴桌面 / 手机 / 社区账号通用</div>
+  </div>
+</div>
+
+<!-- 轻预览弹层 -->
+<div class="modal-bg" id="previewModal">
+  <div class="preview-phone">
+    <div class="preview-bar">
+      <span class="mono" id="previewUrlBar" style="color:var(--text-2)">k8m2x.app.xiangban.xyz</span>
+      <button type="button" class="ghost-btn" id="closePreviewBtn">关闭</button>
+    </div>
+    <iframe class="preview-frame" id="previewIframe" sandbox="allow-scripts"></iframe>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let currentUser = null;        // null 表示未登录；演示默认未登录以体验后置登录拦截
+  let pendingAction = null;      // 'link' | 'apk' | null
+  let authMode = 'code';
+  let selectedFile = null;
+  let currentResult = null;
+  let apkOrient = 'portrait';
+  let recentItems = [];
+  let toastTimer = null;
+  let codeTimer = null;
+
+  const SAMPLE_HTML = {
+    board: {
+      name: 'Q4-交互看板.html',
+      ext: 'HTML',
+      size: '42 KB',
+      html: `<!doctype html><html><body style="margin:0;padding:20px;font-family:-apple-system,sans-serif;background:#FAFAFA;color:#141414"><h3 style="margin:0 0 6px">Q4 销售速览</h3><p style="margin:0 0 16px;font-size:12px;color:#71717A">单文件 HTML 托管演示 · 手机秒开</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="background:#fff;padding:14px;border-radius:12px;border:1px solid #eee"><div style="font-size:11px;color:#71717A">GMV 成交</div><div style="font-size:20px;font-weight:700;margin-top:4px">¥284.6万</div></div><div style="background:#fff;padding:14px;border-radius:12px;border:1px solid #eee"><div style="font-size:11px;color:#71717A">待发货</div><div style="font-size:20px;font-weight:700;margin-top:4px;color:#E5484D">142 单</div></div></div></body></html>`
+    },
+    quiz: {
+      name: '英语高频词抽测.zip',
+      ext: 'ZIP',
+      size: '118 KB',
+      html: `<!doctype html><html><body style="margin:0;padding:22px;font-family:-apple-system,sans-serif;background:#FAFAFA;color:#141414"><div style="font-size:12px;color:#71717A">每日一词 · 免登录</div><h2 style="margin:8px 0 4px">ubiquitous</h2><p style="font-size:13px;color:#52525B">Smartphones have become ____ in classrooms.</p><button onclick="this.textContent='✓ 回答正确：无处不在的';this.style.background='#15803D';this.style.color='#fff'" style="width:100%;padding:12px;border:0;border-radius:10px;background:#F2F2F2;font-size:14px;text-align:left;margin-top:12px;cursor:pointer">A. 无处不在的</button></body></html>`
+    }
+  };
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('is-show'), 2200);
+  }
+  function showPane(id) {
+    document.querySelectorAll('.pane').forEach(p => p.classList.remove('is-active'));
+    document.getElementById(id).classList.add('is-active');
+  }
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    document.documentElement.dataset.theme = isDark ? 'light' : 'dark';
+    document.getElementById('themeText').textContent = isDark ? '浅色' : '深色';
+  });
+
+  // ── 账号状态同步 ──────────────────────────────────────────────────────────
+  function syncAuthUI() {
+    const logged = Boolean(currentUser);
+    document.getElementById('topLoginBtn').style.display = logged ? 'none' : 'inline-flex';
+    document.getElementById('topUserBtn').style.display = logged ? 'inline-flex' : 'none';
+    document.getElementById('authHintLine').style.display = logged ? 'none' : 'block';
+    if (logged) {
+      document.getElementById('topUserName').textContent = currentUser.name;
+    }
+  }
+
+  function openAuthModal(action) {
+    pendingAction = action || null;
+    const banner = document.getElementById('authContextBanner');
+    const text = document.getElementById('authContextText');
+    if (pendingAction === 'link') {
+      text.textContent = '登录后自动生成网页链接，已选文件不会丢失';
+      banner.classList.add('is-show');
+      document.getElementById('authSubmitBtn').textContent = '登录并生成链接';
+    } else if (pendingAction === 'apk') {
+      text.textContent = '登录后自动打包离线 Android APK，已选文件不会丢失';
+      banner.classList.add('is-show');
+      document.getElementById('authSubmitBtn').textContent = '登录并导出 APK';
+    } else {
+      banner.classList.remove('is-show');
+      document.getElementById('authSubmitBtn').textContent = '登录';
+    }
+    document.getElementById('authErr').style.display = 'none';
+    document.getElementById('authModal').classList.add('is-open');
+  }
+
+  function closeAuthModal() {
+    document.getElementById('authModal').classList.remove('is-open');
+  }
+
+  document.getElementById('topLoginBtn').addEventListener('click', () => openAuthModal(null));
+  document.getElementById('topUserBtn').addEventListener('click', () => {
+    currentUser = null;
+    syncAuthUI();
+    toast('已退出登录，再点生成可重新体验登录拦截');
+  });
+  document.getElementById('closeAuthBtn').addEventListener('click', () => {
+    pendingAction = null;
+    closeAuthModal();
+  });
+  document.getElementById('authModal').addEventListener('click', e => {
+    if (e.target.id === 'authModal') { pendingAction = null; closeAuthModal(); }
+  });
+
+  document.querySelectorAll('#authModeSeg button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      authMode = btn.dataset.mode;
+      document.querySelectorAll('#authModeSeg button').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+      document.getElementById('authCodeFields').style.display = authMode === 'code' ? 'flex' : 'none';
+      document.getElementById('authPwdFields').style.display = authMode === 'password' ? 'flex' : 'none';
+      document.getElementById('authErr').style.display = 'none';
+    });
+  });
+
+  document.getElementById('sendCodeBtn').addEventListener('click', function() {
+    let sec = 60;
+    this.disabled = true;
+    this.textContent = `${sec}s`;
+    toast('验证码已发送（演示模式可直接点登录）');
+    clearInterval(codeTimer);
+    codeTimer = setInterval(() => {
+      sec--;
+      if (sec <= 0) { clearInterval(codeTimer); this.disabled = false; this.textContent = '获取验证码'; }
+      else this.textContent = `${sec}s`;
+    }, 1000);
+  });
+
+  document.getElementById('authSubmitBtn').addEventListener('click', () => {
+    const err = document.getElementById('authErr');
+    if (authMode === 'code') {
+      if (!document.getElementById('authEmailInput').value.trim() || !document.getElementById('authCodeInput').value.trim()) {
+        err.style.display = 'block'; return;
+      }
+    } else {
+      if (!document.getElementById('authAccountInput').value.trim() || !document.getElementById('authPassInput').value.trim()) {
+        err.style.display = 'block'; return;
+      }
+    }
+    err.style.display = 'none';
+    currentUser = { name: '林深', accountId: '13586' };
+    syncAuthUI();
+    const next = pendingAction;
+    pendingAction = null;
+    closeAuthModal();
+    if (next === 'link') {
+      toast('已登录，正在自动生成链接…');
+      runGenerateLink();
+    } else if (next === 'apk') {
+      toast('已登录，正在进入 APK 导出…');
+      runDirectApk();
+    } else {
+      toast('已登录相伴账号 · 林深');
+    }
+  });
+
+  // ── 选文件逻辑 ────────────────────────────────────────────────────────────
+  function setFile(fileObj) {
+    selectedFile = fileObj;
+    document.getElementById('dropzone').style.display = 'none';
+    document.getElementById('sampleRow').style.display = 'none';
+    document.getElementById('selectedFileBar').style.display = 'flex';
+    document.getElementById('fileExtBadge').textContent = fileObj.ext;
+    document.getElementById('fileNameText').textContent = fileObj.name;
+    document.getElementById('fileMetaText').textContent = `${fileObj.size} · 校验通过`;
+    document.getElementById('publishLinkBtn').disabled = false;
+    document.getElementById('directApkBtn').disabled = false;
+  }
+  function resetToInput() {
+    selectedFile = null;
+    document.getElementById('realFileInput').value = '';
+    document.getElementById('dropzone').style.display = 'flex';
+    document.getElementById('sampleRow').style.display = 'flex';
+    document.getElementById('selectedFileBar').style.display = 'none';
+    document.getElementById('publishLinkBtn').disabled = true;
+    document.getElementById('directApkBtn').disabled = true;
+    document.getElementById('apkDrawer').classList.remove('is-open');
+    showPane('paneInput');
+  }
+
+  const dropzone = document.getElementById('dropzone');
+  const realFileInput = document.getElementById('realFileInput');
+  dropzone.addEventListener('click', () => realFileInput.click());
+  dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('is-dragover'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('is-dragover'));
+  dropzone.addEventListener('drop', e => {
+    e.preventDefault(); dropzone.classList.remove('is-dragover');
+    const f = e.dataTransfer.files[0]; if (f) handleRealFile(f);
+  });
+  realFileInput.addEventListener('change', () => { const f = realFileInput.files[0]; if (f) handleRealFile(f); });
+
+  function handleRealFile(f) {
+    const ext = f.name.toLowerCase().endsWith('.zip') ? 'ZIP' : 'HTML';
+    const size = f.size > 1024 * 1024 ? (f.size / 1024 / 1024).toFixed(1) + ' MB' : Math.max(1, Math.round(f.size / 1024)) + ' KB';
+    if (ext === 'HTML') {
+      const reader = new FileReader();
+      reader.onload = () => setFile({ name: f.name, ext, size, html: String(reader.result || '') });
+      reader.readAsText(f);
+    } else setFile({ name: f.name, ext, size, html: SAMPLE_HTML.quiz.html });
+  }
+
+  document.querySelectorAll('[data-sample]').forEach(btn => btn.addEventListener('click', () => setFile(SAMPLE_HTML[btn.dataset.sample])));
+  document.getElementById('clearFileBtn').addEventListener('click', resetToInput);
+  document.getElementById('resetBtn').addEventListener('click', resetToInput);
+
+  // ── 生成网页链接 & 直接导 APK（均要求登录后执行） ─────────────────────────
+  function runGenerateLink() {
+    if (!selectedFile) return;
+    showPane('paneWorking');
+    const fill = document.getElementById('workProgressFill');
+    const title = document.getElementById('workStatusTitle');
+    const sub = document.getElementById('workStatusSub');
+    title.textContent = '正在生成独立网页链接…';
+    sub.textContent = '校验文件与账号凭证…';
+    fill.style.width = '28%';
+    setTimeout(() => { fill.style.width = '72%'; sub.textContent = '上传资源机并签发独立子域…'; }, 360);
+    setTimeout(() => {
+      fill.style.width = '100%';
+      const slug = Math.random().toString(36).slice(2, 7);
+      const url = `https://${slug}.app.xiangban.xyz`;
+      const expText = { '7d': '7 天内有效', '30d': '30 天内有效', 'forever': '长期有效' }[document.getElementById('expireSelect').value];
+      const pwd = document.getElementById('pwdInput').value.trim();
+      currentResult = { slug, url, name: selectedFile.name.replace(/\.(html|htm|zip)$/i, '').slice(0, 24), html: selectedFile.html };
+      document.getElementById('doneTitle').textContent = '网页已上线，可直接发微信';
+      document.getElementById('doneSub').textContent = `${expText}${pwd ? ' · 已设访问密码' : ' · 免密秒开'}`;
+      document.getElementById('doneUrlText').textContent = url;
+      document.getElementById('doneLinkWrap').style.display = 'flex';
+      document.getElementById('doneQrWrap').style.display = 'flex';
+      document.getElementById('apkAppName').value = currentResult.name;
+      document.getElementById('apkDrawer').classList.remove('is-open');
+      recentItems.unshift({ name: currentResult.name, url });
+      recentItems = recentItems.slice(0, 3);
+      renderRecent();
+      showPane('paneDone');
+      toast('链接已生成');
+    }, 880);
+  }
+
+  function runDirectApk() {
+    if (!selectedFile) return;
+    currentResult = { slug: 'local', url: '', name: selectedFile.name.replace(/\.(html|htm|zip)$/i, '').slice(0, 24), html: selectedFile.html };
+    document.getElementById('doneTitle').textContent = '已就绪 · 导出离线 Android APK';
+    document.getElementById('doneSub').textContent = '未生成公开网页链接 · 独立证书封装';
+    document.getElementById('doneLinkWrap').style.display = 'none';
+    document.getElementById('doneQrWrap').style.display = 'none';
+    document.getElementById('apkAppName').value = currentResult.name;
+    document.getElementById('apkDrawer').classList.add('is-open');
+    showPane('paneDone');
+  }
+
+  document.getElementById('publishLinkBtn').addEventListener('click', () => {
+    if (!selectedFile) return;
+    if (!currentUser) { openAuthModal('link'); return; }
+    runGenerateLink();
+  });
+
+  document.getElementById('directApkBtn').addEventListener('click', () => {
+    if (!selectedFile) return;
+    if (!currentUser) { openAuthModal('apk'); return; }
+    runDirectApk();
+  });
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(() => {});
+    toast('已复制：' + text.replace('https://', ''));
+  }
+  document.getElementById('copyUrlBtn').addEventListener('click', () => { if (currentResult) copyText(currentResult.url); });
+  document.getElementById('openPreviewBtn').addEventListener('click', () => {
+    if (!currentResult) return;
+    document.getElementById('previewUrlBar').textContent = currentResult.url.replace('https://', '');
+    document.getElementById('previewIframe').srcdoc = currentResult.html;
+    document.getElementById('previewModal').classList.add('is-open');
+  });
+  document.getElementById('closePreviewBtn').addEventListener('click', () => document.getElementById('previewModal').classList.remove('is-open'));
+  document.getElementById('previewModal').addEventListener('click', e => { if (e.target.id === 'previewModal') document.getElementById('previewModal').classList.remove('is-open'); });
+
+  document.getElementById('toggleApkDrawerBtn').addEventListener('click', () => document.getElementById('apkDrawer').classList.toggle('is-open'));
+  document.querySelectorAll('#apkOrientSeg button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      apkOrient = btn.dataset.orient;
+      document.querySelectorAll('#apkOrientSeg button').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+    });
+  });
+  document.getElementById('buildApkBtn').addEventListener('click', function() {
+    const appName = document.getElementById('apkAppName').value.trim() || '小伴作品';
+    this.disabled = true;
+    this.textContent = '修补模板壳并 V2 签名中…';
+    setTimeout(() => {
+      this.disabled = false;
+      this.textContent = '打包并下载 .apk（约 1 秒）';
+      toast(`已导出 ${appName}.apk（${apkOrient === 'landscape' ? '横屏' : '竖屏'} · 离线版）`);
+    }, 800);
+  });
+
+  function renderRecent() {
+    const box = document.getElementById('recentBox');
+    if (!recentItems.length) { box.style.display = 'none'; return; }
+    box.style.display = 'flex';
+    document.getElementById('recentList').innerHTML = recentItems.map(item => `
+      <div class="recent-item">
+        <strong style="white-space:nowrap">${item.name}</strong>
+        <span class="url mono" style="color:var(--text-3)">${item.url.replace('https://', '')}</span>
+        <button type="button" class="ghost-btn" style="height:26px" onclick="copyText('${item.url}')">复制</button>
+      </div>
+    `).join('');
+  }
+
+  syncAuthUI();
+</script>
+</body>
+</html>
