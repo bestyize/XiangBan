@@ -949,7 +949,7 @@
   const VALID_DEVICES = new Set(['desktop', 'mobile', 'both']);
   const VALID_THEMES = new Set(['light', 'dark']);
   const VALID_ACCENTS = new Set(['red', 'green', 'blue', 'purple', 'amber', 'graphite']);
-  const VALID_PAGES = new Set(['ideas', 'news', 'opensource', 'rankings', 'reset', 'nav', 'discuss', 'resources', 'apps', 'ai', 'me']);
+  const VALID_PAGES = new Set(['ideas', 'news', 'opensource', 'rankings', 'reset', 'nav', 'movies', 'discuss', 'resources', 'apps', 'ai', 'me']);
   const VALID_ROLES = new Set(['reader', 'author', 'admin']);
 
   function parseDetailParam(raw) {
@@ -969,10 +969,11 @@
 
   const params = new URLSearchParams(window.location.search);
   const rawPageParam = params.get('page');
-  const initialPage = rawPageParam === 'nav'
+  const isResShortcut = rawPageParam === 'nav' || rawPageParam === 'movies';
+  const initialPage = isResShortcut
     ? 'resources'
     : (VALID_PAGES.has(rawPageParam) ? rawPageParam : 'ideas');
-  const initialResourceTab = rawPageParam === 'nav' ? 'nav' : 'software';
+  const initialResourceTab = rawPageParam === 'nav' ? 'nav' : rawPageParam === 'movies' ? 'movies' : 'resource-help';
   const state = {
     device: VALID_DEVICES.has(params.get('device')) ? params.get('device') : 'both',
     theme: VALID_THEMES.has(params.get('theme')) ? params.get('theme') : 'light',
@@ -985,7 +986,7 @@
     discussSort: 'latest',
     discussLoaded: 10,
     discussLoading: false,
-    resourceTab: rawPageParam === 'nav' ? initialResourceTab : 'resource-help',
+    resourceTab: initialResourceTab,
     softwareCat: '全部',
     appsFeedFilter: '精选',
     appsAllGames: false,
@@ -1065,7 +1066,8 @@
   const RESOURCE_TABS = [
     { key: 'resource-help', label: '许愿池', action: 'res-tab' },
     { key: 'software', label: '开源软件', action: 'res-tab' },
-    { key: 'nav', label: '导航', action: 'res-tab' }
+    { key: 'nav', label: '导航', action: 'res-tab' },
+    { key: 'movies', label: '影视', action: 'res-tab' }
   ];
 
   function secondaryTabsOfSection(sec) {
@@ -1956,9 +1958,119 @@
     `;
   }
 
+  const RESOURCE_MOVIES = [
+    {
+      key: 'blender-open-movies',
+      title: 'Blender 开源动画电影全集',
+      cat: '公版经典',
+      tag: 'CC-BY 4K',
+      tone: 'ok',
+      domain: 'studio.blender.org',
+      glyph: '4K',
+      summary: '官方公开发布的 Big Buck Bunny、Sintel、Spring 等开源 3D 动画短片与制作工程。'
+    },
+    {
+      key: 'internet-archive',
+      title: 'Internet Archive 公共领域片库',
+      cat: '公版经典',
+      tag: '公共领域',
+      tone: 'ok',
+      domain: 'archive.org/details/movies',
+      glyph: 'IA',
+      summary: '收录卓别林默片、早期科幻电影与历史纪录片等已进入公共领域的正版典藏影像。'
+    },
+    {
+      key: 'cctv-doc',
+      title: '央视纪录片官方片库',
+      cat: '正版导航',
+      tag: '官方免费',
+      tone: 'ok',
+      domain: 'tv.cctv.com',
+      glyph: 'CV',
+      summary: '航拍中国、河西走廊、舌尖上的中国等高清纪录片官方在线直看目录。'
+    },
+    {
+      key: 'bilibili-doc',
+      title: 'B 站纪录片 & 4K 修复专区',
+      cat: '正版导航',
+      tag: '正版片源',
+      tone: 'ok',
+      domain: 'bilibili.com/documentary',
+      glyph: 'B',
+      summary: '聚合官方出品人文自然纪录片，以及高码率修复版华语经典老电影片单。'
+    },
+    {
+      key: 'douban-lists',
+      title: '高分影评与豆瓣精选片单',
+      cat: '社区片单',
+      tag: '社区荐片',
+      tone: 'muted',
+      domain: 'movie.douban.com',
+      glyph: '豆',
+      summary: '按科幻、悬疑、动画、修复老片分类整理的口碑片单，附正版流媒体平台指引。'
+    },
+    {
+      key: 'criterion-top',
+      title: '标准收藏 Criterion 影迷清单',
+      cat: '社区片单',
+      tag: '影史清单',
+      tone: 'muted',
+      domain: 'criterion.com',
+      glyph: 'CC',
+      summary: '适合拉片与美术参考的影史名作目录，社区整理了分镜色彩与配乐赏析笔记。'
+    },
+    {
+      key: 'jellyfin',
+      title: 'Jellyfin 开源家庭影院',
+      cat: '播放工具',
+      tag: '开源自建',
+      tone: 'ok',
+      domain: 'jellyfin.org',
+      glyph: 'JF',
+      summary: '完全免费无会员墙的自建个人媒体库服务端，自动刮削海报墙并支持全端串流。'
+    },
+    {
+      key: 'iina-mpv',
+      title: 'IINA / MPV 本地高画质播放器',
+      cat: '播放工具',
+      tag: '极简播放',
+      tone: 'muted',
+      domain: 'iina.io',
+      glyph: 'II',
+      summary: '轻量硬解 HDR 与外挂双语字幕的本地播放器，搭配影视库实现丝滑观影体验。'
+    }
+  ];
+
+  function renderMoviesPage() {
+    return `
+      <div class="movies-grid">
+        ${RESOURCE_MOVIES.map(m => `
+          <a href="#movie-${esc(m.key)}" class="movie-card" data-action="toast" data-msg="打开影视入口：${esc(m.title)}（${esc(m.domain)}）">
+            <div class="movie-card-top">
+              <span class="movie-glyph">${esc(m.glyph)}</span>
+              <div class="movie-title-col">
+                <strong class="movie-title">${esc(m.title)}</strong>
+                <span class="movie-cat">${esc(m.cat)}</span>
+              </div>
+              <span class="movie-tag is-${m.tone}"><i></i>${esc(m.tag)}</span>
+            </div>
+            <p class="movie-summary">${esc(m.summary)}</p>
+            <div class="movie-foot">
+              <span class="movie-domain">${esc(m.domain)}</span>
+              <span class="movie-open">查看 ${icon('arrow', 12)}</span>
+            </div>
+          </a>
+        `).join('')}
+      </div>
+    `;
+  }
+
   function renderResourcesPage() {
     if (state.resourceTab === 'nav') {
       return renderNavPage();
+    }
+    if (state.resourceTab === 'movies') {
+      return renderMoviesPage();
     }
     if (state.resourceTab === 'software') {
       const cats = ['全部', 'AI', '影音', '网络', '工具', '效率', '开发', '游戏', '其它'];
@@ -2547,12 +2659,13 @@
         return intelHead + renderRankingsPage(device);
       }
       case 'nav': return renderNavPage();
+      case 'movies': return renderMoviesPage();
       case 'discuss': return renderDiscussPage(device);
       case 'resources': {
         const resHead = device === 'desktop'
           ? renderPcSectionHead(
               '工具箱',
-              '许愿池悬赏、开源软件库与常用 AI 导航',
+              '许愿池悬赏、开源软件库、AI 导航与精选影视',
               RESOURCE_TABS.map(t => `
                 <button type="button" class="pc-pill-tab ${state.resourceTab === t.key ? 'is-active' : ''}"
                   data-action="res-tab" data-val="${esc(t.key)}">${esc(t.label)}</button>
@@ -2919,7 +3032,11 @@
 
     const pageSel = document.getElementById('wb-page-select');
     if (pageSel) {
-      pageSel.value = (state.page === 'resources' && state.resourceTab === 'nav') ? 'nav' : state.page;
+      if (state.page === 'resources' && (state.resourceTab === 'nav' || state.resourceTab === 'movies')) {
+        pageSel.value = state.resourceTab;
+      } else {
+        pageSel.value = state.page;
+      }
     }
 
     const themeBtn = document.getElementById('wb-theme-btn');
@@ -2955,7 +3072,7 @@
                 <tr><td>PC 端布局</td><td>顶部通栏（小伴社区品牌、居中全局搜索条、提个许愿与发布入口）+ 左侧 macOS 风格极简导航栏（默认全展开二级目录、一二级分层高亮与底部状态区）</td></tr>
                 <tr><td>移动 H5 顶栏</td><td>「发现 / 广场 / 情报 / 工具箱」严格居中、搜索与通知纯图标无背景底色收于右上角</td></tr>
                 <tr><td>发现页</td><td>2:1 沉浸式视觉主推矩阵 + 4 列（H5 双列）统一 3:2 封面视觉卡片流与可点击小红心</td></tr>
-                <tr><td>广场与工具箱</td><td>已取消「默认」及休闲泛娱乐子栏目；广场保留全部/设计/教程/闲聊/互助/站务（发帖可不选二级 TAB，未选的放在「全部」中），工具箱保留许愿池/开源软件/导航</td></tr>
+                <tr><td>广场与工具箱</td><td>已取消「默认」及休闲泛娱乐子栏目；广场保留全部/设计/教程/闲聊/互助/站务（发帖可不选二级 TAB，未选的放在「全部」中），工具箱保留许愿池/开源软件/导航/影视</td></tr>
                 <tr><td>详情页体验入口</td><td>将核心体验/访问/下载操作从灰底信息条提升为品牌实心胶囊主按钮（PC 与标题同行居右 42px，H5 标题下通栏 46px 保证首屏可见），「说明」等辅助条回退为中性弱色避免视觉抢镜</td></tr>
                 <tr><td>主题与双模式</td><td>完整保留客户端 6 套主题色（小伴红 / 薄荷绿 / 海湾蓝 / 暮紫 / 琥珀 / 石墨）与高对比度日夜双模式</td></tr>
               </tbody>
@@ -3662,6 +3779,18 @@
         const resSubKey = subKey || 'resource-help';
         if (resSubKey === 'software') {
           state.resourceTab = 'software';
+        } else if (resSubKey === 'movies') {
+          RESOURCE_MOVIES.unshift({
+            key: `movie-${Date.now()}`,
+            title,
+            cat: '社区片单',
+            tag: '社区荐片',
+            tone: 'muted',
+            domain: 'community.xiangban.xyz',
+            glyph: '影',
+            summary: body
+          });
+          state.resourceTab = 'movies';
         } else {
           HELP_BOUNTIES.unshift({
             id: Date.now(),
@@ -3759,9 +3888,9 @@
   document.getElementById('wb-page-select')?.addEventListener('change', event => {
     state.detail = null;
     const val = event.target.value;
-    if (val === 'nav') {
+    if (val === 'nav' || val === 'movies') {
       state.page = 'resources';
-      state.resourceTab = 'nav';
+      state.resourceTab = val;
     } else {
       state.page = val;
     }
