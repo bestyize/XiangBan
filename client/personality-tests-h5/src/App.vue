@@ -11,17 +11,29 @@ import {
 import { findProfileByCode } from './engine/scoring';
 import {
   buildHashPath,
+  encodePeerQueryForXb,
   encodePeerShareUrl,
   parseHashRoute,
+  parseXbQueryRoute,
   type RouteView
 } from './engine/shareCodec';
 import {
+  hydrateFromXbStorage,
   localStorageAdapter,
   type QuizDraft,
   type StoredAuthSession,
   type UserPrefs
 } from './engine/storage';
 import { triggerSystemShare } from './engine/systemShare';
+import {
+  applyXbSafeAreaVars,
+  getXb,
+  getXbQuery,
+  isXiaobanHost,
+  notifyXbReady,
+  xbCopyText,
+  xbHapticNotify
+} from './engine/xbBridge';
 import type { EvaluatedResult, PeerPayload, TestId } from './engine/types';
 import HomeView from './views/HomeView.vue';
 import QuizView from './views/QuizView.vue';
@@ -32,11 +44,14 @@ import MineView from './views/MineView.vue';
 import AuthView from './views/AuthView.vue';
 import PosterSheet from './components/PosterSheet.vue';
 
+const inXiaobanHost = ref<boolean>(isXiaobanHost());
 const route = ref<RouteView>({ name: 'home' });
-const authSession = ref<StoredAuthSession | null>(localStorageAdapter.getAuthSession());
-const currentUid = computed(() => authSession.value?.user.uid);
+const authSession = ref<StoredAuthSession | null>(
+  inXiaobanHost.value ? null : localStorageAdapter.getAuthSession()
+);
+const currentUid = computed(() => (inXiaobanHost.value ? undefined : authSession.value?.user.uid));
 const results = ref<Partial<Record<TestId, EvaluatedResult>>>(
-  localStorageAdapter.getResults(authSession.value?.user.uid)
+  localStorageAdapter.getResults(currentUid.value)
 );
 const drafts = ref<QuizDraft[]>(localStorageAdapter.listDrafts());
 const prefs = ref<UserPrefs>(localStorageAdapter.getPrefs());
@@ -65,7 +80,21 @@ function refreshDrafts() {
   drafts.value = localStorageAdapter.listDrafts();
 }
 
+function reloadLocalState() {
+  results.value = localStorageAdapter.getResults(currentUid.value);
+  drafts.value = localStorageAdapter.listDrafts();
+  prefs.value = localStorageAdapter.getPrefs();
+  compatCount.value = localStorageAdapter.getCompatCount();
+  guestNickname.value = localStorageAdapter.getNickname();
+  dark.value = localStorageAdapter.getTheme() === 'dark';
+  applyThemeClass();
+}
+
 function navigate(next: RouteView) {
+  if (inXiaobanHost.value && next.name === 'auth') {
+    route.value = { name: 'mine' };
+    return;
+  }
   route.value = next;
   if (next.name === 'mine') {
     refreshDrafts();
@@ -82,6 +111,10 @@ function navigate(next: RouteView) {
 
 function syncFromHash() {
   const parsed = parseHashRoute(window.location.hash, (id) => getTestById(id));
+  if (inXiaobanHost.value && parsed.name === 'auth') {
+    route.value = { name: 'mine' };
+    return;
+  }
   // 如果进入 result 但本地还没测过，自动重定向到该测试开测页
   if (parsed.name === 'result' && !results.value[parsed.testId]) {
     route.value = { name: 'quiz', testId: parsed.testId, peer: parsed.peer };
@@ -94,6 +127,7 @@ function syncFromHash() {
 }
 
 async function hydrateAuthSession() {
+  if (inXiaobanHost.value) return;
   const stored = authSession.value;
   if (!stored) return;
 
@@ -128,15 +162,57 @@ async function hydrateAuthSession() {
   }
 }
 
+const handleXbSafeArea = () => applyXbSafeAreaVars();
+const handleXbTheme = (payload?: unknown) => {
+  if (payload === 'dark' || payload === 'light') {
+    dark.value = payload === 'dark';
+    applyThemeClass();
+  }
+};
+
 onMounted(() => {
+  inXiaobanHost.value = isXiaobanHost();
+  document.documentElement.classList.toggle('xb-host', inXiaobanHost.value);
+  if (inXiaobanHost.value) {
+    applyXbSafeAreaVars();
+    const xb = getXb();
+    xb?.on?.('safearea', handleXbSafeArea);
+    xb?.on?.('theme', handleXbTheme);
+  }
+
   applyThemeClass();
-  syncFromHash();
+  if (inXiaobanHost.value && !window.location.hash) {
+    const fromXbQuery = parseXbQueryRoute(getXbQuery(), (id) => getTestById(id));
+    if (fromXbQuery) {
+      route.value = fromXbQuery;
+    } else {
+      syncFromHash();
+    }
+  } else {
+    syncFromHash();
+  }
+
   window.addEventListener('hashchange', syncFromHash);
-  void hydrateAuthSession();
+  window.addEventListener('popstate', syncFromHash);
+
+  if (inXiaobanHost.value) {
+    void hydrateFromXbStorage().then((updated) => {
+      if (updated) reloadLocalState();
+    });
+    window.requestAnimationFrame(() => notifyXbReady());
+  } else {
+    void hydrateAuthSession();
+  }
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener('hashchange', syncFromHash);
+  window.removeEventListener('popstate', syncFromHash);
+  if (inXiaobanHost.value) {
+    const xb = getXb();
+    xb?.off?.('safearea', handleXbSafeArea);
+    xb?.off?.('theme', handleXbTheme);
+  }
   if (toastTimer) window.clearTimeout(toastTimer);
 });
 
@@ -218,6 +294,7 @@ function handleQuizCompleted(result: EvaluatedResult, peer?: PeerPayload) {
   localStorageAdapter.saveResult(result, currentUid.value);
   results.value = { ...results.value, [result.testId]: result };
   refreshDrafts();
+  xbHapticNotify('success');
   if (result.isHiddenEgg) {
     showToast(`🎉 触发 1% 隐藏彩蛋：${result.profileTitle}！`);
   }
@@ -260,6 +337,10 @@ async function copyCurrentShareLink() {
     nickname.value
   );
   compatCount.value = localStorageAdapter.incrementCompatCount();
+  if (await xbCopyText(url)) {
+    showToast('合盘链接已复制！发给好友测完即看合拍度');
+    return;
+  }
   try {
     await navigator.clipboard.writeText(url);
     showToast('合盘链接已复制！发给微信好友测完即看合拍度');
@@ -281,7 +362,8 @@ async function handleResultSystemShare(imageDataUrl?: string, filename?: string)
     text: `${activeProfile.value.avatarEmoji} 我是「${activeProfile.value.title}」(${activeProfile.value.rarity})：“${activeProfile.value.quote}” 快来测同款看咱俩合拍度！`,
     url,
     imageDataUrl,
-    filename
+    filename,
+    xbQuery: encodePeerQueryForXb(activeTest.value, activeResult.value)
   });
   if (outcome.message) {
     showToast(outcome.message);
@@ -357,6 +439,7 @@ async function handleResultSystemShare(imageDataUrl?: string, filename?: string)
           :prefs="prefs"
           :dark="dark"
           :compat-count="compatCount"
+          :in-xiaoban-host="inXiaobanHost"
           @goto-auth="(m) => navigate({ name: 'auth', mode: m })"
           @resume-draft="(id) => startTest(id, false)"
           @toggle-theme="toggleTheme"

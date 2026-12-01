@@ -1,5 +1,6 @@
 import type { AccountUser } from './accountApi.ts';
 import type { EvaluatedResult, TestId } from './types.ts';
+import { isXiaobanHost, xbStorageGet, xbStorageRemove, xbStorageSet } from './xbBridge.ts';
 
 export interface QuizDraft {
   testId: TestId;
@@ -95,30 +96,62 @@ function readRaw(key: string): string | null {
   return memoryFallback.get(key) ?? null;
 }
 
-function writeRaw(key: string, value: string): void {
+function writeRaw(key: string, value: string, mirrorToXb = true): void {
   const ls = safeStorage();
   if (ls) {
     try {
       ls.setItem(key, value);
-      return;
     } catch {
-      // fallback
+      memoryFallback.set(key, value);
     }
+  } else {
+    memoryFallback.set(key, value);
   }
-  memoryFallback.set(key, value);
+  if (mirrorToXb && key !== KEY_AUTH_SESSION) {
+    xbStorageSet(key, value);
+  }
 }
 
-function removeRaw(key: string): void {
+function removeRaw(key: string, mirrorToXb = true): void {
   const ls = safeStorage();
   if (ls) {
     try {
       ls.removeItem(key);
-      return;
     } catch {
-      // fallback
+      memoryFallback.delete(key);
     }
+  } else {
+    memoryFallback.delete(key);
   }
-  memoryFallback.delete(key);
+  if (mirrorToXb && key !== KEY_AUTH_SESSION) {
+    xbStorageRemove(key);
+  }
+}
+
+/**
+ * 在小伴 V2 宿主中启动时，从宿主持久化存储 xb.storage 回填数据到本机缓存。
+ */
+export async function hydrateFromXbStorage(): Promise<boolean> {
+  if (!isXiaobanHost()) return false;
+  const keys = [
+    KEY_RESULTS,
+    KEY_NICKNAME,
+    KEY_THEME,
+    KEY_PREFS,
+    KEY_COMPAT_COUNT,
+    ...ALL_TEST_IDS.map((id) => KEY_DRAFT_PREFIX + id)
+  ];
+  let hydrated = false;
+  await Promise.all(
+    keys.map(async (key) => {
+      const val = await xbStorageGet(key);
+      if (val !== null) {
+        writeRaw(key, val, false);
+        hydrated = true;
+      }
+    })
+  );
+  return hydrated;
 }
 
 function resultsKey(uid?: string): string {

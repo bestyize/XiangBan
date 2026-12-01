@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "runtimeProtocol": 2,
+  "kind": "app",
+  "id": "people-vend-me",
+  "name": "人格贩卖机",
+  "description": "12 套原创潮玩风趣味与人格测评，免登录 2 分钟出高清无水印海报，支持双人合盘与多维灵魂集卡。",
+  "version": "1.0.0",
+  "category": "quiz",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "cover": "cover.png",
+  "orientation": "portrait",
+  "input": ["touch", "mouse", "keyboard"],
+  "capabilities": ["haptics", "share", "clipboard", "files"],
+  "intents": ["人格测试", "性格测评", "动物塑", "双人合盘", "MBTI", "大五人格"]
+}

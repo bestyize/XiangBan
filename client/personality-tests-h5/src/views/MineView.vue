@@ -21,6 +21,7 @@ const props = defineProps<{
   prefs: UserPrefs;
   dark: boolean;
   compatCount: number;
+  inXiaobanHost?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -135,8 +136,36 @@ async function submitChangePassword() {
     </header>
 
     <div class="mine-pad">
-      <!-- 状态 A：已登录身份卡 -->
-      <section v-if="user" class="mine-hero">
+      <!-- 状态 A：小伴 V2 宿主本机档案卡（合规：不收集账号凭证） -->
+      <section v-if="inXiaobanHost" class="mine-hero guest">
+        <div class="mine-row">
+          <div class="mine-ava">{{ heroEmoji }}</div>
+          <div class="mine-info">
+            <div class="mine-name-line">
+              <b>小伴本机档案</b>
+              <span class="sticker" style="background: var(--pop-mint)">V2 小程序</span>
+            </div>
+            <div class="mine-sub">集卡与答题进度自动持久化保存在当前设备，离线随时可玩</div>
+          </div>
+        </div>
+        <div class="mine-stats">
+          <div class="ms-box">
+            <b class="num">{{ unlockedCount }}/{{ ALL_TESTS.length }}</b>
+            <small>已集贴纸</small>
+          </div>
+          <div class="ms-box">
+            <b class="num">{{ eggCount }}</b>
+            <small>隐藏彩蛋</small>
+          </div>
+          <div class="ms-box">
+            <b class="num">{{ compatCount }}</b>
+            <small>合盘互动</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- 状态 B：已登录身份卡（仅独立网页版） -->
+      <section v-else-if="user" class="mine-hero">
         <div class="mine-row">
           <div class="mine-ava">
             <img v-if="user.avatar_url" :src="user.avatar_url" :alt="user.username" />
@@ -206,8 +235,8 @@ async function submitChangePassword() {
         </button>
       </section>
 
-      <!-- 小伴生态双入口：小伴社区 + 小伴游戏厅 -->
-      <section class="mine-portals" aria-label="小伴生态入口">
+      <!-- 小伴生态双入口（仅独立网页版展示，V2 宿主内隐藏外链） -->
+      <section v-if="!inXiaobanHost" class="mine-portals" aria-label="小伴生态入口">
         <a
           class="mine-portal portal-comm"
           href="https://chat.xiangban.xyz"
@@ -300,14 +329,14 @@ async function submitChangePassword() {
 
       <!-- 账号与档案管理 -->
       <section class="mine-list" aria-label="账号与关于">
-        <button class="mine-item" @click="handleSecurityClick">
+        <button v-if="!inXiaobanHost" class="mine-item" @click="handleSecurityClick">
           <span>账号与安全（邮箱 / 密码）</span>
           <small v-if="user">{{ showSecurityPanel ? '收起 ⌃' : '管理密码 ›' }}</small>
           <small v-else>去登录 / 注册 ›</small>
         </button>
 
         <!-- 登录态展开的密码管理面板 -->
-        <div v-if="user && showSecurityPanel" class="inline-panel">
+        <div v-if="!inXiaobanHost && user && showSecurityPanel" class="inline-panel">
           <div class="sec-meta">
             <span>唯一用户名：<b>{{ user.username }}</b>（注册后不可修改）</span>
             <span v-if="user.identities.length">

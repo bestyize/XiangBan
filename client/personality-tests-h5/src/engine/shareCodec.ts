@@ -116,3 +116,45 @@ export function buildHashPath(view: RouteView): string {
   if (vals) params.set('v', vals);
   return `#/${prefix}/${view.testId}?${params.toString()}`;
 }
+
+/**
+ * 构造符合小伴 V2 规范（键值仅限字母、数字、-、_，总长 <= 1KB）的双人合盘 query 参数
+ */
+export function encodePeerQueryForXb(
+  test: TestDefinition,
+  result: EvaluatedResult
+): Record<string, string> {
+  const vec = test.dimensions
+    .slice(0, 4)
+    .map((d) => Math.round(result.scores[d.id] ?? 50))
+    .join('-');
+  const safeCode = result.profileCode.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24) || 'P1';
+  return {
+    t: test.id,
+    p: safeCode,
+    v: vec
+  };
+}
+
+/**
+ * 从小伴 V2 宿主注入的 xb.info.query 解析双人合盘落地路由
+ */
+export function parseXbQueryRoute(
+  query: Record<string, string> | undefined,
+  findTest: (id: TestId) => TestDefinition | undefined
+): RouteView | null {
+  if (!query || !query.t) return null;
+  const id = query.t as TestId;
+  if (!VALID_IDS.has(id)) return null;
+  const test = findTest(id);
+  if (!test) return null;
+  if (!query.p) {
+    return { name: 'quiz', testId: id };
+  }
+  const params = new URLSearchParams();
+  params.set('peer', query.p);
+  params.set('pn', '小伴好友');
+  if (query.v) params.set('v', query.v);
+  const peer = decodePeerFromQuery(test, params);
+  return { name: 'quiz', testId: id, peer };
+}

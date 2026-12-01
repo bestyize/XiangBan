@@ -131,7 +131,7 @@ p {
 }
 
 .main-scroll.has-tabbar {
-  padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(66px + max(env(safe-area-inset-bottom, 0px), var(--xb-safe-bottom, 0px)));
 }
 
 @media (min-width: 560px) {
@@ -165,10 +165,45 @@ p {
   }
 }
 
-/* ========== 顶部导航与安全区 ========== */
+/* ========== 小伴 V2 宿主全屏无边框适配 ========== */
+html.xb-host,
+html.xb-host body,
+html.xb-host #app {
+  width: 100vw;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+}
+
+html.xb-host .app-stage {
+  padding: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  align-items: stretch;
+}
+
+html.xb-host .app-shell {
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* ========== 顶部导航与安全区（含 V2 右上角三点胶囊避让） ========== */
 .topbar {
-  min-height: calc(52px + env(safe-area-inset-top, 0px));
-  padding: env(safe-area-inset-top, 0px) 16px 0;
+  --xb-top-inset: max(env(safe-area-inset-top, 0px), var(--xb-safe-top, 0px));
+  --xb-right-inset: max(env(safe-area-inset-right, 0px), var(--xb-safe-right, 0px));
+  --xb-left-inset: max(env(safe-area-inset-left, 0px), var(--xb-safe-left, 0px));
+  --xb-capsule-avoid: max(0px, calc(var(--xb-capsule-right, 0px) + var(--xb-capsule-width, 0px) + 8px - 16px));
+  min-height: calc(52px + var(--xb-top-inset));
+  padding-top: var(--xb-top-inset);
+  padding-left: calc(16px + var(--xb-left-inset));
+  padding-right: calc(16px + max(var(--xb-right-inset), var(--xb-capsule-avoid)));
+  padding-bottom: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -289,7 +324,7 @@ p {
   width: 100%;
   max-width: 430px;
   bottom: 0;
-  padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  padding: 8px 10px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--xb-safe-bottom, 0px)));
   background: var(--surface);
   border-top: 1.8px solid var(--border);
   display: grid;
@@ -297,6 +332,10 @@ p {
   gap: 6px;
   flex-shrink: 0;
   z-index: 25;
+}
+
+html.xb-host .tabbar {
+  max-width: 480px;
 }
 
 @media (min-width: 560px) {

@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import type { EvaluatedResult, PeerPayload, TestDefinition } from '../engine/types';
 import { evaluateTest, findProfileByCode } from '../engine/scoring';
 import { localStorageAdapter } from '../engine/storage';
+import { xbHapticImpact } from '../engine/xbBridge';
 import ArtIcons from '../components/ArtIcons.vue';
 
 const props = withDefaults(
@@ -72,6 +73,7 @@ const peerProfile = computed(() =>
 
 function pickOption(optKey: string) {
   if (analyzing.value || !currentQ.value) return;
+  xbHapticImpact('light');
   answers.value = { ...answers.value, [currentQ.value.id]: optKey };
   localStorageAdapter.saveDraft({
     testId: props.test.id,

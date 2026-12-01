@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5178",
     "build": "vue-tsc --noEmit && vite build",
+    "build:v2": "npm run build && node scripts/build-v2-pack.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4178",
     "typecheck": "vue-tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/engine.test.ts"

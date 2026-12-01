@@ -1,9 +1,12 @@
+import { isXiaobanHost, xbCopyText, xbShare } from './xbBridge.ts';
+
 export interface SystemSharePayload {
   title: string;
   text: string;
   url: string;
   imageDataUrl?: string;
   filename?: string;
+  xbQuery?: Record<string, string>;
 }
 
 export type SystemShareOutcome =
@@ -36,18 +39,29 @@ export function isSystemShareSupported(): boolean {
 }
 
 /**
- * 统一拉起系统原生分享（Web Share API）：
- * 1. 优先尝试连同高清 PNG 海报一起分享（navigator.canShare({ files })）
- * 2. 降级尝试系统分享标题 + 文案 + 合盘链接
- * 3. 不支持 Web Share 的环境（如部分桌面端或微信内 WebView）自动复制文案与链接并给出清晰提示
+ * 统一拉起系统原生分享（优先小伴 V2 xb.share，其次 Web Share API，最后降级剪贴板）：
  */
 export async function triggerSystemShare(
   payload: SystemSharePayload
 ): Promise<SystemShareOutcome> {
+  if (isXiaobanHost()) {
+    const res = await xbShare({
+      title: payload.title,
+      text: payload.text,
+      imageDataUrl: payload.imageDataUrl,
+      query: payload.xbQuery
+    });
+    if (res === 'shared') {
+      return {
+        status: payload.imageDataUrl ? 'shared-image' : 'shared-link',
+        message: '已调起小伴分享'
+      };
+    }
+  }
+
   const nav = typeof navigator !== 'undefined' ? navigator : undefined;
 
   if (nav && typeof nav.share === 'function') {
-    // 1. 尝试带图片文件分享
     if (payload.imageDataUrl) {
       const file = dataUrlToPngFile(
         payload.imageDataUrl,
@@ -68,12 +82,10 @@ export async function triggerSystemShare(
           if (err instanceof Error && err.name === 'AbortError') {
             return { status: 'cancelled', message: '' };
           }
-          // 若设备拒绝 files 分享，继续降级到纯链接系统分享
         }
       }
     }
 
-    // 2. 尝试纯文案 + 链接系统分享
     try {
       await nav.share({
         title: payload.title,
@@ -88,8 +100,13 @@ export async function triggerSystemShare(
     }
   }
 
-  // 3. 优雅降级：复制「金句 + 链接」到剪贴板
   const shareText = `${payload.text} ${payload.url}`.trim();
+  if (await xbCopyText(shareText)) {
+    return {
+      status: 'fallback-copied',
+      message: '已复制分享文案，直接粘贴发送给好友即可'
+    };
+  }
   if (nav?.clipboard && typeof nav.clipboard.writeText === 'function') {
     try {
       await nav.clipboard.writeText(shareText);
@@ -106,6 +123,6 @@ export async function triggerSystemShare(
 
   return {
     status: 'unsupported',
-    message: '当前浏览器暂不支持系统分享，请点击下载 PNG 或复制链接转发'
+    message: '当前环境暂不支持系统分享，请点击下载 PNG 或复制链接转发'
   };
 }

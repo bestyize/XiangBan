@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue';
 import type { EvaluatedResult, ResultProfile, TestDefinition } from '../engine/types';
 import { renderResultPosterDataUrl, type PosterRatio } from '../engine/posterCanvas';
+import { xbSavePngDataUrl } from '../engine/xbBridge';
 
 const props = withDefaults(
   defineProps<{
@@ -55,10 +56,18 @@ watch(
   { immediate: true }
 );
 
-function downloadPng() {
+async function downloadPng() {
   if (!previewDataUrl.value) rebuildPreview();
+  const filename = currentFilename();
+  if (await xbSavePngDataUrl(filename, previewDataUrl.value)) {
+    emit(
+      'downloaded',
+      `已保存 ${ratio.value === '34' ? '1080×1440 小红书' : '1080×1920 朋友圈'} 高清海报`
+    );
+    return;
+  }
   const a = document.createElement('a');
-  a.download = currentFilename();
+  a.download = filename;
   a.href = previewDataUrl.value;
   a.click();
   emit(
