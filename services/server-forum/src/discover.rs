@@ -9,9 +9,10 @@ use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::Value;
 use sqlx::PgPool;
 
+pub mod movies;
 pub mod reset_monitor;
 
-pub const KINDS: &[&str] = &["banner", "news", "frontier", "nav", "doc", "vendor", "model", "model_board", "model_usage", "repo_issue", "tool", "hotword", reset_monitor::KIND, reset_monitor::EVENT_KIND];
+pub const KINDS: &[&str] = &["banner", "news", "frontier", "nav", "doc", "vendor", "model", "model_board", "model_usage", "repo_issue", "tool", "hotword", movies::KIND, reset_monitor::KIND, reset_monitor::EVENT_KIND];
 pub const MODEL_CAPABILITY_BOARD_KEY: &str = "artificial-analysis";
 
 /// 模型榜分档：(档位, 名称, 下限)。阈值由后端给出，客户端只负责显示。
@@ -468,6 +469,7 @@ pub fn validate(kind: &str, data: Value) -> AppResult<Value> {
         "model_usage" => crate::collectors::model_sources::validate_model_usage(data),
         reset_monitor::KIND => reset_monitor::validate(data),
         reset_monitor::EVENT_KIND => reset_monitor::validate_event(data),
+        movies::KIND => go::<movies::Movie>(data),
         "banner" => go::<Banner>(data),
         "news" | "frontier" => go::<News>(data),
         "nav" => go::<Nav>(data),
@@ -528,6 +530,7 @@ const SEED_NAME: &str = "discover-seed-v2";
 /// 做完记进 `data_migrations`，后台删改后不会再被写回。
 pub async fn seed(pool: &PgPool) -> AppResult<()> {
     crate::navigation_catalog::seed(pool).await?;
+    movies::seed(pool).await?;
     let done: Option<(String,)> =
         sqlx::query_as("SELECT name FROM data_migrations WHERE name = $1").bind(SEED_NAME).fetch_optional(pool).await?;
     if done.is_some() {

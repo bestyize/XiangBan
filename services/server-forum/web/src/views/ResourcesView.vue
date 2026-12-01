@@ -5,6 +5,7 @@ import { useTopicComposer } from '@/stores/topicComposer'
 import { api } from '@/api/forum'
 import type { HelpInfo } from '@/api/types'
 import CommunitySectionHead from '@/components/community/CommunitySectionHead.vue'
+import MovieDirectory from '@/components/community/MovieDirectory.vue'
 import NavDirectory from '@/components/community/NavDirectory.vue'
 import OpenSourceSoftwareDirectory from '@/components/community/OpenSourceSoftwareDirectory.vue'
 import RequestState from '@/components/community/RequestState.vue'
@@ -36,7 +37,7 @@ const wishStates = {
 function wishStatus(help: HelpInfo) {
   return help.status === 'open' && Date.parse(help.expires_at) <= Date.now() ? 'expired' : help.status
 }
-useHead(() => ({ title: '工具箱' }))
+useHead(() => ({ title: tab.value === 'movies' ? '工具箱 · 影视' : '工具箱' }))
 </script>
 
 <template>
@@ -44,6 +45,7 @@ useHead(() => ({ title: '工具箱' }))
     <CommunitySectionHead section="resources" />
     <OpenSourceSoftwareDirectory v-if="tab === 'software'" />
     <NavDirectory v-else-if="tab === 'nav'" />
+    <MovieDirectory v-else-if="tab === 'movies'" />
     <template v-else>
       <RequestState :loading="loading" :error="error" @retry="load" />
       <template v-if="data">

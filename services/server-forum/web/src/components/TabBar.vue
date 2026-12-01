@@ -44,7 +44,7 @@ const notificationsLabel = computed(() => inbox.unread ? `通知，${inbox.unrea
 
 function publishTopic() {
   publishing.value = false
-  composer.open(postingLocation(route.name, meta.categories, route.params.slug))
+  composer.open(postingLocation(route.name, meta.categories, route.params.slug, route.query.tab))
 }
 function publishWork() {
   publishing.value = false
@@ -64,10 +64,12 @@ function publishWork() {
       <button class="publish-button" type="button" aria-haspopup="dialog" :aria-expanded="publishing" @click="publishing = true">
         <AppIcon name="plus" :size="14" />发布 / 创作
       </button>
-      <RouterLink v-if="session.loggedIn" class="topbar-account" to="/me" aria-label="我的账号">
-        <UserAvatar :name="session.user?.nickname ?? '我的账号'" :src="session.user?.avatar_url" :size="26" />
-      </RouterLink>
-      <button v-else class="topbar-account" type="button" @click="session.requireLogin()">登录</button>
+      <template v-if="!isCommunityRoot(route)">
+        <RouterLink v-if="session.loggedIn" class="topbar-account" to="/me" aria-label="我的账号">
+          <UserAvatar :name="session.user?.nickname ?? '我的账号'" :src="session.user?.avatar_url" :size="26" />
+        </RouterLink>
+        <button v-else class="topbar-account" type="button" @click="session.requireLogin()">登录</button>
+      </template>
     </div>
   </header>
 
@@ -186,22 +188,21 @@ function publishWork() {
   .mobile-tabbar { display: none; }
   .desktop-topbar {
     position: fixed; inset: 0 0 auto; z-index: 40;
-    display: grid; align-items: center; gap: 16px;
-    grid-template-columns: minmax(0, 1fr) minmax(220px, min(36vw, 520px)) minmax(0, 1fr);
-    height: 52px; padding: 0 18px 0 20px;
+    display: flex; align-items: center; gap: 16px;
+    height: 52px; padding: 0 18px 0 16px;
     border-bottom: 1px solid var(--line); background: var(--surface);
   }
-  .topbar-brand { display: flex; align-items: center; justify-self: start; gap: 9px; white-space: nowrap; }
+  .topbar-brand { display: flex; flex: none; align-items: center; gap: 9px; width: calc(var(--desktop-rail-width) - 18px); padding: 0 4px; white-space: nowrap; }
   .topbar-brand :deep(.mark) { width: 24px; height: 24px; }
   .topbar-brand strong { font-size: 14.5px; font-weight: 700; letter-spacing: -.01em; }
   .topbar-search {
-    display: flex; align-items: center; gap: 8px; min-width: 0; height: 34px; padding: 0 12px;
+    display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; max-width: 520px; height: 34px; margin: 0 auto; padding: 0 12px;
     border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--ink-3); font-size: 12.5px;
   }
   .topbar-search:hover { border-color: var(--line-strong); color: var(--ink); }
   .topbar-search > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .topbar-search kbd { flex: none; margin-inline-start: auto; padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); font-size: 10.5px; }
-  .topbar-actions { display: flex; align-items: center; justify-self: end; gap: 8px; white-space: nowrap; }
+  .topbar-actions { display: flex; flex: none; align-items: center; gap: 8px; white-space: nowrap; }
   .wish-button, .publish-button, .topbar-account {
     display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 32px; padding: 0 13px;
     border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 12.5px; font-weight: 550;

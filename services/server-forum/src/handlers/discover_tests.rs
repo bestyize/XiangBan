@@ -310,7 +310,8 @@ async fn community_redesign_rehomes_history_and_supports_the_new_square_feed() -
         let redirect: (String, String) = sqlx::query_as("SELECT r.old_slug,c.slug FROM category_redirects r
                                                       JOIN categories c ON c.id=r.category_id WHERE r.old_id=$1")
             .bind(old_id).fetch_one(&h.pool).await?;
-        assert_eq!((redirect.0.as_str(), redirect.1.as_str()), (old, default));
+        let redirect_to = if old == "resource-movies" { "resource-movies" } else { default };
+        assert_eq!((redirect.0.as_str(), redirect.1.as_str()), (old, redirect_to));
     }
     let redirected: i32 = sqlx::query_scalar("SELECT category_id FROM category_redirects WHERE old_id=-1")
         .fetch_one(&h.pool).await?;
@@ -339,9 +340,12 @@ async fn community_redesign_rehomes_history_and_supports_the_new_square_feed() -
     let (status, followed) = call(&h.app, "GET", feed, Some(&reader_token), Value::Null).await;
     assert_eq!(status, StatusCode::OK, "{followed}");
     assert_eq!(followed["total"], 2);
-    let (status, admin) = call(&h.app, "GET", "/api/admin/topics?category=resource-movies", Some(&h.admin_t), Value::Null).await;
+    let (status, admin) = call(&h.app, "GET", "/api/admin/topics?category=discuss", Some(&h.admin_t), Value::Null).await;
     assert_eq!(status, StatusCode::OK, "{admin}");
     assert_eq!(admin["total"], 6);
+    let (status, movies) = call(&h.app, "GET", "/api/admin/topics?category=resource-movies", Some(&h.admin_t), Value::Null).await;
+    assert_eq!(status, StatusCode::OK, "{movies}");
+    assert_eq!(movies["total"], 0, "historical movies must be reviewed before relisting");
 
     for (uri, location) in [
         ("/news", "/intel?tab=news"),
@@ -352,6 +356,94 @@ async fn community_redesign_rehomes_history_and_supports_the_new_square_feed() -
         assert_eq!(response.status(), StatusCode::PERMANENT_REDIRECT);
         assert_eq!(response.headers()["location"], location);
     }
+    h.finish().await
+}
+
+#[tokio::test]
+async fn toolbox_movies_join_reviewed_catalog_and_public_topics() -> Result<(), Box<dyn std::error::Error>> {
+    let Some(h) = harness().await? else { return Ok(()) };
+    crate::taxonomy::migrate_redesign(&h.pool).await?;
+    let (status, navigation) = call(&h.app, "GET", "/api/community/navigation", None, Value::Null).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(navigation[3]["tabs"][2]["id"], "nav");
+    assert_eq!(navigation[3]["tabs"][3]["id"], "movies");
+    let board: i32 = sqlx::query_scalar("SELECT id FROM categories WHERE slug='resource-movies'")
+        .fetch_one(&h.pool).await?;
+    let curated = "/api/admin/discover/movie";
+    let edit = "/api/admin/discover/movie/blender-open-movies";
+    let directory = "/api/discover/movies";
+    let (status, _) = call(&h.app, "GET", curated, None, Value::Null).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    let (status, admin) = call(&h.app, "GET", curated, Some(&h.admin_t), Value::Null).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(admin["items"].as_array().unwrap().len(), 8);
+    let data = admin["items"][0]["data"].clone();
+    assert_eq!(data["title"], "Blender 开源动画电影全集");
+    let (status, _) = call(&h.app, "PUT", edit, Some(&h.admin_t), json!({"status":"draft", "data":data})).await;
+    assert_eq!(status, StatusCode::OK);
+
+    let member = h.member().await?;
+    let topic = json!({
+        "category_id": board, "title":"周末动画片单",
+        "body":"这里推荐一些正版动画短片。"
+    });
+    let (status, post) = call(&h.app, "POST", "/api/topics", Some(&member), topic.clone()).await;
+    assert_eq!(status, StatusCode::OK, "{post}");
+    let topic_id = post["id"].as_i64().unwrap();
+    let mut private = topic.clone();
+    private["title"] = json!("限定阅读的动画推荐");
+    private["min_read_level"] = json!(1);
+    let (status, _) = call(&h.app, "POST", "/api/topics", Some(&member), private).await;
+    assert_eq!(status, StatusCode::OK);
+    let mut wish = topic;
+    wish["help"] = json!({"bounty": 1});
+    let (status, _) = call(&h.app, "POST", "/api/topics", Some(&member), wish).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+
+    let (status, feed) = call(&h.app, "GET", &format!("{directory}?page_size=1"), None, Value::Null).await;
+    assert_eq!(status, StatusCode::OK, "{feed}");
+    assert_eq!(feed["total"], 8, "one public topic plus seven published seeds");
+    assert_eq!(feed["items"][0]["topic_id"], post["id"]);
+    assert_eq!(feed["items"][0]["title"], "周末动画片单");
+    assert_eq!(feed["items"][0]["url"], format!("/t/{topic_id}"));
+    let (_, next) = call(&h.app, "GET", &format!("{directory}?page=2&page_size=1"), None, Value::Null).await;
+    assert_eq!(next["items"][0]["key"], "internet-archive");
+    let (_, empty) = call(&h.app, "GET", &format!("{directory}?page=2"), None, Value::Null).await;
+    assert_eq!(empty["items"], json!([]));
+    assert_eq!(empty["total"], 8);
+
+    sqlx::query("INSERT INTO topics(category_id, author_uid, title, body_md, body_html, status, visible_in_active_lists)
+        SELECT t.category_id, t.author_uid, c.title, t.body_md, t.body_html, c.status, c.visible
+        FROM topics t CROSS JOIN (VALUES ('已删除片单','deleted',true),('已退出列表的片单','normal',false))
+        c(title,status,visible) WHERE id=$1")
+        .bind(topic_id).execute(&h.pool).await?;
+    sqlx::query("INSERT INTO moderation_queue(target_type,target_id,note) VALUES ('topic',$1,'review source')")
+        .bind(topic_id).execute(&h.pool).await?;
+    let (_, pending) = call(&h.app, "GET", directory, None, Value::Null).await;
+    assert_eq!(pending["total"], 7, "pending, deleted and unlisted topics stay out of the public directory");
+    sqlx::query("UPDATE moderation_queue SET status='approved' WHERE target_type='topic' AND target_id=$1")
+        .bind(topic_id).execute(&h.pool).await?;
+    let (_, approved) = call(&h.app, "GET", directory, None, Value::Null).await;
+    assert_eq!(approved["total"], 8);
+    let (_, detail) = call(&h.app, "GET", &format!("/api/topics/{topic_id}"), None, Value::Null).await;
+    assert_eq!(detail["category"]["slug"], "resource-movies");
+    let browsing = h.app.clone().oneshot(Request::builder().uri("/c/resource-movies").body(Body::empty())?).await?;
+    assert_eq!(browsing.status(), StatusCode::OK);
+    let legacy = h.app.clone().oneshot(Request::builder().uri("/c/share-movies").body(Body::empty())?).await?;
+    assert_eq!(legacy.status(), StatusCode::PERMANENT_REDIRECT);
+    assert_eq!(legacy.headers()["location"], "/c/resource-movies");
+    let (_, old_api) = call(&h.app, "GET", "/api/topics?category=share-movies&active_only=true", None, Value::Null).await;
+    assert_eq!(old_api["total"], 1);
+
+    let (status, _) = call(&h.app, "POST", &format!("/api/admin/topics/{topic_id}/moderate"),
+        Some(&h.admin_t), json!({"action": "hide"})).await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, _) = call(&h.app, "DELETE", edit, Some(&h.admin_t), Value::Null).await;
+    assert_eq!(status, StatusCode::OK);
+    crate::discover::seed(&h.pool).await?;
+    let (_, feed) = call(&h.app, "GET", directory, None, Value::Null).await;
+    assert_eq!(feed["total"], 7, "a seed deletion stays deleted after restart");
+    assert!(feed["items"].as_array().unwrap().iter().all(|item| item["topic_id"].is_null()));
     h.finish().await
 }
 
@@ -1053,7 +1145,7 @@ async fn topics_carry_images_polls_and_help_stats() -> Result<(), Box<dyn std::e
     let toolbox_boards = boards.as_array().unwrap().iter()
         .filter(|board| board["section"] == "resources" && board["status"] == "active")
         .map(|board| board["slug"].as_str().unwrap()).collect::<Vec<_>>();
-    assert_eq!(toolbox_boards, ["resource-help", "resources"]);
+    assert_eq!(toolbox_boards, ["resource-help", "resource-software", "resource-movies", "resources"]);
     let (_, stats) = call(app, "GET", "/api/help/stats", None, Value::Null).await;
     assert_eq!(stats["open"], 1);
     assert_eq!(stats["solved_this_week"], 0);

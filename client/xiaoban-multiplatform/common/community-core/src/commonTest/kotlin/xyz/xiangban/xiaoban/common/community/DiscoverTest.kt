@@ -194,6 +194,30 @@ class DiscoverApiTest {
     }
 
     @Test
+    fun `movie directory uses public pagination and preserves both link and topic destinations`() = runTest {
+        val server = FakeServer()
+        server.on("/api/discover/movies", body = """
+            {"items":[
+              {"key":"blender-open-movies","title":"Blender 开源动画电影全集","cat":"公版经典","tag":"CC-BY 4K","tone":"ok",
+               "domain":"studio.blender.org","glyph":"4K","summary":"官方公开发布的开源动画短片。","url":"https://studio.blender.org/films/"},
+              {"key":"topic-42","title":"电影片单","cat":"社区片单","tag":"社区荐片","tone":"muted",
+               "domain":"chat.xiangban.xyz","glyph":"影","summary":"精选片单。","url":"/t/42","topic_id":42}
+            ],"page":2,"page_size":30,"total":65}
+        """.trimIndent())
+
+        val page = ForumApi(server.client, CONFIG) { "unused-token" }.movies(page = 2)
+        assertEquals("2", server.requests.single().url.parameters["page"])
+        assertEquals("30", server.requests.single().url.parameters["page_size"])
+        assertNull(server.requests.single().headers["Authorization"])
+        assertTrue(page.hasMore)
+        assertEquals("公版经典", page.items.first().category)
+        assertEquals("https://studio.blender.org/films/", page.items.first().url)
+        assertNull(page.items.first().topicId)
+        assertEquals(42L, page.items.last().topicId)
+        assertEquals("/t/42", page.items.last().url)
+    }
+
+    @Test
     fun `hot search words and repo icons are parsed`() = runTest {
         val server = FakeServer()
         server.on("/api/discover/hot-search", body = """{"items":[{"key":"w1","text":"桌面特效","tag":"热"},{"key":"w2","text":"番茄时钟"}]}""")

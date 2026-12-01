@@ -1,7 +1,7 @@
 import type { Category } from '../api/types'
 import {
   activeCategories, canonicalCategory, categoryLabel, discussionTab, discussionTabs,
-  navigationSection, postableCategories, SECTION_LABELS,
+  navigationSection, postableCategories, resourceTab, resourceTabForCategory, resourceTabs, SECTION_LABELS,
 } from './communityStructure.ts'
 import { requiredPostLevel, TRUST_LABEL } from './format.ts'
 
@@ -41,7 +41,7 @@ export function postingSections(categories: Category[], level: number, editingCa
 
   const sections: { key: PostingSectionKey; slugs: string[] }[] = [
     { key: 'discuss', slugs: ['discuss', ...discussionTabs.slice(1).map(tab => tab.key)] },
-    { key: 'resources', slugs: ['resource-help'] },
+    { key: 'resources', slugs: resourceTabs.flatMap(tab => tab.board ? [tab.board] : []) },
   ]
   if (edited?.section === 'ideas') sections.push({ key: 'ideas', slugs: [] })
 
@@ -62,11 +62,14 @@ export function postingSelection(destinations: PostingSection[], slug: string, c
   return { sectionKey: section?.key ?? requestedSection, boardKey: board && !board.unavailableReason ? board.key : '' }
 }
 
-export function postingLocation(page: unknown, categories: Category[], categorySlug?: unknown) {
-  if (page === 'resources') return { section: 'resources' as const, category: 'resource-help' }
+export function postingLocation(page: unknown, categories: Category[], categorySlug?: unknown, currentTab?: unknown) {
+  if (page === 'resources') {
+    const tab = resourceTabs.find(item => item.key === resourceTab(currentTab))
+    return { section: 'resources' as const, category: tab?.board ?? 'resource-help' }
+  }
   if (page === 'category' && typeof categorySlug === 'string') {
     const slug = canonicalCategory(categorySlug)
-    if (slug === 'resource-help') return { section: 'resources' as const, category: slug }
+    if (resourceTabForCategory(slug)) return { section: 'resources' as const, category: slug }
     const board = activeCategories(categories).find(category => category.slug === slug)
     if (board && discussionTab(board.slug) !== 'all') return { section: 'discuss' as const, category: board.slug }
   }

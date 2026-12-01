@@ -162,15 +162,18 @@ onBeforeUnmount(() => {
   transform: translateX(-50%); user-select: none;
   transition: left .48s cubic-bezier(.22, 1, .36, 1), top .48s cubic-bezier(.22, 1, .36, 1),
     width .48s cubic-bezier(.22, 1, .36, 1), height .48s cubic-bezier(.22, 1, .36, 1),
-    transform .48s cubic-bezier(.22, 1, .36, 1), opacity .36s ease, filter .32s ease;
+    transform .48s cubic-bezier(.22, 1, .36, 1), opacity .36s ease, box-shadow .42s ease, filter .32s ease;
 }
 .frontier-card:focus-visible { outline: 2px solid var(--brand); outline-offset: -3px; }
 .frontier-card.is-center { top: 2px; width: 58%; height: 270px; z-index: 4; box-shadow: 0 12px 26px rgb(15 23 42 / 16%), 0 3px 8px rgb(15 23 42 / 6%); }
+@media (width >= 860px) {
+  :global([data-theme="dark"]) .frontier-card.is-center { box-shadow: 0 14px 28px rgb(0 0 0 / 44%); }
+}
 .frontier-card.is-prev, .frontier-card.is-next { top: 27px; width: 46%; height: 220px; transform: none; z-index: 2; opacity: .94; filter: saturate(.86) brightness(.86); box-shadow: 0 8px 20px rgb(15 23 42 / 10%); }
 .frontier-card.is-prev { left: 0; }
 .frontier-card.is-next { left: 54%; }
 .frontier-card:is(.is-prev, .is-next):hover { z-index: 3; opacity: 1; filter: saturate(1) brightness(.96); transform: translateY(-3px); }
-.frontier-card.is-behind-swap { z-index: 1; }
+.frontier-card.is-behind-swap { z-index: 1; opacity: .65; }
 .frontier-card.is-hidden { opacity: 0; pointer-events: none; }
 .frontier-card img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
 .frontier-card.is-center:hover img { transform: scale(1.03); }
@@ -185,7 +188,7 @@ onBeforeUnmount(() => {
 .frontier-pill i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--brand-fill); }
 .frontier-main h3, .frontier-side h3, .frontier-foot p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .frontier-main h3 { margin-bottom: 5px; font-size: 16px; font-weight: 700; line-height: 1.35; text-shadow: 0 1px 6px rgb(0 0 0 / 55%); }
-.frontier-foot p { flex: 1; min-width: 0; color: rgb(255 255 255 / 91%); font-size: 12px; line-height: 1.4; text-shadow: 0 1px 4px rgb(0 0 0 / 75%); }
+.frontier-foot p { flex: 1; min-width: 0; color: rgb(255 255 255 / 84%); font-size: 12px; line-height: 1.4; text-shadow: 0 1px 4px rgb(0 0 0 / 45%); }
 .frontier-read { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 3px 9px; border: 1px solid rgb(255 255 255 / 18%); border-radius: 999px; background: rgb(255 255 255 / 14%); font-size: 11.5px; font-weight: 600; }
 .frontier-card.is-center:hover .frontier-read { background: var(--brand-fill); color: var(--brand-ink); }
 .frontier-side { position: absolute; bottom: 14px; min-width: 0; pointer-events: none; }
@@ -196,7 +199,8 @@ onBeforeUnmount(() => {
 
 @media (width < 860px) {
   .frontier-stage { padding: 12px 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-card); }
-  .frontier-head h2 { font-size: 16px; }
+  .frontier-head h2 { font-size: 16px; line-height: 1.5; }
+  .frontier-dots button { min-height: 24px; }
   .frontier-track { height: 208px; }
   .frontier-arrows, .frontier-read, .frontier-card:not(.is-center) { display: none; }
   .frontier-card.is-center { inset: 0; width: 100%; height: 100%; border-radius: 12px; transform: none; box-shadow: none; transition: none; }

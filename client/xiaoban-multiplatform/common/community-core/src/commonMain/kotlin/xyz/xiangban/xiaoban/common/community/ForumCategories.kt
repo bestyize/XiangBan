@@ -4,6 +4,14 @@ enum class ForumSection { Ideas, Discuss, Resources, Site }
 
 const val DiscussRootSlug = "discuss"
 const val WishBoardSlug = "resource-help"
+const val SoftwareBoardSlug = "resource-software"
+const val MoviesBoardSlug = "resource-movies"
+
+val ForumResourcePostingTabs = listOf(
+    WishBoardSlug to "许愿池",
+    SoftwareBoardSlug to "开源软件",
+    MoviesBoardSlug to "影视",
+)
 
 val ForumDiscussionTabs = listOf(
     "design" to "设计",

@@ -162,7 +162,7 @@ private fun ResetOverview(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text("御三家重置概览", Modifier.weight(1f, fill = false), style = XType.Section, fontWeight = FontWeight.SemiBold)
-                ResetBadge(status.first, status.second)
+                NeutralDotTag(status.first, status.second)
             }
             Row(
                 Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onBenchmarks).padding(vertical = 4.dp),
@@ -279,7 +279,7 @@ private fun ResetTimeline(events: List<ResetEvent>, selected: ResetEvent?, selec
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    ResetBadge(
+                    NeutralDotTag(
                         "${selected.platform.fullName} · ${selected.type.label}", selected.type.dotColor,
                         Modifier.weight(1f, fill = false), onNeutral = true,
                     )
@@ -399,7 +399,7 @@ private fun ResetHistoryRow(event: ResetEvent, first: Boolean, last: Boolean, op
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(event.platform.historyName, style = XType.Secondary, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                ResetBadge(event.type.label, event.type.dotColor)
+                NeutralDotTag(event.type.label, event.type.dotColor)
                 Spacer(Modifier.weight(1f))
                 resetMonitorDate(event.at)?.let {
                     Text(it, style = ResetDateStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -462,7 +462,7 @@ private fun ResetEventDetails(event: ResetEvent, onDismiss: () -> Unit) {
             Text(event.title, style = XType.Section, fontWeight = FontWeight.SemiBold)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween) {
-                ResetBadge("${event.platform.fullName} · ${event.type.label}", event.type.dotColor, Modifier.weight(1f, fill = false))
+                NeutralDotTag("${event.platform.fullName} · ${event.type.label}", event.type.dotColor, Modifier.weight(1f, fill = false))
                 resetMonitorDate(event.at, includeTime = !event.dateOnly)?.let {
                     Text(it, Modifier.padding(start = 8.dp), style = ResetDateStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -475,21 +475,6 @@ private fun ResetEventDetails(event: ResetEvent, onDismiss: () -> Unit) {
                     style = XType.Secondary, color = MaterialTheme.colorScheme.primary)
             }
         }
-    }
-}
-
-@Composable
-private fun ResetBadge(label: String, dot: Color, modifier: Modifier = Modifier, onNeutral: Boolean = false) {
-    val colors = MaterialTheme.colorScheme
-    Row(
-        modifier.heightIn(min = 24.dp).background(if (onNeutral) colors.surface else LocalExtraColors.current.fill, CircleShape)
-            .padding(horizontal = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Dot(dot, 6.dp)
-        Text(label, style = XType.Caption, color = colors.onSurfaceVariant, fontWeight = FontWeight.Medium,
-            maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

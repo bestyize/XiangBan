@@ -55,6 +55,7 @@ pub fn build_router(state: AppState) -> Router {
         .route("/config", get(meta::site_config))
         .merge(handlers::contact::routes())
         .route("/categories", get(meta::categories))
+        .route("/community/navigation", get(meta::community_navigation))
         .route("/tags", get(meta::popular_tags))
         .route("/session", post(me::session))
         .route("/me/bookmarks", get(me::bookmarks))

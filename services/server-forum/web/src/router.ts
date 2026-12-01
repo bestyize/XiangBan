@@ -5,7 +5,7 @@ import { galleryRunLocation } from '@/lib/ideaPlayers'
 import { galleryTab } from '@/lib/microGallery'
 import { useSession } from '@/stores/session'
 import { trackRoute } from '@/lib/analytics'
-import { canonicalCategory, discussionTab } from '@/lib/communityStructure'
+import { canonicalCategory, discussionTab, resourceTabForCategory } from '@/lib/communityStructure'
 
 const routes: RouteRecordRaw[] = [
   { path: '/me/subscriptions', name: 'subscriptions', component: () => import('@/views/SubscriptionsView.vue'), meta: { auth: true } },
@@ -55,10 +55,12 @@ const routes: RouteRecordRaw[] = [
   { path: '/c/:slug', name: 'category', component: () => import('@/views/CategoryView.vue') },
   { path: '/t/:id(\\d+)', name: 'topic', component: () => import('@/views/TopicView.vue') },
   { path: '/t/:id(\\d+)/edit', name: 'edit', redirect: to => ({ name: 'topic', params: to.params, query: { ...to.query, postDialog: 'edit' } }) },
-  { path: '/new', name: 'new', redirect: ({ query }) => ({
-    name: query.section === 'resources' ? 'resources' : 'discuss',
-    query: { tab: query.section === 'resources' ? 'resource-help' : undefined, postDialog: 'new', postSection: query.section, postBoard: query.category },
-  }) },
+  { path: '/new', name: 'new', redirect: ({ query }) => {
+    const resource = typeof query.category === 'string' ? resourceTabForCategory(query.category) : undefined
+    const section = resource || query.section === 'resources' ? 'resources' : 'discuss'
+    const tab = section === 'resources' ? resource?.key ?? 'resource-help' : undefined
+    return { name: section, query: { tab, postDialog: 'new', postSection: section, postBoard: query.category } }
+  } },
   { path: '/tag/:name', name: 'tag', component: () => import('@/views/TagView.vue') },
   { path: '/search', name: 'search', component: () => import('@/views/SearchView.vue') },
   { path: '/u/:uid', name: 'user', component: () => import('@/views/UserView.vue') },
@@ -97,8 +99,9 @@ router.beforeEach((to, from) => {
   if (to.name === 'category' && typeof to.params.slug === 'string') {
     const slug = canonicalCategory(to.params.slug)
     const tab = discussionTab(slug)
+    const resource = resourceTabForCategory(slug)
     const destination = slug === 'discuss' || tab !== 'all' ? { name: 'discuss' as const, tab: tab === 'all' ? undefined : tab }
-      : slug === 'resources' || slug === 'resource-help' ? { name: 'resources' as const, tab: slug === 'resource-help' ? slug : undefined }
+      : slug === 'resources' || resource ? { name: 'resources' as const, tab: resource?.key }
       : slug === 'create' || (slug !== to.params.slug && slug.startsWith('create-')) ? { name: 'home' as const, tab: undefined } : null
     if (destination) return { name: destination.name, query: { ...to.query, tab: destination.tab }, hash: to.hash, replace: true }
   }
@@ -120,13 +123,17 @@ router.beforeEach((to, from) => {
       return { name: 'discuss', query: { ...to.query, tab: undefined, page: undefined }, hash: to.hash, replace: true }
     }
     if (tab === 'help' || tab === 'docs') return { name: 'resources', query: { ...to.query, tab: 'resource-help' }, hash: to.hash, replace: true }
+    const resource = resourceTabForCategory(tab)
+    if (resource && tab !== resource.key) {
+      return { name: 'resources', query: { ...to.query, tab: resource.key }, hash: to.hash, replace: true }
+    }
   }
   if (to.name === 'home') {
     const { tab, ...query } = to.query
     const intelTabs: Record<string, string> = { recommend: 'news', news: 'news', 'open-source': 'opensource', repos: 'opensource', rankings: 'rankings', weekly: 'news', projects: 'news' }
     const intel = typeof tab === 'string' ? intelTabs[tab] : undefined
     if (intel) return { name: 'intel', query: { ...query, tab: intel, ...(tab === 'repos' ? { category: 'hot' } : {}), ...(tab === 'weekly' || tab === 'projects' ? { archive: tab } : {}) }, hash: to.hash, replace: true }
-    if (tab === 'nav') return { name: 'resources', query: { ...query, tab: 'nav' }, hash: to.hash, replace: true }
+    if (tab === 'nav' || tab === 'movies') return { name: 'resources', query: { ...query, tab }, hash: to.hash, replace: true }
     const kind = String(to.query.kind || to.query.tab || '')
     if (kind === 'schemes') return { path: '/schemes', query: {...to.query, tab: undefined, kind: undefined} }
     if (['game','widget','wallpaper','effect','pet','skill','expert','workflow','reminder','routine','task','goal'].includes(kind)) {

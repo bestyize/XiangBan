@@ -88,7 +88,7 @@ async fn repo_comments_are_scoped_moderated_and_owned_by_their_authors() -> Resu
     assert_eq!(call(&h.app, "POST", path, None, json!({"body":"留言"})).await.0, StatusCode::UNAUTHORIZED);
     let author = h.member().await?;
     let other = h.member().await?;
-    assert_eq!(call(&h.app, "POST", path, Some(&author), json!({"body":"x"})).await.0, StatusCode::BAD_REQUEST, "太短");
+    assert_eq!(call(&h.app, "POST", path, Some(&author), json!({"body":" "})).await.0, StatusCode::BAD_REQUEST, "正文和配图均为空");
     let (status, created) = call(&h.app, "POST", path, Some(&author), json!({"body":"第一条评论"})).await;
     assert_eq!(status, StatusCode::OK, "{created}");
     let id = created["id"].as_i64().unwrap();

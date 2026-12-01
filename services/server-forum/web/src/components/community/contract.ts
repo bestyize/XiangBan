@@ -2,7 +2,7 @@
 export const discoverPaths = {
   home: '/discover/home/v2', daily: '/discover/daily', repos: '/discover/repos/v2',
   issues: '/discover/repos/issues/v2',
-  nav: '/discover/nav', docs: '/discover/docs', tools: '/tools',
+  nav: '/discover/nav', movies: '/discover/movies', docs: '/discover/docs', tools: '/tools',
   models: '/discover/models/v2', usage: '/discover/model-usage',
   resetMonitor: '/discover/reset-monitor',
   article: (key: string) => `/discover/daily/${encodeURIComponent(key)}`,

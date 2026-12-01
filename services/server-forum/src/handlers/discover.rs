@@ -56,6 +56,7 @@ pub fn routes() -> Router<AppState> {
         .route("/discover/models", get(models_board))
         .route("/discover/reset-monitor", get(discover::reset_monitor::get))
         .route("/discover/nav", get(nav))
+        .route("/discover/movies", get(discover::movies::list))
         .route("/discover/docs", get(docs))
         .route("/discover/hot-search", get(hot_search))
         .route("/tools", get(list_tools))
@@ -196,8 +197,8 @@ async fn home_response(state: AppState, legacy: bool) -> AppResult<Json<Value>> 
 
 #[derive(Deserialize)]
 pub struct PageQuery {
-    page: Option<i64>,
-    page_size: Option<i64>,
+    pub(crate) page: Option<i64>,
+    pub(crate) page_size: Option<i64>,
 }
 
 async fn daily(State(state): State<AppState>, Query(q): Query<PageQuery>) -> AppResult<Json<Page<Value>>> {

@@ -14,7 +14,7 @@ const rows = [
   row(1, 'discuss', 'discuss'), row(2, 'design', 'discuss'), row(3, 'learn', 'discuss'),
   row(4, 'casual-chat', 'discuss'), row(5, 'casual-help', 'discuss'), row(6, 'site', 'site', { admin_only: true }),
   row(7, 'resource-help', 'resources'), row(8, 'create-game', 'ideas'),
-  row(9, 'discuss-uncategorized', 'discuss'), row(10, 'resource-movies', 'resources'),
+  row(9, 'discuss-uncategorized', 'discuss'), row(10, 'resource-movies', 'resources'), row(11, 'resource-software', 'resources'),
 ]
 
 test('new posts default to the square root or the toolbox wish pool', () => {
@@ -22,9 +22,10 @@ test('new posts default to the square root or the toolbox wish pool', () => {
   deepStrictEqual(sections.map(section => section.name), ['广场', '工具箱'])
   deepStrictEqual(sections[0]!.boards.map(board => board.name), ['不选二级栏目', '设计', '教程', '闲聊', '互助', '站务'])
   strictEqual(sections[0]!.boards[0]!.description, discussRootHint)
-  deepStrictEqual(sections[1]!.boards.map(board => board.name), ['许愿池'])
+  deepStrictEqual(sections[1]!.boards.map(board => board.name), ['许愿池', '开源软件', '影视'])
   deepStrictEqual(postingSelection(sections, '', rows), { sectionKey: 'discuss', boardKey: 'discuss' })
   deepStrictEqual(postingSelection(sections, '', rows, 'resources'), { sectionKey: 'resources', boardKey: 'resource-help' })
+  deepStrictEqual(postingSelection(sections, 'resource-movies', rows), { sectionKey: 'resources', boardKey: 'resource-movies' })
 })
 
 test('formal boards, old draft destinations and permissions resolve without injecting tags', () => {
@@ -44,6 +45,9 @@ test('posting entry points default to the square, or directly to the wish pool',
   deepStrictEqual(postingLocation('home', rows), { section: 'discuss' })
   deepStrictEqual(postingLocation('intel', rows), { section: 'discuss' })
   deepStrictEqual(postingLocation('resources', rows), { section: 'resources', category: 'resource-help' })
+  deepStrictEqual(postingLocation('resources', rows, undefined, 'movies'), { section: 'resources', category: 'resource-movies' })
+  deepStrictEqual(postingLocation('resources', rows, undefined, 'nav'), { section: 'resources', category: 'resource-help' })
   deepStrictEqual(postingLocation('category', rows, 'resource-help'), { section: 'resources', category: 'resource-help' })
+  deepStrictEqual(postingLocation('category', rows, 'resource-movies'), { section: 'resources', category: 'resource-movies' })
   deepStrictEqual(postingLocation('category', rows, 'site-feedback'), { section: 'discuss', category: 'site' })
 })

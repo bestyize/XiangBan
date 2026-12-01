@@ -18,7 +18,7 @@ test('details and legacy scheme pages retain their parent navigation', () => {
 })
 
 test('canonical resource category URLs belong to the resource section',()=>{
- for(const slug of ['resource-help']) strictEqual(sectionOf({name:'category',params:{slug}},[{slug,section:'resources'}]),'resources')
+ for(const slug of ['resource-help', 'resource-software', 'resource-movies']) strictEqual(sectionOf({name:'category',params:{slug}},[{slug,section:'resources'}]),'resources')
 })
 
 test('community navigation matches the mobile sections and contact remains reachable from Mine', () => {
@@ -27,6 +27,8 @@ test('community navigation matches the mobile sections and contact remains reach
   strictEqual(activeSectionTab('discuss', {}), 'all')
   strictEqual(activeSectionTab('intel', {}), 'news')
   strictEqual(activeSectionTab('resources', {}), 'resource-help')
+  strictEqual(activeSectionTab('resources', { tab: 'movies' }), 'movies')
+  deepStrictEqual(sectionTabLocation('resources', 'movies'), { name: 'resources', query: { tab: 'movies' } })
   deepStrictEqual(sectionTabLocation('intel', 'opensource'), { name: 'intel', query: { tab: 'opensource' } })
   strictEqual(activeSectionTab('intel', { tab: 'reset' }), 'reset')
   deepStrictEqual(sectionTabLocation('intel', 'reset'), { name: 'intel', query: { tab: 'reset' } })

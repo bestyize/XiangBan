@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { movieCategories } from '@/api/discover'
 import { navigationCategories } from '@/lib/navigationDirectory'
 const props = defineProps<{ kind: string; modelValue: string }>()
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
@@ -8,6 +9,16 @@ const fields: Record<string, Field[]> = {
   banner: [{key:'tag',label:'标签',max:12},{key:'title',label:'标题',required:true,max:60},{key:'byline',label:'署名',max:40},{key:'link',label:'目标（如 topic:12）'}],
   news: [{key:'title',label:'新闻标题',required:true,max:300},{key:'source',label:'来源',required:true,max:30},{key:'url',label:'官方原文',type:'url',required:true},{key:'cover_url',label:'封面地址',type:'url'},{key:'source_published_at',label:'来源发布时间（本地时区，未知留空）',type:'datetime'}],
   nav: [{key:'category',label:'导航分类',required:true,options:[{key:'',label:'请选择分类'},...navigationCategories.map(c=>({key:c.key,label:c.label}))]},{key:'subtype',label:'入口类型',options:[]},{key:'region',label:'地区',options:[{key:'',label:'不标注'},{key:'cn',label:'国产'},{key:'global',label:'海外'}]},{key:'summary',label:'一句话用途',max:120},{key:'logo',label:'图标品牌名',max:60},{key:'name',label:'名称',required:true,max:20},{key:'vendor',label:'厂商',required:true,max:20},{key:'url',label:'官方入口',type:'url',required:true},{key:'brand_color',label:'品牌色 #RRGGBB',required:true},{key:'tint',label:'底色 #RRGGBB',required:true}],
+  movie: [
+    { key: 'title', label: '影视入口标题', required: true, max: 80 },
+    { key: 'cat', label: '类别', required: true, options: movieCategories.map(label => ({ key: label, label })) },
+    { key: 'tag', label: '状态标签', required: true, max: 20 },
+    { key: 'tone', label: '圆点颜色', required: true, options: [{ key: 'ok', label: '绿色' }, { key: 'muted', label: '灰色' }] },
+    { key: 'glyph', label: '徽标字形', required: true, max: 3 },
+    { key: 'summary', label: '简介', required: true, max: 200 },
+    { key: 'domain', label: '显示域名（可含路径）', required: true, max: 120 },
+    { key: 'url', label: '经核实的 HTTPS 入口', type: 'url', required: true },
+  ],
   doc: [{key:'product',label:'产品',required:true,max:20},{key:'title',label:'资料标题',required:true,max:60},{key:'subtitle',label:'说明',max:80},{key:'label',label:'类型（guide 导读 / index 索引）',required:true},{key:'url',label:'官方原文',type:'url',required:true}],
   hotword: [{key:'text',label:'热门搜索词',required:true,max:20},{key:'tag',label:'标记',max:4}],
   vendor: [{key:'name',label:'厂商名',required:true,max:20},{key:'brand_color',label:'品牌色 #RRGGBB',required:true},{key:'tint',label:'底色 #RRGGBB',required:true}],

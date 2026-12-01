@@ -14,7 +14,7 @@ async fn content_status_is_owner_only_and_schemes_hide_unavailable_references() 
     assert_eq!(call(&h.app,"GET",status_path,Some(&other),Value::Null).await.0,StatusCode::NOT_FOUND);
     let (s, body) = call(&h.app,"GET",status_path,Some(&token),Value::Null).await;
     assert_eq!(s,StatusCode::OK);
-    assert_eq!(body,json!({"file_key":"packs/upload-qa","verified":false,"used":false}));
+    assert_eq!(body,json!({"file_key":"packs/upload-qa","verified":false,"used":false,"published_pack_id":null}));
     sqlx::query("UPDATE pack_uploads SET verified=true,used=true WHERE file_key='packs/upload-qa'").execute(&h.pool).await?;
     assert_eq!(call(&h.app,"GET",status_path,Some(&token),Value::Null).await.1["used"],true);
     let (id,): (i64,) = sqlx::query_as("INSERT INTO schemes(author_uid,title,items) VALUES($1,'Public scheme',$2) RETURNING id")

@@ -259,9 +259,6 @@ internal fun SkillCard(pack: Pack, onClick: () -> Unit) {
 }
 
 private val DiscussionTabs = listOf(AllDiscussions to "全部") + ForumDiscussionTabs
-private val DiscussionSorts = listOf(
-    "latest" to "最新回复", "hot" to "热门", "featured" to "精选", "following" to "关注",
-)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -269,19 +266,15 @@ internal fun DiscussTab(env: CommunityEnv, sub: String, selectSub: (String) -> U
     val session by env.session.state.collectAsState()
     val scope = rememberCoroutineScope()
     var tag by rememberSaveable { mutableStateOf("") }
-    var sort by rememberSaveable { mutableStateOf("latest") }
     val likes = remember(session.accountId) { mutableStateMapOf<Long, LikeState>() }
     val liking = remember(session.accountId) { mutableStateMapOf<Long, Unit>() }
     var toast by remember(session.accountId) { mutableStateOf<String?>(null) }
     val category = if (sub == AllDiscussions) ForumDiscussionFeed else sub
-    val controller = remember(env, category, tag, sort, session.accountId) {
+    val controller = remember(env, category, tag, session.accountId) {
         DiscussController(env.forum, scope, category = category, tag = tag.ifBlank { null }, home = false, activeOnly = true)
     }
     val state by controller.state.collectAsState()
-    val loginNeeded = sort == "following" && !session.loggedIn
-    LaunchedEffect(controller, loginNeeded) {
-        if (!loginNeeded) controller.select(sort)
-    }
+    LaunchedEffect(controller) { controller.refresh() }
 
     fun selectTopic(key: String) {
         tag = ""
@@ -326,60 +319,54 @@ internal fun DiscussTab(env: CommunityEnv, sub: String, selectSub: (String) -> U
         Column(Modifier.fillMaxSize()) {
             CommunityTabRow(DiscussionTabs, sub, onSelect = ::selectTopic)
             Hairline()
-            CommunityTabRow(DiscussionSorts, sort, Modifier.padding(horizontal = 12.dp, vertical = 2.dp), filter = true) { sort = it }
             if (tag.isNotBlank()) TextButton(onClick = { tag = "" }) { Text("# $tag ×") }
-            if (loginNeeded) {
-                CenterMessage("登录后查看你关注的人发布的帖子", "登录", { open(Route.Login) }, Modifier.weight(1f).fillMaxWidth())
-            } else {
-                key(controller) {
-                    val listState = rememberLazyListState()
-                    PullToRefreshBox(
-                        isRefreshing = state.loading && state.topics.isEmpty(), onRefresh = ::refresh,
-                        modifier = Modifier.weight(1f).fillMaxWidth(),
+            key(controller) {
+                val listState = rememberLazyListState()
+                PullToRefreshBox(
+                    isRefreshing = state.loading && state.topics.isEmpty(), onRefresh = ::refresh,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                ) {
+                    LazyColumn(
+                        Modifier.fillMaxSize(), state = listState, contentPadding = CommunityFeedPadding,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        LazyColumn(
-                            Modifier.fillMaxSize(), state = listState, contentPadding = CommunityFeedPadding,
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            when {
-                                state.loading && state.topics.isEmpty() ->
-                                    item { Spinner(Modifier.fillMaxWidth().height(160.dp)) }
-                                state.error != null && state.topics.isEmpty() -> item {
-                                    CenterMessage(state.error.orEmpty(), "重试", ::refresh, Modifier.fillMaxWidth().padding(vertical = 48.dp))
-                                }
-                                state.topics.isEmpty() -> item {
-                                    if (sort == "following") CenterMessage("关注的人还没有发布帖子", modifier = Modifier.fillParentMaxHeight(0.85f))
-                                    else DiscussionEmpty(
-                                        allTopics = sub == AllDiscussions && tag.isBlank(),
-                                        showAll = { selectTopic(AllDiscussions) },
-                                        modifier = Modifier.fillParentMaxHeight(0.85f),
+                        when {
+                            state.loading && state.topics.isEmpty() ->
+                                item { Spinner(Modifier.fillMaxWidth().height(160.dp)) }
+                            state.error != null && state.topics.isEmpty() -> item {
+                                CenterMessage(state.error.orEmpty(), "重试", ::refresh, Modifier.fillMaxWidth().padding(vertical = 48.dp))
+                            }
+                            state.topics.isEmpty() -> item {
+                                DiscussionEmpty(
+                                    allTopics = sub == AllDiscussions && tag.isBlank(),
+                                    showAll = { selectTopic(AllDiscussions) },
+                                    modifier = Modifier.fillParentMaxHeight(0.85f),
+                                )
+                            }
+                            else -> {
+                                items(state.topics, key = { it.id }) { topic ->
+                                    val like = likes[topic.id]
+                                    DiscussionPostCard(
+                                        env = env, topic = topic, liked = like?.liked ?: topic.liked,
+                                        likeCount = like?.likeCount ?: topic.likeCount, liking = topic.id in liking,
+                                        onOpen = { open(Route.Topic(topic.id)) },
+                                        onComments = { open(Route.Topic(topic.id, showComments = true)) },
+                                        onLike = { toggleLike(topic) }, onCategory = { selectCategory(topic) },
+                                        onTag = { selectSub(AllDiscussions); tag = it },
                                     )
                                 }
-                                else -> {
-                                    items(state.topics, key = { it.id }) { topic ->
-                                        val like = likes[topic.id]
-                                        DiscussionPostCard(
-                                            env = env, topic = topic, liked = like?.liked ?: topic.liked,
-                                            likeCount = like?.likeCount ?: topic.likeCount, liking = topic.id in liking,
-                                            onOpen = { open(Route.Topic(topic.id)) },
-                                            onComments = { open(Route.Topic(topic.id, showComments = true)) },
-                                            onLike = { toggleLike(topic) }, onCategory = { selectCategory(topic) },
-                                            onTag = { selectSub(AllDiscussions); tag = it },
-                                        )
-                                    }
-                                    item(key = "discussion-load-more") {
-                                        if (state.error != null) {
-                                            TextButton(onClick = controller::loadMore) { Text("加载失败，重试") }
-                                        } else if (state.hasMore) {
-                                            LaunchedEffect(state.loadedPage) { controller.loadMore() }
-                                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                                                if (state.loading) Spinner(Modifier.height(44.dp))
-                                                else TextButton(onClick = controller::loadMore) { Text("加载更多") }
-                                            }
-                                        } else if (state.loadedPage > 1) {
-                                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                                                TextButton(onClick = { scope.launch { listState.scrollToItem(0) } }) { Text("回到顶部 ↑") }
-                                            }
+                                item(key = "discussion-load-more") {
+                                    if (state.error != null) {
+                                        TextButton(onClick = controller::loadMore) { Text("加载失败，重试") }
+                                    } else if (state.hasMore) {
+                                        LaunchedEffect(state.loadedPage) { controller.loadMore() }
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                                            if (state.loading) Spinner(Modifier.height(44.dp))
+                                            else TextButton(onClick = controller::loadMore) { Text("加载更多") }
+                                        }
+                                    } else if (state.loadedPage > 1) {
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                                            TextButton(onClick = { scope.launch { listState.scrollToItem(0) } }) { Text("回到顶部 ↑") }
                                         }
                                     }
                                 }

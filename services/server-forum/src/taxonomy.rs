@@ -2,7 +2,7 @@
 use crate::error::AppResult;
 #[cfg(test)]
 use crate::error::AppError;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use std::{collections::BTreeMap, sync::OnceLock};
 
@@ -44,11 +44,33 @@ struct Catalog {
     parents: Vec<Node>,
     channels: Vec<Board>,
     aliases: BTreeMap<String, String>,
+    navigation: Vec<NavigationSection>,
 }
+
+#[derive(Deserialize, Serialize)]
+pub struct NavigationSection {
+    id: String,
+    label: String,
+    path: String,
+    tabs: Vec<NavigationTab>,
+}
+
+#[derive(Deserialize, Serialize)]
+struct NavigationTab {
+    id: String,
+    label: String,
+}
+
+pub const MOVIE_BOARD: &str = "resource-movies";
+const TOOLBOX_POSTING_BOARDS: &[&str] = &["resource-software", MOVIE_BOARD];
 
 fn catalog() -> &'static Catalog {
     static VALUE: OnceLock<Catalog> = OnceLock::new();
     VALUE.get_or_init(|| serde_json::from_str(include_str!("../editorial/channels.json")).expect("valid channel catalog"))
+}
+
+pub fn navigation() -> &'static [NavigationSection] {
+    &catalog().navigation
 }
 pub fn canonical(slug: &str) -> &str {
     catalog().aliases.get(slug).map(String::as_str).unwrap_or(slug)
@@ -69,8 +91,13 @@ pub fn retired_board(slug: &str) -> bool {
         (slug.starts_with("casual-") && !matches!(slug, "casual-chat" | "casual-help"))
 }
 
-/// Seed the current boards directly, or upgrade existing boards and their references in one transaction.
+/// Seed the current boards or upgrade the historical boards and their references.
 pub async fn migrate_redesign(pool: &PgPool) -> AppResult<()> {
+    migrate_navigation_v3(pool).await?;
+    add_toolbox_posting_boards(pool).await
+}
+
+async fn migrate_navigation_v3(pool: &PgPool) -> AppResult<()> {
     const NAME: &str = "community-navigation-v3";
     let mut tx = pool.begin().await?;
     sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))")
@@ -92,6 +119,9 @@ pub async fn migrate_redesign(pool: &PgPool) -> AppResult<()> {
             .bind(&parent.id).bind(&parent.label).execute(&mut *tx).await?;
     }
     for (order, board) in catalog.channels.iter().enumerate() {
+        if TOOLBOX_POSTING_BOARDS.contains(&board.id.as_str()) {
+            continue;
+        }
         sqlx::query("INSERT INTO categories (slug, name, description, section, parent_id, sort_order,
                          min_post_level, on_home, award_points, allow_short_title, preset_tags)
                      VALUES ($1,$2,$3,$4,(SELECT id FROM categories WHERE slug=$5),$6,$7,$8,$9,$10,$11)
@@ -114,7 +144,8 @@ pub async fn migrate_redesign(pool: &PgPool) -> AppResult<()> {
                  SELECT c.id, c.slug, c.on_home, c.kind,
                      COALESCE(lineage.active, c.status='active') AS active, dst.id AS destination_id
                  FROM categories c LEFT JOIN lineage ON lineage.id=c.id
-                 JOIN categories dst ON dst.slug = COALESCE($1::jsonb->>c.slug,
+                 JOIN categories dst ON dst.slug = COALESCE(
+                     CASE WHEN c.slug IN ('resource-movies', 'share-movies') THEN 'discuss' END, $1::jsonb->>c.slug,
                      CASE WHEN c.kind='uncategorized' OR c.slug LIKE '%-uncategorized' OR
                          (c.slug LIKE 'casual-%' AND c.slug NOT IN ('casual-chat','casual-help'))
                          THEN 'discuss' END)")
@@ -132,6 +163,41 @@ pub async fn migrate_redesign(pool: &PgPool) -> AppResult<()> {
                  VALUES('migration','community.navigation.migrate','categories',$1,
                         'Initialized current community boards; kept articles, drafts, and historical aliases')")
         .bind(NAME).execute(&mut *tx).await?;
+    tx.commit().await?;
+    Ok(())
+}
+
+/// Provision the toolbox posting destinations on both fresh installations and v3 upgrades.
+/// Historical movie topics stay in their current category until reviewed for migration.
+async fn add_toolbox_posting_boards(pool: &PgPool) -> AppResult<()> {
+    let mut tx = pool.begin().await?;
+    let inserted = sqlx::query(
+        "INSERT INTO data_migrations(name) VALUES ('community-toolbox-posting-v4') ON CONFLICT DO NOTHING",
+    ).execute(&mut *tx).await?;
+    if inserted.rows_affected() == 0 {
+        return Ok(());
+    }
+    for (order, board) in catalog().channels.iter().enumerate()
+        .filter(|(_, board)| TOOLBOX_POSTING_BOARDS.contains(&board.id.as_str()))
+    {
+        sqlx::query(
+            "INSERT INTO categories(slug, name, description, section, parent_id, sort_order,
+                                    min_post_level, on_home, award_points)
+             VALUES ($1, $2, $3, $4, (SELECT id FROM categories WHERE slug=$5), $6, $7, $8, $9)
+             ON CONFLICT(slug) DO NOTHING",
+        )
+        .bind(&board.id).bind(&board.label).bind(&board.description).bind(&board.section)
+        .bind(&board.parent).bind(order as i32).bind(board.min_post_level.unwrap_or(1))
+        .bind(board.on_home.unwrap_or(true)).bind(board.award_points)
+        .execute(&mut *tx).await?;
+    }
+    sqlx::query("UPDATE category_redirects SET category_id=(SELECT id FROM categories WHERE slug=$1)
+                 WHERE old_slug IN ('share-movies', 'resource-movies')")
+        .bind(MOVIE_BOARD).execute(&mut *tx).await?;
+    sqlx::query("INSERT INTO admin_audit(admin,action,target_type,target_id,detail)
+                 VALUES('migration','community.toolbox.add','categories','community-toolbox-posting-v4',
+                        'Added toolbox software and movie boards; historical topics require editorial review')")
+        .execute(&mut *tx).await?;
     tx.commit().await?;
     Ok(())
 }
@@ -320,7 +386,7 @@ mod tests {
             ("discuss", "广场", "/discuss", &[("all", "全部"), ("design", "设计"), ("learn", "教程"),
                 ("casual-chat", "闲聊"), ("casual-help", "互助"), ("site", "站务")]),
             ("intel", "情报", "/intel", &[("news", "资讯"), ("opensource", "开源"), ("rankings", "模型榜"), ("reset", "重置监控")]),
-            ("resources", "工具箱", "/resources", &[("resource-help", "许愿池"), ("software", "开源软件"), ("nav", "导航")]),
+            ("resources", "工具箱", "/resources", &[("resource-help", "许愿池"), ("software", "开源软件"), ("nav", "导航"), ("movies", "影视")]),
         ];
         assert_eq!(navigation.len(), expected.len());
         for (section, &(id, label, path, tabs)) in navigation.iter().zip(expected) {
@@ -339,7 +405,7 @@ mod tests {
     #[test]
     fn legacy_resource_slugs_resolve_to_current_boards() {
         assert_eq!(canonical("share"), "resources");
-        assert_eq!(canonical("share-movies"), "discuss");
+        assert_eq!(canonical("share-movies"), MOVIE_BOARD);
         assert_eq!(canonical("share-music"), "discuss");
         assert_eq!(canonical("share-learn"), "learn");
         assert_eq!(canonical("share-help"), "resource-help");
@@ -380,10 +446,11 @@ mod tests {
             "SELECT slug, name, section FROM categories ORDER BY sort_order, id",
         ).fetch_all(&pool).await?;
         assert_eq!(rows.len(), catalog().channels.len() + catalog().parents.len());
-        assert_eq!(rows.iter().take(7).map(|(s, n, sec)| (s.as_str(), n.as_str(), sec.as_str())).collect::<Vec<_>>(), [
+        assert_eq!(rows.iter().take(9).map(|(s, n, sec)| (s.as_str(), n.as_str(), sec.as_str())).collect::<Vec<_>>(), [
             ("discuss", "广场", "discuss"), ("design", "设计", "discuss"), ("learn", "教程", "discuss"),
             ("casual-chat", "闲聊", "discuss"), ("casual-help", "互助", "discuss"),
             ("site", "站务", "site"), ("resource-help", "许愿池", "resources"),
+            ("resource-software", "开源软件", "resources"), ("resource-movies", "影视", "resources"),
         ]);
         assert!(rows.iter().all(|(slug, _, _)| !retired_board(slug)));
         pool.close().await;

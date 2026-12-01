@@ -26,9 +26,10 @@ export const intelTabs = [
   { key: 'reset', label: '重置监控' },
 ] as const
 export const resourceTabs = [
-  { key: 'resource-help', label: '许愿池' },
-  { key: 'software', label: '开源软件' },
-  { key: 'nav', label: '导航' },
+  { key: 'resource-help', label: '许愿池', board: 'resource-help' },
+  { key: 'software', label: '开源软件', board: 'resource-software' },
+  { key: 'nav', label: '导航', board: null },
+  { key: 'movies', label: '影视', board: 'resource-movies' },
 ] as const
 
 export const discussionScope = ['discuss', ...discussionTabs.slice(1).map(tab => tab.key)].join(',')
@@ -60,20 +61,25 @@ export function intelTab(rawTab: unknown) {
 
 export function resourceTab(rawTab: unknown) {
   const slug = typeof rawTab === 'string' ? canonicalCategory(rawTab === 'help' ? 'resource-help' : rawTab) : ''
-  return resourceTabs.find(tab => tab.key === slug)?.key ?? 'resource-help'
+  return resourceTabs.find(tab => tab.key === slug || tab.board === slug)?.key ?? 'resource-help'
+}
+
+export function resourceTabForCategory(slug: string) {
+  return resourceTabs.find(tab => tab.board === canonicalCategory(slug))
 }
 
 export function categoryLabel(category: Pick<Category, 'slug' | 'name'>) {
   const slug = canonicalCategory(category.slug)
   if (slug === 'discuss') return SECTION_LABELS.discuss
-  return [...discussionTabs, ...resourceTabs].find(tab => tab.key === slug)?.label ?? category.name
+  return resourceTabForCategory(slug)?.label ?? discussionTabs.find(tab => tab.key === slug)?.label ?? category.name
 }
 
 export function categoryDestination(category: Category, categories: Category[]): string {
   if (!activeCategories(categories).some(item => item.id === category.id)) return `/c/${category.slug}`
   if (category.section === 'ideas') return '/'
   if (category.slug === 'resources') return '/resources'
-  if (category.slug === 'resource-help') return '/resources?tab=resource-help'
+  const resource = resourceTabForCategory(category.slug)
+  if (resource) return `/resources?tab=${resource.key}`
   const tab = discussionTab(category.slug)
   if (tab !== 'all') return `/discuss?tab=${tab}`
   return category.slug === 'discuss' ? '/discuss' : `/c/${category.slug}`
@@ -94,7 +100,7 @@ export function navigationSections(categories: Category[]) {
   ] as const
   return groups.map(({ key, name, href, tabs }) => ({
     key, name, href,
-    children: tabs.flatMap(tab => active.filter(category => category.slug === tab.key)),
+    children: tabs.flatMap(tab => active.filter(category => category.slug === ('board' in tab ? tab.board : tab.key))),
     topic_count: active.filter(category => navigationSection(category) === key).reduce((total, category) => total + category.topic_count, 0),
   }))
 }

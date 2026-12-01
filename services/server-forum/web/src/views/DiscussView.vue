@@ -33,6 +33,7 @@ const items = ref<TopicItem[]>([])
 const loading = ref(false)
 const error = ref('')
 const nextPage = ref<number | null>(null)
+const total = ref(0)
 const sentinel = ref<HTMLElement>()
 const feed = ref<HTMLElement>()
 let generation = 0
@@ -56,6 +57,7 @@ async function load(page: number) {
     if (current !== generation) return
     const seen = new Set(items.value.map(item => item.id))
     items.value.push(...result.items.filter(item => !seen.has(item.id)))
+    total.value = result.total
     nextPage.value = result.page < 1000 && result.page * result.page_size < result.total ? result.page + 1 : null
   } catch (cause) {
     if (current === generation) error.value = cause instanceof Error ? cause.message : '帖子加载失败'
@@ -70,6 +72,7 @@ watch([tab, tag, mode, firstPage, () => route.query.sort, () => session.user?.ui
   loading.value = false
   error.value = ''
   nextPage.value = null
+  total.value = 0
   void load(firstPage.value)
 }, { immediate: true })
 onBeforeUnmount(() => { generation++ })
@@ -120,11 +123,14 @@ useHead(() => ({ title: '广场' }))
         <div v-else class="discussion-sheet">
           <ResourceTopicRow v-for="topic in items" :key="topic.id" :topic="topic" mode="discussion" @select-tag="selectTag" />
           <div v-if="loading" class="feed-end is-loading" role="status"><UiSpinner :size="14" />正在加载下一批帖子…</div>
-          <div v-else class="feed-end">
+          <div v-else-if="error || nextPage || items.length > 10" class="feed-end">
             <span v-if="error" role="alert">{{ error }}</span>
+            <span v-else-if="nextPage">已展示 {{ items.length }} / {{ total }} 条 · 下滑到底自动加载</span>
+            <span v-else-if="firstPage === 1 && items.length === total">已加载全部 {{ total }} 条帖子</span>
+            <span v-else>已展示 {{ items.length }} 条帖子</span>
             <button v-if="error" type="button" @click="retry">重试</button>
             <button v-else-if="nextPage" ref="sentinel" type="button" @click="loadMore">加载更多</button>
-            <button type="button" @click="scrollTop">回到顶部 ↑</button>
+            <button v-else type="button" @click="scrollTop">回到顶部 ↑</button>
           </div>
         </div>
       </template>
@@ -143,20 +149,21 @@ useHead(() => ({ title: '广场' }))
 .feed-login { padding: 24px; text-align: center; }
 .discussion-sheet { display: grid; }
 .feed-end {
-  display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 13px 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 18px;
   border-top: 1px solid var(--line); background: var(--surface); color: var(--ink-3); font-size: 12.5px;
 }
 .feed-end.is-loading { justify-content: center; }
-.feed-end button { padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 550; }
+.feed-end button { flex: none; padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 550; }
 .feed-end button:hover { background: var(--surface-2); }
 @media (width >= 860px) {
   .feed-end { border-top: 0; }
-  .discussion-sheet { overflow: hidden; border: 1px solid var(--line); border-radius: 0; background: var(--surface); }
+  .discussion-sheet { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  .discussion-sheet > :deep(.discussion-card:last-child) { border-bottom: 0; }
 }
 @media (width < 860px) {
   .discussion-sheet { gap: 8px; }
   .discuss-toolbar:not(.with-tag), .discuss-sorts { display: none; }
   .discuss-toolbar.with-tag { justify-content: flex-start; }
-  .feed-end { padding: 11px 13px; border: 1px solid var(--line); border-radius: 8px; }
+  .feed-end { padding: 11px 13px; border: 1px solid var(--line); border-radius: 8px; font-size: 12px; }
 }
 </style>

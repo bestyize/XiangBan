@@ -201,6 +201,22 @@ data class HotWord(val key: String = "", val text: String, val tag: String = "")
 @Serializable
 data class HotWords(val items: List<HotWord> = emptyList())
 
+// ───────────── 工具箱 ─────────────
+
+@Serializable
+data class MovieEntry(
+    val key: String,
+    val title: String,
+    @SerialName("cat") val category: String,
+    val tag: String,
+    val tone: String,
+    val domain: String,
+    val glyph: String,
+    val summary: String,
+    val url: String,
+    @SerialName("topic_id") val topicId: Long? = null,
+)
+
 // ───────────── 导航与资料 ─────────────
 
 @Serializable

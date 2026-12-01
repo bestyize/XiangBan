@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -56,13 +57,15 @@ import xyz.xiangban.xiaoban.common.community.parseIsoMillis
 import xyz.xiangban.xiaoban.common.community.remainText
 
 internal const val SoftwareResourceTab = "software"
+internal const val MoviesResourceTab = "movies"
 
 @Composable
-internal fun ResourceTab(env: CommunityEnv, sub: String, open: (Route) -> Unit) {
+internal fun ResourceTab(env: CommunityEnv, sub: String, open: (Route) -> Unit, publishedMovieId: Long?) {
     when (sub) {
         SoftwareResourceTab -> SoftwareDirectoryTab(env, open)
         WishBoardSlug -> HelpTab(env, open)
         "nav" -> NavTab(env)
+        MoviesResourceTab -> key(publishedMovieId) { MoviesTab(env, open) }
     }
 }
 

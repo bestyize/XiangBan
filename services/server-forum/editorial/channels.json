@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "parents": [
     {
       "id": "resources",
@@ -64,6 +64,22 @@
       "description": "发布需求与愿望，可使用积分悬赏",
       "section": "resources",
       "award_points": true
+    },
+    {
+      "id": "resource-software",
+      "parent": "resources",
+      "label": "开源软件",
+      "description": "分享开源软件及其使用经验",
+      "section": "resources",
+      "on_home": false
+    },
+    {
+      "id": "resource-movies",
+      "parent": "resources",
+      "label": "影视",
+      "description": "分享片单、影评、公版和授权影片、官方影视导航与开源播放工具",
+      "section": "resources",
+      "on_home": false
     },
     {
       "id": "create",
@@ -174,7 +190,7 @@
     "tech-productivity": "learn",
     "tech-hardware": "learn",
     "tech-creative": "learn",
-    "share-movies": "discuss",
+    "share-movies": "resource-movies",
     "share-help": "resource-help",
     "xiaoban-wallpaper": "create-wallpaper",
     "xiaoban-game": "create-game",
@@ -190,7 +206,6 @@
     "site-reports": "site",
     "discuss-uncategorized": "discuss",
     "resources-uncategorized": "discuss",
-    "resource-movies": "discuss",
     "casual": "discuss",
     "casual-games": "discuss",
     "casual-deals": "discuss",
@@ -299,6 +314,10 @@
         {
           "id": "nav",
           "label": "导航"
+        },
+        {
+          "id": "movies",
+          "label": "影视"
         }
       ]
     }

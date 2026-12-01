@@ -953,6 +953,7 @@ CREATE TABLE IF NOT EXISTS moderation_queue (
     handled_at    TIMESTAMPTZ
 );
 CREATE UNIQUE INDEX IF NOT EXISTS moderation_pending_idx ON moderation_queue (target_type, target_id) WHERE status = 'pending';
+CREATE INDEX IF NOT EXISTS moderation_topic_latest_idx ON moderation_queue (target_id, id DESC) WHERE target_type = 'topic';
 "#;
 
 #[cfg(test)]

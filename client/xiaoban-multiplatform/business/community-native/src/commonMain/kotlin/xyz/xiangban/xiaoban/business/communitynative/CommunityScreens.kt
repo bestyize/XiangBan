@@ -7,6 +7,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,7 +35,9 @@ private enum class IntelTab(val key: String, val label: String) {
 }
 
 private val IntelTabs = IntelTab.entries.map { it.key to it.label }
-private val ResourceTabs = listOf(WishBoardSlug to "许愿池", SoftwareResourceTab to "开源软件", "nav" to "导航")
+private val ResourceTabs = listOf(
+    WishBoardSlug to "许愿池", SoftwareResourceTab to "开源软件", "nav" to "导航", MoviesResourceTab to "影视",
+)
 
 /** 各列表在末尾为悬浮导航留出空白，可以滚到导航下方。 */
 @Composable
@@ -43,12 +46,19 @@ fun CommunityScreen(
     open: (Route) -> Unit,
     onPostDestination: (Route.NewPost) -> Unit = {},
     visible: Boolean = true,
+    publishedMovieId: Long? = null,
 ) {
     var section by rememberSaveable { mutableStateOf(CommunitySection.Discover.name) }
     var intelSub by rememberSaveable { mutableStateOf(IntelTab.News.key) }
     val hotRankingOpenCount = rememberSaveable { if (intelSub == "hot") 1 else 0 }
     var discussSub by rememberSaveable { mutableStateOf(AllDiscussions) }
     var resourceSub by rememberSaveable { mutableStateOf(WishBoardSlug) }
+    LaunchedEffect(publishedMovieId) {
+        if (publishedMovieId != null) {
+            section = CommunitySection.Resources.name
+            resourceSub = MoviesResourceTab
+        }
+    }
     val intelTab = when (intelSub) {
         "hot", "open-source" -> IntelTab.OpenSource
         "rank" -> IntelTab.Rank
@@ -135,7 +145,7 @@ fun CommunityScreen(
             ResourceTabs.forEach { (tab, _) ->
                 key(tab) {
                     RetainedTabPage(selected = current == CommunitySection.Resources && tab == resourceTab) {
-                        ResourceTab(env, tab, open)
+                        ResourceTab(env, tab, open, publishedMovieId)
                     }
                 }
             }

@@ -24,6 +24,7 @@ const KINDS = [
   { key: 'vendor', label: '模型厂商', sample: '{"name":"厂商名","brand_color":"#E3203C","tint":"#FFE4E8"}' },
   { key: 'model', label: '模型榜', sample: '{"name":"模型名","vendor":"厂商 key","iq":70,"code":68,"math":66,"agent":69,"price":3.4,"speed":90,"latency":0.9,"context":"200K","open":false,"reasoning":true,"cn":false}' },
   { key: 'nav', label: 'AI 导航', sample: '{"category":"models","group":"大模型","region":"cn","summary":"一句话用途","name":"名称","vendor":"厂商","url":"https://example.com","brand_color":"#D97757","tint":"#FBE9E1"}' },
+  { key: 'movie', label: '影视', sample: '{"title":"","cat":"公版经典","tag":"","tone":"ok","domain":"","glyph":"","summary":"","url":""}' },
   { key: 'doc', label: '资料导读', sample: '{"product":"Claude","title":"标题","subtitle":"说明","label":"guide","url":"https://example.com"}' },
   { key: 'tool', label: 'AI 工具', sample: '{"name":"名称","developer":"开发者","type_label":"桌面应用","license":"open","platforms":["Windows","macOS"],"description":"简介","homepage_url":"https://github.com/owner/repo","discussion_tag":"tag","releases":[{"version":"v1.0.0","date":"10-20","items":[{"kind":"new","text":"内容"}]}],"artifacts":[{"os":"windows","desc":".msi 安装包","size":12582912,"sha256":"","mirror_url":"","github_url":"https://github.com/owner/repo/releases"}]}' },
   { key: 'hotword', label: '热门搜索', sample: '{"text":"桌面特效","tag":"热"}' },
@@ -60,7 +61,7 @@ const tokenForm = reactive({ name: '', days: 30, kinds: ['news'] as string[], pu
 const confirmAction = ref<{ title: string; body: string; danger?: boolean; run: () => Promise<void> } | null>(null)
 
 const visibleRows = computed(() => (view.value === 'live' ? rows.value : drafts.value))
-const structuredKind = computed(() => ['banner', 'news', 'nav', 'doc', 'hotword', 'vendor'].includes(kind.value))
+const structuredKind = computed(() => ['banner', 'news', 'nav', 'movie', 'doc', 'hotword', 'vendor'].includes(kind.value))
 const snapshotKind = computed(() => kind.value === 'model_board' || kind.value === 'model_usage')
 const resetMonitorKind = computed(() => kind.value === 'reset_monitor')
 const currentKindLabel = computed(() => KINDS.find(k => k.key === kind.value)?.label ?? kind.value)
@@ -364,6 +365,7 @@ onMounted(load)
         客观榜单快照请从 <RouterLink class="adm-link" to="/admin/collection">采编与健康</RouterLink> 触发采集，再在此查看草稿或线上快照。
       </p>
       <p v-if="resetMonitorKind" class="adm-callout">录入有来源的平台状态与事件，校验后审核发布。演示快照请勾选「标记为示例数据」。</p>
+      <p v-if="kind === 'movie'" class="adm-callout">核对片源授权和官方入口后再发布。只收录公版或 CC 授权片库、正版导航、社区片单及开源播放工具。</p>
 
       <div class="panel adm-card">
         <p v-if="loading" class="adm-empty">加载中…</p>

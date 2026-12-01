@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -65,6 +66,21 @@ fun FootNote(text: String, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         XIcon(XIcons.Info, tint = LocalExtraColors.current.ink3, size = 14.dp, modifier = Modifier.padding(top = 2.dp))
         Text(text, style = XType.Caption, color = LocalExtraColors.current.ink3)
+    }
+}
+
+@Composable
+internal fun NeutralDotTag(label: String, dot: Color, modifier: Modifier = Modifier, onNeutral: Boolean = false) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier.heightIn(min = 24.dp).background(if (onNeutral) colors.surface else LocalExtraColors.current.fill, CircleShape)
+            .padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Dot(dot, 6.dp)
+        Text(label, style = XType.Caption, color = colors.onSurfaceVariant, fontWeight = FontWeight.Medium,
+            maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

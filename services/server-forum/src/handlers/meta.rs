@@ -17,6 +17,10 @@ pub async fn site_config(State(state): State<AppState>) -> Json<Value> {
     }))
 }
 
+pub async fn community_navigation() -> Json<&'static [crate::taxonomy::NavigationSection]> {
+    Json(crate::taxonomy::navigation())
+}
+
 #[derive(Serialize, sqlx::FromRow)]
 pub struct Category {
     pub id: i32,

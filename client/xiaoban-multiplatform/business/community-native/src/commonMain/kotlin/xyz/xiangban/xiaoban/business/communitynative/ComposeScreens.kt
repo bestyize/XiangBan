@@ -61,6 +61,9 @@ import xyz.xiangban.xiaoban.common.community.ForumDiscussionTabs
 import xyz.xiangban.xiaoban.common.community.ForumImage
 import xyz.xiangban.xiaoban.common.community.ForumUploadFile
 import xyz.xiangban.xiaoban.common.community.ForumSection
+import xyz.xiangban.xiaoban.common.community.ForumResourcePostingTabs
+import xyz.xiangban.xiaoban.common.community.MoviesBoardSlug
+import xyz.xiangban.xiaoban.common.community.SoftwareBoardSlug
 import xyz.xiangban.xiaoban.common.community.WishBoardSlug
 import xyz.xiangban.xiaoban.common.community.Load
 import xyz.xiangban.xiaoban.common.community.Pack
@@ -92,6 +95,8 @@ private const val UnselectedDiscussionHint = "未选二级栏目，发布后将�
 private fun postingBoardKey(slug: String?): String = when (slug) {
     "tag:design", "tag:3d" -> "design"
     "share-help" -> WishBoardSlug
+    "software" -> SoftwareBoardSlug
+    "movies", "share-movies" -> MoviesBoardSlug
     else -> slug.orEmpty()
 }
 
@@ -151,10 +156,11 @@ fun NewPostScreen(
     initialBody: String = "",
     initialSection: ForumSection? = null,
     initialBoardSlug: String? = null,
+    onMoviePublished: (Long) -> Unit = {},
 ) {
     val session by env.session.state.collectAsState()
     key(session.accountId) {
-        NewPostEditor(env, back, open, help, initialTitle, initialBody, initialSection, initialBoardSlug)
+        NewPostEditor(env, back, open, help, initialTitle, initialBody, initialSection, initialBoardSlug, onMoviePublished)
     }
 }
 
@@ -169,13 +175,19 @@ private fun NewPostEditor(
     initialBody: String,
     initialSection: ForumSection?,
     initialBoardSlug: String?,
+    onMoviePublished: (Long) -> Unit,
 ) {
     val extra = LocalExtraColors.current
     val scope = rememberCoroutineScope()
     val session by env.session.state.collectAsState()
     val draftOwner = session.accountId
     val startingSection = if (help || initialSection == ForumSection.Resources) PostingSection.Resources else PostingSection.Discuss
+    val startingBoard = postingBoardKey(initialBoardSlug).ifEmpty {
+        if (startingSection == PostingSection.Resources) WishBoardSlug else ""
+    }
     val draftSlot = when {
+        startingSection == PostingSection.Resources && startingBoard == MoviesBoardSlug -> MoviesBoardSlug
+        startingSection == PostingSection.Resources && startingBoard == SoftwareBoardSlug -> SoftwareBoardSlug
         startingSection == PostingSection.Resources -> "help"
         initialTitle.isNotBlank() || initialBody.isNotBlank() -> "creation-${initialTitle.hashCode()}-${initialBody.hashCode()}"
         else -> "new"
@@ -188,9 +200,7 @@ private fun NewPostEditor(
     var activeSection by remember { mutableStateOf(startingSection) }
     var categoryPickerSection by remember { mutableStateOf(startingSection) }
     var trustLevel by remember { mutableIntStateOf(0) }
-    var selectedChoiceKey by remember {
-        mutableStateOf(if (startingSection == PostingSection.Resources) WishBoardSlug else postingBoardKey(initialBoardSlug))
-    }
+    var selectedChoiceKey by remember { mutableStateOf(startingBoard) }
     var title by remember { mutableStateOf(initialTitle) }
     var body by remember { mutableStateOf(initialBody) }
     var userTags by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -282,8 +292,8 @@ private fun NewPostEditor(
             title = draft.title
             body = draft.body
             val savedBoard = postingBoardKey(draft.boardKey)
-            activeSection = if (savedBoard == WishBoardSlug || draftSlot == "help") PostingSection.Resources
-                else PostingSection.Discuss
+            activeSection = PostingSection.entries.firstOrNull { it.draftIndex == draft.section }
+                ?: if (ForumResourcePostingTabs.any { it.first == savedBoard }) PostingSection.Resources else startingSection
             selectedChoiceKey = savedBoard
             val legacyTag = when (draft.boardKey) {
                 "tag:design" -> "设计"
@@ -376,14 +386,17 @@ private fun NewPostEditor(
         else mapOf(
             PostingSection.Discuss to (listOf(DiscussRootSlug to "不选二级栏目") + ForumDiscussionTabs)
                 .mapNotNull { (slug, label) -> catalog.find(slug)?.let { PostingBoardChoice(label, it) } },
-            PostingSection.Resources to listOfNotNull(catalog.find(WishBoardSlug)?.let { PostingBoardChoice("许愿池", it) }),
+            PostingSection.Resources to ForumResourcePostingTabs
+                .mapNotNull { (slug, label) -> catalog.find(slug)?.let { PostingBoardChoice(label, it) } },
         )
     }
 
     val activeChoices = destinations[activeSection].orEmpty()
     val defaultChoiceKey = if (activeSection == PostingSection.Resources) WishBoardSlug else DiscussRootSlug
     val currentChoice = activeChoices.firstOrNull { it.key == selectedChoiceKey }
-        ?: activeChoices.firstOrNull { it.key == defaultChoiceKey }
+        ?: activeChoices.firstOrNull {
+            it.key == defaultChoiceKey && (selectedChoiceKey.isEmpty() || activeSection == PostingSection.Discuss)
+        }
     val selectedChoice = currentChoice?.takeIf { catalog?.canPost(it.category, trustLevel) == true }
     val allTags = userTags.take(5)
 
@@ -483,6 +496,7 @@ private fun NewPostEditor(
                 leaving = true
                 runCatching { clearDraft() }
                 if (env.session.state.value.accountId != account) return@launch
+                if (board.slug == MoviesBoardSlug) onMoviePublished(id)
                 back()
                 open(Route.Topic(id))
             } catch (e: CancellationException) {

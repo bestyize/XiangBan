@@ -196,6 +196,9 @@ class ForumApi(private val client: HttpClient, private val config: CommunityConf
     suspend fun resetMonitor(): ResetMonitor =
         http.send(HttpMethod.Get, "/api/discover/reset-monitor", ResetMonitor.serializer())
     suspend fun navLinks(): NavGroups = get("/api/discover/nav")
+
+    suspend fun movies(page: Int = 1): Page<MovieEntry> =
+        http.send(HttpMethod.Get, "/api/discover/movies${query("page" to page, "page_size" to 30)}", serializer())
     suspend fun hotSearch(): HotWords = get("/api/discover/hot-search")
     suspend fun docs(): DocGroups = get("/api/discover/docs")
     suspend fun tools(): ToolList = get("/api/tools")

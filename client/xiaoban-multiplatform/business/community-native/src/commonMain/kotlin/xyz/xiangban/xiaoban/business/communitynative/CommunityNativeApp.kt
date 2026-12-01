@@ -96,6 +96,7 @@ fun CommunityNativeApp(env: CommunityEnv, editWorkId: String? = null, onEditOpen
         var stackText by rememberSaveable { mutableStateOf("") }
         var publishOpen by rememberSaveable { mutableStateOf(false) }
         var communityPost by remember { mutableStateOf(Route.NewPost()) }
+        var publishedMovieId by remember { mutableStateOf<Long?>(null) }
         var gameOverlayOpen by remember { mutableStateOf(false) }
         val stack = remember(stackText) { Route.decodeStack(stackText) }
         val mainAiVisible = tab == Tab.Ai.name && stack.none { it != Route.Login }
@@ -162,6 +163,7 @@ fun CommunityNativeApp(env: CommunityEnv, editWorkId: String? = null, onEditOpen
                     CommunityScreen(
                         env, ::push, onPostDestination = { communityPost = it },
                         visible = selectedTab == Tab.Community && stack.isEmpty() && !publishOpen,
+                        publishedMovieId = publishedMovieId,
                     )
                 }
                 RetainedTabPage(selected = selectedTab == Tab.Ai) {
@@ -206,7 +208,10 @@ fun CommunityNativeApp(env: CommunityEnv, editWorkId: String? = null, onEditOpen
                             .background(MaterialTheme.colorScheme.background).then(pageInsets)
                             .clickable(indication = null, interactionSource = null) {},
                     ) {
-                        RouteScreen(env, chat, route, ::push, ::pop)
+                        RouteScreen(env, chat, route, ::push, ::pop) { id ->
+                            publishedMovieId = id
+                            tab = Tab.Community.name
+                        }
                     }
                 }
             }
@@ -232,7 +237,14 @@ fun CommunityNativeApp(env: CommunityEnv, editWorkId: String? = null, onEditOpen
 }
 
 @Composable
-private fun RouteScreen(env: CommunityEnv, chat: CloudChatController, route: Route, push: (Route) -> Unit, pop: () -> Unit) {
+private fun RouteScreen(
+    env: CommunityEnv,
+    chat: CloudChatController,
+    route: Route,
+    push: (Route) -> Unit,
+    pop: () -> Unit,
+    onMoviePublished: (Long) -> Unit,
+) {
     when (route) {
         is Route.Pack -> PackDetailScreen(env, route.id, pop, push, chat)
         is Route.Ability -> AbilityDetailScreen(env, route.id, pop, push)
@@ -251,9 +263,15 @@ private fun RouteScreen(env: CommunityEnv, chat: CloudChatController, route: Rou
         is Route.Project -> ProjectDetailScreen(env, route.slug, pop)
         Route.Login -> Unit // 登录作为弹窗显示在当前页面之上。
         Route.Search -> SearchScreen(env, back = pop, open = push)
-        is Route.NewPost -> NewPostScreen(env, back = pop, open = push, initialSection = route.section, initialBoardSlug = route.boardSlug)
-        is Route.CreationPost -> NewPostScreen(env, back = pop, open = push, initialTitle = route.title, initialBody = route.body)
-        Route.NewHelp -> NewPostScreen(env, back = pop, open = push, help = true)
+        is Route.NewPost -> NewPostScreen(
+            env, back = pop, open = push, initialSection = route.section, initialBoardSlug = route.boardSlug,
+            onMoviePublished = onMoviePublished,
+        )
+        is Route.CreationPost -> NewPostScreen(
+            env, back = pop, open = push, initialTitle = route.title, initialBody = route.body,
+            onMoviePublished = onMoviePublished,
+        )
+        Route.NewHelp -> NewPostScreen(env, back = pop, open = push, help = true, onMoviePublished = onMoviePublished)
         is Route.Tool -> ToolDetailScreen(env, route.key, pop)
         Route.Daily -> DailyScreen(env, pop, push)
         Route.Frontier -> DailyScreen(env, pop, push, frontier = true)
@@ -308,6 +326,6 @@ private fun PublishSheet(onDismiss: () -> Unit, onAiCreate: () -> Unit, onNewPos
     BottomSheet(onDismiss, panelModifier, showHandle = true, cancelLabel = "取消") {
         Text("发布", style = XType.Section, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 8.dp))
         SheetAction(XIcons.Sparkle, "用 AI 创作", "一句话生成特效、壁纸、组件或小游戏", onAiCreate)
-        SheetAction(XIcons.Pen, "发帖", "发布到广场或工具箱的许愿池", onNewPost)
+        SheetAction(XIcons.Pen, "发帖", "发布到广场或工具箱", onNewPost)
     }
 }

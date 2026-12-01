@@ -1,0 +1,90 @@
+[
+  {
+    "key": "blender-open-movies",
+    "title": "Blender 开源动画电影全集",
+    "cat": "公版经典",
+    "tag": "CC-BY 4K",
+    "tone": "ok",
+    "domain": "studio.blender.org",
+    "glyph": "4K",
+    "summary": "官方公开发布的 Big Buck Bunny、Sintel、Spring 等开源 3D 动画短片与制作工程。",
+    "url": "https://studio.blender.org/films/"
+  },
+  {
+    "key": "internet-archive",
+    "title": "Internet Archive 公共领域片库",
+    "cat": "公版经典",
+    "tag": "公共领域",
+    "tone": "ok",
+    "domain": "archive.org/details/movies",
+    "glyph": "IA",
+    "summary": "收录卓别林默片、早期科幻电影与历史纪录片等已进入公共领域的正版典藏影像。",
+    "url": "https://archive.org/search?query=collection%3A(feature_films%20OR%20silent_films%20OR%20prelinger)%20AND%20licenseurl%3A*publicdomain*"
+  },
+  {
+    "key": "cctv-doc",
+    "title": "央视纪录片官方片库",
+    "cat": "正版导航",
+    "tag": "官方免费",
+    "tone": "ok",
+    "domain": "tv.cctv.com",
+    "glyph": "CV",
+    "summary": "航拍中国、河西走廊、舌尖上的中国等高清纪录片官方在线直看目录。",
+    "url": "https://tv.cctv.com/cctv9/1/"
+  },
+  {
+    "key": "bilibili-doc",
+    "title": "B 站纪录片 & 4K 修复专区",
+    "cat": "正版导航",
+    "tag": "正版片源",
+    "tone": "ok",
+    "domain": "bilibili.com/documentary",
+    "glyph": "B",
+    "summary": "聚合官方出品人文自然纪录片，以及高码率修复版华语经典老电影片单。",
+    "url": "https://www.bilibili.com/documentary"
+  },
+  {
+    "key": "douban-lists",
+    "title": "高分影评与豆瓣精选片单",
+    "cat": "社区片单",
+    "tag": "社区荐片",
+    "tone": "muted",
+    "domain": "movie.douban.com",
+    "glyph": "豆",
+    "summary": "按科幻、悬疑、动画、修复老片分类整理的口碑片单，附正版流媒体平台指引。",
+    "url": "https://movie.douban.com/top250"
+  },
+  {
+    "key": "criterion-top",
+    "title": "标准收藏 Criterion 影迷清单",
+    "cat": "社区片单",
+    "tag": "影史清单",
+    "tone": "muted",
+    "domain": "criterion.com",
+    "glyph": "CC",
+    "summary": "适合拉片与美术参考的影史名作目录，社区整理了分镜色彩与配乐赏析笔记。",
+    "url": "https://www.criterion.com/current/top-10-lists"
+  },
+  {
+    "key": "jellyfin",
+    "title": "Jellyfin 开源家庭影院",
+    "cat": "播放工具",
+    "tag": "开源自建",
+    "tone": "ok",
+    "domain": "jellyfin.org",
+    "glyph": "JF",
+    "summary": "完全免费无会员墙的自建个人媒体库服务端，自动刮削海报墙并支持全端串流。",
+    "url": "https://jellyfin.org/"
+  },
+  {
+    "key": "iina-mpv",
+    "title": "IINA / MPV 本地高画质播放器",
+    "cat": "播放工具",
+    "tag": "极简播放",
+    "tone": "muted",
+    "domain": "iina.io",
+    "glyph": "II",
+    "summary": "轻量硬解 HDR 与外挂双语字幕的本地播放器，搭配影视库实现丝滑观影体验。",
+    "url": "https://iina.io/"
+  }
+]
