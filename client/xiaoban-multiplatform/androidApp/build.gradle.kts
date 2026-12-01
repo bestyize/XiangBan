@@ -21,11 +21,14 @@ kotlin {
         jvmTarget = JvmTarget.JVM_11
     }
 }
-// 发布签名：设置了下面四个环境变量（CI 里来自仓库密钥）就用发布密钥签名，否则 release 包是未签名的。
-//   KEYSTORE_FILE、KEYSTORE_PASSWORD、KEY_ALIAS、KEY_PASSWORD
-val releaseKeystore: String? = System.getenv("KEYSTORE_FILE")?.takeIf { it.isNotBlank() && File(it).exists() }
-val releaseStorePassword: String? = System.getenv("KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() }
-val hasReleaseSigning = releaseKeystore != null && releaseStorePassword != null
+
+// 本地可用 Gradle 属性配置签名，CI 继续使用同名环境变量。
+fun signingValue(name: String): String? = providers.gradleProperty(name)
+    .orElse(providers.environmentVariable(name))
+    .orNull?.takeIf { it.isNotBlank() }
+
+val signingStorePath = signingValue("KEYSTORE_FILE")
+val signingStorePassword = signingValue("KEYSTORE_PASSWORD")
 
 dependencies {
     implementation(project(":shell"))
@@ -82,12 +85,12 @@ android {
         }
     }
     signingConfigs {
-        if (hasReleaseSigning) {
+        if (signingStorePath != null && signingStorePassword != null) {
             create("release") {
-                storeFile = File(releaseKeystore!!)
-                storePassword = releaseStorePassword
-                keyAlias = System.getenv("KEY_ALIAS")?.takeIf { it.isNotBlank() } ?: "release-key"
-                keyPassword = System.getenv("KEY_PASSWORD")?.takeIf { it.isNotBlank() } ?: releaseStorePassword
+                storeFile = rootProject.file(signingStorePath)
+                storePassword = signingStorePassword
+                keyAlias = signingValue("KEY_ALIAS") ?: "release-key"
+                keyPassword = signingValue("KEY_PASSWORD") ?: signingStorePassword
             }
         }
     }
@@ -95,9 +98,10 @@ android {
         debug {
             // Keep locally signed builds beside an installed release or another machine's debug build.
             applicationIdSuffix = ".debug"
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
         release {
-            if (hasReleaseSigning) signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

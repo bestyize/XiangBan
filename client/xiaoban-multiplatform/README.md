@@ -201,6 +201,17 @@ export ANDROID_HOME=$HOME/Library/Android/sdk
 ./gradlew :shell:linkDebugFrameworkIosSimulatorArm64      # iOS 共享框架
 ```
 
+本地签名可在用户目录的 `~/.gradle/gradle.properties` 中配置。Android Studio 与命令行都会读取，GitHub Actions 可继续使用同名环境变量。签名文件与密码请保存在仓库外。
+
+```properties
+KEYSTORE_FILE=/absolute/path/to/xiaban.jks
+KEYSTORE_PASSWORD=签名文件密码
+KEY_ALIAS=创建密钥时填写的 Alias
+KEY_PASSWORD=密钥密码
+```
+
+配置后，`./gradlew :androidApp:assembleDebug :androidApp:assembleRelease` 会用同一密钥签两个 APK。调试版仍使用 `.debug` 包名后缀。用 `./gradlew :androidApp:signingReport` 可查看各变体的签名文件、别名和证书指纹。未配置签名文件或签名文件密码时，调试版使用 Android 默认调试密钥，发布版输出未签名 APK。
+
 桌面需要 Rust stable，在 `desktopApp/` 运行：
 
 ```sh
