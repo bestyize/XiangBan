@@ -335,6 +335,9 @@ fn validate(e: &Editor, kind: &str, key: &str, input: &mut Input) -> AppResult<(
         }
     }
     input.data = discover::validate(kind, std::mem::take(&mut input.data))?;
+    if kind == discover::reset_monitor::EVENT_KIND && input.data["id"].as_str() != Some(key) {
+        return Err(AppError::BadRequest("记录标识必须与 key 一致".into()));
+    }
     input.data["sample"] = json!(input.sample);
     Ok(())
 }
@@ -888,6 +891,7 @@ async fn store_collected_batch(
             "github_tools" => item.kind == "tool" && item.data["source"] == "GitHub Releases"
                 && item.data["github_repo_id"].as_i64().is_some_and(|id|item.key == format!("github-tool-{id}")),
             "official_news" => item.kind == "news" && item.key.starts_with("news-"),
+            crate::collectors::quota_resets::SOURCE => item.kind == discover::reset_monitor::EVENT_KIND,
             _ => false,
         };
         if !allowed {
@@ -910,6 +914,15 @@ async fn store_collected_batch(
         .bind(&item.key)
         .fetch_optional(&mut *tx)
         .await?;
+        // A reset announcement is durable evidence with a stable key. Repeated polls must not
+        // reopen rejected or reviewed records or interfere with a newer candidate in the batch.
+        if source == crate::collectors::quota_resets::SOURCE {
+            let live: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM discover_items WHERE kind=$1 AND key=$2)")
+                .bind(&item.kind).bind(&item.key).fetch_one(&mut *tx).await?;
+            if old.is_some() || owned.is_some() || live { continue; }
+        }
+        let auto_publish = auto_publish || (source == crate::collectors::quota_resets::SOURCE
+            && crate::collectors::quota_resets::is_reviewed_backfill(&item.data));
         let mut input = Input {
             data: item.data,
             sort_order: item.sort_order,

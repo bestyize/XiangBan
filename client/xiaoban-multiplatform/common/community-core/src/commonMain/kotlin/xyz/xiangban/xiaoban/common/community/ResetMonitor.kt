@@ -73,6 +73,9 @@ data class ResetEvent(
     val scope: String,
     @SerialName("interval_days") val intervalDays: Double? = null,
     @SerialName("day_index") val dayIndex: Int? = null,
+    @SerialName("source_name") val sourceName: String? = null,
+    @SerialName("source_url") val sourceUrl: String? = null,
+    @SerialName("date_only") val dateOnly: Boolean = false,
 )
 
 private const val MinuteMillis = 60_000L

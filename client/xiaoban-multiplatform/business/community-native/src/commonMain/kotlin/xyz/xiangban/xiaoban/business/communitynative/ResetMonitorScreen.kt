@@ -283,7 +283,7 @@ private fun ResetTimeline(events: List<ResetEvent>, selected: ResetEvent?, selec
                         "${selected.platform.fullName} · ${selected.type.label}", selected.type.dotColor,
                         Modifier.weight(1f, fill = false), onNeutral = true,
                     )
-                    resetMonitorDate(selected.at, includeTime = true)?.let {
+                    resetMonitorDate(selected.at, includeTime = !selected.dateOnly)?.let {
                         Text(it, Modifier.padding(start = 8.dp), style = ResetDateStyle, color = secondary, maxLines = 1)
                     }
                 }
@@ -456,19 +456,24 @@ private fun ResetTypePill(label: String, selected: Boolean, onClick: () -> Unit)
 
 @Composable
 private fun ResetEventDetails(event: ResetEvent, onDismiss: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
     BottomSheet(onDismiss, showHandle = true, cancelLabel = "关闭") {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(event.title, style = XType.Section, fontWeight = FontWeight.SemiBold)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween) {
                 ResetBadge("${event.platform.fullName} · ${event.type.label}", event.type.dotColor, Modifier.weight(1f, fill = false))
-                resetMonitorDate(event.at, includeTime = true)?.let {
+                resetMonitorDate(event.at, includeTime = !event.dateOnly)?.let {
                     Text(it, Modifier.padding(start = 8.dp), style = ResetDateStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (event.summary.isNotBlank() && event.summary != event.title) Text(event.summary, style = XType.Secondary)
             if (event.scope.isNotBlank()) Text(event.scope, style = XType.Secondary, color = MaterialTheme.colorScheme.onSurfaceVariant)
             event.intervalDays?.let { Text("间隔 ${formatScore(it)} 天", style = ResetDateStyle, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            event.sourceUrl?.takeIf { it.startsWith("https://") }?.let { url ->
+                Text(event.sourceName ?: "官方公告", Modifier.clickable(role = Role.Button) { runCatching { uriHandler.openUri(url) } },
+                    style = XType.Secondary, color = MaterialTheme.colorScheme.primary)
+            }
         }
     }
 }

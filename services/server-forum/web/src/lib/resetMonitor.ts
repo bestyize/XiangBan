@@ -31,6 +31,9 @@ export interface ResetEvent {
   scope: string
   interval_days: number | null
   day_index: number | null
+  source_name?: string
+  source_url?: string
+  date_only?: boolean
 }
 
 export interface ResetSnapshot {
@@ -47,6 +50,11 @@ const shanghai = new Intl.DateTimeFormat('sv-SE', {
 
 export function resetDate(at: string) {
   return shanghai.format(Date.parse(at))
+}
+
+export function resetEventDate(event: ResetEvent, compact = false, withTime = true) {
+  const date = resetDate(event.at)
+  return date.slice(compact ? 5 : 0, withTime && !event.date_only ? undefined : 10)
 }
 
 export function resetElapsed(at: string | null, asOf: string, compact = false) {

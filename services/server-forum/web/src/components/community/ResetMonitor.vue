@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { discoverApi } from '@/api/discover'
-import { groupResetEvents, resetDate, resetElapsed, resetFilterFill, resetPlatforms, type ResetEvent, type ResetEventType, type ResetPlatformId, type ResetSnapshot, type ResetStatus } from '@/lib/resetMonitor'
+import { groupResetEvents, resetDate, resetElapsed, resetEventDate, resetFilterFill, resetPlatforms, type ResetEvent, type ResetEventType, type ResetPlatformId, type ResetSnapshot, type ResetStatus } from '@/lib/resetMonitor'
 import { useTheme } from '@/lib/theme'
 import DiscoverGlyph from './DiscoverGlyph.vue'
 import RequestState from './RequestState.vue'
@@ -160,7 +160,7 @@ function selectCell(cell: ResetEvent[]) {
           <template v-if="selectedEvent">
             <div class="reset-head-group reset-inspector-top">
               <span class="reset-chip" :data-tone="eventTones[selectedEvent.type]"><i />{{ inspectorNames[selectedEvent.platform] }} · {{ eventLabels[selectedEvent.type] }}</span>
-              <time :datetime="selectedEvent.at">{{ mobile ? resetDate(selectedEvent.at).slice(5) : resetDate(selectedEvent.at) }}</time>
+              <time :datetime="selectedEvent.at">{{ resetEventDate(selectedEvent, mobile) }}</time>
             </div>
             <strong :title="selectedEvent.summary || selectedEvent.title">{{ selectedEvent.summary || selectedEvent.title }}</strong>
           </template>
@@ -190,11 +190,12 @@ function selectCell(cell: ResetEvent[]) {
           <button type="button" class="reset-history-row" :aria-expanded="expandedRow === event.id" @click="expandedRow = expandedRow === event.id ? '' : event.id">
             <strong>{{ historyNames[event.platform] }}</strong><span class="reset-chip" :data-tone="eventTones[event.type]"><i />{{ eventLabels[event.type] }}</span>
             <span class="reset-row-title" :title="event.title">{{ event.title }}</span><span class="reset-row-scope reset-desktop">{{ event.scope || '—' }}</span>
-            <time :datetime="event.at">{{ mobile ? resetDate(event.at).slice(5, 10) : resetDate(event.at).slice(5) }}<span v-if="event.interval_days != null" class="reset-desktop"> · {{ event.interval_days }} 天</span></time>
+            <time :datetime="event.at">{{ resetEventDate(event, true, !mobile) }}<span v-if="event.interval_days != null" class="reset-desktop"> · {{ event.interval_days }} 天</span></time>
           </button>
           <div v-if="expandedRow === event.id" class="reset-row-detail">
             <strong>{{ event.title }}</strong><span v-if="event.summary && event.summary !== event.title">{{ event.summary }}</span>
-            <span>{{ resetDate(event.at) }}（北京时间）<template v-if="event.scope"> · {{ event.scope }}</template></span>
+            <span>{{ resetEventDate(event) }}<template v-if="!event.date_only">（北京时间）</template><template v-if="event.scope"> · {{ event.scope }}</template></span>
+            <span v-if="event.source_url"><a class="reset-link" :href="event.source_url" target="_blank" rel="noopener noreferrer">{{ event.source_name || '官方公告' }} <DiscoverGlyph name="arrow" :size="12" /></a></span>
           </div>
         </div>
         <p v-if="!history.length" class="reset-empty">{{ events.length ? '当前筛选条件下暂无重置记录' : '暂无已发布重置记录' }}</p>

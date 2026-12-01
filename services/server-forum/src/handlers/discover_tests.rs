@@ -211,6 +211,41 @@ async fn reset_monitor_only_reads_validated_published_snapshots() -> Result<(), 
 }
 
 #[tokio::test]
+async fn quota_reset_collection_is_reviewed_and_not_reopened() -> Result<(), Box<dyn std::error::Error>> {
+    let Some(h) = harness().await? else { return Ok(()) };
+    let run = Uuid::new_v4();
+    let public = "/api/discover/reset-monitor";
+    let item = crate::collectors::CollectedItem {
+        kind: "quota_reset_event".into(), key: "claude-offer".into(), sort_order: 0, published_at: None,
+        source_name: "Claude 帮助中心".into(), source_url: "https://support.claude.com/example".into(),
+        data: json!({"id":"claude-offer","platform":"claude","type":"banked","at":chrono::Utc::now() - chrono::Duration::hours(3),"title":"符合资格的用户获得重置卡","source_name":"Claude 帮助中心","source_url":"https://support.claude.com/example","date_only":true}),
+    };
+    for (id, expected) in [(run, 1), (Uuid::new_v4(), 0)] {
+        sqlx::query("INSERT INTO collection_runs(id,source,status) VALUES($1,'quota_resets','running')").bind(id).execute(&h.pool).await?;
+        sqlx::query("UPDATE collection_sources SET active_run=$1,lease_until=now()+interval '10 minutes' WHERE id='quota_resets'").bind(id).execute(&h.pool).await?;
+        assert_eq!(super::super::discover_editor::store_collection_result(&h.pool, "quota_resets", id, vec![item.clone()]).await?, expected);
+        sqlx::query("UPDATE collection_runs SET status='succeeded',item_count=$2 WHERE id=$1").bind(id).bind(expected as i32).execute(&h.pool).await?;
+        if expected == 0 { break; }
+        let (_, empty) = call(&h.app, "GET", public, None, Value::Null).await;
+        assert_eq!(empty["events"], json!([]));
+        let preview = format!("/api/admin/collection/runs/{id}/drafts");
+        let (_, batch) = call(&h.app, "GET", &preview, Some(&h.admin_t), Value::Null).await;
+        let review = format!("/api/admin/collection/runs/{id}/review");
+        let (status, result) = call(&h.app, "POST", &review, Some(&h.admin_t), json!({"items":[{
+            "kind":"quota_reset_event","key":"claude-offer","expected_revision":batch["items"][0]["expected_revision"]
+        }]})).await;
+        assert_eq!(status, StatusCode::OK, "{result}");
+        let (status, published) = call(&h.app, "GET", public, None, Value::Null).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(published["events"][0]["source_url"], item.source_url);
+        assert_eq!(published["events"][0]["date_only"], true);
+        assert_eq!(published["platforms"][2]["last_global_reset_at"], Value::Null);
+        assert_eq!(published["platforms"][2]["count_30d"], 0);
+    }
+    h.finish().await
+}
+
+#[tokio::test]
 async fn community_redesign_rehomes_history_and_supports_the_new_square_feed() -> Result<(), Box<dyn std::error::Error>> {
     let Some(h) = harness().await? else { return Ok(()) };
     crate::taxonomy::migrate(&h.pool).await?;

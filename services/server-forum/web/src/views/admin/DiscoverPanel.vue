@@ -30,6 +30,7 @@ const KINDS = [
   { key: 'model_board', label: '真实模型能力榜', sample: '{}' },
   { key: 'model_usage', label: 'OpenRouter 调用量榜', sample: '{}' },
   { key: 'reset_monitor', label: '重置监控', sample: '{}' },
+  { key: 'quota_reset_event', label: '重置公告', sample: '{"id":"event-key","platform":"chatgpt","type":"banked","at":"2026-11-24T00:00:00+08:00","date_only":true,"title":"公告标题","summary":"核验摘要","scope":"适用计划","source_name":"OpenAI 帮助中心","source_url":"https://help.openai.com/"}' },
 ] as const
 const RESET_MONITOR_KEY = 'quota-reset'
 

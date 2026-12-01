@@ -326,6 +326,7 @@ onUnmounted(() => {
         </form>
         <small v-if="needsCredential(s)" class="muted">验证成功后更新已保存密钥，并清空输入；密钥不会保存到浏览器本地存储。</small>
         <p v-if="s.id === 'github_repos'" class="muted">抓取 GitHub 官方 Trending 周榜（github.com/trending?since=weekly），按页面顺序收录前 30 个项目，新增 Star 取自 GitHub 公布值；无需密钥与候选仓库，校验通过后自动发布。页面结构变化时整批失败并保留上一期。</p>
+        <p v-else-if="s.id === 'quota_resets'" class="muted">每小时读取 OpenAI、Claude 与 Google Cloud 官方状态页。明确确认的额度重置和重置卡进入待审，审核后展示原始出处。Google Cloud 状态页覆盖反重力企业版。</p>
         <form v-else-if="s.id === 'github_tools'" class="adm-form collection-source-config" @submit.prevent="saveSourceConfig(s)">
           <label class="field"><span>候选仓库（每行 owner/repo，最多 10 个）</span><textarea v-model="forms[s.id].repositories" class="input" rows="5" spellcheck="false" :disabled="!!busy[s.id] || approving" placeholder="例如 rust-lang/rust&#10;vuejs/core" /></label>
           <small class="muted">仅同步正式版本及可识别的主程序安装包；单文件上限 128 MiB。缺摘要时下载校验，单次下载总量上限 256 MiB；不执行文件。架构未知、命名或体积超限需要人工维护，镜像地址暂留空。</small>

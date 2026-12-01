@@ -22,6 +22,7 @@ INSERT INTO collection_sources(id,config) VALUES ('github_repos','{}'::jsonb) ON
 UPDATE collection_sources SET config='{}'::jsonb WHERE id='github_repos' AND config<>'{}'::jsonb;
 INSERT INTO collection_sources(id,config,interval_minutes) VALUES ('github_tools','{"repositories":[]}'::jsonb,360) ON CONFLICT DO NOTHING;
 INSERT INTO collection_sources(id,config,interval_minutes) VALUES ('official_news','{"feed_ids":[]}'::jsonb,360) ON CONFLICT DO NOTHING;
+INSERT INTO collection_sources(id,enabled,interval_minutes,next_run_at) VALUES ('quota_resets',true,60,now()) ON CONFLICT DO NOTHING;
 CREATE TABLE IF NOT EXISTS collection_news_daily (
     day DATE NOT NULL,
     key TEXT NOT NULL,

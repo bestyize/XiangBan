@@ -466,6 +466,9 @@ async fn admin_put(
         return Err(AppError::BadRequest("状态只能是 draft 或 published".into()));
     }
     let mut data = discover::validate(&kind, input.data)?;
+    if kind == discover::reset_monitor::EVENT_KIND && data["id"].as_str() != Some(key.as_str()) {
+        return Err(AppError::BadRequest("记录标识必须与 key 一致".into()));
+    }
     if (kind == "model_usage" && data["date"].as_str() != Some(key.as_str()))
         || (kind == "model_board" && key != discover::MODEL_CAPABILITY_BOARD_KEY) {
         return Err(AppError::BadRequest("榜单标识必须与来源和统计日期一致".into()));

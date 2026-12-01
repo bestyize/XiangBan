@@ -9,6 +9,7 @@ use std::collections::HashSet;
 
 pub const KIND: &str = "reset_monitor";
 pub const KEY: &str = "quota-reset";
+pub const EVENT_KIND: &str = "quota_reset_event";
 
 #[derive(Clone, Copy, Deserialize, Eq, Hash, Ord, PartialEq, PartialOrd, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -59,7 +60,7 @@ impl Platform {
     }
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 enum EventType {
     Global,
@@ -80,6 +81,12 @@ struct Event {
     #[serde(default)]
     scope: String,
     interval_days: Option<f64>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    source_name: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    source_url: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    date_only: bool,
     #[serde(skip_deserializing)]
     day_index: Option<u8>,
 }
@@ -163,6 +170,7 @@ impl Check for Snapshot {
             event.title = clean(&event.title, "记录标题", 160, true)?;
             event.summary = clean(&event.summary, "记录摘要", 500, false)?;
             event.scope = clean(&event.scope, "影响范围", 160, false)?;
+            check_evidence(event, false)?;
         }
         self.position_events();
         self.events.sort_by(|a, b| b.at.cmp(&a.at).then_with(|| a.id.cmp(&b.id)));
@@ -174,6 +182,65 @@ impl Check for Snapshot {
 
 pub fn validate(data: Value) -> AppResult<Value> {
     go::<Snapshot>(data)
+}
+
+fn check_evidence(event: &mut Event, required: bool) -> AppResult<()> {
+    event.source_name = clean(&event.source_name, "记录来源", 100, required)?;
+    event.source_url = clean(&event.source_url, "来源链接", 500, required)?;
+    if event.source_url.is_empty() {
+        return Ok(());
+    }
+    let valid = reqwest::Url::parse(&event.source_url).is_ok_and(|url| {
+        let host = url.host_str().unwrap_or_default();
+        url.scheme() == "https" && url.port().is_none() && url.username().is_empty() && url.password().is_none()
+            && match event.platform {
+                PlatformId::Chatgpt => matches!(host, "openai.com" | "help.openai.com" | "status.openai.com"),
+                PlatformId::Antigravity => matches!(host, "antigravity.google" | "blog.google" | "status.cloud.google.com"),
+                PlatformId::Claude => matches!(host, "anthropic.com" | "www.anthropic.com" | "support.claude.com" | "status.claude.com" | "claude.com"),
+            }
+    });
+    if valid { Ok(()) } else { Err(AppError::BadRequest("来源链接必须属于对应平台的官方网站".into())) }
+}
+
+impl Check for Event {
+    fn check(&mut self) -> AppResult<()> {
+        self.id = clean(&self.id, "记录标识", 60, true)?;
+        if !super::valid_key(&self.id) || self.at > Utc::now() {
+            return Err(AppError::BadRequest("记录标识或公告日期无效".into()));
+        }
+        self.title = clean(&self.title, "记录标题", 160, true)?;
+        self.summary = clean(&self.summary, "记录摘要", 500, false)?;
+        self.scope = clean(&self.scope, "影响范围", 160, false)?;
+        check_interval(self.interval_days)?;
+        check_evidence(self, true)
+    }
+}
+
+pub fn validate_event(data: Value) -> AppResult<Value> {
+    go::<Event>(data)
+}
+
+fn merge_official(snapshot: &mut Snapshot, events: Vec<Event>) {
+    let mut ids: HashSet<_> = snapshot.events.iter().map(|event| event.id.clone()).collect();
+    snapshot.events.extend(events.into_iter().filter(|event| ids.insert(event.id.clone())));
+    snapshot.events.sort_by(|a, b| b.at.cmp(&a.at).then_with(|| a.id.cmp(&b.id)));
+    let today = snapshot.as_of.with_timezone(&Shanghai).date_naive();
+    for platform in &mut snapshot.platforms {
+        let observations = snapshot.events.iter().filter(|event| event.platform == platform.id && !event.source_url.is_empty());
+        let Some(latest) = observations.clone().next() else { continue };
+        let global = observations.filter(|event| event.kind == EventType::Global && !event.date_only);
+        if platform.source.is_empty() {
+            platform.source = latest.source_name.clone();
+            platform.summary = latest.title.clone();
+            platform.count_30d = global.clone().filter(|event| {
+                (0..30).contains(&today.signed_duration_since(event.at.with_timezone(&Shanghai).date_naive()).num_days())
+            }).count() as u16;
+        }
+        if let Some(last) = global.into_iter().next().filter(|event| platform.last_global_reset_at.is_none_or(|at| event.at > at)) {
+            platform.last_global_reset_at = Some(last.at);
+            platform.status = if snapshot.as_of.signed_duration_since(last.at).num_hours() < 72 { PlatformStatus::Recent } else { PlatformStatus::Unknown };
+        }
+    }
 }
 
 pub fn check_key(key: &str) -> AppResult<()> {
@@ -188,6 +255,10 @@ pub async fn get(State(state): State<AppState>) -> AppResult<impl IntoResponse> 
     // Sample dates stay fixed for previews. The live timeline rolls even when observations have not changed.
     if !snapshot.sample {
         snapshot.as_of = Utc::now();
+        let official: Vec<sqlx::types::Json<Event>> = sqlx::query_scalar(
+            "SELECT data FROM discover_items WHERE kind=$1 AND status='published' AND published_at<=now() AND (data->>'sample') IS DISTINCT FROM 'true' ORDER BY data->>'at' DESC,key LIMIT 120",
+        ).bind(EVENT_KIND).fetch_all(&state.pool).await?;
+        merge_official(&mut snapshot, official.into_iter().map(|event| event.0).collect());
     }
     snapshot.position_events();
     Ok(([(header::CACHE_CONTROL, "no-store")], Json(snapshot)))
