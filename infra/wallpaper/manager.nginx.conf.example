@@ -49,7 +49,7 @@ server {
         proxy_pass http://127.0.0.1:55005;
     }
 
-    location ~ ^/(?:$|admin(?:/|$)|api/v1/admin(?:/|$)|assets/|(?:favicon\.ico|app-icon\.png|apple-touch-icon-180x180\.png|manifest\.webmanifest)$) {
+    location ~ ^/(?:$|admin(?:/|$)|api/v1/admin(?:/|$)|assets/|(?:favicon\.ico|app-icon\.png|apple-touch-icon-180x180\.png|manifest\.webmanifest|robots\.txt)$) {
         proxy_pass http://127.0.0.1:55005;
     }
 
