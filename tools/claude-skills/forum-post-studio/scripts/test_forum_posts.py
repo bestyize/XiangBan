@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 import threading
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import zipfile
 
@@ -69,5 +69,61 @@ class PostsTest(unittest.TestCase):
                 self.assertEqual(len(state['topics']), 1)
                 self.assertEqual(len(json.loads(report.read_text())), 2)
         finally: server.shutdown(); server.server_close(); thread.join()
+
+    def test_author_edit_preserves_topic_metadata_and_uses_the_reviewed_revision(self):
+        topic = dict(id=12, title='原帖标题', body_md='这篇原帖有自己的标签和附件。',
+                     viewer={'can_edit': True}, status='normal', category={'id': 7},
+                     tags=['学习'], attachments=[{'id': 'file-1'}], edited_at=None,
+                     created_at='2026-10-10T10:00:00Z')
+        saved = dict(topic, title='新的帖子标题', edited_at='2026-10-11T10:00:00Z')
+        with patch.object(module, 'Client') as make, contextlib.redirect_stdout(io.StringIO()):
+            client = make.return_value
+            client.base = 'https://chat.xiangban.xyz'
+            client.request.side_effect = [topic, topic, {'id': 12}, saved]
+            args = ['topic-edit', client.base + '/t/12', '--title', saved['title'],
+                    '--revision', topic['created_at']]
+            self.assertEqual(module.main(args), 0)
+            self.assertEqual(client.request.call_count, 1)
+            self.assertEqual(module.main([*args, '--apply']), 0)
+            make.assert_called_with('FORUM_AUTHOR_TOKEN')
+            patch_call = client.request.call_args_list[2]
+            self.assertEqual(patch_call.args, ('PATCH', '/topics/12', {
+                'expected_revision': topic['created_at'],
+                'value': {'category_id': 7, 'tags': ['学习'], 'title': saved['title'], 'body': topic['body_md']},
+            }))
+
+    def test_published_upload_is_recovered_after_registration_response_is_lost(self):
+        work = module.topic_work
+        with tempfile.TemporaryDirectory() as tmp:
+            receipt = Path(tmp) / 'receipt.json'
+            state = dict(meta={'kind': 'app', 'title': '演示', 'summary': ''},
+                         sha256='a' * 64, ticket={'file_key': 'packs/example.zip'})
+            client = Mock()
+            client.request.side_effect = [
+                {'verified': True, 'published_pack_id': None}, TimeoutError(),
+                {'verified': True, 'published_pack_id': 10},
+            ]
+            archive = Path(tmp) / 'work.zip'
+            work.save_receipt(receipt, state)
+            with self.assertRaises(TimeoutError):
+                work.resume_upload(client, state, receipt, archive)
+            work.resume_upload(client, json.loads(receipt.read_text()), receipt, archive)
+            recovered = json.loads(receipt.read_text())
+            self.assertEqual(recovered['pack_id'], 10)
+            self.assertNotIn('ticket', recovered)
+            self.assertEqual([call.args[0] for call in client.request.call_args_list], ['GET', 'POST', 'GET'])
+
+    def test_existing_work_cannot_strip_links_from_a_new_authors_post(self):
+        with patch.object(module, 'Client') as make:
+            client = make.return_value
+            client.base = 'https://chat.xiangban.xyz'
+            client.request.side_effect = [
+                dict(viewer={'can_edit': True}, status='normal', edited_at=None, created_at='v1',
+                     title='现有帖子', body_md='需要保留的链接'),
+                {'user': {'trust_level': 0}},
+            ]
+            with self.assertRaisesRegex(ValueError, '移除作品链接'):
+                module.main(['topic-edit', '12', '--revision', 'v1', '--pack-id', '10', '--apply'])
+            self.assertEqual(client.request.call_count, 2)
 
 if __name__ == '__main__': unittest.main()

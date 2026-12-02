@@ -387,6 +387,8 @@ GIF 直接播放原动画，下载保留原格式。图片按账号存在当前�
 
 本地 Claude Skill 位于 [`tools/claude-skills/forum-post-studio`](../../tools/claude-skills/forum-post-studio)，将完整目录复制到 `~/.claude/skills/`，按其中引用说明安装依赖，设置 `FORUM_EDITOR_TOKEN`，即可选题、创作、打包、导入并按授权发布。`FORUM_URL` 默认 `https://chat.xiangban.xyz`。帖子目录只放 Markdown 和图片，报告放目录外。
 
+已发布帖子可按链接用 `topic-show` 读取 Markdown 和修订时间，再使用 `topic-edit` 预览或保存。使用原作者的 `FORUM_AUTHOR_TOKEN`。作者 PATCH 接口接受原网页表单，也接受 `{"expected_revision": "<edited_at 或 created_at>", "value": <帖子表单>}`；后者用于原板块内编辑，记录在写入前变化时返回 409。见 [改帖命令](../../tools/claude-skills/forum-post-studio/references/workflow.md#修改已发布的帖子)。
+
 API：
 
 | 路径 | 凭据与用途 |

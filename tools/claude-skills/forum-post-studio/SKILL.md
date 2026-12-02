@@ -1,13 +1,25 @@
 ---
 name: forum-post-studio
-description: 为超级小伴论坛完成选题、资料核实、图文 Markdown 创作、配图整理、批量导入与发布。用户要求给论坛补充内容、给某板块准备帖子、生成发帖 ZIP、导入稿件或发布已审核稿件时使用。适用于本地 Claude Code，可调用配套 Python 脚本。
+description: 为超级小伴论坛完成选题、资料核实、图文 Markdown 创作、配图整理、批量导入与发布，普通作者发文字帖、把本地 HTML/ZIP 小程序挂到新帖或已发帖，以及按帖子链接修改原作者已发表的标题和正文。用户要求给论坛补充内容、给某板块准备帖子、生成发帖 ZIP、导入稿件或发布已审核稿件时使用。适用于本地 Claude Code，可调用配套 Python 脚本。
 ---
 
 # 论坛图文创作
 
 使用本 Skill 目录下的 `scripts/forum_posts.py`。将下文的 `<skill>` 替换为本目录的实际绝对路径。先读 `references/workflow.md` 中的格式和调用说明。
 
-## 工作流程
+## 以普通作者身份发帖
+
+普通文字帖使用 `topic-create`，通过作者账号令牌走社区发帖流程，沿用板块权限、审核和每日次数。先获取实际板块 ID，准备正文，预览结果含该帖的 request_id。用户要求发布时携带原 request_id 和 `--apply`，重试沿用同一编号。见 [普通文字帖示例](references/workflow.md#普通文字帖)。站方批量采编走下文的新稿流程，每篇待发布采编稿的正文需引用至少一张随稿上传的站内图片。
+
+## 帖子附带可运行作品
+
+`topic-create` 和 `topic-edit` 都接受 `--work <HTML/HTM/V2 ZIP>` 或 `--pack-id <已有作品编号>`。先运行 `work-publish <文件>` 离线预检。需要实际上传时使用同一私有回执目录 `--work-receipt` 并确认作品权利；保存后回读帖子中的独立体验链接。重试用原回执，避免重复登记。[依赖、凭据和完整示例](references/workflow.md#挂载可运行作品)
+
+## 修改已发布的帖子
+
+当用户给出帖子链接或编号要求改稿时，使用作者账号的 `FORUM_AUTHOR_TOKEN`。先用 `topic-show` 取原文和 revision，再用 `topic-edit` 比对差异；用户要求保存时携带同一 revision 和 `--apply`。参数及获取账号令牌的入口见 [调用说明](references/workflow.md#修改已发布的帖子)。本流程可直接从命令行完成。
+
+## 新稿工作流程
 
 1. 检查 `FORUM_URL` 与 `FORUM_EDITOR_TOKEN` 环境变量是否已配置，只检查是否存在，不输出令牌。首次使用按引用文档安装 Python 依赖。缺少凭据时仍可继续本地创作与离线校验。
 2. 运行 `python <skill>/scripts/forum_posts.py context`，读取真实板块 slug、说明、标签、公开帖子数、绑定作者和发布权限。不要编造 slug。结合用户目标和近期帖子，优先填补内容少的板块；运行 `recent --category <slug>` 检查已有主题。

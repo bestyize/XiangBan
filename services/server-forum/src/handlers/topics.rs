@@ -385,12 +385,23 @@ pub async fn create(State(state): State<AppState>, auth: AuthUser, Json(input): 
     Ok(Json(json!({ "id": id })))
 }
 
+#[derive(Deserialize)]
+#[serde(untagged)]
+pub enum TopicEdit {
+    Checked { expected_revision: chrono::DateTime<chrono::Utc>, value: TopicInput },
+    Form(TopicInput),
+}
+
 pub async fn update(
     State(state): State<AppState>,
     auth: AuthUser,
     Path(id): Path<i64>,
-    Json(input): Json<TopicInput>,
+    Json(edit): Json<TopicEdit>,
 ) -> AppResult<Json<Value>> {
+    let (expected, input) = match edit {
+        TopicEdit::Checked { expected_revision, value } => (Some(expected_revision), value),
+        TopicEdit::Form(value) => (None, value),
+    };
     let user = &auth.user;
     users::ensure_can_write(user)?;
     let topic = models::get_topic(&state.pool, id).await?.ok_or_else(|| AppError::not_found("帖子"))?;
@@ -424,12 +435,13 @@ pub async fn update(
     let excerpt = if cat.casual { markdown::article_excerpt(&body, 140) } else { markdown::excerpt(&body, 140) };
 
     let mut tx = state.pool.begin().await?;
-    sqlx::query(
+    let updated = sqlx::query(
         "UPDATE topics SET category_id = $2, title = $3, body_md = $4, body_html = $5, excerpt = $6, min_read_level = $7,
             visible_in_active_lists = category_id <> $2 OR visible_in_active_lists,
             on_home = category_id <> $2 OR on_home,
-            images = $8, edited_at = now()
-         WHERE id = $1",
+            images = $8, edited_at = clock_timestamp()
+         WHERE id = $1 AND NOT locked AND status <> 'deleted'
+           AND ($9::timestamptz IS NULL OR (COALESCE(edited_at, created_at) = $9 AND category_id = $10))",
     )
     .bind(id)
     .bind(cat.id)
@@ -439,8 +451,13 @@ pub async fn update(
     .bind(&excerpt)
     .bind(read_level)
     .bind(markdown::site_images(&body, 3))
+    .bind(expected)
+    .bind(cat.id)
     .execute(&mut *tx)
     .await?;
+    if updated.rows_affected() == 0 {
+        return Err(AppError::Conflict("帖子已变更，请重新读取后编辑".into()));
+    }
     super::help::ensure_category(&mut tx, id, cat.id).await?;
     let removed = match &input.attachment_ids {
         Some(ids) => attachments::set_for_topic(&mut tx, id, user.uid, ids).await?,
