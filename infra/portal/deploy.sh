@@ -31,9 +31,21 @@ PORTAL_IMAGES=(
   desktop-widgets.webp
   mobile-ai-chat.webp
   mobile-ai-home.webp
+  mobile-ai-welcome.webp
   mobile-chat-build.webp
+  mobile-community-discover.webp
+  mobile-community-intel.webp
   mobile-community-new.webp
+  mobile-community-plaza.webp
+  mobile-community-toolbox.webp
+  mobile-game-block-puzzle.webp
+  mobile-game-ink-blade.webp
+  mobile-magnet-search.webp
   mobile-my-works.webp
+  mobile-perfect-egg.webp
+  mobile-plaza.webp
+  mobile-post-detail.webp
+  mobile-profile.webp
   site-ai-subscriptions.webp
   site-ai-subscriptions-cover.webp
   site-community.webp
