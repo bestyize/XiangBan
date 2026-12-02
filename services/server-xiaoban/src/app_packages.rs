@@ -227,19 +227,34 @@ pub async fn list(State(state): State<AppState>) -> Result<Json<Value>, AppError
     releases.sort_by(|a, b| b.published_at.cmp(&a.published_at));
     Ok(Json(json!({"releases":releases})))
 }
+#[derive(Deserialize)]
+#[serde(untagged)]
+pub enum ReleaseEdit {
+    Checked(desktop::CheckedEdit<Release>),
+    Form(Release),
+}
+
 pub async fn save(
     State(state): State<AppState>,
     Path(version): Path<String>,
-    Json(mut release): Json<Release>,
+    Json(mut edit): Json<ReleaseEdit>,
 ) -> Result<Json<Release>, AppError> {
+    let release = match &mut edit {
+        ReleaseEdit::Checked(edit) => &mut edit.value,
+        ReleaseEdit::Form(release) => release,
+    };
     if release.version != version {
         return Err(bad("版本号与请求地址不一致"));
     }
-    normalize_release(&state, &mut release).await?;
+    normalize_release(&state, release).await?;
+    let release = release.clone();
     state
         .admin
         .store()?
         .update_desktop_config(|config| {
+            if let ReleaseEdit::Checked(edit) = &edit {
+                edit.check(config.releases.iter().find(|r| r.version == version))?;
+            }
             config.releases.retain(|r| r.version != version);
             config.releases.push(release.clone());
             Ok(())

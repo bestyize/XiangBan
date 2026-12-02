@@ -25,6 +25,7 @@ pub fn admin_router(state: AppState) -> Router<AppState> {
         .route("/desktop/packages", post(crate::app_packages::upload).layer(axum::extract::DefaultBodyLimit::max(513 * 1024 * 1024)))
         .route("/desktop/releases", get(crate::app_packages::list))
         .route("/desktop/releases/{version}", put(crate::app_packages::save).delete(crate::app_packages::remove))
+        .route("/desktop/announcements/{id}", put(crate::desktop::save_announcement))
         .route("/desktop", get(crate::desktop::admin_get).put(crate::desktop::admin_save).patch(crate::desktop::admin_save_site))
         .route_layer(from_fn_with_state(state.clone(), require_admin))
         .route_layer(from_fn_with_state(Site::Manager, require_site));

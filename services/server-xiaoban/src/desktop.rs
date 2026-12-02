@@ -25,7 +25,7 @@ use std::{
 };
 use tokio::io::AsyncWriteExt;
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Package {
     pub url: String,
@@ -34,7 +34,7 @@ pub struct Package {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bytes: Option<u64>,
 }
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Release {
     pub version: String,
@@ -43,7 +43,7 @@ pub struct Release {
     pub published: bool,
     pub platforms: BTreeMap<String, Package>,
 }
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Announcement {
     pub id: String,
@@ -1291,6 +1291,44 @@ mod tests {
         assert!(source_link("/uploads/x.png").is_none());
         assert!(source_link("javascript:alert(1)").is_none());
     }
+}
+
+/// Compare the snapshot read by the operator while holding the desktop configuration row lock.
+#[derive(Deserialize)]
+pub struct CheckedEdit<T> {
+    pub expected: Option<T>,
+    pub value: T,
+}
+
+impl<T: PartialEq> CheckedEdit<T> {
+    pub fn check(&self, current: Option<&T>) -> Result<(), AppError> {
+        if current != self.expected.as_ref() {
+            return Err(AppError::Conflict("记录已变更，请重新读取后编辑".into()));
+        }
+        Ok(())
+    }
+}
+
+pub async fn save_announcement(
+    State(state): State<AppState>,
+    Path(id): Path<String>,
+    Json(mut edit): Json<CheckedEdit<Announcement>>,
+) -> Result<Json<Announcement>, AppError> {
+    if edit.value.id != id {
+        return Err(bad("公告 ID 与请求地址不一致"));
+    }
+    edit.value.normalize();
+    state.admin.store()?.update_desktop_config(|config| {
+        let current = config.announcements.iter_mut().find(|a| a.id == id);
+        edit.check(current.as_deref())?;
+        if let Some(notice) = current {
+            *notice = edit.value.clone();
+        } else {
+            config.announcements.push(edit.value.clone());
+        }
+        Ok(())
+    }).await?;
+    Ok(Json(edit.value))
 }
 
 #[derive(Deserialize)]

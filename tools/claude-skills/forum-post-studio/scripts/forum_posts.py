@@ -2,6 +2,7 @@
 """超级小伴论坛图文稿校验、打包、导入与发布。凭据只从环境变量读取。"""
 import argparse
 import base64
+import difflib
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -12,6 +13,8 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode, urlparse
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 import zipfile
+import topic_work
+from uuid import UUID, uuid4
 
 try:
     import yaml
@@ -156,17 +159,19 @@ class NoRedirect(HTTPRedirectHandler):
         raise ValueError('接口发生重定向；请将 FORUM_URL 设置为最终 HTTPS 地址')
 
 class Client:
-    def __init__(self):
+    def __init__(self, token_var="FORUM_EDITOR_TOKEN"):
         self.base = os.environ.get('FORUM_URL', 'https://chat.xiangban.xyz').rstrip('/')
         u = urlparse(self.base)
         if (u.scheme != 'https' and not (u.scheme == 'http' and u.hostname in ('localhost', '127.0.0.1', '::1'))) or u.username or u.password or u.query or u.fragment or u.path not in ('', '/'):
             raise ValueError('FORUM_URL 必须是 HTTPS 站点根地址，本地开发可使用 localhost HTTP')
-        self.token = os.environ.get('FORUM_EDITOR_TOKEN', '')
-        if not self.token:
-            raise ValueError('请先设置环境变量 FORUM_EDITOR_TOKEN')
+        self.token = os.environ.get(token_var, '') if token_var else ''
+        if token_var == 'FORUM_AUTHOR_TOKEN' and not self.token and os.environ.get('FORUM_AUTHOR_TOKEN_FILE'):
+            self.token = Path(os.environ['FORUM_AUTHOR_TOKEN_FILE']).read_text(encoding='utf-8').strip()
+        if token_var and not self.token:
+            raise ValueError(f'请先设置环境变量 {token_var}')
         self.opener = build_opener(NoRedirect())
     def request(self, method, path, body=None, auth=True):
-        req = Request(self.base + '/api' + path, method=method, data=None if body is None else json.dumps(body, ensure_ascii=False).encode(), headers={'Content-Type': 'application/json', **({'Authorization': 'Bearer ' + self.token} if auth else {})})
+        req = Request(self.base + '/api' + path, method=method, data=None if body is None else json.dumps(body, ensure_ascii=False).encode(), headers={'Content-Type': 'application/json', 'X-Xiaoban-Runtime': '1,2', **({'Authorization': 'Bearer ' + self.token} if auth and self.token else {})})
         try:
             with self.opener.open(req, timeout=45) as response:
                 return json.load(response)
@@ -182,6 +187,84 @@ def summarize(row):
         return dict(file=row['file'], ok=False, error=row['error'])
     p = row['post']
     return dict(file=row['file'], ok=True, external_id=p['external_id'], title=p['title'], category=p['category'], image_count=len(p['images']))
+
+def create_topic(args):
+    if args.apply and not args.request_id:
+        raise ValueError('请提供 --request-id，超时重试时沿用同一编号')
+    request_id = str(UUID(args.request_id)) if args.request_id else str(uuid4())
+    title = ' '.join(args.title.split())
+    body = args.body_file.read_text(encoding='utf-8').strip()
+    client = Client('FORUM_AUTHOR_TOKEN') if args.apply else None
+    if not args.apply and args.pack_id is not None:
+        client = Client(None)
+    work_url = None
+    if args.work or args.pack_id is not None:
+        body, work_url = topic_work.attach(args, body, client)
+    payload = dict(request_id=request_id, category_id=args.category_id, title=title, body=body, tags=args.tag)
+    if not args.apply:
+        return dict(status='preview', **payload)
+    result = client.request('POST', '/topics', payload)
+    topic_id = result['id']
+    url = f'{client.base}/t/{topic_id}'
+    topic = client.request('GET', f'/topics/{topic_id}')
+    if (topic['title'], topic['body_md'], topic['category']['id']) != (title, body, args.category_id):
+        raise ValueError(f'同一请求编号返回的帖子与提交内容不同，请核对 {url}')
+    if work_url:
+        topic_work.check_rendered(topic, work_url)
+    return dict(url=url, id=topic_id, request_id=request_id, status=topic['status'])
+
+
+def edit_topic(args):
+    client = Client('FORUM_AUTHOR_TOKEN')
+    parsed = urlparse(args.topic)
+    if re.fullmatch(r'[1-9][0-9]*', args.topic):
+        topic_id = args.topic
+    else:
+        match = re.fullmatch(r'/t/([1-9][0-9]*)/?', parsed.path)
+        if not match or (parsed.scheme, parsed.netloc) != (urlparse(client.base).scheme, urlparse(client.base).netloc):
+            raise ValueError('请提供本站 /t/<编号> 链接或帖子编号')
+        topic_id = match[1]
+    path = '/topics/' + topic_id
+    detail = client.request('GET', path)
+    if not detail['viewer']['can_edit'] or detail['status'] == 'deleted':
+        raise ValueError('当前账号不能编辑该帖子，请检查作者身份或帖子状态')
+    url = f'{client.base}/t/{topic_id}'
+    revision = detail['edited_at'] or detail['created_at']
+    result = dict(url=url, revision=revision, title=detail['title'])
+    if args.command == 'topic-show':
+        if args.body_out:
+            with Path(args.body_out).open('x', encoding='utf-8') as stream:
+                stream.write(detail['body_md'])
+            return dict(**result, body_file=args.body_out)
+        return dict(**result, body=detail['body_md'])
+
+    has_work = args.work is not None or args.pack_id is not None
+    if args.body_file is None and args.title is None and not has_work:
+        raise ValueError('请提供 --title、--body-file、--work 或 --pack-id')
+    if args.apply and not args.revision:
+        raise ValueError('保存需要 --revision，使用读取原稿时返回的 revision')
+    if args.revision and args.revision != revision:
+        raise ValueError('帖子在读取原稿后已变更，请重新读取并合并修改')
+    title = detail['title'] if args.title is None else ' '.join(args.title.split())
+    body = detail['body_md'] if args.body_file is None else Path(args.body_file).read_text(encoding='utf-8').strip()
+    work_url = None
+    if has_work:
+        body, work_url = topic_work.attach(args, body, client)
+    before = [detail['title'], '', *detail['body_md'].splitlines()]
+    after = [title, '', *body.splitlines()]
+    diff = list(difflib.unified_diff(before, after, '线上', '修改后', lineterm=''))
+    if not args.apply or (title, body) == (detail['title'], detail['body_md']):
+        if args.apply and work_url:
+            topic_work.check_rendered(detail, work_url)
+        return dict(**result, status='preview' if diff else 'unchanged', diff=diff)
+    value = dict(title=title, body=body, category_id=detail['category']['id'], tags=detail['tags'])
+    client.request('PATCH', path, dict(expected_revision=revision, value=value))
+    saved = client.request('GET', path)
+    if (saved['title'], saved['body_md']) != (title, body):
+        raise ValueError(f'已提交但回读内容不一致，核对 {url} 后再操作')
+    if work_url:
+        topic_work.check_rendered(saved, work_url)
+    return dict(url=url, revision=saved['edited_at'], title=saved['title'], status='saved')
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
@@ -200,6 +283,29 @@ def main(argv=None):
     publish.add_argument('--id', action='append', default=[]); publish.add_argument('--report')
     show = commands.add_parser('show', help='读取稿件并可导出预览 HTML')
     show.add_argument('id'); show.add_argument('--output')
+    create = commands.add_parser('topic-create', help='以作者身份发普通文字帖，默认预览')
+    create.add_argument('--category-id', required=True, type=int)
+    create.add_argument('--title', required=True)
+    create.add_argument('--body-file', required=True, type=Path)
+    create.add_argument('--tag', action='append', default=[])
+    create.add_argument('--request-id', help='每篇帖固定使用一个 UUID，预览可生成')
+    create.add_argument('--apply', action='store_true')
+    read = commands.add_parser('topic-show', help='读取本人已发帖的 Markdown 与修订时间')
+    read.add_argument('topic')
+    read.add_argument('--body-out', help='将正文导出到新文件')
+    edit = commands.add_parser('topic-edit', help='预览或保存已发帖的标题、正文修改')
+    edit.add_argument('topic')
+    edit.add_argument('--body-file')
+    edit.add_argument('--title')
+    edit.add_argument('--revision', help='topic-show 读取的修订时间')
+    edit.add_argument('--apply', action='store_true', help='保存修改，默认打印差异')
+    topic_work.work_options(create)
+    topic_work.work_options(edit)
+    work = commands.add_parser('work-publish', help='预检 HTML/ZIP，或登记为可运行作品')
+    work.add_argument('file', type=Path)
+    work.add_argument('--apply', action='store_true')
+    work.add_argument('--work-receipt', type=Path)
+    work.add_argument('--rights-ack', action='store_true')
     args = parser.parse_args(argv)
     if args.command in ('validate', 'pack', 'import'):
         files = read_files(args.path); rows = build_posts(files)
@@ -231,19 +337,26 @@ def main(argv=None):
                 out.append(result)
             if args.report:
                 Path(args.report).write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding='utf-8')
+    elif args.command == 'work-publish':
+        if args.apply:
+            out = topic_work.publish(Client('FORUM_AUTHOR_TOKEN'), args.file, args.work_receipt, args.rights_ack)
+        else:
+            out = topic_work.inspect(args.file)
+    elif args.command == 'topic-create':
+        out = create_topic(args)
+    elif args.command in ('topic-show', 'topic-edit'):
+        out = edit_topic(args)
     elif args.command == 'context':
         out = Client().request('GET', '/editor/context')
     elif args.command == 'recent':
         out = Client().request('GET', '/topics?' + urlencode(dict(category=args.category, sort='new', page=max(1, args.page), page_size=30)), auth=False)
     elif args.command == 'show':
-        from uuid import UUID
         identity = str(UUID(args.id))
         out = Client().request('GET', '/editor/drafts/' + identity)
         if args.output:
             Path(args.output).write_text('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>body{max-width:800px;margin:40px auto;padding:20px;font:16px/1.8 system-ui}img{max-width:100%}pre{overflow:auto;background:#f5f5f5;padding:16px}</style>' + out['html'], encoding='utf-8')
             out = dict(id=identity, output=args.output)
     else:
-        from uuid import UUID
         ids = list(args.id)
         if args.report:
             report = json.loads(Path(args.report).read_text(encoding='utf-8'))

@@ -162,6 +162,8 @@ node client/xiaoban-desktop/scripts/verify-website.mjs client/xiaoban-desktop/sr
 
 小伴管理域名上的发版接口包括 `POST /api/v1/admin/desktop/packages`（Multipart，`target` 在 `file` 之前）、`GET /api/v1/admin/desktop/releases`、`PUT /api/v1/admin/desktop/releases/{version}` 和 `DELETE /api/v1/admin/desktop/releases/{version}`。接口使用管理员会话与同源校验。上传流式计算字节数与 SHA-256，文件名与平台格式由后端验证，使用服务器生成的 ID 保存。
 
+命令行和 Agent 可使用 [小伴客户端发版与公告 Skill](../../../tools/claude-skills/xiaoban-site-release/SKILL.md)。单版本 PUT 还接受 `{"expected": <读取的版本或 null>, "value": <新版记录>}`。单条公告使用 `PUT /api/v1/admin/desktop/announcements/{id}`，请求结构相同。两者在配置事务中比对原记录，并发变更返回 409。原网页的单版本 PUT 请求格式继续可用。
+
 公开下载：`GET /api/v1/desktop/downloads/{id}`，只允许当前已发布且到达发布时间的版本引用的文件，返回附件下载与 UTF-8 文件名，支持 HTTP Range。草稿、下架或不存在的安装包返回 404。正式站内下载 URL 使用 `manager.xiangban.xyz`，本机联调使用实际回环端口。外部下载链接使用发布时填写的地址。
 
 `PATCH /api/v1/admin/desktop` 只保存网站地址、介绍和公告；版本管理按单版本更新。配置更新使用数据库事务与行锁，避免不同页面编辑时覆盖其他配置。旧的完整配置 PUT 接口保留兼容。未新增数据迁移，包元数据复用 `app_settings`。
