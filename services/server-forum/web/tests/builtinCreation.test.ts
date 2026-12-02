@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
 import { readFile, access } from 'node:fs/promises'
-import { BUILTIN_GAMES, builtinGame, canOpenBundledWancisou, MOBILE_ONLY_APPS, WANCISOU_ICON } from '../src/lib/builtinCreation.ts'
+import { ANDROID_DOWNLOAD_URL, BUILTIN_GAMES, builtinGame, canOpenBundledWancisou, MOBILE_ONLY_APPS, WANCISOU_ICON } from '../src/lib/builtinCreation.ts'
 const root = new URL('../../../../', import.meta.url)
 const publicDir = new URL('../public/builtin-games/', import.meta.url)
 const mobile = new URL('client/xiaoban-multiplatform/', root)
@@ -104,4 +104,8 @@ test('wancisou opens the bundle only when its latest published version matches',
   assert.equal(canOpenBundledWancisou({ ...detail, slug: 'other' }, '2.0.0'), false)
   assert.equal(canOpenBundledWancisou({ ...detail, kind: 'game' }, '2.0.0'), false)
   assert.equal(canOpenBundledWancisou({ ...detail, version: 5 }, '2.0.0'), false)
+})
+
+test('mobile-only tools direct Android downloads to the unified xiaban.xyz/app page', () => {
+  assert.equal(ANDROID_DOWNLOAD_URL, 'https://xiaban.xyz/app')
 })

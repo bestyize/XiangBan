@@ -11,11 +11,15 @@ const FORUM_ATTACHMENT_BYTES: u64 = 5 * 1024 * 1024;
 pub const KINDS: [&str; 5] = ["wallpaper", "effect", "widget", "game", "pet"];
 
 /// (target, address, name shown to the user)
-pub const PAGES: [(&str, &str, &str); 9] = [
-    ("site", "https://wallpaper.xiangban.xyz", "小伴桌面官网首页"),
-    ("site_images", "https://wallpaper.xiangban.xyz/images", "官网的图片壁纸"),
-    ("site_videos", "https://wallpaper.xiangban.xyz/videos", "官网的动态视频壁纸"),
-    ("site_guide", "https://wallpaper.xiangban.xyz/guide", "官网的使用指南"),
+pub const PAGES: [(&str, &str, &str); 13] = [
+    ("portal", "https://xiaban.xyz", "小伴产品门户首页"),
+    ("download", "https://xiaban.xyz/download", "小伴客户端下载页"),
+    ("download_desktop", "https://xiaban.xyz/desktop", "小伴桌面下载页"),
+    ("download_app", "https://xiaban.xyz/app", "小伴手机 App 下载页"),
+    ("site", "https://wallpaper.xiangban.xyz", "小伴壁纸站首页"),
+    ("site_images", "https://wallpaper.xiangban.xyz/images", "壁纸站的图片壁纸"),
+    ("site_videos", "https://wallpaper.xiangban.xyz/videos", "壁纸站的动态视频壁纸"),
+    ("site_guide", "https://wallpaper.xiangban.xyz/guide", "小伴桌面使用指南"),
     ("forum", "https://chat.xiangban.xyz", "超级小伴论坛首页"),
     ("forum_wallpaper", "https://chat.xiangban.xyz/c/xiaoban-wallpaper", "论坛的「小伴壁纸」板块"),
     ("forum_game", "https://chat.xiangban.xyz/c/xiaoban-game", "论坛的「小伴游戏」板块"),

@@ -14,6 +14,7 @@ use std::{
 use tauri::{Emitter, Manager};
 
 pub const DEFAULT_SITE: &str = "https://wallpaper.xiangban.xyz";
+pub const OFFICIAL_SITE: &str = "https://xiaban.xyz";
 pub(crate) const CLIENT_API_ORIGIN: &str = "https://manager.xiangban.xyz";
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -151,7 +152,7 @@ pub fn set_automatic_updates(app: tauri::AppHandle, enabled: bool) -> Result<cra
 /// Opens the official website in the system browser. The address lives here, not in the WebView.
 #[tauri::command]
 pub fn open_official_site() -> Result<(), String> {
-    content::open_download_url(DEFAULT_SITE.into())
+    content::open_download_url(OFFICIAL_SITE.into())
 }
 /// Points the running app at another website. Only the isolated smoke test uses this; the
 /// address is not saved across restarts because loading resets it to `DEFAULT_SITE`.

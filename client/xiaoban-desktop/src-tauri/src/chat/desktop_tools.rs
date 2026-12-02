@@ -1633,9 +1633,9 @@ pub fn tools_in_workspace(desktop: Arc<dyn Desktop>, workspace: &std::path::Path
             &desktop,
             ToolSpec::new(
                 "community_open",
-                "在系统浏览器打开小伴桌面官网或超级小伴论坛的指定页面。用户想去官网看看、下载、看使用指南，或去论坛某个板块时使用。想了解页面里写了什么，用 web_fetch 读取，不要只靠打开。",
+                "在系统浏览器打开小伴官网、客户端下载页、壁纸站或超级小伴论坛的指定页面。用户想去官网看看、下载客户端、看使用指南，或去论坛某个板块时使用。想了解页面里写了什么，用 web_fetch 读取，不要只靠打开。",
                 object(
-                    json!({"target": {"type": "string", "enum": community::PAGES.map(|(target, _, _)| target), "description": "site 官网首页，site_images 图片壁纸，site_videos 动态视频壁纸，site_guide 使用指南，forum 论坛首页，forum_wallpaper 小伴壁纸板块，forum_game 小伴游戏板块，forum_app 小伴App板块，forum_feedback 建议反馈板块"}}),
+                    json!({"target": {"type": "string", "enum": community::PAGES.map(|(target, _, _)| target), "description": "portal 小伴产品门户首页，download 客户端自适应下载页，download_desktop 桌面端下载页，download_app 手机 App 下载页，site 壁纸站首页，site_images 图片壁纸，site_videos 动态视频壁纸，site_guide 使用指南，forum 论坛首页，forum_wallpaper 小伴壁纸板块，forum_game 小伴游戏板块，forum_app 小伴App板块，forum_feedback 建议反馈板块"}}),
                     &["target"],
                 ),
             )
@@ -2571,9 +2571,10 @@ mod tests {
         let out = call(&fake, "community_open", json!({"target": "forum_wallpaper"})).unwrap();
         assert!(out.contains("https://chat.xiangban.xyz/c/xiaoban-wallpaper"));
         call(&fake, "community_open", json!({"target": "site"})).unwrap();
-        assert_eq!(fake.calls(), vec!["open-url https://chat.xiangban.xyz/c/xiaoban-wallpaper", "open-url https://wallpaper.xiangban.xyz"]);
+        call(&fake, "community_open", json!({"target": "download"})).unwrap();
+        assert_eq!(fake.calls(), vec!["open-url https://chat.xiangban.xyz/c/xiaoban-wallpaper", "open-url https://wallpaper.xiangban.xyz", "open-url https://xiaban.xyz/download"]);
         assert!(call(&fake, "community_open", json!({"target": "https://evil.example"})).is_err());
-        assert_eq!(fake.calls().len(), 2);
+        assert_eq!(fake.calls().len(), 3);
     }
 
     #[test]

@@ -281,7 +281,7 @@ async function copyText(text: string, id: string) {
       <div class="guide-cta">
         <h3>现在就去桌面体验吧</h3>
         <p>打开小伴桌面的「聊天」界面，点击右上角【玩法指南】或者直接发送一句试试看。</p>
-        <RouterLink to="/" class="cta-btn">返回小伴桌面首页</RouterLink>
+        <a href="https://xiaban.xyz/desktop" target="_blank" rel="noopener noreferrer" class="cta-btn">前往小伴桌面下载页</a>
       </div>
     </div>
   </main>

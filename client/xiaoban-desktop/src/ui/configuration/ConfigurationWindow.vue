@@ -76,7 +76,7 @@ onBeforeUnmount(() => { disposed = true; offs.forEach(off => off()); clearTimeou
     <NMessageProvider><NDialogProvider>
       <main class="configuration-window" :class="[`configuration-${role}`, { 'configuration-gateway': gateway }]">
         <template v-if="ready">
-          <SettingsDialog v-if="role === 'settings'" :store="store" detached @open-site="invoke('open_download_url', { url: 'https://wallpaper.xiangban.xyz' }).catch(notify)" />
+          <SettingsDialog v-if="role === 'settings'" :store="store" detached @open-site="invoke('open_download_url', { url: 'https://xiaban.xyz' }).catch(notify)" />
           <div v-else-if="gateway" class="configuration-gateway-body"><WindowChrome :platform="store.info.platform" /><AiGatewayCard :store="store" :config="config" detached @config="config = $event" /></div>
           <AiConfigCard v-else :store="store" detached :initial-provider="provider" />
           <LoginModal :store="store" />

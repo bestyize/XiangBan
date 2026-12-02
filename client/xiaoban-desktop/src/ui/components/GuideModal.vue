@@ -177,7 +177,7 @@ async function openOnlineGuide() {
   const url = 'https://wallpaper.xiangban.xyz/guide';
   if (props.desktop) {
     try {
-      await invoke('open_official_site');
+      await invoke('open_download_url', { url });
     } catch {
       window.open(url, '_blank');
     }

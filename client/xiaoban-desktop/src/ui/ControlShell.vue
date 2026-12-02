@@ -393,7 +393,7 @@ async function openOfficialSite() {
       store.notify(error, 'error');
     }
   } else {
-    window.location.href = 'https://wallpaper.xiangban.xyz';
+    window.location.href = 'https://xiaban.xyz';
   }
 }
 

@@ -40,7 +40,7 @@ const links = [
           <Icon name="search" :size="18" />
           <span>搜索壁纸</span>
         </RouterLink>
-        <a href="https://xiaban.xyz/" target="_blank" rel="noopener noreferrer" class="portal-link" title="小伴全端产品">
+        <a href="https://xiaban.xyz/download" target="_blank" rel="noopener noreferrer" class="portal-link" title="下载小伴客户端">
           <span>小伴客户端</span>
           <Icon name="external" :size="13" />
         </a>

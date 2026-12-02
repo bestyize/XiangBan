@@ -7,14 +7,20 @@ description: 用户问起小伴桌面官网、超级小伴论坛，想把自己�
 
 小伴桌面内置技能，随程序更新，请勿手工修改。
 
-## 两个站点
+## 官方站点
 
-**小伴桌面官网** `https://wallpaper.xiangban.xyz`，小伴桌面的官方网站。
+**小伴官网与客户端下载站** `https://xiaban.xyz`，小伴产品矩阵总站与统一客户端下载入口：
 
-- `/` 首页：产品介绍、分平台安装包下载（Windows、macOS、Android）、公告
-- `/images` 图片壁纸，`/videos` 动态视频壁纸，`/categories` 分类，`/search` 搜索
-- `/guide` 使用指南
-- 桌面版里的在线壁纸、版本检查和公告都来自这个站
+- `/` 产品矩阵首页
+- `/download` 按设备自动分流的统一客户端下载入口
+- `/desktop` 小伴桌面端下载页（Windows / macOS）
+- `/app` 小伴手机 App 下载页（Android，含 iOS 网页体验引导）
+
+**小伴壁纸站** `https://wallpaper.xiangban.xyz`，4K 图片与动态视频壁纸独立站：
+
+- `/`、`/images` 图片壁纸，`/videos` 动态视频壁纸，`/categories` 分类，`/search` 搜索
+- `/guide` 小伴桌面使用指南
+- 桌面版里的在线壁纸来自这个站（版本检查与公告由 `manager.xiangban.xyz` 提供）
 
 **超级小伴论坛** `https://chat.xiangban.xyz`，面向开发者和 AI 用户的社区，用同一个相伴账号登录。
 
@@ -48,7 +54,7 @@ description: 用户问起小伴桌面官网、超级小伴论坛，想把自己�
 
 ## 打开官网和论坛页面
 
-用 `community_open`，target 只能是这几个：`site`、`site_images`、`site_videos`、`site_guide`、`forum`、`forum_wallpaper`、`forum_game`、`forum_app`、`forum_feedback`。不能打开别的地址。
+用 `community_open`，target 只能是这几个：`portal`、`download`、`download_desktop`、`download_app`、`site`、`site_images`、`site_videos`、`site_guide`、`forum`、`forum_wallpaper`、`forum_game`、`forum_app`、`forum_feedback`。不能打开别的地址。用户要下载客户端时优先打开 `download`、`download_desktop` 或 `download_app`。
 
 ## 了解页面里的内容
 

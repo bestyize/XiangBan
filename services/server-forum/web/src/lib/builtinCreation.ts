@@ -20,7 +20,7 @@ export const MOBILE_ONLY_APPS = {
 
 export const WANCISOU_ICON = builtinAsset('wancisou/icon.webp')
 export const WANCISOU_WEB_ENTRY = builtinAsset('wancisou/index.html')
-export const ANDROID_DOWNLOAD_URL = 'https://github.com/bestyize/XiangBan/releases/latest'
+export const ANDROID_DOWNLOAD_URL = 'https://xiaban.xyz/app'
 
 /** The bundled search tool can launch only while this published work version allows it. */
 export function canOpenBundledWancisou(detail: {

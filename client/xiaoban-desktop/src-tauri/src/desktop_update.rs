@@ -63,7 +63,7 @@ fn release_url(update: &Update) -> Result<String, String> {
     {
         return Err("官方更新包地址无效".into());
     }
-    Ok(format!("https://github.com/bestyize/XiangBan/releases/tag/{tag}"))
+    Ok("https://xiaban.xyz/desktop".into())
 }
 
 pub async fn check(app: &tauri::AppHandle) -> Result<Option<Value>, String> {

@@ -267,7 +267,7 @@ async function submitChangePassword() {
 
         <a
           class="mine-app-dl"
-          href="https://xiaban.xyz/app"
+          href="https://xiaban.xyz/download"
           target="_blank"
           rel="noopener noreferrer"
         >
