@@ -11,7 +11,7 @@
 ```sh
 npm --prefix services/server-account/web ci
 npm --prefix services/server-account/web run build
-cargo build --release --locked --manifest-path services/server-account/Cargo.toml
+node tools/cargo.mjs build --release --locked --manifest-path services/server-account/Cargo.toml
 
 ACCOUNT_IMAGE_TAG=$(git rev-parse --short=12 HEAD)
 staging=$(mktemp -d)

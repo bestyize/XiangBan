@@ -4,7 +4,7 @@
 
 ## 用法
 
-构建 `cargo build --release` 后，提供绝对路径 `xiaoban-hook`（Windows 为 `xiaoban-hook.exe`）和作用域：
+构建 `node ../../tools/cargo.mjs build --release` 后，提供绝对路径 `xiaoban-hook`（Windows 为 `xiaoban-hook.exe`）和作用域：
 
 ```rust,no_run
 use xiaoban_agent_hooks::claude_settings::{Scope, InstallSpec, plan_install, apply};

@@ -33,7 +33,7 @@
 
 ```sh
 cd tools/xiaoban-infer
-cargo test --release && cargo build --release
+node ../cargo.mjs test --release && node ../cargo.mjs build --release
 ```
 
 构建时 sherpa-onnx 从 GitHub Releases 下载预编译库；网络不通时，先下载对应压缩包，再把 `SHERPA_ONNX_ARCHIVE_DIR` 指向它所在的目录。

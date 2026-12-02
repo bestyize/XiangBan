@@ -1,14 +1,6 @@
 name: Build Ubuntu 64-bit Binary
 
 on:
-  push:
-    branches:
-      - main
-    tags:
-      - 'v*'
-  pull_request:
-    branches:
-      - main
   workflow_dispatch:
     inputs:
       create_release:
@@ -52,12 +44,14 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           key: ubuntu-x86_64
+          cache-targets: false
 
-      - name: Run Tests
-        run: cargo test --release --target x86_64-unknown-linux-gnu
-
-      - name: Build Release Binary
-        run: cargo build --release --target x86_64-unknown-linux-gnu
+      - name: Test and build the release binary
+        run: |
+          export CARGO_BUILD_BUILD_DIR="$(mktemp -d)"
+          trap 'rm -rf -- "$CARGO_BUILD_BUILD_DIR"' EXIT
+          cargo test --release --target x86_64-unknown-linux-gnu
+          cargo build --release --target x86_64-unknown-linux-gnu
 
       - name: Package Release
         id: package

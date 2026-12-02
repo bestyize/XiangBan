@@ -54,7 +54,7 @@
 
 **来源链接优先。** 采集始终保留供应商的原始链接（`preview_url`、`regular_url`、`downloads`、`video`），本站保存的文件只是后备，其路径、SHA-256、大小记录在 `wallpapers.local_copy`（可空 JSONB，启动时 `ADD COLUMN IF NOT EXISTS`）。每个供应商按图片 / 视频各有策略 `provider.<id>.hotlink.image|video`（`source` 或 `copy`，后台“供应商密钥”页可改）：默认 Pexels / Unsplash / okslop / Bing 图片与视频都是 `source`，Pixabay 图片 `copy`、视频 `source`；自定义上传与 demo 始终 `copy`。详见[桌面 API](docs/desktop-api.md)。
 
-验证命令（本目录）：`npm --prefix web ci`、`npm --prefix web run build`、`cargo test --locked`、`cargo build --release --locked`。真实数据库集成测试设置 `TEST_DATABASE_URL`，每例使用独立临时 schema。Node.js 使用 24，Rust 使用 stable。本机运行见 [LOCAL_SETUP.md](LOCAL_SETUP.md)。
+验证命令（本目录）：`npm --prefix web ci`、`npm --prefix web run build`、`node ../../tools/cargo.mjs test --locked`、`node ../../tools/cargo.mjs build --release --locked`。真实数据库集成测试设置 `TEST_DATABASE_URL`，每例使用独立临时 schema。Node.js 使用 24，Rust 使用 stable。本机运行见 [LOCAL_SETUP.md](LOCAL_SETUP.md)。
 
 ---
 
@@ -224,7 +224,7 @@ cd ..
 
 ### 4. 运行后端服务
 ```bash
-cargo run --release
+node ../../tools/cargo.mjs run --release
 ```
 启动完成后访问：
 - **公开展示前台**：[http://localhost:8080](http://localhost:8080)

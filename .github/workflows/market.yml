@@ -53,9 +53,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
+          cache-targets: false
           workspaces: services/server-xiaoban-market
       # 端到端测试每个用例建一个临时库，结束时删除；账号需要 CREATEDB（这里的 POSTGRES_USER 是超级用户）。
-      - run: cargo test --locked --manifest-path "$MANIFEST"
+      - run: node tools/cargo.mjs test --locked --manifest-path "$MANIFEST"
         env:
           TEST_DATABASE_URL: postgres://market:market@127.0.0.1:5432/postgres
       - name: Validate the compose file
@@ -81,8 +82,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
+          cache-targets: false
           workspaces: services/server-xiaoban-market
-      - run: cargo build --locked --release --manifest-path "$MANIFEST"
+      - run: node tools/cargo.mjs build --locked --release --manifest-path "$MANIFEST"
       - name: Assemble the image context
         run: |
           mkdir -p ctx/web out

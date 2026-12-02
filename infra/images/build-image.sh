@@ -49,7 +49,7 @@ if [ "$kind" = "rust" ]; then
     npm --prefix "$web_dir" ci --no-audit --no-fund ${NPM_CI_FLAGS:-}
     npm --prefix "$web_dir" run build
   fi
-  cargo build --locked --release --manifest-path "$crate/Cargo.toml"
+  node tools/cargo.mjs build --locked --target-dir "$crate/target" --release --manifest-path "$crate/Cargo.toml"
   ctx="$out/ctx-$id"
   rm -rf "$ctx" && mkdir -p "$ctx"
   cp "$crate/target/release/$bin" "$ctx/$bin"

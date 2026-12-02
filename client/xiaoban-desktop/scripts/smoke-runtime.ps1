@@ -2,7 +2,7 @@ param([string]$ExecutablePath, [switch]$VerifyDownload)
 $ErrorActionPreference = 'Stop'
 $taskRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $taskExe = if ($ExecutablePath) { [IO.Path]::GetFullPath($ExecutablePath) } else { Join-Path $taskRoot 'src-tauri/target/debug/xiaoban-desktop.exe' }
-if (!(Test-Path -LiteralPath $taskExe)) { throw 'Run cargo build --manifest-path src-tauri/Cargo.toml --locked first. This test requires a debug build.' }
+if (!(Test-Path -LiteralPath $taskExe)) { throw 'Run node ../../tools/cargo.mjs build --manifest-path src-tauri/Cargo.toml --locked first. This test requires a debug build.' }
 $taskArtifacts = Join-Path $taskRoot 'artifacts'
 New-Item -ItemType Directory -Path $taskArtifacts -Force | Out-Null
 $taskReport = Join-Path $taskArtifacts 'runtime-ui-smoke.json'

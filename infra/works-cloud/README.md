@@ -10,7 +10,7 @@ npm --prefix services/server-works-cloud/web ci
 npm --prefix services/server-works-cloud/web run build
 
 # Rust release 二进制（目标平台为 Linux x86_64 Ubuntu 24.04）
-cargo build --release --manifest-path services/server-works-cloud/Cargo.toml
+node tools/cargo.mjs build --release --manifest-path services/server-works-cloud/Cargo.toml
 ```
 
 ## 2. 上传产物至服务器

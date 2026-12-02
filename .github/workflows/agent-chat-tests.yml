@@ -17,9 +17,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
+          cache-targets: false
           workspaces: libs/agent-kernel
       - name: Test kernel with both streaming protocols
-        run: cargo test --manifest-path libs/agent-kernel/Cargo.toml --features openai,anthropic
+        run: node tools/cargo.mjs test --manifest-path libs/agent-kernel/Cargo.toml --features openai,anthropic
 
   chat-ui:
     name: Chat view and TypeScript

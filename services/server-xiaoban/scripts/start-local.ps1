@@ -10,7 +10,7 @@ if (!(Test-Path $pgCtl) -or !(Test-Path (Join-Path $dataDir 'PG_VERSION'))) {
     throw 'Local PostgreSQL is not configured in %LOCALAPPDATA%/WallpaperCollect/postgresql.'
 }
 if (!(Test-Path $serverExe)) {
-    throw 'Build the frontend with npm ci and npm run build in web/, then run cargo build in the project root.'
+    throw 'Build the frontend with npm ci and npm run build in web/, then run node ../../tools/cargo.mjs build in the project root.'
 }
 
 & $pgCtl -D $dataDir status *> $null

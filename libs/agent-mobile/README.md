@@ -50,9 +50,9 @@
 ## 测试
 
 ```sh
-cargo test --locked --manifest-path libs/agent-mobile/Cargo.toml
+node tools/cargo.mjs test --locked --manifest-path libs/agent-mobile/Cargo.toml
 cd libs/agent-mobile
-cargo build                                  # Linux 为 .so，macOS 为 .dylib
+node ../../tools/cargo.mjs build                                  # Linux 为 .so，macOS 为 .dylib
 # 手机端 Kotlin 侧接真库的测试（JVM，不需要 Android）：
 export AGENT_MOBILE_LIB=$PWD/target/debug/libagent_mobile.dylib  # macOS；Linux 改成 .so
 # 然后在 client/xiaoban-multiplatform 里跑 :common:community-core:jvmTest

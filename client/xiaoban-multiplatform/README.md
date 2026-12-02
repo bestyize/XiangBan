@@ -215,12 +215,12 @@ KEY_PASSWORD=密钥密码
 桌面需要 Rust stable，在 `desktopApp/` 运行：
 
 ```sh
-cargo test                       # 链接判定的单元测试
-cargo run                        # 开发运行
-cargo build --release --features custom-protocol   # 发布二进制（内嵌启动页）
+node ../../../tools/cargo.mjs test                       # 链接判定的单元测试
+node ../../../tools/cargo.mjs run                        # 开发运行
+node ../../../tools/cargo.mjs build --release --features custom-protocol   # 发布二进制（内嵌启动页）
 ```
 
-打 `.app` / `.dmg` / `.msi` 用 Tauri CLI（`cargo install tauri-cli --version "^2" --locked`，或已有的 npm `@tauri-apps/cli`），在 `desktopApp/` 运行 `cargo tauri build`。macOS 的 `.app` 约 4 MB，使用系统 WebView。图标由 iOS 的 1024 图标生成（`tauri icon`）。
+打 `.app` / `.dmg` / `.msi` 用 Tauri CLI（`cargo install tauri-cli --version "^2" --locked`，或已有的 npm `@tauri-apps/cli`），在 `desktopApp/` 运行 `node ../../../tools/cargo.mjs tauri build`。macOS 的 `.app` 约 4 MB，使用系统 WebView。图标由 iOS 的 1024 图标生成（`tauri icon`）。
 
 ## 已验证与未验证
 

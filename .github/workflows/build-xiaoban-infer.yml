@@ -29,8 +29,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - run: cargo test --locked --release
-      - run: cargo build --locked --release
+      - run: node ../cargo.mjs test --locked --release
+      - run: node ../cargo.mjs build --locked --release
       - name: Name the file as the app downloads it
         run: |
           mkdir -p ../../out

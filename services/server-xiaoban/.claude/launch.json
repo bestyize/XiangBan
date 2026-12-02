@@ -9,7 +9,7 @@
     {
       "name": "backend",
       "runtimeExecutable": "env",
-      "runtimeArgs": ["SERVER_PORT=8081", "cargo", "run"],
+      "runtimeArgs": ["SERVER_PORT=8081", "node", "../../tools/cargo.mjs", "run"],
       "port": 8081
     },
     {
@@ -18,7 +18,8 @@
       "runtimeArgs": [
         "SERVER_PORT=8081",
         "DATABASE_URL=postgres://postgres:password123@localhost:5432/wallpaper_collect",
-        "cargo",
+        "node",
+        "../../tools/cargo.mjs",
         "run"
       ],
       "port": 8081

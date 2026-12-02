@@ -270,7 +270,7 @@ Release DMG 不再使用默认空白安装窗口。Finder 打开磁盘镜像后�
 - 指引背景源文件：`src-tauri/dmg/render-background.swift`（使用 macOS 自带 AppKit 绘制；白/浅灰底、粉色点缀，无额外外部资源）。
 - `src-tauri/tauri.macos.conf.json` 使用 `bundle.macOS.dmg` 设置 760×440 安装窗口、背景与 App/Applications 图标位置。安装说明不是交互控件；不得渲染伪造的两个图标，Finder 会在背景上叠加真实图标。
 - `build.beforeBundleCommand` 每次 macOS 打包之前生成 `src-tauri/dmg/background.png`，已在 gitignore 中排除生成文件。可通过 `npm run test:macos:dmg` 检查配置与文案。
-- 本机生成带引导的完整 DMG：`npx tauri build --target aarch64-apple-darwin --bundles app,dmg`；CI 也使用这条命令并检查背景 PNG 尺寸及 `hdiutil verify`。
+- 本机生成带引导的完整 DMG：`node scripts/desktop.mjs build --target aarch64-apple-darwin --bundles app,dmg`；CI 也使用这条命令并检查背景 PNG 尺寸及 `hdiutil verify`。
 - **重要**：这是安装说明，不是安全绕过。自签名仍未获得 Apple Developer ID 或公证；Gatekeeper 行为取决于系统版本、下载来源等情况。根据 Tauri 官方文档，部分 CI 环境生成的 DMG 图标位置可能不按设置应用，最终应在 macOS Finder 中打开 Release DMG 做人工验收。
 - App 身份、现有自签名证书、Entitlements 和用户数据路径均保持不变。DMG 仅服务首次安装，应用内自动升级仍需另行实现。
 
@@ -384,7 +384,7 @@ Canvas 运行在独立的低权限壁纸窗口和 opaque-origin iframe 中，不
 npm run build
 npm test
 powershell -ExecutionPolicy Bypass -File .\scripts\smoke-test.ps1
-cargo build --manifest-path src-tauri/Cargo.toml --locked
+node ../../tools/cargo.mjs build --manifest-path src-tauri/Cargo.toml --locked
 powershell -ExecutionPolicy Bypass -File .\scripts\smoke-runtime.ps1 -VerifyDownload
 node scripts/verify-media.mjs
 ```
