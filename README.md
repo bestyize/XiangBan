@@ -38,7 +38,7 @@ docs/                           产品、架构、部署与设计资料
 
 ## 开发与验证
 
-Rust 构建使用 `node tools/cargo.mjs build --manifest-path <子项目>/Cargo.toml`（Cargo 1.91+）。参数与 Cargo 相同，可按需使用 `--release`、`--target`、`--target-dir`，或将子命令换成 `test`、`run`、`check`、`zigbuild`、`ndk`。每次调用独占一个临时中间目录，命令结束后自动清理，可执行文件、库和安装包仍在原来的输出目录。桌面开发会话在退出时清理；直接运行原生 `cargo` 会沿用 Cargo 的常规缓存行为。
+From the repository root, run `node tools/cargo.mjs build --manifest-path <project>/Cargo.toml` with Cargo 1.91 or later. The wrapper accepts standard Cargo flags such as `--release`, `--target`, and `--target-dir`. Use the same wrapper for `test`, `run`, `check`, `zigbuild`, and `ndk`. Each invocation removes its temporary build directory on exit and leaves binaries, libraries, and packages at their usual output paths. Desktop development sessions clean up on exit. Invoking Cargo directly uses its normal cache behavior.
 
 以下命令在仓库根执行；客户端各自保留 npm 锁文件，当前没有统一 npm workspace。
 
@@ -86,7 +86,7 @@ node tools/cargo.mjs test --manifest-path services/server-forum/Cargo.toml
 - 网页与管理后台：UI 优先使用 Vue 3 + Vite。
 - 移动端应用：优先使用 Jetpack Compose（Compose Multiplatform 视跨平台需要选用）。
 
-新建 Rust 工程应复用「开发与验证」中的 Cargo 入口，并在子项目 README 列出构建和测试命令，使构建结束后只保留交付产物及其运行资源。
+New Rust projects should use the repository's Cargo wrapper and list their build and test commands in their README so that builds retain final artifacts and runtime assets and clean up intermediate files.
 
 ## AI 开发边界
 
