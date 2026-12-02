@@ -1,4 +1,4 @@
-const CACHE_NAME = 'xiaoban-games-h5-v2';
+const CACHE_NAME = 'xiaoban-games-h5-__SW_BUILD_VERSION__';
 const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './xb-bridge.js'];
 
 self.addEventListener('install', (event) => {
@@ -20,6 +20,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // Never intercept API calls
+  if (url.pathname.startsWith('/account-api/') || url.pathname.startsWith('/api/')) return;
 
   // Navigation requests: network first so releases show up immediately, offline fallback to cached shell
   if (req.mode === 'navigate') {
@@ -35,17 +37,31 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets & game packs: stale-while-revalidate for instant launch + offline play
+  // Content-hashed Vite assets: cache-first for instant load
+  if (url.pathname.includes('/assets/')) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        });
+      })
+    );
+    return;
+  }
+
+  // Unhashed files (game packs, icons, bridge, manifest): network-first with offline cache fallback
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const network = fetch(req).then((res) => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      }).catch(() => cached);
-      return cached || network;
-    })
+    fetch(req).then((res) => {
+      if (res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+      }
+      return res;
+    }).catch(() => caches.match(req))
   );
 });

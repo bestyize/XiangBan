@@ -47,13 +47,25 @@ server {
     # 带内容哈希的 JS/CSS 强缓存一年
     location /assets/ {
         expires 365d;
-        add_header Cache-Control "public, max-age=31536000, immutable";
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
         try_files $uri =404;
+    }
+
+    # 清理可能残留的历史 Service Worker，避免回落为 index.html 导致旧 SW 永不卸载
+    location ~* ^/(sw|service-worker)\.js$ {
+        default_type application/javascript;
+        add_header Cache-Control "no-cache, no-store, must-revalidate" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        return 200 "self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.map(n=>caches.delete(n)))).then(()=>self.registration.unregister()));});";
     }
 
     # index.html 禁止强缓存，确保每次发版用户秒看新版
     location = /index.html {
-        add_header Cache-Control "no-cache, no-store, must-revalidate";
+        add_header Cache-Control "no-cache, no-store, must-revalidate" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
     }
 
     # 相伴统一账号中心同源代理（避免跨子域 CORS 拦截）

@@ -25,8 +25,10 @@ mod users;
 mod tests;
 
 use axum::{
-    http::{header, HeaderValue, Method},
-    response::Redirect,
+    extract::Request,
+    http::{header, HeaderValue, Method, StatusCode},
+    middleware::{self, Next},
+    response::{IntoResponse, Redirect, Response},
     routing::{get, patch, post},
     Router,
 };
@@ -88,7 +90,9 @@ pub fn build_router(state: AppState) -> Router {
 
     let web_dir = &state.config.web_dir;
     if web_dir.join("index.html").is_file() {
-        let spa = ServeDir::new(web_dir).fallback(ServeFile::new(web_dir.join("index.html")));
+        let spa = Router::new()
+            .fallback_service(ServeDir::new(web_dir).fallback(ServeFile::new(web_dir.join("index.html"))))
+            .layer(middleware::from_fn(spa_cache_headers));
         router = router
             .route("/", get(|| async { Redirect::temporary("/admin/") }))
             .nest_service("/admin", spa);
@@ -100,6 +104,33 @@ pub fn build_router(state: AppState) -> Router {
         .layer(cors)
         .layer(TraceLayer::new_for_http())
         .with_state(state)
+}
+
+async fn spa_cache_headers(req: Request, next: Next) -> Response {
+    let path = req.uri().path().to_string();
+    let is_asset = path.starts_with("/assets/") || path.starts_with("/admin/assets/");
+    let mut res = next.run(req).await;
+    let is_html = res
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.starts_with("text/html"));
+    if is_asset && is_html {
+        return StatusCode::NOT_FOUND.into_response();
+    }
+    if res.headers().contains_key(header::CACHE_CONTROL) {
+        return res;
+    }
+    let ok = res.status().is_success() || res.status() == StatusCode::NOT_MODIFIED;
+    let value = if is_asset && ok {
+        "public, max-age=31536000, immutable"
+    } else if is_html || path.ends_with(".html") || path.ends_with("/sw.js") || path.ends_with("/service-worker.js") {
+        "no-cache, no-store, must-revalidate"
+    } else {
+        "no-cache"
+    };
+    res.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static(value));
+    res
 }
 
 #[tokio::main]

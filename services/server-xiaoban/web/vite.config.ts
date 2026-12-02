@@ -12,7 +12,7 @@ export default defineConfig({
   plugins: [
     vue(),
     VitePWA({
-      registerType: 'autoUpdate',
+      selfDestroying: true,
       injectRegister: false,
       includeAssets: ['favicon.ico', 'app-icon.png', 'apple-touch-icon-180x180.png'],
       manifest: {
@@ -31,24 +31,6 @@ export default defineConfig({
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
           { src: 'maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-        ],
-      },
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        navigateFallback: '/index.html',
-        // Keep API, health, admin, and external redirect paths out of the cached SPA shell.
-        navigateFallbackDenylist: [
-          /^\/api\//,
-          /^\/health/,
-          /^\/admin/,
-          /^\/(desktop|pc|app|mobile|download|features|desktop-experience|plugins)(\/|$)/,
-        ],
-        runtimeCaching: [
-          {
-            urlPattern: ({ url }) => url.pathname === '/api/v1/categories' || url.pathname === '/api/v1/providers',
-            handler: 'StaleWhileRevalidate',
-            options: { cacheName: 'api-meta' },
-          },
         ],
       },
     }),

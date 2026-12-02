@@ -61,9 +61,11 @@ fn admin_redirect(uri: &Uri, site: Site) -> Option<Response> {
 }
 
 fn cache_control(path: &str) -> &'static str {
-    // Vite emits content-hashed files under assets/; everything else (index.html, sw.js, manifest) must revalidate.
+    // Vite emits content-hashed files under assets/; HTML and Service Worker scripts must never be strongly cached.
     if path.starts_with("assets/") {
         "public, max-age=31536000, immutable"
+    } else if matches!(path, "index.html" | "sw.js" | "service-worker.js") || path.ends_with(".html") {
+        "no-cache, no-store, must-revalidate"
     } else {
         "no-cache"
     }
@@ -141,7 +143,7 @@ pub async fn static_handler(uri: Uri, headers: HeaderMap) -> Response {
         Some(content) => (
             [
                 (header::CONTENT_TYPE, "text/html; charset=utf-8"),
-                (header::CACHE_CONTROL, "no-cache"),
+                (header::CACHE_CONTROL, "no-cache, no-store, must-revalidate"),
             ],
             content.data,
         )

@@ -1,7 +1,5 @@
-/// <reference types="vite-plugin-pwa/client" />
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
-import { registerSW } from 'virtual:pwa-register'
 import '@fontsource-variable/geist'
 import '@fontsource/instrument-serif/400.css'
 import '@fontsource/instrument-serif/400-italic.css'
@@ -11,15 +9,22 @@ import { isManagerHost } from './admin/site'
 import App from './App.vue'
 import { router } from './router'
 
+// 发版后旧标签页请求已被清理的异步 chunk 时自动刷新一次恢复
+window.addEventListener('vite:preloadError', (event) => {
+  event.preventDefault()
+  const key = 'xb:preload-reloaded'
+  if (sessionStorage.getItem(key)) return
+  sessionStorage.setItem(key, '1')
+  window.location.reload()
+})
+
 createApp(App).use(createPinia()).use(router).mount('#app')
 
 if (isManagerHost) {
   document.querySelector('link[rel="manifest"]')?.remove()
-} else {
-  registerSW()
 }
 
-// 清理旧的 Service Worker 与本地缓存，确保用户始终加载最新界面样式
+// 清理旧的 Service Worker 与本地缓存，避免手机端长期命中历史预缓存
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.getRegistrations().then((registrations) => {
     for (const r of registrations) {

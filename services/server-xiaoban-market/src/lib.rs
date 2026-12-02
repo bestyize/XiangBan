@@ -19,8 +19,10 @@ pub mod storage;
 pub mod upstream;
 
 use axum::{
-    http::{header, Method},
-    response::{Html, IntoResponse},
+    extract::Request,
+    http::{header, HeaderValue, Method, StatusCode},
+    middleware::{self, Next},
+    response::{Html, IntoResponse, Response},
     routing::get,
     Json, Router,
 };
@@ -74,9 +76,39 @@ pub fn router(state: AppState) -> Router {
     let mut app = Router::new().route("/api/health", get(health)).nest("/api/v1", api).with_state(state.clone());
     if Path::new(&state.config.web_dir).exists() {
         let index = format!("{}/index.html", state.config.web_dir);
-        app = app.fallback_service(ServeDir::new(&state.config.web_dir).fallback(ServeFile::new(index)));
+        let spa = Router::new()
+            .fallback_service(ServeDir::new(&state.config.web_dir).fallback(ServeFile::new(index)))
+            .layer(middleware::from_fn(spa_cache_headers));
+        app = app.fallback_service(spa);
     } else {
         app = app.fallback(landing);
     }
     app.layer(cors).layer(CompressionLayer::new()).layer(TraceLayer::new_for_http())
+}
+
+async fn spa_cache_headers(req: Request, next: Next) -> Response {
+    let path = req.uri().path().to_string();
+    let is_asset = path.starts_with("/assets/");
+    let mut res = next.run(req).await;
+    let is_html = res
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.starts_with("text/html"));
+    if is_asset && is_html {
+        return StatusCode::NOT_FOUND.into_response();
+    }
+    if res.headers().contains_key(header::CACHE_CONTROL) {
+        return res;
+    }
+    let ok = res.status().is_success() || res.status() == StatusCode::NOT_MODIFIED;
+    let value = if is_asset && ok {
+        "public, max-age=31536000, immutable"
+    } else if is_html || path.ends_with(".html") || matches!(path.as_str(), "/sw.js" | "/service-worker.js") {
+        "no-cache, no-store, must-revalidate"
+    } else {
+        "no-cache"
+    };
+    res.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static(value));
+    res
 }
