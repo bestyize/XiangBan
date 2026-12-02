@@ -4,21 +4,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 const svg = await readFile(fileURLToPath(new URL('../src-tauri/icons/icon-source.svg', import.meta.url)), 'utf8');
-const darkSvg = await readFile(fileURLToPath(new URL('../src-tauri/icons/icon-source-dark.svg', import.meta.url)), 'utf8');
 const config = JSON.parse(await readFile(fileURLToPath(new URL('../src-tauri/tauri.conf.json', import.meta.url)), 'utf8'));
 
-test('desktop app icon uses the Twin Stars mark in pure white over Sunset Coral glaze and Obsidian dark counterpart', () => {
+test('desktop app icon uses the Twin Stars mark in pure white over Sunset Coral glaze', () => {
   assert.match(svg, /stop-color="#FF6584"/);
   assert.match(svg, /stop-color="#F9744B"/);
   assert.match(svg, /fill="#FFFFFF"/);
   assert.match(svg, /translate\(55\.5 62\.5\) scale\(0\.96\)/);
   assert.match(svg, /translate\(82\.5 35\.5\) scale\(0\.47\)/);
-
-  assert.match(darkSvg, /stop-color="#262023"/);
-  assert.match(darkSvg, /stop-color="#121012"/);
-  assert.match(darkSvg, /fill="#FFFFFF"/);
-  assert.match(darkSvg, /translate\(55\.5 62\.5\) scale\(0\.96\)/);
-  assert.match(darkSvg, /translate\(82\.5 35\.5\) scale\(0\.47\)/);
 });
 
 test('Tauri runs icon generation before building and includes Windows/Linux images', () => {

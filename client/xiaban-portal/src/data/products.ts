@@ -57,12 +57,13 @@ export const MOBILE_URL = 'https://xiaban.xyz/app';
 export const DESKTOP_URL = 'https://xiaban.xyz/desktop';
 export const SERVICE_URL = 'https://xiaban.xyz/service';
 export const DEVELOPER_CENTER_URL = 'https://dev.xiaban.xyz/';
+export const TOOLBOX_URL = 'https://tools.xiangban.xyz/';
 const AI_SUBSCRIPTIONS_URL = 'https://aireset.xiaban.xyz/';
 
 export const FILTERS: Array<{ key: ProductCategory; label: string; count: number }> = [
-  { key: 'all', label: '全部', count: 9 },
+  { key: 'all', label: '全部', count: 10 },
   { key: 'client', label: '客户端', count: 2 },
-  { key: 'web', label: '网站', count: 5 },
+  { key: 'web', label: '网站', count: 6 },
   { key: 'h5', label: '轻玩 H5', count: 2 },
 ];
 
@@ -189,6 +190,26 @@ export const PRODUCTS: ProductItem[] = [
     ],
   },
   {
+    id: 'toolbox',
+    name: '相伴云端工具箱',
+    domainLabel: 'tools.xiangban.xyz',
+    badge: 'Web · 零上传开源工具',
+    category: 'web',
+    description: '免安装、浏览器本地运行的在线 PS、矢量绘图、PDF 工作台、CAD 看图、Excalidraw 白板与离线 Draw.io。',
+    url: TOOLBOX_URL,
+    previewKind: 'full-center',
+    previewImages: {
+      primary: assetUrl('site-toolbox-cover.webp'),
+      primaryAlt: '相伴云端工具箱封面（tools.xiangban.xyz），展示 PhotoCraft、VectorCraft、PdfCraft、CADCraft、Excalidraw 与 Draw.io 图标',
+    },
+    lightboxTitle: '相伴云端工具箱实拍（tools.xiangban.xyz）',
+    lightboxButtonLabel: '看预览',
+    shots: [
+      { label: '云端桌面入口', src: assetUrl('site-toolbox.webp') },
+      { label: '工具总览', src: assetUrl('site-toolbox-cover.webp') },
+    ],
+  },
+  {
     id: 'ai-subscriptions',
     name: 'AI 订阅测评',
     domainLabel: 'aireset.xiaban.xyz',
@@ -272,6 +293,7 @@ export const FOOTER_LINKS: Array<{ label: string; url: string }> = [
   { label: '小伴游戏厅', url: 'https://game.xiaban.xyz/' },
   { label: '人格贩卖机', url: 'https://people.xiaban.xyz/' },
   { label: '小伴壁纸站', url: WALLPAPER_URL },
+  { label: '相伴云端工具箱', url: TOOLBOX_URL },
   { label: 'AI 订阅测评', url: AI_SUBSCRIPTIONS_URL },
   { label: '开发者中心', url: DEVELOPER_CENTER_URL },
   { label: '技术服务', url: SERVICE_URL },

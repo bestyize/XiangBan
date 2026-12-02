@@ -43,6 +43,8 @@ PORTAL_IMAGES=(
   site-people.webp
   site-tech-services.webp
   site-tech-services-cover.webp
+  site-toolbox.webp
+  site-toolbox-cover.webp
   site-wallpaper.webp
   work-dusk-glider.webp
   work-ink-blade.webp

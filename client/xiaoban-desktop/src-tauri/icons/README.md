@@ -1,6 +1,6 @@
 # Xiaoban Desktop application icon
 
-The single editable default source is **`icon-source.svg`**: **Twin Stars（双星相伴 · 精修 A）** in pure white (`#FFFFFF`) over the **Sunset Coral glaze** (`#FF6584` → `#F9744B`). The companion dark-mode source is **`icon-source-dark.svg`** (pure white over **Obsidian** `#262023` → `#121012`). Both share the same optical centering and cross-platform brand identity with 小伴社区 and 小伴手机 App.
+The single editable source is **`icon-source.svg`**: **Twin Stars（双星相伴 · 精修 A）** in pure white (`#FFFFFF`) over the **Sunset Coral glaze** (`#FF6584` → `#F9744B`). It shares the same optical centering and cross-platform brand identity with 小伴社区 and 小伴手机 App across all color schemes.
 
 ## Regenerate native assets
 

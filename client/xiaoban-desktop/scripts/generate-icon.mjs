@@ -6,8 +6,7 @@ import { inflateSync } from 'node:zlib';
 
 /**
  * The canonical icon is icons/icon-source.svg: Twin Stars (双星相伴 · 精修 A)
- * in crisp white over the Sunset Coral glaze (#FF6584 -> #F9744B), with
- * icons/icon-source-dark.svg providing the Obsidian dark-mode counterpart.
+ * in crisp white over the Sunset Coral glaze (#FF6584 -> #F9744B) across all themes.
  * @tauri-apps/cli is an existing dev dependency, not a new image dependency.
  * Run before packaging; it creates .ico (Windows), .icns (macOS), .png (Linux)
  * and the raw .rgba that setup_tray includes without a runtime image decoder.

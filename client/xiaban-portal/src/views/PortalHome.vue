@@ -131,7 +131,7 @@ onBeforeUnmount(() => {
                   <img
                     :src="item.previewImages.primary"
                     :alt="item.previewImages.primaryAlt"
-                    :loading="idx < 3 ? 'eager' : 'lazy'"
+                    :loading="idx < 4 ? 'eager' : 'lazy'"
                     decoding="async"
                   />
                 </div>
@@ -139,7 +139,7 @@ onBeforeUnmount(() => {
                   <img
                     :src="item.previewImages.secondary"
                     :alt="item.previewImages.secondaryAlt"
-                    :loading="idx < 3 ? 'eager' : 'lazy'"
+                    :loading="idx < 4 ? 'eager' : 'lazy'"
                     decoding="async"
                   />
                 </div>
@@ -180,7 +180,7 @@ onBeforeUnmount(() => {
                 :class="{ 'shot-center': item.previewKind === 'full-center' }"
                 :src="item.previewImages.primary"
                 :alt="item.previewImages.primaryAlt"
-                :loading="idx < 3 ? 'eager' : 'lazy'"
+                :loading="idx < 4 ? 'eager' : 'lazy'"
                 decoding="async"
               />
             </a>
@@ -330,7 +330,7 @@ onBeforeUnmount(() => {
   border-bottom: 1px solid var(--line);
 }
 .topbar-in {
-  max-width: 1120px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 24px;
   height: 56px;
@@ -391,7 +391,7 @@ onBeforeUnmount(() => {
 }
 .top-btn:hover { background: #2e2b33; transform: translateY(-1px); }
 
-.wrap { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+.wrap { width: min(1200px, calc(100% - 48px)); margin: 0 auto; }
 
 .hero {
   padding: 32px 0 22px;
@@ -460,16 +460,16 @@ onBeforeUnmount(() => {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  padding-bottom: 28px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  padding-bottom: 24px;
 }
 
 .card {
   position: relative;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 15px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -504,11 +504,11 @@ onBeforeUnmount(() => {
 .shot-studio {
   width: 100%;
   height: 100%;
-  padding: 12px 14px 0;
+  padding: 10px 10px 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   background:
     radial-gradient(65% 80% at 50% 0%, rgba(255, 118, 134, 0.12), transparent 72%),
     #f1ece5;
@@ -517,10 +517,10 @@ onBeforeUnmount(() => {
 .phone-shot {
   width: 46%;
   height: 95%;
-  border-radius: 14px 14px 0 0;
+  border-radius: 11px 11px 0 0;
   overflow: hidden;
-  box-shadow: 0 10px 24px rgba(24, 20, 28, 0.18);
-  border: 2.5px solid #1d1b20;
+  box-shadow: 0 8px 20px rgba(24, 20, 28, 0.18);
+  border: 2px solid #1d1b20;
   border-bottom: 0;
   background: #fff;
   transition: transform 0.35s var(--ease);
@@ -540,11 +540,11 @@ onBeforeUnmount(() => {
 .shot-game-split {
   width: 100%;
   height: 100%;
-  padding: 12px 14px 0;
+  padding: 10px 10px 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   background:
     radial-gradient(65% 80% at 75% 10%, rgba(251, 146, 60, 0.16), transparent 70%),
     #f4efe8;
@@ -554,16 +554,16 @@ onBeforeUnmount(() => {
   align-self: center;
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  padding-bottom: 10px;
+  gap: 5px;
+  padding-bottom: 8px;
 }
 .game-mini-shot {
   width: 100%;
   aspect-ratio: 16 / 10;
-  border-radius: 9px;
+  border-radius: 7px;
   overflow: hidden;
   border: 1.5px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 6px 16px rgba(24, 20, 24, 0.14);
+  box-shadow: 0 5px 14px rgba(24, 20, 24, 0.14);
   transition: transform 0.3s var(--ease);
 }
 .game-mini-shot img { width: 100%; height: 100%; object-fit: cover; }
@@ -572,12 +572,12 @@ onBeforeUnmount(() => {
 
 .shot-badge {
   position: absolute;
-  top: 10px;
-  left: 10px;
+  top: 8px;
+  left: 8px;
   z-index: 4;
-  padding: 3px 8px;
+  padding: 2.5px 7px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 620;
   color: #fff;
   background: rgba(20, 19, 24, 0.62);
@@ -587,13 +587,13 @@ onBeforeUnmount(() => {
 }
 .shot-zoom {
   position: absolute;
-  top: 9px;
-  right: 9px;
+  top: 7px;
+  right: 7px;
   z-index: 5;
-  height: 26px;
-  padding: 0 9px;
+  height: 24px;
+  padding: 0 8px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
   color: #fff;
   background: rgba(20, 19, 24, 0.56);
@@ -611,7 +611,7 @@ onBeforeUnmount(() => {
 .shot-zoom:hover { background: rgba(20, 19, 24, 0.85); }
 
 .card-body {
-  padding: 13px 15px 15px;
+  padding: 11px 13px 13px;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -619,40 +619,45 @@ onBeforeUnmount(() => {
 }
 .card-head {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 .card-title {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
   min-width: 0;
 }
 .card-title h2 {
-  font-size: 15.5px;
+  font-size: 14.5px;
+  line-height: 1.3;
   font-weight: 720;
   letter-spacing: -0.02em;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .card-title span {
   font-family: var(--mono);
   font-size: 11px;
+  line-height: 1.35;
   color: var(--ink-3);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .card-arrow {
-  font-size: 14px;
+  font-size: 13px;
+  line-height: 1.3;
   color: var(--ink-3);
   flex-shrink: 0;
   transition: transform 0.2s var(--ease), color 0.2s;
 }
 .card:hover .card-arrow { color: var(--coral); transform: translate(2px, -2px); }
 .card-desc {
-  font-size: 12.8px;
-  line-height: 1.55;
+  font-size: 12px;
+  line-height: 1.5;
   color: var(--ink-2);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -803,12 +808,15 @@ onBeforeUnmount(() => {
 .modal-note { font-size: 12px; color: var(--ink-3); text-align: center; }
 .modal-note a { color: var(--ink); text-decoration: underline; }
 
-@media (max-width: 920px) {
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .wrap { width: min(1120px, calc(100% - 32px)); }
+@media (max-width: 1080px) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+}
+@media (max-width: 820px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .wrap { width: min(1200px, calc(100% - 32px)); }
   .topbar-in { padding: 0 16px; }
 }
-@media (max-width: 560px) {
+@media (max-width: 540px) {
   .grid { grid-template-columns: 1fr; gap: 12px; }
   .brand-domain, .top-link:not(.top-link--developer) { display: none; }
   .hero { padding: 22px 0 16px; }

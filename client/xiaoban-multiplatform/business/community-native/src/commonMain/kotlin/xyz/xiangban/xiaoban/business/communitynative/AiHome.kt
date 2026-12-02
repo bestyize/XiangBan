@@ -135,24 +135,20 @@ internal fun AgentTopBar(model: String, exhausted: Boolean, waiting: Boolean, on
 }
 
 @Composable
-internal fun XiaobanAppIcon(iconSize: Dp, dark: Boolean = false) {
+internal fun XiaobanAppIcon(iconSize: Dp) {
     val mainPath = remember { buildMainStarPath() }
     val subPath = remember { buildSubStarPath() }
-    // 与桌面/Android/iOS 官方应用图标「双星相伴（精修 A）」保持一致
+    // 与桌面/Android/iOS 官方应用图标「双星相伴（精修 A · 日落珊瑚）」保持一致
     Canvas(Modifier.size(iconSize)) {
         val w = size.width
         val h = size.height
         val unit = size.minDimension / 120f
         val corner = CornerRadius(27f * unit, 27f * unit)
-        val bgColors = if (dark) {
-            listOf(Color(0xFF262023), Color(0xFF121012))
-        } else {
-            listOf(Color(0xFFFF6584), Color(0xFFF9744B))
-        }
-        val auraColor = if (dark) Color.White else Color(0xFFFFE0A3)
-        val auraAlpha = if (dark) 0.09f else 0.24f
-        val sheenAlpha = if (dark) 0.13f else 0.16f
-        val borderAlpha = if (dark) 0.13f else 0.28f
+        val bgColors = listOf(Color(0xFFFF6584), Color(0xFFF9744B))
+        val auraColor = Color(0xFFFFE0A3)
+        val auraAlpha = 0.24f
+        val sheenAlpha = 0.16f
+        val borderAlpha = 0.28f
 
         drawRoundRect(
             brush = Brush.linearGradient(
@@ -211,7 +207,7 @@ internal fun AgentWelcome(offsetMinutes: Int, compact: Boolean, onPrompt: (Strin
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 10.dp),
         verticalArrangement = Arrangement.Center) {
         Column(Modifier.fillMaxWidth().padding(bottom = if (compact) 10.dp else 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            XiaobanAppIcon(if (compact) 44.dp else 56.dp, dark = ThemeState.dark)
+            XiaobanAppIcon(if (compact) 44.dp else 56.dp)
             Spacer(Modifier.height(if (compact) 8.dp else 12.dp))
             if (!compact) {
                 Text("${clock.month}月${clock.day}日 · ${Weekdays[clock.weekday]}", style = XType.Caption, color = ink3, fontWeight = FontWeight.Medium)

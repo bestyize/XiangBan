@@ -122,7 +122,7 @@ internal fun AgentConfiguration(
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             Row(Modifier.fillMaxWidth().background(colors.surface).padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
-                XiaobanAppIcon(44.dp, dark = ThemeState.dark)
+                XiaobanAppIcon(44.dp)
                 Column(Modifier.weight(1f)) {
                     Text("小伴 AI", style = XType.Section, fontWeight = FontWeight(650))
                     Text("连续主线 · 记住你的偏好与常用习惯", Modifier.padding(top = 2.dp),

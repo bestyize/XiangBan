@@ -1,22 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="小伴门户">
+  <!-- 双星相伴（精修 A）· 日落珊瑚釉面 × 纯白标 -->
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1d1f28"/>
-      <stop offset="55%" stop-color="#251e24"/>
-      <stop offset="100%" stop-color="#542a26"/>
+    <linearGradient id="bg" x1="12%" y1="6%" x2="88%" y2="96%">
+      <stop offset="0%" stop-color="#FF6584" />
+      <stop offset="100%" stop-color="#F9744B" />
     </linearGradient>
-    <radialGradient id="glow" cx="75%" cy="80%" r="68%">
-      <stop offset="0%" stop-color="#ff6b4a" stop-opacity="0.52"/>
-      <stop offset="100%" stop-color="#ff6b4a" stop-opacity="0"/>
+    <radialGradient id="aura" cx="50%" cy="44%" r="48%">
+      <stop offset="0%" stop-color="#FFE0A3" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#FFE0A3" stop-opacity="0" />
     </radialGradient>
-    <linearGradient id="star" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#ffe4dc"/>
+    <linearGradient id="sheen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16" />
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0" />
     </linearGradient>
   </defs>
-  <rect width="256" height="256" fill="url(#bg)"/>
-  <rect width="256" height="256" fill="url(#glow)"/>
-  <path d="M118 46 L133.5 94.5 L182 110 L133.5 125.5 L118 174 L102.5 125.5 L54 110 L102.5 94.5 Z" fill="url(#star)"/>
-  <circle cx="182" cy="180" r="20" fill="#ff6b4a"/>
-  <path d="M182 167 L186 176 L195 180 L186 184 L182 193 L178 184 L169 180 L178 176 Z" fill="#ffffff"/>
+  <rect x="0" y="0" width="120" height="120" fill="url(#bg)" />
+  <rect x="0" y="0" width="120" height="120" fill="url(#aura)" />
+  <rect x="0" y="0" width="120" height="120" fill="url(#sheen)" />
+  <g transform="translate(55.5 62.5) scale(0.96)">
+    <path fill="#FFFFFF" d="M -3.2 -30.2 Q 0 -34 3.2 -30.2 C 7.6 -15.6 15.6 -7.6 30.2 -3.2 Q 34 0 30.2 3.2 C 15.6 7.6 7.6 15.6 3.2 30.2 Q 0 34 -3.2 30.2 C -7.6 15.6 -15.6 7.6 -30.2 3.2 Q -34 0 -30.2 -3.2 C -15.6 -7.6 -7.6 -15.6 -3.2 -30.2 Z" />
+  </g>
+  <g transform="translate(82.5 35.5) scale(0.47)">
+    <path fill="#FFFFFF" d="M -3.8 -29.8 Q 0 -34 3.8 -29.8 C 8.5 -15 15 -8.5 29.8 -3.8 Q 34 0 29.8 3.8 C 15 8.5 8.5 15 3.8 29.8 Q 0 34 -3.8 29.8 C -8.5 15 -15 8.5 -29.8 3.8 Q -34 0 -29.8 -3.8 C -15 -8.5 -8.5 -15 -3.8 -29.8 Z" />
+  </g>
 </svg>
