@@ -70,6 +70,16 @@ server {
         return 200 "self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.map(n=>caches.delete(n)))).then(()=>self.registration.unregister()));});";
     }
 
+    location = /robots.txt {
+        add_header Cache-Control "no-cache" always;
+        try_files $uri =404;
+    }
+
+    location = /sitemap.xml {
+        add_header Cache-Control "no-cache" always;
+        try_files $uri =404;
+    }
+
     location = /index.html {
         add_header Cache-Control "no-cache, no-store, must-revalidate" always;
         add_header X-Content-Type-Options "nosniff" always;

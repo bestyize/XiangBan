@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /account-api/
+
+Sitemap: https://app.xiangban.xyz/sitemap.xml

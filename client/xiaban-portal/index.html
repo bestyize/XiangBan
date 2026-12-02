@@ -3,17 +3,82 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>小伴 · 产品矩阵 | xiaban.xyz</title>
-  <meta name="description" content="小伴产品矩阵总入口，直达小伴手机 App、小伴桌面、小伴社区、小伴游戏厅、人格贩卖机、小伴壁纸站、AI 订阅测评与小伴开发者中心。" />
+  <title>小伴 · 产品矩阵与官方下载 | xiaban.xyz</title>
+  <meta name="description" content="小伴产品矩阵总入口（xiaban.xyz），提供小伴桌面（Windows/macOS）与小伴手机 App 官方下载，直达超级小伴社区、小伴游戏厅、人格贩卖机、小伴壁纸站、小伴市场、相伴云端工具箱、AI 订阅测评与开发者中心。" />
+  <meta name="keywords" content="小伴,相伴,小伴桌面,小伴手机App,AI桌宠,动态壁纸,小伴社区,小伴游戏厅,人格贩卖机,小伴壁纸,小伴市场,xiaban.xyz" />
+  <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#faf8f5" />
-  <meta property="og:title" content="小伴 · 产品矩阵 | xiaban.xyz" />
-  <meta property="og:description" content="你的 AI 伙伴，与随手可玩的小世界。一处直达全部 8 款小伴产品。" />
+  <link rel="canonical" href="https://xiaban.xyz/" />
+  <meta property="og:site_name" content="小伴" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="小伴 · 产品矩阵与官方下载 | xiaban.xyz" />
+  <meta property="og:description" content="你的 AI 伙伴，与随手可玩的小世界。官方下载小伴桌面与小伴手机 App，一处直达全部小伴产品。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://xiaban.xyz/" />
+  <meta property="og:image" content="https://res.xiangban.xyz/img/xiaban-portal/app-icon-new.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="小伴 · 产品矩阵与官方下载 | xiaban.xyz" />
+  <meta name="twitter:description" content="你的 AI 伙伴，与随手可玩的小世界。官方下载小伴桌面与小伴手机 App，一处直达全部小伴产品。" />
+  <meta name="twitter:image" content="https://res.xiangban.xyz/img/xiaban-portal/app-icon-new.webp" />
   <link rel="icon" type="image/webp" href="https://res.xiangban.xyz/img/xiaban-portal/app-icon-new.webp" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "name": "小伴 / 相伴",
+          "url": "https://xiaban.xyz/",
+          "logo": "https://res.xiangban.xyz/img/xiaban-portal/app-icon-new.webp"
+        },
+        {
+          "@type": "WebSite",
+          "name": "小伴产品矩阵",
+          "url": "https://xiaban.xyz/",
+          "inLanguage": "zh-CN",
+          "description": "小伴产品矩阵总入口，提供小伴桌面、小伴手机 App 下载及全系 AI 与创作工具导航。"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "小伴桌面",
+          "operatingSystem": "Windows, macOS",
+          "applicationCategory": "UtilitiesApplication",
+          "url": "https://xiaban.xyz/desktop",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "小伴手机 App",
+          "operatingSystem": "Android",
+          "applicationCategory": "LifestyleApplication",
+          "url": "https://xiaban.xyz/app",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
+        }
+      ]
+    }
+  </script>
 </head>
 <body>
   <div id="app"></div>
+  <noscript>
+    <main style="max-width:760px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.7">
+      <h1>小伴 · 产品矩阵</h1>
+      <p>你的 AI 伙伴，与随手可玩的小世界。请开启 JavaScript 以获得完整交互体验。</p>
+      <ul>
+        <li><a href="/desktop">小伴桌面下载（Windows / macOS）</a></li>
+        <li><a href="/app">小伴手机 App 下载（Android）</a></li>
+        <li><a href="https://chat.xiangban.xyz/">超级小伴社区</a></li>
+        <li><a href="https://wallpaper.xiangban.xyz/">小伴壁纸站</a></li>
+        <li><a href="https://game.xiaban.xyz/">小伴游戏厅</a></li>
+        <li><a href="https://people.xiaban.xyz/">人格贩卖机 VEND·ME</a></li>
+        <li><a href="https://market.xiangban.xyz/">小伴市场</a></li>
+        <li><a href="https://tools.xiangban.xyz/">相伴云端工具箱</a></li>
+        <li><a href="https://app.xiangban.xyz/">小伴作品云</a></li>
+        <li><a href="https://aireset.xiaban.xyz/">AI 订阅额度测评 QuotaReset</a></li>
+        <li><a href="https://dev.xiaban.xyz/">小伴开发者中心</a></li>
+      </ul>
+    </main>
+  </noscript>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

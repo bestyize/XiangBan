@@ -157,10 +157,14 @@ fn json_ld_script(value: &serde_json::Value) -> String {
     format!("<script type=\"application/ld+json\">{}</script>", raw.replace('<', "\\u003c"))
 }
 
-/// 用页面内容改写 index.html：标题、description、canonical、OG、JSON-LD 和 #app 内容。
+/// 用页面内容改写 index.html：标题、description、canonical、OG、Twitter Card、JSON-LD 和 #app 内容。
 fn inject(index: &str, site_name: &str, base: &str, page: &Page) -> String {
     let mut html = remove_tags(index, "<meta", |t| {
-        has_attr(t, "name", "description") || t.contains("property=\"og:") || t.contains("property='og:")
+        has_attr(t, "name", "description")
+            || t.contains("property=\"og:")
+            || t.contains("property='og:")
+            || t.contains("name=\"twitter:")
+            || t.contains("name='twitter:")
     });
     html = remove_tags(&html, "<link", |t| has_attr(t, "rel", "canonical"));
     html = replace_title(&html, &page.title);
@@ -170,7 +174,9 @@ fn inject(index: &str, site_name: &str, base: &str, page: &Page) -> String {
         "<meta name=\"description\" content=\"{desc}\">\n<link rel=\"canonical\" href=\"{url}\">\n\
          <meta property=\"og:title\" content=\"{title}\">\n<meta property=\"og:description\" content=\"{desc}\">\n\
          <meta property=\"og:type\" content=\"{ty}\">\n<meta property=\"og:url\" content=\"{url}\">\n\
-         <meta property=\"og:site_name\" content=\"{site}\">\n<meta property=\"og:locale\" content=\"zh_CN\">",
+         <meta property=\"og:site_name\" content=\"{site}\">\n<meta property=\"og:locale\" content=\"zh_CN\">\n\
+         <meta name=\"twitter:card\" content=\"summary\">\n<meta name=\"twitter:title\" content=\"{title}\">\n\
+         <meta name=\"twitter:description\" content=\"{desc}\">",
         desc = escape(&page.description),
         title = escape(&page.title),
         ty = page.og_type,

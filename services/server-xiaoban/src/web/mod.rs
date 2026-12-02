@@ -108,10 +108,21 @@ fn legacy_redirect(path: &str, query: Option<&str>, headers: &HeaderMap) -> Opti
 }
 
 pub async fn static_handler(uri: Uri, headers: HeaderMap) -> Response {
-    if let Some(resp) = admin_redirect(&uri, site(&headers)) {
+    let current_site = site(&headers);
+    if let Some(resp) = admin_redirect(&uri, current_site) {
         return resp;
     }
     let raw_path = uri.path().trim_start_matches('/');
+    if current_site == Site::Manager && raw_path == "robots.txt" {
+        return (
+            [
+                (header::CONTENT_TYPE, "text/plain; charset=utf-8"),
+                (header::CACHE_CONTROL, "no-cache"),
+            ],
+            "User-agent: *\nDisallow: /\n",
+        )
+            .into_response();
+    }
     if let Some(resp) = legacy_redirect(raw_path, uri.query(), &headers) {
         return resp;
     }
@@ -121,37 +132,43 @@ pub async fn static_handler(uri: Uri, headers: HeaderMap) -> Response {
         path = "index.html".to_string();
     }
 
-    if let Some(content) = Asset::get(&path) {
+    let mut resp = if let Some(content) = Asset::get(&path) {
         let mime = mime_guess::from_path(&path).first_or_octet_stream();
-        return (
+        (
             [
                 (header::CONTENT_TYPE, mime.as_ref()),
                 (header::CACHE_CONTROL, cache_control(&path)),
             ],
             content.data,
         )
-            .into_response();
-    }
+            .into_response()
+    } else {
+        let looks_like_file = path.rsplit('/').next().is_some_and(|name| name.contains('.'));
+        if looks_like_file || path.starts_with("api/") || path.starts_with("app-packages/") {
+            (StatusCode::NOT_FOUND, "404 Not Found").into_response()
+        } else {
+            // SPA fallback: client-side routes are served index.html
+            match Asset::get("index.html") {
+                Some(content) => (
+                    [
+                        (header::CONTENT_TYPE, "text/html; charset=utf-8"),
+                        (header::CACHE_CONTROL, "no-cache, no-store, must-revalidate"),
+                    ],
+                    content.data,
+                )
+                    .into_response(),
+                None => (
+                    StatusCode::NOT_FOUND,
+                    "Frontend not built. Run `npm install && npm run build` in web/ and restart.",
+                )
+                    .into_response(),
+            }
+        }
+    };
 
-    let looks_like_file = path.rsplit('/').next().is_some_and(|name| name.contains('.'));
-    if looks_like_file || path.starts_with("api/") || path.starts_with("app-packages/") {
-        return (StatusCode::NOT_FOUND, "404 Not Found").into_response();
+    if current_site == Site::Manager || raw_path.starts_with("admin") {
+        resp.headers_mut()
+            .insert("x-robots-tag", axum::http::HeaderValue::from_static("noindex, nofollow"));
     }
-
-    // SPA fallback: client-side routes are served index.html
-    match Asset::get("index.html") {
-        Some(content) => (
-            [
-                (header::CONTENT_TYPE, "text/html; charset=utf-8"),
-                (header::CACHE_CONTROL, "no-cache, no-store, must-revalidate"),
-            ],
-            content.data,
-        )
-            .into_response(),
-        None => (
-            StatusCode::NOT_FOUND,
-            "Frontend not built. Run `npm install && npm run build` in web/ and restart.",
-        )
-            .into_response(),
-    }
+    resp
 }

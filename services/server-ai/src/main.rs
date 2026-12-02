@@ -105,7 +105,18 @@ pub fn build_router(state: AppState) -> Router {
         .allow_headers([header::AUTHORIZATION, header::CONTENT_TYPE]);
     let cors = if origins.is_empty() { cors.allow_origin(Any) } else { cors.allow_origin(origins) };
 
-    let mut router = Router::new().nest("/api", api).nest("/v1", v1);
+    let mut router = Router::new()
+        .nest("/api", api)
+        .nest("/v1", v1)
+        .route(
+            "/robots.txt",
+            get(|| async {
+                (
+                    [(header::CONTENT_TYPE, "text/plain; charset=utf-8"), (header::CACHE_CONTROL, "no-cache")],
+                    "User-agent: *\nDisallow: /\n",
+                )
+            }),
+        );
 
     let web_dir = &state.config.web_dir;
     if web_dir.join("index.html").is_file() {
@@ -144,6 +155,7 @@ async fn spa_cache_headers(req: Request, next: Next) -> Response {
         "no-cache"
     };
     res.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static(value));
+    res.headers_mut().insert("x-robots-tag", HeaderValue::from_static("noindex, nofollow"));
     res
 }
 

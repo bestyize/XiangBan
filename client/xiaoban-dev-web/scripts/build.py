@@ -203,10 +203,12 @@ def build():
     agent_index(documents)
     write(DIST / "robots.txt", "User-agent: *\nDisallow: /simulator/\nSitemap: " + ORIGIN + "/sitemap.xml\n")
     write(DIST / "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
-          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'
-          + ORIGIN + '/</loc></url></urlset>\n')
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+          '  <url><loc>' + ORIGIN + '/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n'
+          '</urlset>\n')
     write(DIST / "404.html", '<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
           '<meta name="viewport" content="width=device-width, initial-scale=1">'
+          '<meta name="robots" content="noindex">'
           '<title>找不到页面 · 小伴开发者中心</title><link rel="stylesheet" href="/styles.css">'
           '<main class="main-wrap"><h1>找不到页面</h1><p><a href="/">返回开发者中心</a></p></main>')
     print(f"Built {sum(path.is_file() for path in DIST.rglob('*'))} files in {DIST}")

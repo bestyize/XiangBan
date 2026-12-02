@@ -1,11 +1,49 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted } from 'vue';
+import { onBeforeUnmount, onMounted, watch } from 'vue';
 import PortalHome from './views/PortalHome.vue';
 import DesktopDownloadView from './views/DesktopDownloadView.vue';
 import MobileDownloadView from './views/MobileDownloadView.vue';
 import ServiceView from './views/ServiceView.vue';
-import { currentView, syncRouteFromLocation } from './lib/router';
+import { currentView, syncRouteFromLocation, type PortalView } from './lib/router';
 import { toastText } from './lib/toast';
+
+const VIEW_SEO: Record<PortalView, { title: string; description: string; path: string }> = {
+  home: {
+    title: '小伴 · 产品矩阵与官方下载 | xiaban.xyz',
+    description: '小伴产品矩阵总入口（xiaban.xyz），提供小伴桌面（Windows/macOS）与小伴手机 App 官方下载，直达超级小伴社区、小伴游戏厅、人格贩卖机、小伴壁纸站、小伴市场、相伴云端工具箱与开发者中心。',
+    path: '/',
+  },
+  desktop: {
+    title: '小伴桌面下载（Windows / macOS）| xiaban.xyz',
+    description: '免费下载小伴桌面客户端：AI 桌宠、4K 动态视频壁纸、14 种桌面特效、游戏空间、关怀提醒与多模型 Agent 聊天，支持 Windows 与 macOS。',
+    path: '/desktop',
+  },
+  mobile: {
+    title: '小伴手机 App 下载（Android）| xiaban.xyz',
+    description: '免费下载小伴手机 App：随身 AI 伙伴、超级小伴社区、桌面互联遥控与精选小游戏，一键获取最新官方签名安装包。',
+    path: '/app',
+  },
+  service: {
+    title: '服务说明与支持 | 小伴 xiaban.xyz',
+    description: '小伴产品矩阵服务说明、隐私与使用支持入口。',
+    path: '/service',
+  },
+};
+
+function applySeo(view: PortalView) {
+  const meta = VIEW_SEO[view];
+  const url = `https://xiaban.xyz${meta.path}`;
+  document.title = meta.title;
+  document.querySelector('meta[name="description"]')?.setAttribute('content', meta.description);
+  document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
+  document.querySelector('meta[property="og:title"]')?.setAttribute('content', meta.title);
+  document.querySelector('meta[property="og:description"]')?.setAttribute('content', meta.description);
+  document.querySelector('meta[property="og:url"]')?.setAttribute('content', url);
+  document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', meta.title);
+  document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', meta.description);
+}
+
+watch(currentView, (view) => applySeo(view), { immediate: true });
 
 function onPopstate() {
   syncRouteFromLocation();

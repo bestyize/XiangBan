@@ -33,9 +33,46 @@ router.beforeEach((to) => {
   }
 });
 
+const KIND_SEO: Record<string, { title: string; description: string }> = {
+  experts: {
+    title: 'AI 专家目录 · 小伴市场',
+    description: '浏览并一键安装小伴桌面 AI 专家配置，覆盖编程、写作、科研与日常效率场景。',
+  },
+  skills: {
+    title: 'Agent 技能目录 · 小伴市场',
+    description: '探索面向小伴桌面与 AI Agent 的开放技能包（Skills），即装即用。',
+  },
+  connectors: {
+    title: '连接器目录 · 小伴市场',
+    description: '浏览小伴桌面可用的 MCP 与工具连接器，打通本地与云端工作流。',
+  },
+};
+
 router.afterEach((to) => {
-  const t = to.meta.title as string | undefined;
-  document.title = t ? `${t} · 小伴市场后台` : '小伴市场';
+  const isAdmin = to.matched.some((r) => r.meta.admin) || to.name === 'admin-login';
+  const robots = document.querySelector('meta[name="robots"]');
+  robots?.setAttribute('content', isAdmin ? 'noindex, nofollow' : 'index, follow');
+
+  if (isAdmin) {
+    const t = to.meta.title as string | undefined;
+    document.title = t ? `${t} · 小伴市场后台` : '小伴市场后台';
+    return;
+  }
+
+  const kind = typeof to.params.kind === 'string' ? to.params.kind : 'experts';
+  const preset = KIND_SEO[kind] ?? {
+    title: '小伴市场 · AI 专家、技能与连接器目录',
+    description: '小伴桌面的 AI 专家、Agent 技能与连接器官方目录。',
+  };
+  const slug = typeof to.params.slug === 'string' ? to.params.slug : '';
+  const title = slug ? `${slug} · ${preset.title}` : preset.title;
+  const canonicalUrl = `https://market.xiangban.xyz${to.path}`;
+  document.title = title;
+  document.querySelector('meta[name="description"]')?.setAttribute('content', preset.description);
+  document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonicalUrl);
+  document.querySelector('meta[property="og:title"]')?.setAttribute('content', title);
+  document.querySelector('meta[property="og:description"]')?.setAttribute('content', preset.description);
+  document.querySelector('meta[property="og:url"]')?.setAttribute('content', canonicalUrl);
 });
 
 hooks.onUnauthorized = () => {
