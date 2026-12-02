@@ -32,6 +32,7 @@ mod skin_tools;
 pub mod image_generation;
 mod web_search;
 pub mod assets;
+mod delivery;
 mod tool_discovery;
 mod game_draft;
 pub mod delegation_tools;
@@ -1101,10 +1102,25 @@ fn clean_connectors(ids: Vec<String>) -> Result<Vec<String>, String> {
     Ok(result)
 }
 
-struct HostRunCleanup{app:tauri::AppHandle,session:String,success:Option<bool>}
-impl Drop for HostRunCleanup{fn drop(&mut self){if std::thread::panicking(){emit(&self.app,"chat-event",json!({"session":self.session,"event":{"type":"error","message":"任务异常中断；已派发操作可能产生结果，请核对后继续。"}}));}finish_run(&self.app,&self.session,self.success.map(|success|success && !std::thread::panicking()));}}
+struct HostRunCleanup {
+    app: tauri::AppHandle,
+    session: String,
+    completion: Option<outbox::Completion>,
+}
 
-fn finish_run(app: &tauri::AppHandle, session: &str, success: Option<bool>) {
+impl Drop for HostRunCleanup {
+    fn drop(&mut self) {
+        if std::thread::panicking() {
+            emit(&self.app, "chat-event", json!({ "session": self.session, "event": {
+                "type": "error", "message": "任务异常中断，已派发操作可能产生结果，请核对后继续。"
+            }}));
+            self.completion = self.completion.map(|_| outbox::Completion::Stopped);
+        }
+        finish_run(&self.app, &self.session, self.completion);
+    }
+}
+
+fn finish_run(app: &tauri::AppHandle, session: &str, completion: Option<outbox::Completion>) {
     let state = app.state::<ChatState>();
     let _delivery = lock(&state.delivery);
     lock(&state.remote_runs).remove(session);
@@ -1121,7 +1137,7 @@ fn finish_run(app: &tauri::AppHandle, session: &str, success: Option<bool>) {
     }) {
         emit(app, "chat-sessions-changed", json!(sessions));
     }
-    if let Some(success) = success { outbox_host::finished(app, session, success); }
+    if let Some(completion) = completion { outbox_host::finished(app, session, completion); }
 }
 
 #[tauri::command]
@@ -1213,7 +1229,7 @@ fn chat_session_snapshot_blocking(app: tauri::AppHandle, window: tauri::Webview,
                 let mut snapshot=run_history::snapshot_projection(messages, run_id, sequence, events, running);
                 snapshot["pending"]=app.state::<ChatState>().broker.snapshot(&session_id);
                 snapshot["outcomes"]=json!(task_outcome::history(&dirs.outcomes(), &dirs.runs().join(&session_id), &session_id));
-                if let Some(run)=snapshot["runId"].as_str(){if let Ok(Some(outcome))=task_outcome::load(&dirs.outcomes(),&session_id,run){snapshot["outcome"]=json!(outcome);}}
+                if let Some(run)=snapshot["runId"].as_str(){if let Ok(Some(outcome))=task_outcome::restored(&dirs.outcomes(),&JsonlRunLog::new(dirs.runs().join(&session_id)),&session_id,run){snapshot["outcome"]=json!(outcome);}}
                 return Ok(snapshot);
             }
             Err(_) => return Ok(json!({"messages":messages,"events":[],"running":running,"ready":true,
@@ -1531,10 +1547,13 @@ fn send_prepared(app: tauri::AppHandle, session_id: String, text: String, images
     // building or dropping it inside Tokio's async worker threads panics.
     let parts = user_parts(&text, &model_images);
     let (handle, id, parts_owned, config_owned, workspace_owned) = (app.clone(), summary.id.clone(), parts, config, workspace);
+    let run_request = if retry {
+        trust_history.iter().rev().find(|m| m.role == agent_kernel::Role::User && !m.synthetic).map(Message::text).unwrap_or_default()
+    } else { text };
     let from_queue = queued.is_some();
     let submission_id = queued.as_ref().map(|entry| entry.id.clone());
     let started = std::thread::Builder::new().name(format!("chat-{id}")).spawn(move || {
-        let mut cleanup=HostRunCleanup{app:handle.clone(),session:id.clone(),success:Some(false)};
+        let mut cleanup = HostRunCleanup { app: handle.clone(), session: id.clone(), completion: Some(outbox::Completion::Stopped) };
         if remote_run {
             lock(&handle.state::<ChatState>().remote_runs).insert(id.clone());
         }
@@ -1550,8 +1569,9 @@ fn send_prepared(app: tauri::AppHandle, session_id: String, text: String, images
             }
         }
         // 小伴 AI 要先拿到有效的账号令牌，可能需要联网刷新，所以放在这条线程里做，不卡住界面。
+        let file_delivery = Arc::new(delivery::FileDelivery::new(&workspace_owned));
         let prepared = ai_gateway::prepare_for_owner(&handle, config_owned, owner).and_then(|(config, source)| {
-            build_agent(&handle, &config, source.clone(), &workspace_owned, saved_for_thread.clone(), &id, &cancel, &control).map(|agent| (agent, config, source))
+            build_agent(&handle, &config, source.clone(), &workspace_owned, saved_for_thread.clone(), &id, &cancel, &control).map(|agent| (agent.with_middleware(file_delivery.clone()), config, source))
         });
         if cancel.load(Ordering::SeqCst) {
             if queued.is_none() { attachment_store.rollback(&saved_for_thread); }
@@ -1572,6 +1592,7 @@ fn send_prepared(app: tauri::AppHandle, session_id: String, text: String, images
         // Persist the kernel's full sequenced stream before emitting compatible UI events.
         // If the journal cannot be written, do not continue dispatching tools.
         let mut terminal_delivered = false;
+        let mut prerequisite_met = false;
         let answered = match Dirs::of(&handle) {
             Ok(dirs) => {
                 let journal = JsonlRunLog::new(dirs.runs().join(&id));
@@ -1593,7 +1614,7 @@ fn send_prepared(app: tauri::AppHandle, session_id: String, text: String, images
                         }
                     }
                     run_history::forward_observed(&journal, record.clone(), &config_owned.api_key, |record| {
-                        goals::observe(&handle, record, control.reported_tokens(), control.excluded_wait().as_millis().min(u128::from(u64::MAX)) as u64).map_err(agent_kernel::HarnessError::Store)
+                        goals::observe(&handle, record, control.reported_tokens(), control.excluded_wait().as_millis().min(u128::from(u64::MAX)) as u64, &run_request).map_err(agent_kernel::HarnessError::Store)
                     }, |channel, payload| {
                         emit(&sender, channel, payload);
                     })?;
@@ -1609,15 +1630,21 @@ fn send_prepared(app: tauri::AppHandle, session_id: String, text: String, images
                 // a verified business success automatically.
                 if let Some(run) = observed_run_id {
                     if journal.inspect(&run).is_ok_and(|i|!i.incomplete_tools.is_empty()){if let Err(e)=handle.state::<ChatState>().permission.require_review(&id){eprintln!("无法保存结果复核要求：{e}");}}
-                    if let Ok((mut outcome, recovered_video)) = task_outcome::inspect_with_recovery(&journal, &id, &run) {
+                    if let Ok((mut outcome, recovered_video)) = task_outcome::inspect_request(&journal, &id, &run, &run_request) {
+                        if executed.is_ok() {
+                            outcome.accept_recovered_delivery(&file_delivery.verified());
+                        }
+                        let mut goal_accepted = !is_goal;
                         if let Ok(Some(goal)) = agent_kernel::goals::GoalStore::new(dirs.chat.join("goals")).load(&id) {
                             if goal.state == agent_kernel::goals::GoalState::Completed && goal.last_run_id.as_deref() == Some(&run) {
+                                goal_accepted = true;
                                 outcome.status = task_outcome::Status::Succeeded;
                                 outcome.validator = "user_defined_command".into();
                                 outcome.evidence = goal.note;
                                 outcome.verified_at_ms = Some(goal.updated_at_ms);
                             }
                         }
+                        prerequisite_met = goal_accepted && matches!(outcome.status, task_outcome::Status::Unknown | task_outcome::Status::Succeeded);
                         let _ = task_outcome::save(&dirs.outcomes(), &outcome);
                         if let Ok(db) = LearningDb::open(&dirs.learning_db()) {
                             let _ = db.record_outcome(&outcome.run_id, &outcome.session_id,
@@ -1671,7 +1698,7 @@ fn send_prepared(app: tauri::AppHandle, session_id: String, text: String, images
                 .is_some_and(|items| items.iter().any(|item| saved_for_thread.iter().any(|a| item["id"].as_str() == Some(a.id.as_str())))));
             if !persisted && queued.is_none() { attachment_store.rollback(&saved_for_thread); }
         }
-        cleanup.success = Some(answered.is_ok() && !cancel.load(Ordering::SeqCst));
+        cleanup.completion = Some(outbox::Completion::after_run(&answered, prerequisite_met, cancel.load(Ordering::SeqCst)));
     });
     if let Err(error) = started {
         if !from_queue { AttachmentStore::new(Dirs::of(&app)?.chat.join("attachments")).rollback(&saved); }
@@ -1719,7 +1746,9 @@ pub fn chat_verify_file_outcome(app: tauri::AppHandle, window: tauri::Webview,
     if !matches!(journal.inspect(&run_id).map_err(|e|e.to_string())?.state, Some(agent_kernel::RunState::Completed)) {
         return Err("只有正常结束的运行才允许文件验收".into());
     }
-    if matches!(previous.status, task_outcome::Status::Partial | task_outcome::Status::Failed) {
+    let verified_lookup_recovery = previous.status == task_outcome::Status::Partial &&
+        task_outcome::load(&dirs.outcomes(), &session_id, &run_id)?.is_some_and(|o| o.lookup_errors_only);
+    if !previous.allows_verification() && !verified_lookup_recovery {
         return Err("工具执行异常，请先调查运行记录".into());
     }
     let run_workspace=dirs.runs().join(&session_id).join(format!("run-{run_id}.workspace.json"));
@@ -2010,15 +2039,17 @@ pub async fn chat_compact(app: tauri::AppHandle, window: tauri::Webview, session
     let (handle, id) = (app.clone(), session_id.clone());
     // The model client blocks, so it runs on its own thread, as a chat answer does.
     let started = std::thread::Builder::new().name(format!("compact-{id}")).spawn(move || {
-        let mut cleanup = HostRunCleanup { app: handle.clone(), session: id.clone(), success: Some(false) };
+        let mut cleanup = HostRunCleanup { app: handle.clone(), session: id.clone(), completion: Some(outbox::Completion::Stopped) };
         let result = compact_session(&handle, &id, &cancel);
-        cleanup.success = Some(result.is_ok() && !cancel.load(Ordering::SeqCst));
+        if result.is_ok() && !cancel.load(Ordering::SeqCst) {
+            cleanup.completion = Some(outbox::Completion::Finished);
+        }
         // Release ownership and wake (or explicitly pause) queued input before reporting completion.
         drop(cleanup);
         let _ = sender.send(result);
     });
     if let Err(error) = started {
-        finish_run(&app, &session_id, Some(false));
+        finish_run(&app, &session_id, Some(outbox::Completion::Stopped));
         return Err(format!("无法开始压缩：{error}"));
     }
     tauri::async_runtime::spawn_blocking(move || receiver.recv().unwrap_or_else(|_| Err("压缩被中断了".to_string())))

@@ -139,13 +139,13 @@ pub(super) fn kick(app: &tauri::AppHandle, session: &str) {
     }
     let _ = publish(app, session);
 }
-pub(super) fn finished(app: &tauri::AppHandle, session: &str, success: bool) {
+pub(super) fn finished(app: &tauri::AppHandle, session: &str, completion: outbox::Completion) {
     let result = (|| -> Result<(), String> {
         let history = JsonlStore::new(Dirs::of(app)?.sessions())
             .load(session)
             .map_err(|e| e.to_string())?;
         with_queue(app, |q| q.reconcile(session, &history))?;
-        with_queue(app, |q| q.finish(session, success))?;
+        with_queue(app, |q| q.finish(session, completion))?;
         publish(app, session)?;
         Ok(())
     })();
@@ -292,7 +292,7 @@ pub fn chat_enqueue(
         .take(mentions::MAX_MENTIONS)
         .collect::<Vec<_>>();
     // Slash skills are bound at agent construction; keep those messages for the next run.
-    let mode = if text.starts_with('/') || mentions.iter().any(|m| m.kind == "skill") {
+    let mode = if mode == Delivery::Steer && (text.starts_with('/') || mentions.iter().any(|m| m.kind == "skill")) {
         Delivery::Queue
     } else {
         mode

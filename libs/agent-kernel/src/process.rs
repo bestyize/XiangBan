@@ -508,7 +508,17 @@ impl Tool for ProcessTool {
                     .and_then(|v| v.remove("output"))
                     .and_then(|v| v.as_str().map(str::to_string))
                     .unwrap_or_default();
-                ToolResult::ok(output).with_structured_content(value)
+                let failed = match value["state"].as_str() {
+                    Some("exited") => value["exit_code"].as_i64() != Some(0),
+                    Some("failed" | "timed_out" | "cancelled" | "stopped") => self.kind != 3,
+                    _ => false,
+                };
+                let result = if failed {
+                    ToolResult::error(format!("Process {} (exit code {}): {}\n{}",
+                        value["state"].as_str().unwrap_or("failed"), value["exit_code"],
+                        value["error"].as_str().unwrap_or(""), output))
+                } else { ToolResult::ok(output) };
+                result.with_structured_content(value)
             }
             Err(error) => ToolResult::error(error),
         }

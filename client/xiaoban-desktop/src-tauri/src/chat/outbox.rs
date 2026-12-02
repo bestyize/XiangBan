@@ -15,8 +15,30 @@ static IDS: AtomicU64 = AtomicU64::new(0);
 #[serde(rename_all = "lowercase")]
 pub enum Delivery {
     Queue,
+    Independent,
     Steer,
 }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Completion { Finished, Incomplete, Stopped }
+
+impl Completion {
+    pub(super) fn after_run(
+        result: &Result<agent_kernel::RunSummary, agent_kernel::HarnessError>,
+        prerequisite_met: bool,
+        cancelled: bool,
+    ) -> Self {
+        if cancelled { return Self::Stopped; }
+        match result {
+            Ok(run) if prerequisite_met && run.finish == agent_kernel::FinishReason::Stop && !run.waiting_for_user => Self::Finished,
+            Ok(_) => Self::Incomplete,
+            Err(agent_kernel::HarnessError::Paused(reason)) if reason == "delivery_unverified" => Self::Incomplete,
+            Err(_) => Self::Stopped,
+        }
+    }
+}
+
+const MISSING_PREREQUISITE: &str = "上一项尚未交付，请核对后继续发送";
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Entry {
@@ -27,6 +49,8 @@ pub struct Entry {
     pub mentions: Value,
     #[serde(default)]
     pub dispatching: bool,
+    #[serde(default)]
+    pub held: bool,
 }
 impl Entry {
     /// Carry message-specific selections across an active run's mailbox, including older saved entries.
@@ -120,11 +144,15 @@ impl Outbox {
     }
     pub fn snapshot(&mut self, session: &str) -> Result<Snapshot, String> {
         self.change(session, |_| Ok(()))?;
-        self.change(session, |s| Ok(Snapshot { revision: s.revision, paused: s.paused, reason: s.reason.clone(), items: s.entries.iter().map(|e| json!({
-            "id": e.id, "text": e.message.text(), "mode": e.mode, "dispatching": e.dispatching,
+        self.change(session, |s| {
+            let all_held = !s.entries.is_empty() && s.entries.iter().all(|e| e.held);
+            Ok(Snapshot { revision: s.revision, paused: s.paused || all_held,
+                reason: if !s.paused && all_held { MISSING_PREREQUISITE.into() } else { s.reason.clone() },
+                items: s.entries.iter().map(|e| json!({
+            "id": e.id, "text": e.message.text(), "mode": e.mode, "dispatching": e.dispatching, "held": e.held,
             "images": e.message.parts.iter().filter(|p| matches!(p, Part::Image{..})).count(),
             "files": e.message.structured_content.as_ref().and_then(|v| v.get("attachments")).cloned().unwrap_or(json!([])),
-        })).collect() }))
+        })).collect() }) })
     }
     pub fn open(&mut self, session: &str) {
         self.accepting.insert(session.into());
@@ -193,7 +221,9 @@ impl Outbox {
             {
                 return Err("待发送附件合计不能超过 100MB，请先处理部分消息".into());
             }
+            let held = mode == Delivery::Queue && s.entries.last().is_some_and(|entry| entry.held);
             s.entries.push(Entry {
+                held,
                 id: id.clone(),
                 message,
                 mode,
@@ -224,10 +254,15 @@ impl Outbox {
             Ok(())
         })
     }
-    pub fn finish(&mut self, session: &str, success: bool) -> Result<(), String> {
+    pub(super) fn finish(&mut self, session: &str, completion: Completion) -> Result<(), String> {
         self.accepting.remove(session);
         self.change(session, |s| {
-            if !success {
+            if completion == Completion::Incomplete {
+                for entry in s.entries.iter_mut().filter(|e| !e.held) {
+                    if entry.mode == Delivery::Independent { break; }
+                    entry.held = true;
+                }
+            } else if completion == Completion::Stopped {
                 s.paused = true;
                 s.reason = "任务已停止或失败，队列已暂停".into();
             }
@@ -242,6 +277,7 @@ impl Outbox {
             s.paused = false;
             s.reason.clear();
             for e in &mut s.entries {
+                e.held = false;
                 e.binding = binding.clone();
             }
             Ok(())
@@ -263,11 +299,11 @@ impl Outbox {
                 return Ok(None);
             }
             let next = if steer {
-                s.entries.iter_mut().find(|e| e.mode == Delivery::Steer)
+                s.entries.iter_mut().find(|e| !e.held && e.mode == Delivery::Steer)
             } else if let Some(id) = s.send_next.take() {
                 s.entries.iter_mut().find(|e| e.id == id)
             } else {
-                s.entries.first_mut()
+                s.entries.iter_mut().find(|entry| !entry.held)
             };
             if let Some(e) = next {
                 e.dispatching = true;
@@ -470,6 +506,19 @@ mod tests {
     use super::*;
 
     #[test]
+    fn unverified_work_holds_dependents_and_cancellation_pauses_everything() {
+        let mut summary = agent_kernel::RunSummary { run_id: "r".into(), text: "done".into(), turns: 1,
+            usage: Default::default(), finish: agent_kernel::FinishReason::Stop, waiting_for_user: false };
+        assert_eq!(Completion::after_run(&Ok(summary.clone()), false, false), Completion::Incomplete);
+        assert_eq!(Completion::after_run(&Ok(summary.clone()), true, false), Completion::Finished);
+        summary.waiting_for_user = true;
+        assert_eq!(Completion::after_run(&Ok(summary), true, false), Completion::Incomplete);
+        let unverified = Err(agent_kernel::HarnessError::Paused("delivery_unverified".into()));
+        assert_eq!(Completion::after_run(&unverified, false, false), Completion::Incomplete);
+        assert_eq!(Completion::after_run(&unverified, false, true), Completion::Stopped);
+    }
+
+    #[test]
     fn official_outbox_retry_and_resume_keep_the_original_account() {
         let root = temp();
         let mut queue = Outbox::new(root.clone());
@@ -510,7 +559,7 @@ mod tests {
         assert_eq!(q.claim("s1", false, false).unwrap().unwrap().id, id);
         // Preparation stopped before the kernel appended the initial user message.
         q.reconcile("s1", &[]).unwrap();
-        q.finish("s1", false).unwrap();
+        q.finish("s1", Completion::Stopped).unwrap();
         drop(q);
         let mut q = Outbox::new(root.clone());
         assert!(q.snapshot("s1").unwrap().paused);
@@ -523,7 +572,7 @@ mod tests {
         assert_eq!(retried.message.text(), "分析附件");
         assert_eq!(retried.message.structured_content.as_ref().unwrap()["attachments"][0]["name"], "report.csv");
         q.reconcile("s1", &[retried.into_message()]).unwrap();
-        q.finish("s1", true).unwrap();
+        q.finish("s1", Completion::Finished).unwrap();
         assert!(q.claim("s1", false, false).unwrap().is_none(), "retry does not release later queued work");
         assert_eq!(q.get("s1", &later).unwrap().binding["model"], "old");
         assert!(q.get("s1", &id).is_err(), "accepted input cannot be delivered twice");
@@ -536,6 +585,32 @@ mod tests {
             IDS.fetch_add(1, Ordering::Relaxed)
         ))
     }
+    #[test]
+    fn an_incomplete_predecessor_holds_its_chain_while_independent_jobs_run() {
+        let root = temp();
+        let mut q = Outbox::new(root.clone());
+        for (id, mode) in [("report", Delivery::Queue), ("publish", Delivery::Queue),
+            ("weather", Delivery::Independent), ("weather_followup", Delivery::Queue)] {
+            q.enqueue("s", Message::user_text(id), mode, json!({}), json!([]), Some(id.into())).unwrap();
+        }
+        q.finish("s", Completion::Incomplete).unwrap();
+        for expected in ["weather", "weather_followup"] {
+            let entry = q.claim("s", false, false).unwrap().unwrap();
+            assert_eq!(entry.id, expected);
+            q.accepted("s", &[entry.id]).unwrap();
+            q.finish("s", Completion::Finished).unwrap();
+        }
+        assert!(q.claim("s", false, false).unwrap().is_none());
+        let waiting = q.snapshot("s").unwrap();
+        assert!(waiting.paused);
+        assert!(waiting.items.iter().all(|item| item["held"] == true));
+        let mut restored = Outbox::new(root.clone());
+        assert!(restored.claim("s", false, false).unwrap().is_none());
+        restored.resume("s", json!({})).unwrap();
+        assert_eq!(restored.claim("s", false, false).unwrap().unwrap().id, "report");
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
     #[test]
     fn fifo_reorder_isolation_and_restart_pause() {
         let root = temp();
@@ -611,7 +686,7 @@ mod tests {
             )
             .unwrap();
         q.send_now("s", &id).unwrap();
-        q.finish("s", false).unwrap();
+        q.finish("s", Completion::Stopped).unwrap();
         assert!(q.claim("s", false, false).unwrap().is_some());
         q.accepted("s", &[id.clone()]).unwrap();
         q.enqueue(

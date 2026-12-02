@@ -1,6 +1,7 @@
 //! Conversation-scoped local deliverables and user-selected file/folder references.
 //! Importing records a reference, never moves a user's files or sends them to the model.
 use super::*;
+use super::delivery::{local_links, output_path};
 use agent_kernel::Role;
 use base64::{engine::general_purpose::STANDARD, Engine};
 use serde::{Deserialize, Serialize};
@@ -53,25 +54,6 @@ fn describe(path: &Path, imported: bool, updated: u64, call: Option<String>) -> 
     }
 }
 
-/// Only paths within the saved workspace are inferred from model output. Other locations require a picker.
-fn output_path(workspace: &Path, raw: &str) -> Option<PathBuf> {
-    let text = raw.trim().trim_matches(['<', '>']);
-    if text.is_empty() || text.chars().any(char::is_control) { return None; }
-    let raw = if text.starts_with("file://") { tauri::Url::parse(text).ok()?.to_file_path().ok()? } else {
-        if text.contains("://") || text.starts_with("data:") || text.starts_with("mailto:") || text.starts_with("sandbox:") { return None; }
-        PathBuf::from(text)
-    };
-    if raw.components().any(|c| matches!(c, Component::ParentDir)) { return None; }
-    let path = if raw.is_absolute() { raw } else { workspace.join(raw) };
-    if !path.starts_with(workspace) || path == workspace { return None; }
-    // Check the nearest existing ancestor too, so missing files through an escaping symlink are refused.
-    if let Ok(root) = workspace.canonicalize() {
-        let ancestor = path.ancestors().find(|p| p.exists())?.canonicalize().ok()?;
-        if !ancestor.starts_with(root) { return None; }
-    }
-    Some(path)
-}
-
 fn switched(message: &Message) -> Option<(PathBuf, PathBuf)> {
     if !message.synthetic || message.role != Role::User { return None; }
     let text = message.text();
@@ -105,14 +87,11 @@ fn outputs_with_downloads(messages: &[Message], workspace: &Path, downloads: Opt
             if !message.tool_calls.is_empty() { continue; }
             // Collect explicit delivery links from replies, regardless of how the file was created.
             let text = message.text();
-            for rest in text.split("](").skip(1) {
-                let end = if rest.starts_with('<') { rest.find('>').map(|n| n + 1) } else { rest.find(')') };
-                if let Some(raw) = end.map(|end| &rest[..end]) {
-                    if let Some(path) = output_path(&active, raw) { paths.push((path, None)); }
-                    for (root, id) in &download_outputs {
-                        if let Some(path) = output_path(root, raw).filter(|path| path.is_file()) {
-                            paths.push((path, Some(id.clone())));
-                        }
+            for (_, raw) in local_links(&text) {
+                if let Some(path) = output_path(&active, raw) { paths.push((path, None)); }
+                for (root, id) in &download_outputs {
+                    if let Some(path) = output_path(root, raw).filter(|path| path.is_file()) {
+                        paths.push((path, Some(id.clone())));
                     }
                 }
             }

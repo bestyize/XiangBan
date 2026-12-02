@@ -30,6 +30,16 @@ pub struct Stop<'a> {
 }
 
 impl Stop<'_> {
+    /// An acknowledged run-scoped process that still needs a terminal read.
+    pub fn pending_process(&self) -> Option<(String, u64)> {
+        continuation::running_process(self.history.get(self.run_start..).unwrap_or_default())
+    }
+
+    /// Latest acknowledged todo list from this run, excluding earlier sessions and failed updates.
+    pub fn current_todos(&self) -> Vec<crate::builtin::TodoItem> {
+        continuation::latest_todos(self.history.get(self.run_start..).unwrap_or_default(), "todo")
+    }
+
     /// A concrete handoff in the final reply or a successfully recorded current-run
     /// todo handoff. This is a waiting state, never task completion or authorization.
     /// Hosts must still check permission denials and other hard stop conditions first.

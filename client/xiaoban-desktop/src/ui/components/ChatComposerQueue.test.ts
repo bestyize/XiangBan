@@ -37,6 +37,22 @@ describe('composing while a reply is running',()=>{
     expect(h.host.mock.calls.find(([c])=>c==='chat_enqueue')).toBeDefined();expect(h.host.mock.calls.some(([c])=>c==='chat_cancel')).toBe(false);expect(h.chat.draft.text).toBe('');expect(h.chat.draft.attachments).toHaveLength(0);expect(h.chat.queue?.items).toHaveLength(1);
     h.wrapper.unmount();h.chat.dispose();
   });
+  it('can explicitly queue an independent task when earlier deliveries are held', async () => {
+    const h = setup();
+    h.chat.views.s1.running = false;
+    h.chat.queues.s1 = { revision: 2, paused: true, reason: '上一项尚未交付', items: [
+      { id: 'held', text: '发布报告', images: 0, files: [], mode: 'queue', held: true, dispatching: false },
+    ] };
+    await h.wrapper.get('textarea').setValue('查询天气');
+    await h.wrapper.get('[data-testid=chat-delivery-menu]').trigger('click');
+    const menu = h.wrapper.get('[role=menu]');
+    expect(menu.text()).not.toContain('停止并发送');
+    await menu.findAll('[role=menuitem]').find(item => item.text().includes('独立排队'))!.trigger('click');
+    await flushPromises();
+    expect(h.host).toHaveBeenCalledWith('chat_enqueue', expect.objectContaining({ text: '查询天气', mode: 'independent', stopNow: false }));
+    h.wrapper.unmount();
+    h.chat.dispose();
+  });
   it('keeps a draft intact when Stop is pressed and never queues that draft',async()=>{
     const h=setup();await flushPromises();h.chat.draft.text='not yet submitted';h.chat.draft.attachments=['data:image/png;base64,YQ=='];await flushPromises();
     await h.wrapper.get('[data-testid=chat-stop]').trigger('click');await flushPromises();

@@ -15,6 +15,28 @@ use std::sync::{
 use std::time::Duration;
 
 #[test]
+fn process_tool_reports_exit_failure_with_logs_and_metadata() {
+    let dir = TempDir::new("process-tool-failed");
+    let manager = Arc::new(ProcessManager::new(&dir.0).unwrap());
+    let ctx = ToolCtx::detached("s");
+    let started = manager.start(&ctx, "echo export-failed; exit 7", ProcessScope::Run, Duration::from_secs(5)).unwrap();
+    let read = manager.tools().into_iter().find(|t| t.spec().name == "process_read").unwrap();
+    let mut cursor = 0;
+    loop {
+        let result = read.execute_result(json!({"id": started.id, "cursor": cursor, "wait_ms": 1000}), &ctx);
+        let meta = result.structured_content.unwrap();
+        if meta["state"] == "exited" {
+            assert!(result.is_error);
+            assert_eq!(meta["exit_code"], 7);
+            assert!(result.output.contains("exit code 7"));
+            break;
+        }
+        assert_eq!(meta["state"], "running");
+        cursor = meta["next_cursor"].as_u64().unwrap();
+    }
+}
+
+#[test]
 fn a_process_accepts_pipe_input_reports_exit_status_and_reads_logs_by_cursor() {
     let dir = TempDir::new("process-input");
     let manager = ProcessManager::new(&dir.0).unwrap();

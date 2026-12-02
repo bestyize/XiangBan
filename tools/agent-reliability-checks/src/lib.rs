@@ -14,6 +14,10 @@ mod git_command;
 mod git_snapshot;
 #[path = "../../../client/xiaoban-desktop/src-tauri/src/chat/checkpoints.rs"]
 mod checkpoints;
+#[path = "../../../client/xiaoban-desktop/src-tauri/src/community_media/target.rs"]
+mod community_media;
+#[path = "../../../client/xiaoban-desktop/src-tauri/src/chat/delivery.rs"]
+mod delivery;
 #[path = "../../../client/xiaoban-desktop/src-tauri/src/chat/task_outcome.rs"]
 mod task_outcome;
 #[path = "../../../client/xiaoban-desktop/src-tauri/src/chat/task_runtime.rs"]

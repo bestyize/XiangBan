@@ -217,7 +217,7 @@ impl Middleware for VerificationGuard {
         if permission_denied(stop) {
             return StopDecision::Pause("permission_denied".into());
         }
-        if stop.waiting_for_user() {
+        if stop.waiting_for_user() || stop.pending_process().is_some() {
             return StopDecision::Finish;
         }
         if stop.finish != agent_kernel::FinishReason::Stop {
@@ -246,7 +246,7 @@ impl Middleware for GoalProgressGuard {
         if permission_denied(stop) {
             return StopDecision::Pause("permission_denied".into());
         }
-        if stop.waiting_for_user() {
+        if stop.waiting_for_user() || stop.pending_process().is_some() {
             return StopDecision::Finish;
         }
         if stop.finish != agent_kernel::FinishReason::Stop {

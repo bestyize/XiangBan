@@ -71,8 +71,17 @@ impl Roots {
 
     /// Resolves to a canonical path that must lie inside a root. Symlinks that point outside fail.
     fn resolve(&self, requested: &str) -> Result<PathBuf, String> {
-        let real = self.join(requested).canonicalize().map_err(|e| format!("cannot access `{requested}`: {e}"))?;
-        self.check_inside(real, requested)
+        self.resolve_for_read(requested).map_err(|result| result.output)
+    }
+
+    fn resolve_for_read(&self, requested: &str) -> Result<PathBuf, ToolResult> {
+        let real = self.join(requested).canonicalize().map_err(|error| {
+            let result = ToolResult::error(format!("cannot access `{requested}`: {error}"));
+            if error.kind() == std::io::ErrorKind::NotFound {
+                result.with_structured_content(json!({"file_error":"not_found"}))
+            } else { result }
+        })?;
+        self.check_inside(real, requested).map_err(ToolResult::error)
     }
 
     /// Like `resolve`, but the file (and some parent directories) may not exist yet. Returns the
@@ -235,9 +244,16 @@ impl Tool for ReadFile {
         use sha2::{Digest, Sha256};
         // Version evidence for editable files must describe the same bytes the model
         // read. Do not attach a hash from a later, independently changed version.
-        let snapshot = str_arg(&args, "path").ok().and_then(|requested| self.roots.resolve(requested).ok())
-            .filter(|path| fs::metadata(path).is_ok_and(|m| m.is_file() && m.len() <= 2 * 1024 * 1024))
-            .and_then(|path| fs::read(&path).ok().map(|bytes| (path, bytes)));
+        let requested = match str_arg(&args, "path") {
+            Ok(name) => name,
+            Err(error) => return ToolResult::error(error),
+        };
+        let path = match self.roots.resolve_for_read(requested) {
+            Ok(path) => path,
+            Err(error) => return error,
+        };
+        let snapshot = fs::metadata(&path).ok().filter(|m| m.is_file() && m.len() <= 2 * 1024 * 1024)
+            .and_then(|_| fs::read(&path).ok().map(|bytes| (path, bytes)));
         match self.execute(args, ctx) {
             Err(error) => ToolResult::error(error),
             Ok(text) => {

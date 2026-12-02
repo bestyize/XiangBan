@@ -215,6 +215,9 @@ export function applyEvent(view: SessionView, event: KernelEvent): void {
       clearRecoveredCutoff(view);
       view.status = event.reason === 'tool_call_length'
         ? '代码生成超过单次输出上限，小伴正在调整步骤重试…'
+        : event.reason === 'process_pending' ? '正在等待本轮进程并检查退出结果…'
+        : event.reason === 'delivery_unverified' ? '正在检查交付文件…'
+        : event.reason === 'already_authorized' ? '正在继续已确认的步骤…'
         : event.reason === 'no_progress_warning' ? '连续几轮没有新进展，已提醒小伴停下来说明情况…'
         : event.reason === 'provider_interrupted' ? '模型连接中断，已保存进展，小伴正在接着处理…'
         : event.reason === 'length' ? '回答达到单次输出上限，小伴正在接着写…'
@@ -242,6 +245,7 @@ export function applyEvent(view: SessionView, event: KernelEvent): void {
           : invalid ? '模型返回了不完整或无效的终态，本批操作未执行。请调整请求或模型后再继续。'
           : event.message.endsWith(': resources_busy') ? '另一个会话正在修改同一文件、独占电脑控制，或有操作结果尚未确认，当前任务已暂停。请查看执行详情；同项目并行修改可使用“在独立副本中工作”。'
           : event.message.endsWith(': no_progress_tool_rounds') ? stallNotice(view.items.slice(lastUser + 1))
+          : event.message.endsWith(': delivery_unverified') ? '本轮交付文件缺失或尚未更新，已保存进展。请核对工作区后继续。'
           : event.message.endsWith(': verification_required') ? '目标尚未通过指定命令验收，已保存进展并暂停。可处理验收问题后继续。'
           : event.message.endsWith(': unfinished_milestones') ? '还有未完成的里程碑，已保存计划和交接说明。可调整任务后继续。'
           : event.message.endsWith(': progress_store_unavailable') ? '任务进度暂时无法读取，已暂停。请检查本机存储后继续。'

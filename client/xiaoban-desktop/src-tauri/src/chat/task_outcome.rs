@@ -22,6 +22,26 @@ pub struct TaskOutcome {
     pub verified_at_ms: Option<u64>,
     #[serde(default, skip_serializing_if="Option::is_none")]
     pub last_tool_call_id: Option<String>,
+    /// The only remaining failures were file lookups followed by a successful alternative read.
+    /// Used with separate, positive acceptance evidence, never as proof on its own.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(super) lookup_errors_only: bool,
+}
+
+impl TaskOutcome {
+    pub(super) fn accept_recovered_delivery(&mut self, files: &[PathBuf]) {
+        if self.lookup_errors_only && !files.is_empty() {
+            self.status = Status::Succeeded;
+            self.validator = "workspace_file_delivery".into();
+            self.verified_at_ms = Some(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default().as_millis() as u64);
+            self.evidence.push_str(&format!("; verified_files={}", files.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join(", ")));
+        }
+    }
+
+    pub(super) fn allows_verification(&self) -> bool {
+        self.status == Status::Unknown || self.lookup_errors_only
+    }
 }
 
 fn safe_id(id: &str) -> bool {
@@ -47,6 +67,19 @@ pub fn load(root: &Path, session: &str, run: &str) -> Result<Option<TaskOutcome>
     }
 }
 
+pub(super) fn restored(root: &Path, journal: &JsonlRunLog, session: &str, run: &str) -> Result<Option<TaskOutcome>, String> {
+    let Some(mut saved) = load(root, session, run)? else { return Ok(None) };
+    let old_process_rules = saved.status == Status::Unknown && saved.validator == "run_trace_only"
+        && !saved.evidence.contains("pending_processes=");
+    if old_process_rules || saved.last_tool_call_id.is_none() {
+        if let Ok(current) = inspect(journal, session, run) {
+            if old_process_rules { return Ok(Some(current)); }
+            saved.last_tool_call_id = current.last_tool_call_id;
+        }
+    }
+    Ok(Some(saved))
+}
+
 /// Restore each run at its own tool boundary. A damaged outcome cannot make another task succeed.
 pub fn history(root: &Path, runs: &Path, session: &str) -> Vec<TaskOutcome> {
     if !safe_id(session) { return Vec::new(); }
@@ -56,11 +89,7 @@ pub fn history(root: &Path, runs: &Path, session: &str) -> Vec<TaskOutcome> {
         let path = entry.path();
         if path.extension().and_then(|s| s.to_str()) != Some("json") { return None; }
         let run = path.file_stem()?.to_str()?;
-        let mut outcome = load(root, session, run).ok().flatten()?;
-        // Older records predate the anchor field. Resolve it from the trace without replaying anything.
-        if outcome.last_tool_call_id.is_none() {
-            outcome.last_tool_call_id = inspect(&journal, session, run).ok().and_then(|o| o.last_tool_call_id);
-        }
+        let outcome = restored(root, &journal, session, run).ok().flatten()?;
         outcome.last_tool_call_id.as_ref()?;
         Some(outcome)
     }).collect()
@@ -78,6 +107,10 @@ pub fn inspect(journal: &JsonlRunLog, session: &str, run: &str) -> Result<TaskOu
 }
 
 pub(super) fn inspect_with_recovery(journal: &JsonlRunLog, session: &str, run: &str) -> Result<(TaskOutcome, bool), String> {
+    inspect_request(journal, session, run, "")
+}
+
+pub(super) fn inspect_request(journal: &JsonlRunLog, session: &str, run: &str, request: &str) -> Result<(TaskOutcome, bool), String> {
     let inspection = journal.inspect(run).map_err(|e| e.to_string())?;
     // Read all tool end statuses using a bounded cursor, not model text.
     let mut after = 0;
@@ -88,13 +121,27 @@ pub(super) fn inspect_with_recovery(journal: &JsonlRunLog, session: &str, run: &
     let mut last_tool_call_id = None;
     let mut calls = std::collections::HashMap::new();
     let mut unresolved = Vec::new();
+    let mut requested = request.to_lowercase();
+    let mut processes = std::collections::HashMap::new();
+    let mut pending_processes = std::collections::HashSet::new();
+    let mut delivery_unverified = false;
+    let mut last_successful_file_read = 0;
+    let mut last_failed_file_read = 0;
+    let mut unsafe_read_failures = std::collections::HashSet::new();
     loop {
         let batch = journal.read_after(run, after, 100).map_err(|e| e.to_string())?;
         if batch.is_empty() { break; }
         for record in &batch {
             if record.session_id != session { return Err("run belongs to another session".into()); }
+            if let RunEventBody::State { state: RunState::Paused, reason: Some(reason) } = &record.body {
+                delivery_unverified = reason.ends_with(": delivery_unverified");
+            }
             if let RunEventBody::Event { event } = &record.body {
                 match event {
+                    Event::UserMessage { message, .. } if !message.synthetic => {
+                        requested.push_str(&message.text().to_lowercase());
+                        requested.push('\n');
+                    }
                     Event::ToolStart { id, name, arguments } => {
                         last_tool_call_id = Some(id.clone());
                         let arguments = serde_json::from_str::<serde_json::Value>(arguments)
@@ -102,13 +149,42 @@ pub(super) fn inspect_with_recovery(journal: &JsonlRunLog, session: &str, run: &
                         calls.insert(id.clone(), (name.clone(), arguments));
                     }
                     Event::ToolEnd { id, is_error, structured_content, output, .. } => {
-                        let key = calls.remove(id).unwrap_or_else(|| (id.clone(), serde_json::Value::Null));
+                        let mut key = calls.remove(id).unwrap_or_else(|| (id.clone(), serde_json::Value::Null));
+                        let mut failed = *is_error;
+                        if let Some(meta) = structured_content.as_ref().filter(|v| v["scope"] == "run") {
+                            if let Some(process) = meta["id"].as_str() {
+                                if key.0 == "process_start" { processes.insert(process.to_owned(), key.1.clone()); }
+                                if matches!(key.0.as_str(), "process_start" | "process_read" | "process_stop") {
+                                    if let Some(command) = processes.get(process) {
+                                        if meta["state"] == "running" {
+                                            pending_processes.insert(process.to_owned());
+                                            only_failed_downloads_or_lookups = false;
+                                            continue; // A new attempt has not yet repaired a failed command.
+                                        }
+                                        pending_processes.remove(process);
+                                        if key.0 != "process_stop" {
+                                            failed |= meta["state"] != "exited" || meta["exit_code"].as_i64() != Some(0);
+                                            key = ("process_start".into(), command.clone());
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         let download = key.0 == DOWNLOAD_TOOL;
-                        failed_download |= download && *is_error;
-                        only_failed_downloads_or_lookups &= (download && *is_error)
+                        failed_download |= download && failed;
+                        only_failed_downloads_or_lookups &= (download && failed)
                             || matches!(key.0.as_str(), "web_search" | "web_fetch" | "web_extract" | "experience_recall" | "todo");
-                        if *is_error {
+                        if failed {
                             failed_tools += 1;
+                            if key.0 == "read_file" {
+                                last_failed_file_read = record.sequence;
+                                let missing = structured_content.as_ref().is_some_and(|m| m["file_error"] == "not_found")
+                                    || key.1["path"].as_str().is_some_and(|path| output.starts_with(&format!("cannot access `{path}`: "))
+                                        && (output.ends_with("(os error 2)") || output.ends_with("(os error 3)")));
+                                if !missing || structured_content.as_ref().is_some_and(|m| m.get("harness_status").is_some()) {
+                                    unsafe_read_failures.insert(key.1.to_string());
+                                }
+                            }
                             let validation = structured_content.as_ref().is_some_and(|v| v["harness_status"] == "invalid_arguments")
                                 || output.starts_with("invalid arguments for `");
                             let recoverable = download && structured_content.as_ref()
@@ -116,6 +192,10 @@ pub(super) fn inspect_with_recovery(journal: &JsonlRunLog, session: &str, run: &
                             let failure = (key, validation, recoverable);
                             if !unresolved.contains(&failure) { unresolved.push(failure); }
                         } else if !structured_content.as_ref().is_some_and(|v| v["harness_status"] == "unchanged_repeat") {
+                            if key.0 == "read_file" {
+                                last_successful_file_read = record.sequence;
+                                unsafe_read_failures.remove(&key.1.to_string());
+                            }
                             // A later successful retry of the same operation can repair a
                             // failed attempt. A different tool/target is not proof of repair.
                             if download && key.1["range_retry"] == true && structured_content.as_ref()
@@ -147,17 +227,25 @@ pub(super) fn inspect_with_recovery(journal: &JsonlRunLog, session: &str, run: &
             Some(RunState::Cancelled) => Status::Cancelled,
             Some(RunState::Failed) => Status::Failed,
             Some(RunState::Completed) if failed_download && only_failed_downloads_or_lookups => Status::Failed,
-            Some(RunState::Completed) if !unresolved.is_empty() => Status::Partial,
+            Some(RunState::Paused) if delivery_unverified || !pending_processes.is_empty() || !unresolved.is_empty() => Status::Partial,
+            Some(RunState::Completed) if !unresolved.is_empty() || !pending_processes.is_empty() => Status::Partial,
             // Even with no tool errors, completion is not proof of user task success.
             _ => Status::Unknown,
         }
     };
     let recovered_video = recovered_video && inspection.terminal && inspection.incomplete_tools.is_empty()
         && matches!(inspection.state, Some(RunState::Completed));
-    Ok((TaskOutcome { run_id: run.into(), session_id: session.into(), status,
+    let lookup_errors_only = inspection.state == Some(RunState::Completed) && status == Status::Partial
+        && !requested.is_empty() && pending_processes.is_empty() && !unresolved.is_empty() && last_successful_file_read > last_failed_file_read
+        && unresolved.iter().all(|((name, args), _, _)| {
+            name == "read_file" && !unsafe_read_failures.contains(&args.to_string())
+                && args["path"].as_str().and_then(|p| p.rsplit(['/', '\\']).next()).is_some_and(|file|
+                    !file.is_empty() && !requested.contains(&file.to_lowercase()))
+        });
+    Ok((TaskOutcome { lookup_errors_only, run_id: run.into(), session_id: session.into(), status,
         validator: "run_trace_only".into(),
-        evidence: format!("terminal={}; tool_errors={failed_tools}; unresolved_tool_errors={}; incomplete_tools={}; verified_video_recovery={recovered_video}",
-            inspection.terminal, unresolved.len(), inspection.incomplete_tools.len()),
+        evidence: format!("terminal={}; tool_errors={failed_tools}; unresolved_tool_errors={}; incomplete_tools={}; pending_processes={}; delivery_unverified={delivery_unverified}; verified_video_recovery={recovered_video}",
+            inspection.terminal, unresolved.len(), inspection.incomplete_tools.len(), pending_processes.len()),
         verified_at_ms: None, last_tool_call_id }, recovered_video))
 }
 
@@ -187,7 +275,7 @@ pub fn verify_file(root: &Path, session: &str, run: &str, workspace: &Path,
     if size==0 { return Err("file is empty".into()); }
     let actual=format!("{:x}",digest.finalize());
     if !actual.eq_ignore_ascii_case(expected_sha256) { return Err("SHA256 mismatch".into()); }
-    let result=TaskOutcome { session_id: session.into(), run_id: run.into(),
+    let result=TaskOutcome { lookup_errors_only: false, session_id: session.into(), run_id: run.into(),
         last_tool_call_id: load(root, session, run).ok().flatten().and_then(|old| old.last_tool_call_id),
         status: Status::Succeeded, validator:"expected_file_sha256".into(),
         evidence: format!("verified sha256={actual} bytes={size} path={relative}"),
@@ -201,67 +289,78 @@ pub fn verify_file(root: &Path, session: &str, run: &str, workspace: &Path,
 #[cfg(test)]
 mod tests {
  use super::*;
+
+ fn completed_trace(root: &Path, calls: &[(&str, serde_json::Value, bool, Option<serde_json::Value>)]) -> JsonlRunLog {
+    use agent_kernel::RunEvent;
+    let journal = JsonlRunLog::new(root);
+    let mut sequence = 0;
+    let mut append = |body| {
+        sequence += 1;
+        journal.append(&RunEvent { run_id:"run".into(), session_id:"s".into(), parent_run_id:None,
+            sequence, timestamp_ms:sequence, body }).unwrap();
+    };
+    append(RunEventBody::State { state:RunState::Running, reason:None });
+    for (n, (name, args, error, meta)) in calls.iter().enumerate() {
+        let id = format!("t{n}");
+        append(RunEventBody::Event { event:Event::ToolStart { id:id.clone(), name:(*name).into(), arguments:args.to_string() } });
+        append(RunEventBody::Event { event:Event::ToolEnd { id, is_error:*error, output:String::new(), parts:vec![], structured_content:meta.clone() } });
+    }
+    append(RunEventBody::State { state:RunState::Completed, reason:None });
+    journal
+ }
+
  #[test]
- fn verified_bilibili_retry_reconciles_only_the_original_target() {
-    use agent_kernel::{Agent, MemoryStore, Tool, ToolSpec, ToolCtx, ToolResult, Risk, Part, RunOptions};
-    use agent_kernel::provider::scripted::{ScriptedProvider, Step};
-    use serde_json::{json, Value};
-    use std::sync::{Arc, atomic::AtomicBool};
-
-    struct Stub(ToolSpec);
-    impl Tool for Stub {
-        fn spec(&self) -> &ToolSpec { &self.0 }
-        fn execute_result(&self, args: Value, _: &ToolCtx) -> ToolResult {
-            if self.0.name == "web_search" {
-                return ToolResult::ok("上游问题记录提供了一次 Range 重试的线索");
-            }
-            if args["range_retry"] == true {
-                ToolResult::ok("verified media").with_structured_content(json!({"verified_recovery": BILIBILI_HTTP_567}))
-            } else {
-                ToolResult::error("HTTP Error 567").with_structured_content(json!({"recoverable_error": BILIBILI_HTTP_567}))
-            }
-        }
-    }
-
-    for (case, retry_url, recovered) in [
-        ("same", "https://www.bilibili.com/video/BV15N4V6hEmF/", true),
-        ("other-part", "https://www.bilibili.com/video/BV15N4V6hEmF/?p=2", false),
+ fn a_verified_alternative_input_recovers_only_exploratory_reads() {
+    use serde_json::json;
+    let root = std::env::temp_dir().join(format!("lookup-acceptance-{}", std::process::id()));
+    for (name, failed_tool, request, marker, eligible) in [
+        ("alternative", "read_file", "请导出 report.csv", Some(json!({"file_error":"not_found"})), true),
+        ("unknown_read_failure", "read_file", "请导出 report.csv", None, false),
+        ("required", "read_file", "请合并 old.csv 和 actual.csv", Some(json!({"file_error":"not_found"})), false),
+        ("permission", "read_file", "请导出 report.csv", Some(json!({"harness_status":"permission_denied"})), false),
+        ("mutation", "write_file", "请导出 report.csv", None, false),
     ] {
-        let root = std::env::temp_dir().join(format!("xiaoban-video-recovery-{}-{case}", std::process::id()));
-        let _ = fs::remove_dir_all(&root);
-        let provider = Arc::new(ScriptedProvider::new(vec![
-            Step::tool_call("original", DOWNLOAD_TOOL, r#"{"url":"https://www.bilibili.com/zh-Hans/video/BV15N4V6hEmF/?trackid=example"}"#),
-            Step::tool_call("search", "web_search", r#"{"query":"yt-dlp Bilibili HTTP 567"}"#),
-            Step::tool_call("retry", DOWNLOAD_TOOL, &json!({"url":retry_url,"range_retry":true}).to_string()),
-            Step::text("交付文件"),
-        ]));
-        let agent = Agent::builder(provider.clone(), Arc::new(MemoryStore::new()))
-            .tool(Stub(ToolSpec::new(DOWNLOAD_TOOL, "download", json!({"type":"object"})).risk(Risk::Read)))
-            .tool(Stub(ToolSpec::new("web_search", "search", json!({"type":"object"})).risk(Risk::Read)))
-            .middleware(super::super::feature_hints::RecoveryHint)
-            .build().unwrap();
-        let journal = JsonlRunLog::new(root.join("runs"));
-        let run = agent.run_parts_observed("s", vec![Part::Text { text:"下载视频".into() }],
-            RunOptions::default(), &mut |record| journal.append(&record), &Arc::new(AtomicBool::new(false))).unwrap();
-        let requests = provider.requests();
-        assert!(!requests[0].messages.iter().any(|message| message.text().contains("桌面故障排查")));
-        let followup = &requests[1].messages;
-        assert_eq!(followup[followup.len()-2].role, agent_kernel::Role::Tool);
-        assert!(followup.last().unwrap().synthetic && followup.last().unwrap().text().contains("上游问题记录"));
-        let (outcome, verified) = inspect_with_recovery(&journal, "s", &run.run_id).unwrap();
-        assert_eq!(verified, recovered);
-        assert_eq!(outcome.status, if recovered { Status::Unknown } else { Status::Partial });
-
-        if verified {
-            let db = super::super::LearningDb::open(&root.join("learning.sqlite")).unwrap();
-            super::super::learning::record_bilibili_recovery(&db, &run.run_id).unwrap();
-            let candidates = db.list_experiences("personal").unwrap();
-            assert_eq!(candidates.len(), 1);
-            assert_eq!(candidates[0].0.state, "candidate");
-            assert!(db.search_experiences("personal", "Bilibili", 5).unwrap().is_empty());
-        }
-        fs::remove_dir_all(root).unwrap();
+        let journal = completed_trace(&root.join(name), &[
+            (failed_tool, json!({"path":"old.csv"}), true, marker),
+            ("read_file", json!({"path":"actual.csv"}), false, None),
+            ("write_file", json!({"path":"report.csv"}), false, None),
+        ]);
+        let (mut outcome, _) = inspect_request(&journal, "s", "run", request).unwrap();
+        assert_eq!(outcome.status, Status::Partial, "{name}");
+        assert_eq!(outcome.allows_verification(), eligible, "{name}");
+        outcome.accept_recovered_delivery(&[]);
+        assert_eq!(outcome.status, Status::Partial);
+        outcome.accept_recovered_delivery(&[root.join("report.csv")]);
+        assert_eq!(outcome.status == Status::Succeeded, eligible, "{name}");
     }
+    fs::remove_dir_all(root).unwrap();
+ }
+
+ #[test]
+ fn process_snapshots_also_detect_failures_in_preexisting_successful_rpc_records() {
+    use serde_json::json;
+    let root = std::env::temp_dir().join(format!("legacy-process-outcomes-{}", std::process::id()));
+    for (name, exit, retry, expected) in [
+        ("unobserved", None, false, Status::Partial), ("failed", Some(7), false, Status::Partial),
+        ("clean", Some(0), false, Status::Unknown), ("fixed", Some(7), true, Status::Unknown),
+    ] {
+        let start = json!({"command":"sh export.sh"});
+        let mut calls = vec![("process_start", start.clone(), false, Some(json!({"id":"p","scope":"run","state":"running"})))];
+        if let Some(code) = exit {
+            calls.push(("process_read", json!({"id":"p"}), false, Some(json!({"id":"p","scope":"run","state":"exited","exit_code":code}))));
+        }
+        if retry {
+            calls.push(("process_start", start, false, Some(json!({"id":"p2","scope":"run","state":"exited","exit_code":0}))));
+        }
+        let journal = completed_trace(&root.join(name), &calls);
+        let mut old = inspect(&journal, "s", "run").unwrap();
+        assert_eq!(old.status, expected);
+        old.status = Status::Unknown;
+        old.evidence = "terminal=true; incomplete_tools=0".into();
+        save(&root.join("outcomes"), &old).unwrap();
+        assert_eq!(restored(&root.join("outcomes"), &journal, "s", "run").unwrap().unwrap().status, expected);
+    }
+    fs::remove_dir_all(root).unwrap();
  }
 
  #[test]

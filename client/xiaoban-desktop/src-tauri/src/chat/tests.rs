@@ -1320,3 +1320,68 @@ fn image_generation_is_discoverable_persisted_and_requires_permission() {
         assert_eq!(history.iter().any(|message| message.structured_content.as_ref().is_some_and(|value| value["generated_images"].is_array())), allowed);
     }
 }
+
+#[test]
+fn verified_bilibili_retry_reconciles_only_the_original_target() {
+    use super::task_outcome::{inspect_with_recovery, Status};
+    use crate::community_media::{DOWNLOAD_TOOL, BILIBILI_HTTP_567};
+    use agent_kernel::{Agent, MemoryStore, Tool, ToolSpec, ToolCtx, ToolResult, Risk, Part, RunOptions};
+    use agent_kernel::provider::scripted::{ScriptedProvider, Step};
+    use serde_json::{json, Value};
+    use std::sync::{Arc, atomic::AtomicBool};
+
+    struct Stub(ToolSpec);
+    impl Tool for Stub {
+        fn spec(&self) -> &ToolSpec { &self.0 }
+        fn execute_result(&self, args: Value, _: &ToolCtx) -> ToolResult {
+            if self.0.name == "web_search" {
+                return ToolResult::ok("上游问题记录提供了一次 Range 重试的线索");
+            }
+            if args["range_retry"] == true {
+                ToolResult::ok("verified media").with_structured_content(json!({"verified_recovery": BILIBILI_HTTP_567}))
+            } else {
+                ToolResult::error("HTTP Error 567").with_structured_content(json!({"recoverable_error": BILIBILI_HTTP_567}))
+            }
+        }
+    }
+
+    for (case, retry_url, recovered) in [
+        ("same", "https://www.bilibili.com/video/BV15N4V6hEmF/", true),
+        ("other-part", "https://www.bilibili.com/video/BV15N4V6hEmF/?p=2", false),
+    ] {
+        let root = std::env::temp_dir().join(format!("xiaoban-video-recovery-{}-{case}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let provider = Arc::new(ScriptedProvider::new(vec![
+            Step::tool_call("original", DOWNLOAD_TOOL, r#"{"url":"https://www.bilibili.com/zh-Hans/video/BV15N4V6hEmF/?trackid=example"}"#),
+            Step::tool_call("search", "web_search", r#"{"query":"yt-dlp Bilibili HTTP 567"}"#),
+            Step::tool_call("retry", DOWNLOAD_TOOL, &json!({"url":retry_url,"range_retry":true}).to_string()),
+            Step::text("交付文件"),
+        ]));
+        let agent = Agent::builder(provider.clone(), Arc::new(MemoryStore::new()))
+            .tool(Stub(ToolSpec::new(DOWNLOAD_TOOL, "download", json!({"type":"object"})).risk(Risk::Read)))
+            .tool(Stub(ToolSpec::new("web_search", "search", json!({"type":"object"})).risk(Risk::Read)))
+            .middleware(super::feature_hints::RecoveryHint)
+            .build().unwrap();
+        let journal = JsonlRunLog::new(root.join("runs"));
+        let run = agent.run_parts_observed("s", vec![Part::Text { text:"下载视频".into() }],
+            RunOptions::default(), &mut |record| journal.append(&record), &Arc::new(AtomicBool::new(false))).unwrap();
+        let requests = provider.requests();
+        assert!(!requests[0].messages.iter().any(|message| message.text().contains("桌面故障排查")));
+        let followup = &requests[1].messages;
+        assert_eq!(followup[followup.len()-2].role, agent_kernel::Role::Tool);
+        assert!(followup.last().unwrap().synthetic && followup.last().unwrap().text().contains("上游问题记录"));
+        let (outcome, verified) = inspect_with_recovery(&journal, "s", &run.run_id).unwrap();
+        assert_eq!(verified, recovered);
+        assert_eq!(outcome.status, if recovered { Status::Unknown } else { Status::Partial });
+
+        if verified {
+            let db = super::LearningDb::open(&root.join("learning.sqlite")).unwrap();
+            super::learning::record_bilibili_recovery(&db, &run.run_id).unwrap();
+            let candidates = db.list_experiences("personal").unwrap();
+            assert_eq!(candidates.len(), 1);
+            assert_eq!(candidates[0].0.state, "candidate");
+            assert!(db.search_experiences("personal", "Bilibili", 5).unwrap().is_empty());
+        }
+        fs::remove_dir_all(root).unwrap();
+    }
+ }

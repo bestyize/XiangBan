@@ -10,7 +10,7 @@ import { sessionModelConfig } from '../chat/session-model.ts';
  */
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { NInput } from 'naive-ui';
-import { ArrowUp, ChevronDown, ListPlus, AudioLines, LoaderCircle, Mic, MicOff, Square, X, Zap, Monitor, Smartphone, PanelsTopLeft, ImagePlus } from 'lucide-vue-next';
+import { ArrowUp, ChevronDown, ListPlus, GitBranch, MessageSquarePlus, AudioLines, LoaderCircle, Mic, MicOff, Square, X, Zap, Monitor, Smartphone, PanelsTopLeft, ImagePlus } from 'lucide-vue-next';
 import { GATEWAY_PROVIDER, invoke, type AiConfigView, type AiTier } from '../../bridge.ts';
 import type { ControlPage, ControlStore } from '../control-types.ts';
 import ChatWorkbenchTools from './ChatWorkbenchTools.vue';
@@ -200,7 +200,7 @@ onUnmounted(() => {
 /* ── Sending ─────────────────────────────────────────────────────────── */
 const deliveryMenu = ref(false);
 function deliveryBlur(event: FocusEvent) { if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) deliveryMenu.value = false; }
-async function submit(mode: 'queue' | 'steer' | 'replace' = 'queue') {
+async function submit(mode: 'queue' | 'independent' | 'steer' | 'replace' = 'queue') {
   deliveryMenu.value = false;
   const owner = chat.draft;
   const text = draft.value.trim();
@@ -452,13 +452,14 @@ defineExpose({ setDraft, insertPrompt, refreshModel: readModelLabel, draft });
         <button v-if="offersLive" type="button" class="xb-icon-btn live-start" data-testid="chat-live-start" aria-label="实时对话" title="实时对话：像打电话一样和小伴说，随时可以打断" :disabled="liveDisabled" @click="startLive"><AudioLines :size="18" :stroke-width="2" /></button>
         <button v-if="running" type="button" class="xb-icon-btn stop-run" data-testid="chat-stop" aria-label="停止" title="停止当前任务并暂停队列" @click="chat.cancel()"><Square :size="13" fill="currentColor" /></button>
         <div class="delivery-control" @focusout="deliveryBlur" @keydown.esc="deliveryMenu = false">
-          <div v-if="deliveryMenu && running" class="delivery-menu" role="menu" aria-label="消息发送方式">
-            <button type="button" role="menuitem" @click="submit('queue')">加入队列<span>当前任务结束后发送</span></button>
-            <button type="button" role="menuitem" @click="submit('steer')">补充当前任务<span>下一次模型请求时接收</span></button>
-            <button type="button" role="menuitem" @click="submit('replace')">停止并发送<span>其余排队消息暂停</span></button>
+          <div v-if="deliveryMenu && (running || chat.queue?.items.length)" class="delivery-menu xb-menu" role="menu" aria-label="消息发送方式">
+            <button type="button" class="xb-menu-item" role="menuitem" title="等上一项完成后发送" aria-description="等上一项完成后发送" @click="submit('queue')"><ListPlus :size="14" aria-hidden="true" />加入队列</button>
+            <button type="button" class="xb-menu-item" role="menuitem" title="上一项未交付也可发送" aria-description="上一项未交付也可发送" @click="submit('independent')"><GitBranch :size="14" aria-hidden="true" />独立排队</button>
+            <button v-if="running" type="button" class="xb-menu-item" role="menuitem" title="下一次模型请求时接收" aria-description="下一次模型请求时接收" @click="submit('steer')"><MessageSquarePlus :size="14" aria-hidden="true" />补充当前任务</button>
+            <button v-if="running" type="button" class="xb-menu-item" role="menuitem" title="其余排队消息暂停" aria-description="其余排队消息暂停" @click="submit('replace')"><Square :size="14" aria-hidden="true" />停止并发送</button>
           </div>
           <button type="button" class="send-btn" data-testid="chat-send" :aria-label="running || chat.queue?.items.length ? '加入队列' : '发送'" :title="running || chat.queue?.items.length ? '加入队列（Enter）' : '发送（Enter）'" :disabled="!canSend" @click="submit()"><ListPlus v-if="running || chat.queue?.items.length" :size="17" /><ArrowUp v-else :size="17" :stroke-width="2.4" /></button>
-          <button v-if="running" type="button" class="delivery-toggle" data-testid="chat-delivery-menu" aria-label="选择发送方式" :aria-expanded="deliveryMenu" :disabled="!canSend" @click="deliveryMenu = !deliveryMenu"><ChevronDown :size="12" /></button>
+          <button v-if="running || chat.queue?.items.length" type="button" class="delivery-toggle" data-testid="chat-delivery-menu" aria-label="选择发送方式" :aria-expanded="deliveryMenu" :disabled="!canSend" @click="deliveryMenu = !deliveryMenu"><ChevronDown :size="12" /></button>
         </div>
       </div>
     </div>
@@ -467,7 +468,7 @@ defineExpose({ setDraft, insertPrompt, refreshModel: readModelLabel, draft });
 </template>
 
 <style scoped>
-.delivery-control{position:relative;display:flex;align-items:center;gap:2px}.delivery-toggle{display:grid;place-items:center;border:0;border-radius:5px;background:none;color:var(--ui-text-secondary);width:16px;height:28px;padding:0;cursor:pointer}.delivery-toggle:disabled{opacity:.35;cursor:default}.delivery-toggle:hover:not(:disabled){background:var(--ui-surface-hover)}.delivery-menu{position:absolute;bottom:44px;right:0;width:205px;padding:5px;background:var(--ui-surface);border:1px solid var(--ui-border);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.12);z-index:35}.delivery-menu button{display:block;width:100%;border:0;border-radius:8px;padding:9px 10px;text-align:left;background:none;color:var(--ui-text-primary);font:inherit;font-size:12px;cursor:pointer}.delivery-menu button:hover{background:var(--ui-surface-hover)}.delivery-menu span{display:block;margin-top:3px;color:var(--ui-text-tertiary);font-size:10px}.stop-run{flex:none}
+.delivery-control{position:relative;display:flex;align-items:center;gap:2px}.delivery-toggle{display:grid;place-items:center;border:0;border-radius:5px;background:none;color:var(--ui-text-secondary);width:16px;height:28px;padding:0;cursor:pointer}.delivery-toggle:disabled{opacity:.35;cursor:default}.delivery-toggle:hover:not(:disabled){background:var(--ui-surface-hover)}.delivery-menu{position:absolute;bottom:44px;right:0}.stop-run{flex:none}
 
 .composer-content{position:relative;container:chat-composer / inline-size}
 /* Keep the pet above the message column even when the query container establishes its own layer. */

@@ -86,6 +86,58 @@ fn a_last_item_in_progress_requires_an_explicit_completion() {
 }
 
 #[test]
+fn authorized_work_continues_after_a_redundant_go_ahead_question() {
+    for (input, question) in [
+        ("请直接生成报告，无需再确认。", "已有足够内容，是否继续生成报告？"),
+        ("帮我导出这份表。", "需要我现在开始吗？"),
+        ("Go ahead and write the report.", "Should I go ahead and generate it?"),
+    ] {
+        let h = guarded(vec![Step::tool_call("t1", "todo", PLAN), Step::text(question),
+            Step::tool_call("work", "echo", "{}"), Step::tool_call("t2", "todo", DONE),
+            Step::text("Done.")], &Arc::new(AtomicUsize::new(0)));
+        let (result, events) = run(&h.agent, input);
+        assert_eq!(result.unwrap().text, "Done.");
+        assert_eq!(reasons(&events).len(), 1);
+    }
+}
+
+#[test]
+fn finishing_a_run_requires_reading_its_finite_process_to_exit() {
+    let guard = ContinueGuard::new();
+    for scope in ["run", "session"] {
+        let mut started = Message::tool("start", "");
+        started.structured_content = Some(serde_json::json!({"id":"p1", "scope":scope, "state":"running", "next_cursor":18}));
+        let mut history = vec![Message::user_text("导出报告"), Message::assistant("", vec![ToolCall {
+            id: "start".into(), name: "process_start".into(), arguments: "{}".into(),
+        }]), started, Message::assistant("已导出。", vec![])];
+        let decision = |history: &[Message]| guard.before_stop(&Stop {
+            session: "s", history, run_start: 0, finish: FinishReason::Stop, continuations: 0, continuations_without_progress: 0,
+        });
+        if scope == "run" {
+            let StopDecision::Continue(nudge) = decision(&history) else { panic!("running export must be polled") };
+            assert_eq!(nudge.reason, "process_pending");
+            assert!(nudge.message.contains("p1") && nudge.message.contains("cursor 18"));
+        } else {
+            assert_eq!(decision(&history), StopDecision::Finish);
+        }
+        let mut exited = Message::tool("read", "");
+        exited.structured_content = Some(serde_json::json!({"id":"p1", "scope":scope, "state":"exited", "exit_code":0}));
+        history.extend([Message::assistant("", vec![ToolCall { id: "read".into(), name: "process_read".into(), arguments: "{}".into() }]),
+            exited, Message::assistant("已导出。", vec![])]);
+        assert_eq!(decision(&history), StopDecision::Finish);
+    }
+}
+
+#[test]
+fn standing_authorization_does_not_answer_a_new_choice() {
+    let question = "要使用哪个源文件？";
+    let h = guarded(vec![Step::tool_call("t1", "todo", PLAN), Step::text(question)], &Arc::new(AtomicUsize::new(0)));
+    let (result, events) = run(&h.agent, "请直接生成报告，无需再确认。");
+    assert_eq!(result.unwrap().text, question);
+    assert!(reasons(&events).is_empty());
+}
+
+#[test]
 fn a_question_to_the_user_is_not_overridden_by_open_todos() {
     let steps = vec![Step::tool_call("t1", "todo", PLAN), Step::text("你更想要战斗还是休闲？")];
     let h = guarded(steps, &Arc::new(AtomicUsize::new(0)));

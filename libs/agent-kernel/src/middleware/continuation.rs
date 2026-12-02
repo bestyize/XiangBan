@@ -46,31 +46,19 @@ impl ContinueGuard {
         self.todo_tool = name.into();
         self
     }
+}
 
-    /// Every item not explicitly completed remains unfinished.
-    fn open_todos(&self, run: &[Message]) -> Vec<String> {
-        for (at, message) in run.iter().enumerate().rev() {
-            let Some(call) = message.tool_calls.iter().rev().find(|c| c.name == self.todo_tool) else {
-                continue;
-            };
-            let applied = run[at + 1..]
-                .iter()
-                .any(|m| m.role == Role::Tool && !m.is_error && m.tool_call_id.as_deref() == Some(call.id.as_str()) && m.text().starts_with("Todo list updated"));
-            if !applied {
-                continue;
-            }
-            let Ok(args) = serde_json::from_str::<Value>(&call.arguments) else { return Vec::new() };
-            let items: Vec<(&str, &str)> = args
-                .get("todos")
-                .and_then(Value::as_array)
-                .into_iter()
-                .flatten()
-                .filter_map(|item| Some((item.get("content")?.as_str()?, item.get("status")?.as_str()?)))
-                .collect();
-            return items.into_iter().filter(|&(_, status)| status != "completed").map(|(content, _)| content.to_string()).collect();
-        }
-        Vec::new()
+/// Only an acknowledged todo update can replace the current plan.
+pub(super) fn latest_todos(run: &[Message], name: &str) -> Vec<crate::builtin::TodoItem> {
+    for (index, result) in run.iter().enumerate().rev() {
+        if result.role != Role::Tool || result.is_error || !result.text().starts_with("Todo list updated:") { continue; }
+        let Some(id) = result.tool_call_id.as_deref() else { continue };
+        let Some(call) = run[..index].iter().rev().flat_map(|m| &m.tool_calls).find(|c| c.id == id) else { continue };
+        if call.name != name { continue; }
+        let args = serde_json::from_str::<Value>(&call.arguments).unwrap_or_default();
+        return serde_json::from_value(args["todos"].clone()).unwrap_or_default();
     }
+    Vec::new()
 }
 
 impl Default for ContinueGuard {
@@ -119,15 +107,34 @@ fn explicit_handoff(sentence: &str) -> bool {
     ].iter().any(|prefix| lower.starts_with(prefix))
 }
 
+// A new decision still belongs to the user. Only challenge a request to start/continue
+// work the current user has already authorized. Structured handoffs always take precedence.
+fn repeats_confirmation(run: &[Message], sentence: &str, todo_tool: &str) -> bool {
+    let text = sentence.to_lowercase();
+    let proceed = ["是否继续", "要我继续", "要不要继续", "要继续", "要我现在开始", "需要我现在开始", "需要我开始", "需要我继续", "是否开始", "要我开始", "可以开始",
+        "should i proceed", "shall i proceed", "should i go ahead", "shall i go ahead",
+        "should i continue", "shall i continue", "would you like me to proceed"].iter()
+        .any(|phrase| text.contains(phrase));
+    if !proceed || !asks_user(sentence) || ["还是", "哪个", "哪份", "授权", "覆盖", "删除", " or ", "which "]
+        .iter().any(|word| text.contains(word)) { return false; }
+    let Some(user) = run.iter().rev().find(|m| m.role == Role::User && !m.synthetic) else { return false };
+    let input = user.text().to_lowercase();
+    if ["先不要", "不要继续", "不要直接", "先别", "不用执行", "暂停", "等我确认", "do not proceed", "do not go ahead",
+        "don't go ahead", "don't proceed", "wait for my"].iter().any(|p| input.contains(p)) { return false; }
+    latest_todos(run, todo_tool).iter().any(|item| item.status != crate::builtin::TodoStatus::Completed) ||
+    ["直接生成", "直接执行", "直接做", "直接开始", "继续执行", "无需再确认", "不用再问",
+        "不必再确认", "go ahead", "without asking", "no need to confirm"].iter().any(|p| input.contains(p))
+}
+
 pub(super) fn waiting_for_user(stop: &Stop<'_>, todo_tool: &str) -> bool {
     if stop.finish != FinishReason::Stop { return false; }
     let Some(reply) = stop.history.last().filter(|m| m.role == Role::Assistant) else { return false };
     let text = reply.text();
     if text.trim().is_empty() { return false; }
     let sentence = last_sentence(&text);
-    if (asks_user(sentence) && !signoff_question(sentence)) || explicit_handoff(sentence) { return true; }
-
     let run = stop.history.get(stop.run_start..).unwrap_or_default();
+    if (asks_user(sentence) && !signoff_question(sentence) && !repeats_confirmation(run, sentence, todo_tool))
+        || explicit_handoff(sentence) { return true; }
     // Only the last completed tool may declare a wait. Later work or real user
     // input invalidates it, so an old handoff cannot silently end a resumed task.
     let Some(at) = run.iter().rposition(|m| m.role == Role::Tool) else { return false };
@@ -154,6 +161,29 @@ fn announces_action(text: &str) -> bool {
     !HANDING_BACK.iter().any(|phrase| lower.contains(phrase)) && ANNOUNCING.iter().any(|phrase| lower.contains(phrase))
 }
 
+/// Track only processes started in this run, using tool metadata rather than model text.
+pub(super) fn running_process(run: &[Message]) -> Option<(String, u64)> {
+    let mut calls = std::collections::HashMap::new();
+    let mut pending = std::collections::BTreeMap::new();
+    for message in run {
+        for call in &message.tool_calls {
+            if matches!(call.name.as_str(), "process_start" | "process_read" | "process_stop") {
+                calls.insert(call.id.as_str(), call.name.as_str());
+            }
+        }
+        let Some(tool) = message.tool_call_id.as_deref().and_then(|id| calls.remove(id)) else { continue };
+        let Some(meta) = &message.structured_content else { continue };
+        let Some(id) = meta["id"].as_str() else { continue };
+        if meta["scope"] != "run" || (tool != "process_start" && !pending.contains_key(id)) { continue; }
+        if meta["state"] == "running" {
+            pending.insert(id, meta["next_cursor"].as_u64().unwrap_or(0));
+        } else if meta["state"].is_string() {
+            pending.remove(id);
+        }
+    }
+    pending.into_iter().next().map(|(id, cursor)| (id.to_owned(), cursor))
+}
+
 impl Middleware for ContinueGuard {
     fn before_stop(&self, stop: &Stop<'_>) -> StopDecision {
         if self.max_per_run == 0 {
@@ -172,10 +202,17 @@ impl Middleware for ContinueGuard {
             Nudge { reason: "length".into(), message: LENGTH.into() }
         } else if stop.finish != FinishReason::Stop || waiting_for_user(stop, &self.todo_tool) {
             return StopDecision::Finish;
+        } else if let Some((id, cursor)) = stop.pending_process() {
+            Nudge { reason: "process_pending".into(), message: format!(
+                "Run-scoped process {id} still needs a terminal result. Use process_read with that id, cursor {cursor} and wait_ms=60000. Do not start it again. Check the exit status and promised outputs before reporting completion.") }
+        } else if repeats_confirmation(run, last_sentence(&text), &self.todo_tool) {
+            Nudge { reason: "already_authorized".into(), message:
+                "Check the current request and continue steps that the user has already authorized. If a new decision or permission is actually required, use ask_user or record the specific blocker in the todo handoff. Never infer additional permission.".into() }
         } else if text.trim().is_empty() {
             Nudge { reason: "empty".into(), message: EMPTY.into() }
         } else {
-            let open = self.open_todos(run);
+            let open: Vec<_> = latest_todos(run, &self.todo_tool).into_iter()
+                .filter(|item| item.status != crate::builtin::TodoStatus::Completed).map(|item| item.content).collect();
             if open.is_empty() {
                 if announces_action(&text) {
                     return self.decide(stop, Nudge { reason: "announced_action".into(), message: ANNOUNCED.into() });

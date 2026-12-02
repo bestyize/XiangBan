@@ -321,6 +321,7 @@ pub fn chat_goal_finish(
     store(&app)?.save(&goal)?;
     if let Some(run) = &goal.last_run_id {
         let outcome = task_outcome::TaskOutcome {
+            lookup_errors_only: false,
             run_id: run.clone(), session_id: session_id.clone(), status: task_outcome::Status::Succeeded,
             last_tool_call_id: task_outcome::inspect(&JsonlRunLog::new(Dirs::of(&app)?.runs().join(&session_id)), &session_id, run).ok().and_then(|record| record.last_tool_call_id),
             validator: "user_confirmation".into(), evidence: goal.note.clone(), verified_at_ms: Some(goal.updated_at_ms),
@@ -350,7 +351,7 @@ pub fn chat_goal_delete(
 
 /// Called only after the corresponding RunEvent has been durably appended
 /// to JsonlRunLog. If updating a goal fails, the observer fails closed.
-pub(super) fn observe(app: &tauri::AppHandle, record: &RunEvent, tokens: u64, excluded_wait_ms: u64) -> Result<(), String> {
+pub(super) fn observe(app: &tauri::AppHandle, record: &RunEvent, tokens: u64, excluded_wait_ms: u64, request: &str) -> Result<(), String> {
     if !matches!(&record.body, RunEventBody::State { .. } | RunEventBody::Event { event: agent_kernel::Event::Usage { .. } | agent_kernel::Event::ToolEnd { .. } }) { return Ok(()); }
     let chat = app.state::<ChatState>();
     let _write = lock(&chat.goal_io);
@@ -364,9 +365,9 @@ pub(super) fn observe(app: &tauri::AppHandle, record: &RunEvent, tokens: u64, ex
                 if let Some(reason) = reason { goal.note = reason.chars().take(2000).collect(); }
                 if goal.state == GoalState::AwaitingVerification && *state == agent_kernel::RunState::Completed && !goal.contract.verification_command.trim().is_empty() {
                     let log = JsonlRunLog::new(Dirs::of(app)?.runs().join(&record.session_id));
-                    let outcome = task_outcome::inspect(&log, &record.session_id, &record.run_id)?;
+                    let (outcome, _) = task_outcome::inspect_request(&log, &record.session_id, &record.run_id, request)?;
                     let plan = chat.todo.load_snapshot(&record.session_id).map_err(|e| e.to_string())?;
-                    if outcome.status == task_outcome::Status::Unknown && plan.todos.iter().all(|item| item.status == agent_kernel::builtin::TodoStatus::Completed) {
+                    if outcome.allows_verification() && plan.todos.iter().all(|item| item.status == agent_kernel::builtin::TodoStatus::Completed) {
                         if let Some(evidence) = task_runtime::trace_evidence(&log, &record.session_id, &record.run_id, &goal.contract.verification_command)? {
                             goal.finish_verified(&evidence, record.timestamp_ms)?;
                         }

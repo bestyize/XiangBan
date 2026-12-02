@@ -435,6 +435,24 @@ fn empty_answers_pause_after_three_continuations_instead_of_finishing_successful
 }
 
 #[test]
+fn authorized_mobile_task_continues_after_an_unnecessary_go_ahead_question() {
+    let engine = Engine::start(&config(&temp_dir("authorized-task"))).unwrap();
+    engine.send(&json!({"type":"run","id":"r1","session":"s1","input":"请直接执行提醒任务，无需再确认。"}).to_string()).unwrap();
+    let request = next_of(&engine, "model_request");
+    ask_tool(&engine, &request, "todo", json!({"todos":[{"content":"查询当前时间","status":"in_progress"}]}), "plan");
+    let request = next_of(&engine, "model_request");
+    answer_text(&engine, &request, "是否继续执行？");
+    let request = next_of(&engine, "model_request");
+    ask_tool(&engine, &request, "time_now", json!({}), "clock");
+    let request = next_of(&engine, "model_request");
+    ask_tool(&engine, &request, "todo", json!({"todos":[{"content":"查询当前时间","status":"completed"}]}), "done");
+    let request = next_of(&engine, "model_request");
+    answer_text(&engine, &request, "已查询。");
+    assert_eq!(next_of(&engine, "run_end")["ok"], true);
+    engine.stop();
+}
+
+#[test]
 fn ask_user_accepts_answers_and_dismissal_through_the_existing_stdio_protocol() {
     let dir = temp_dir("question");
     let engine = Engine::start(&config(&dir)).unwrap();

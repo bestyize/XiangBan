@@ -16,6 +16,8 @@ pub struct RunSummary {
     pub usage: Usage,
     /// Why the last reply ended. `Length` means the final answer may be cut off.
     pub finish: FinishReason,
+    /// The final answer handed the task back for user input.
+    pub waiting_for_user: bool,
 }
 
 /// Refused unchanged re-reads that warn the model on their own, even while other calls still make progress.
@@ -385,6 +387,7 @@ impl Agent {
                     .unwrap_or(StopDecision::Finish);
                 let nudge = match decision {
                     StopDecision::Finish => {
+                        let waiting_for_user = stop.waiting_for_user();
                         if self.max_turns != Some(index + 1) && self.receive_input(session, options, &mut history, true, cancel, on_event)? {
                             continuations_without_progress = 0;
                             continue;
@@ -392,7 +395,7 @@ impl Agent {
                         if cut_off {
                             on_event(Event::Truncated);
                         }
-                        return Ok(RunSummary { run_id: run_id.to_string(), text, turns: index + 1, usage, finish });
+                        return Ok(RunSummary { run_id: run_id.to_string(), text, turns: index + 1, usage, finish, waiting_for_user });
                     }
                     StopDecision::Pause(reason) => return Err(HarnessError::Paused(reason)),
                     StopDecision::Continue(_) if self.max_turns == Some(index + 1) => return Err(HarnessError::MaxTurns(index + 1)),

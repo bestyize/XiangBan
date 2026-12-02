@@ -60,6 +60,7 @@ describe('history to chat items', () => {
   });
 
   it.each([
+    ['delivery_unverified', '本轮交付文件缺失或尚未更新'],
     ['verification_required', '目标尚未通过指定命令验收'],
     ['unfinished_milestones', '还有未完成的里程碑'],
     ['permission_denied', '你已拒绝本次操作'],

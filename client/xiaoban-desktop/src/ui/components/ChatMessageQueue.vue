@@ -98,7 +98,7 @@ function step(id: string, delta: number) {
         <template v-else>
           <span class="queue-number">{{ index + 1 }}</span>
           <img v-if="previews[previewKey(entry)]" class="queue-thumb" :src="previews[previewKey(entry)]" alt="排队图片预览" />
-          <div class="queue-content"><p :title="entry.visibleText">{{ entry.visibleText || '附件消息' }}</p><div class="queue-meta"><span v-if="entry.mode === 'steer'">等待补充到当前任务</span><span v-if="entry.images"><Image :size="10" />{{ entry.images }} 张图片</span><span v-for="file in entry.files.filter(f => !f.mime?.startsWith('image/'))" :key="file.id"><FileText :size="10" />{{ file.name }}</span></div></div>
+          <div class="queue-content"><p :title="entry.visibleText">{{ entry.visibleText || '附件消息' }}</p><div class="queue-meta"><span v-if="entry.held">等待前置任务交付</span><span v-else-if="entry.mode === 'independent'">独立任务</span><span v-else-if="entry.mode === 'steer'">等待补充到当前任务</span><span v-if="entry.images"><Image :size="10" />{{ entry.images }} 张图片</span><span v-for="file in entry.files.filter(f => !f.mime?.startsWith('image/'))" :key="file.id"><FileText :size="10" />{{ file.name }}</span></div></div>
           <div class="queue-actions">
             <button type="button" class="queue-action" :disabled="busy || entry.dispatching || index === 0" aria-label="上移" @click="step(entry.id, -1)"><ArrowUp :size="12" /></button>
             <button type="button" class="queue-action" :disabled="busy || entry.dispatching || index === waiting.length - 1" aria-label="下移" @click="step(entry.id, 1)"><ArrowDown :size="12" /></button>

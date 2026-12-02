@@ -25,7 +25,7 @@ export interface ChatStore {
   completedReply: { session: string } | null;
   queues: Record<string, MessageQueue>;
   readonly queue: MessageQueue | null;
-  enqueue(text: string, attachments: PendingAttachment[], mentions: Mention[], mode?: 'queue' | 'steer' | 'replace', designId?:string, previewTarget?:PreviewTarget): Promise<boolean>;
+  enqueue(text: string, attachments: PendingAttachment[], mentions: Mention[], mode?: 'queue' | 'independent' | 'steer' | 'replace', designId?:string, previewTarget?:PreviewTarget): Promise<boolean>;
   updateQueue(action: 'pause' | 'resume' | 'remove' | 'edit' | 'reorder' | 'send_now' | 'retry', id?: string, options?: { text?: string; order?: string[]; removeImages?: number[]; removeFiles?: string[] }, sessionId?: string): Promise<boolean>;
   drafts: Record<string, ComposerDraft>;
   readonly draft: ComposerDraft;
