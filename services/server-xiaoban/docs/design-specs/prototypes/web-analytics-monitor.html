@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-admin-theme="light" data-admin-accent="red">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>小伴数据监控 · 五大站点与下载统计设计稿</title>
+<style>
+  /* ─── 小伴管理后台 v2.0 视觉令牌（严格对齐 services/server-xiaoban/web/src/styles/admin.css） ─── */
+  html[data-admin-theme="light"] {
+    --ui-surface: #FFFFFF;
+    --ui-surface-alt: #F4F4F6;
+    --ui-surface-sunken: #F7F7F9;
+    --ui-surface-hover: rgba(0, 0, 0, .04);
+    --ui-surface-raised: rgba(255, 255, 255, .98);
+    --ui-control: #F0F1F3;
+    --ui-control-hover: #E6E7EB;
+    --ui-line: rgba(0, 0, 0, .065);
+    --ui-border: rgba(0, 0, 0, .08);
+    --ui-border-strong: rgba(0, 0, 0, .14);
+
+    --ui-text-primary: #1D1D1F;
+    --ui-text-secondary: #5C5C62;
+    --ui-text-tertiary: #86868B;
+    --ui-text-on-btn: #FFFFFF;
+
+    --ui-success: #2FA36B;
+    --ui-success-text: #1B7448;
+    --ui-success-soft: #E9F7F0;
+    --ui-warning: #D98A1C;
+    --ui-warning-text: #924F0E;
+    --ui-warning-soft: #FDF3E3;
+    --ui-danger: #D93A44;
+    --ui-danger-text: #B4232C;
+    --ui-danger-soft: #FDECEE;
+    --ui-info: #2F6FDB;
+    --ui-info-text: #1D53AE;
+    --ui-info-soft: #EAF1FD;
+
+    --ui-shadow-panel: 0 0 0 1px rgba(0, 0, 0, .05), 0 4px 16px rgba(0, 0, 0, .035);
+    --ui-shadow-menu: 0 0 0 1px rgba(0, 0, 0, .07), 0 14px 36px rgba(0, 0, 0, .14);
+    --ui-shadow-tip: 0 8px 24px rgba(18, 18, 23, .16);
+    --ui-scrim: rgba(18, 18, 23, .36);
+    color-scheme: light;
+  }
+
+  html[data-admin-theme="dark"] {
+    --ui-surface: #202126;
+    --ui-surface-alt: #282A30;
+    --ui-surface-sunken: #26282E;
+    --ui-surface-hover: rgba(255, 255, 255, .055);
+    --ui-surface-raised: rgba(40, 42, 48, .98);
+    --ui-control: #30323A;
+    --ui-control-hover: #3B3D47;
+    --ui-line: rgba(255, 255, 255, .075);
+    --ui-border: rgba(255, 255, 255, .10);
+    --ui-border-strong: rgba(255, 255, 255, .18);
+
+    --ui-text-primary: #F5F5F7;
+    --ui-text-secondary: #AEAEB5;
+    --ui-text-tertiary: #84848C;
+    --ui-text-on-btn: #FFFFFF;
+
+    --ui-success: #3FB87A;
+    --ui-success-text: #72DBA4;
+    --ui-success-soft: rgba(63, 184, 122, .16);
+    --ui-warning: #F0A93A;
+    --ui-warning-text: #F6C36B;
+    --ui-warning-soft: rgba(240, 169, 58, .16);
+    --ui-danger: #F26468;
+    --ui-danger-text: #FF8C90;
+    --ui-danger-soft: rgba(242, 100, 104, .16);
+    --ui-info: #6EA4FF;
+    --ui-info-text: #9BC0FF;
+    --ui-info-soft: rgba(110, 164, 255, .16);
+
+    --ui-shadow-panel: 0 0 0 1px rgba(255, 255, 255, .06), 0 4px 18px rgba(0, 0, 0, .34);
+    --ui-shadow-menu: 0 0 0 1px rgba(255, 255, 255, .10), 0 16px 40px rgba(0, 0, 0, .55);
+    --ui-shadow-tip: 0 10px 28px rgba(0, 0, 0, .55);
+    --ui-scrim: rgba(0, 0, 0, .62);
+    color-scheme: dark;
+  }
+
+  /* 6 套官方主题色 */
+  html[data-admin-theme="light"][data-admin-accent="red"]      { --ui-btn:#D93A44; --ui-btn-hi:#E8565F; --ui-soft:#FCEBEC; --ui-ink:#B42A33; --ui-tint:#F5F1F1; --ui-dot:#E5484D; }
+  html[data-admin-theme="light"][data-admin-accent="green"]    { --ui-btn:#2E8B5E; --ui-btn-hi:#3FA172; --ui-soft:#E3F2E9; --ui-ink:#1E6A45; --ui-tint:#EEF4F0; --ui-dot:#34A36D; }
+  html[data-admin-theme="light"][data-admin-accent="blue"]     { --ui-btn:#2F6FDB; --ui-btn-hi:#4A84E6; --ui-soft:#E6EEFC; --ui-ink:#1D53AE; --ui-tint:#EFF3F9; --ui-dot:#3B7BE8; }
+  html[data-admin-theme="light"][data-admin-accent="purple"]   { --ui-btn:#7152D8; --ui-btn-hi:#8669E3; --ui-soft:#EDE8FC; --ui-ink:#5537B8; --ui-tint:#F3F1F9; --ui-dot:#7C5CE6; }
+  html[data-admin-theme="light"][data-admin-accent="amber"]    { --ui-btn:#B46B0E; --ui-btn-hi:#C97F1F; --ui-soft:#FAEEDB; --ui-ink:#87500A; --ui-tint:#F6F3ED; --ui-dot:#E09A2B; }
+  html[data-admin-theme="light"][data-admin-accent="graphite"] { --ui-btn:#2B2B30; --ui-btn-hi:#43434A; --ui-soft:#E9E9EC; --ui-ink:#2B2B30; --ui-tint:#F2F2F3; --ui-dot:#55555B; }
+
+  html[data-admin-theme="dark"][data-admin-accent="red"]       { --ui-btn:#E54D56; --ui-btn-hi:#F0646C; --ui-soft:rgba(229,77,86,.18);   --ui-ink:#FF868D; --ui-tint:#181618; --ui-dot:#F0646C; }
+  html[data-admin-theme="dark"][data-admin-accent="green"]     { --ui-btn:#38A16E; --ui-btn-hi:#49B680; --ui-soft:rgba(56,161,110,.18);  --ui-ink:#6FE0A8; --ui-tint:#151917; --ui-dot:#49B680; }
+  html[data-admin-theme="dark"][data-admin-accent="blue"]      { --ui-btn:#4481E8; --ui-btn-hi:#5E96F2; --ui-soft:rgba(68,129,232,.19);  --ui-ink:#87B5FF; --ui-tint:#15181D; --ui-dot:#5E96F2; }
+  html[data-admin-theme="dark"][data-admin-accent="purple"]    { --ui-btn:#8669E3; --ui-btn-hi:#9A80EC; --ui-soft:rgba(134,105,227,.20); --ui-ink:#B7A3F8; --ui-tint:#18161E; --ui-dot:#9A80EC; }
+  html[data-admin-theme="dark"][data-admin-accent="amber"]     { --ui-btn:#C98220; --ui-btn-hi:#DC9636; --ui-soft:rgba(201,130,32,.20);  --ui-ink:#F2BA68; --ui-tint:#1B1814; --ui-dot:#E8A543; }
+  html[data-admin-theme="dark"][data-admin-accent="graphite"]  { --ui-btn:#6B6B73; --ui-btn-hi:#80808A; --ui-soft:rgba(255,255,255,.12); --ui-ink:#DCDCE2; --ui-tint:#161619; --ui-dot:#9A9AA3; }
+
+  :root {
+    --ui-font: -apple-system, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans SC', sans-serif;
+    --ui-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    --ui-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* 图表语义色（高区分度但不过饱和） */
+    --ch-win: #2F6FDB;
+    --ch-mac-arm: #1D1D1F;
+    --ch-mac-x64: #8E8E93;
+    --ch-android: #2FA36B;
+    --ch-ip: #D98A1C;
+    --ch-login: #2FA36B;
+    --ch-anon: #9A9AA3;
+  }
+  html[data-admin-theme="dark"] {
+    --ch-win: #6EA4FF;
+    --ch-mac-arm: #E8E8ED;
+    --ch-mac-x64: #787882;
+    --ch-android: #4BC487;
+    --ch-ip: #F0A93A;
+    --ch-login: #4BC487;
+    --ch-anon: #686873;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: var(--ui-font);
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ui-text-primary);
+    background: var(--ui-tint);
+    -webkit-font-smoothing: antialiased;
+    selection-color: var(--ui-text-on-btn);
+  }
+  ::selection { background: var(--ui-soft); color: var(--ui-ink); }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+  button:focus-visible, a:focus-visible, [tabindex="0"]:focus-visible {
+    outline: 2px solid var(--ui-btn);
+    outline-offset: 2px;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  .mono { font-family: var(--ui-mono); font-size: 12px; }
+
+  /* ─── 方案四壳层：左 --ui-tint 侧栏 + 右浮起圆角内容白面板 ─── */
+  .shell {
+    display: flex;
+    min-height: 100vh;
+    background: var(--ui-tint);
+  }
+
+  .sidebar {
+    width: 224px;
+    flex: none;
+    padding: 14px 10px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 4px 8px;
+  }
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--ui-btn);
+    color: var(--ui-text-on-btn);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .brand-title {
+    font-size: 14px;
+    font-weight: 680;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+  .brand-host {
+    font-size: 11px;
+    color: var(--ui-text-tertiary);
+    font-family: var(--ui-mono);
+  }
+
+  .nav-group { display: flex; flex-direction: column; gap: 2px; }
+  .nav-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ui-text-tertiary);
+    padding: 4px 10px 3px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    font-size: 13px;
+    color: var(--ui-text-secondary);
+    transition: background 150ms var(--ui-ease), color 150ms var(--ui-ease);
+    text-align: left;
+    width: 100%;
+  }
+  .nav-item:hover { background: var(--ui-surface-hover); color: var(--ui-text-primary); }
+  .nav-item.is-active {
+    background: var(--ui-surface);
+    color: var(--ui-text-primary);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }
+  .nav-item.is-active .nav-ico { color: var(--ui-btn); }
+  .nav-item .nav-badge {
+    margin-left: auto;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: var(--ui-control);
+    color: var(--ui-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .nav-item .nav-badge.is-accent { background: var(--ui-soft); color: var(--ui-ink); font-weight: 600; }
+
+  .sidebar-foot {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--ui-line);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .accent-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px;
+  }
+  .accent-dots { display: flex; gap: 6px; }
+  .accent-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    position: relative;
+    transition: transform 150ms var(--ui-ease);
+  }
+  .accent-dot:hover { transform: scale(1.12); }
+  .accent-dot.is-on::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ui-text-primary);
+  }
+
+  .main-wrap {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 10px 10px 0;
+    display: flex;
+  }
+  .main-panel {
+    flex: 1;
+    min-width: 0;
+    background: var(--ui-surface);
+    border-radius: 14px;
+    box-shadow: var(--ui-shadow-panel);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ─── 顶部栏 ─── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--ui-line);
+    flex-wrap: wrap;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .mobile-menu-btn {
+    display: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--ui-control);
+    place-items: center;
+  }
+  .page-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 680;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .demo-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--ui-surface-alt);
+    color: var(--ui-text-secondary);
+  }
+  .demo-pill i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ui-success);
+    display: block;
+  }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* 通用控件（无描边浅底风格） */
+  .seg {
+    display: inline-flex;
+    background: var(--ui-control);
+    padding: 3px;
+    border-radius: 9px;
+    gap: 2px;
+  }
+  .seg button {
+    padding: 4px 10px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ui-text-secondary);
+    transition: background 150ms var(--ui-ease), color 150ms var(--ui-ease);
+    white-space: nowrap;
+  }
+  .seg button:hover { color: var(--ui-text-primary); }
+  .seg button.is-on {
+    background: var(--ui-surface);
+    color: var(--ui-text-primary);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0,0,0,.06);
+  }
+
+  .btn-ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+    background: var(--ui-control);
+    color: var(--ui-text-primary);
+    transition: background 150ms var(--ui-ease);
+    white-space: nowrap;
+  }
+  .btn-ctrl:hover { background: var(--ui-control-hover); }
+  .btn-ctrl.is-primary { background: var(--ui-btn); color: var(--ui-text-on-btn); }
+  .btn-ctrl.is-primary:hover { background: var(--ui-btn-hi); }
+
+  /* ─── 站点切换条（6 个一级视图：全站总览 + 5 站下钻 + 埋点策略） ─── */
+  .site-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 24px;
+    border-bottom: 1px solid var(--ui-line);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .site-tabs::-webkit-scrollbar { display: none; }
+  .site-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 11px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ui-text-secondary);
+    white-space: nowrap;
+    transition: color 150ms var(--ui-ease);
+  }
+  .site-tab:hover { color: var(--ui-text-primary); }
+  .site-tab.is-on { color: var(--ui-text-primary); font-weight: 640; }
+  .site-tab.is-on::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px 2px 0 0;
+    background: var(--ui-btn);
+  }
+  .site-tab .tab-host {
+    font-family: var(--ui-mono);
+    font-size: 11px;
+    color: var(--ui-text-tertiary);
+  }
+  .site-tab.is-spec { margin-left: auto; color: var(--ui-ink); }
+
+  /* ─── 内容区 ─── */
+  .content {
+    padding: 20px 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    flex: 1;
+  }
+
+  /* 告警横幅 */
+  .alert-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--ui-warning-soft);
+    color: var(--ui-warning-text);
+    font-size: 12.5px;
+    flex-wrap: wrap;
+  }
+  .alert-bar-left { display: flex; align-items: center; gap: 8px; }
+
+  /* ─── 核心指标带（一体式 5 列无嵌套卡） ─── */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    background: var(--ui-surface-sunken);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .kpi-cell {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+  }
+  .kpi-cell + .kpi-cell::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 16px;
+    bottom: 16px;
+    width: 1px;
+    background: var(--ui-line);
+  }
+  .kpi-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ui-text-secondary);
+    font-weight: 500;
+  }
+  .kpi-val {
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--ui-text-primary);
+  }
+  .kpi-val small { font-size: 13px; font-weight: 500; color: var(--ui-text-tertiary); margin-left: 2px; }
+  .kpi-sub {
+    font-size: 11.5px;
+    color: var(--ui-text-tertiary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 99px;
+  }
+  .delta.up { background: var(--ui-success-soft); color: var(--ui-success-text); }
+  .delta.down { background: var(--ui-danger-soft); color: var(--ui-danger-text); }
+  .delta.flat { background: var(--ui-control); color: var(--ui-text-secondary); }
+
+  /* ─── 区块头 ─── */
+  .sec-block { display: flex; flex-direction: column; gap: 12px; }
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .sec-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 660;
+    letter-spacing: -0.015em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sec-note { font-size: 12px; color: var(--ui-text-tertiary); font-weight: 400; }
+
+  .surface-box {
+    background: var(--ui-surface-sunken);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+
+  /* ─── 主图表 ─── */
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .chart-legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--ui-text-secondary);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+  .legend-line { width: 14px; height: 2.5px; border-radius: 2px; display: inline-block; }
+
+  .chart-svg { width: 100%; height: 236px; display: block; overflow: visible; }
+  .chart-tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--ui-surface-raised);
+    color: var(--ui-text-primary);
+    box-shadow: var(--ui-shadow-tip);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+    min-width: 176px;
+    opacity: 0;
+    transform: translate(-50%, -8px);
+    transition: opacity 120ms var(--ui-ease);
+    z-index: 20;
+  }
+  .chart-tooltip.is-show { opacity: 1; }
+  .tt-date { font-weight: 650; margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px solid var(--ui-line); }
+  .tt-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 2px 0; }
+  .tt-label { display: flex; align-items: center; gap: 6px; color: var(--ui-text-secondary); }
+
+  /* ─── 表格（简洁现代、高可读、整行可交互） ─── */
+  .tbl-wrap { width: 100%; overflow-x: auto; }
+  table.tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .tbl th {
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ui-text-tertiary);
+    padding: 8px 12px 10px;
+    border-bottom: 1px solid var(--ui-line);
+    white-space: nowrap;
+  }
+  .tbl th.r, .tbl td.r { text-align: right; }
+  .tbl td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--ui-line);
+    vertical-align: middle;
+  }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl tbody tr.is-click { cursor: pointer; transition: background 140ms var(--ui-ease); }
+  .tbl tbody tr.is-click:hover { background: var(--ui-surface-hover); }
+
+  .site-cell { display: flex; align-items: center; gap: 10px; min-width: 190px; }
+  .site-ico {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--ui-surface);
+    color: var(--ui-text-primary);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .site-name { font-weight: 620; color: var(--ui-text-primary); line-height: 1.25; }
+  .site-domain { font-family: var(--ui-mono); font-size: 11px; color: var(--ui-text-tertiary); }
+
+  /* 登录/匿名双色占比条 */
+  .split-bar {
+    display: flex;
+    height: 6px;
+    border-radius: 99px;
+    overflow: hidden;
+    background: var(--ui-control);
+    width: 108px;
+    gap: 1px;
+  }
+  .split-bar i.login { background: var(--ch-login); display: block; }
+  .split-bar i.anon { background: var(--ch-anon); display: block; opacity: .55; }
+
+  /* 进度条 */
+  .meter {
+    height: 6px;
+    border-radius: 99px;
+    background: var(--ui-control);
+    overflow: hidden;
+    width: 100%;
+  }
+  .meter i { display: block; height: 100%; border-radius: 99px; background: var(--ui-btn); }
+  .meter.is-neutral i { background: var(--ui-text-primary); opacity: .72; }
+  .meter.is-ok i { background: var(--ui-success); }
+
+  /* 双列网格 */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+  .grid-2-eq {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  /* 排行行 */
+  .rank-list { display: flex; flex-direction: column; gap: 12px; }
+  .rank-item { display: flex; flex-direction: column; gap: 5px; }
+  .rank-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 12.5px; }
+  .rank-name { font-weight: 560; color: var(--ui-text-primary); display: flex; align-items: center; gap: 7px; }
+  .rank-meta { color: var(--ui-text-tertiary); font-size: 12px; white-space: nowrap; }
+  .rank-meta strong { color: var(--ui-text-primary); font-weight: 650; }
+
+  /* 漏斗视图 */
+  .funnel-list { display: flex; flex-direction: column; gap: 10px; }
+  .funnel-step {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr) 118px;
+    align-items: center;
+    gap: 12px;
+  }
+  .funnel-label { font-size: 12.5px; font-weight: 560; color: var(--ui-text-primary); }
+  .funnel-bar-bg {
+    height: 24px;
+    border-radius: 6px;
+    background: var(--ui-control);
+    overflow: hidden;
+    position: relative;
+  }
+  .funnel-bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    background: var(--ui-btn);
+    opacity: .88;
+    transition: width 260ms var(--ui-ease);
+  }
+  .funnel-stat { text-align: right; font-size: 12px; color: var(--ui-text-secondary); }
+  .funnel-stat strong { color: var(--ui-text-primary); font-weight: 650; margin-right: 4px; }
+
+  /* 语义标签（中性底 + 小圆点） */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 560;
+    background: var(--ui-control);
+    color: var(--ui-text-secondary);
+    white-space: nowrap;
+  }
+  .tag .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ui-text-tertiary); }
+  .tag.ok { background: var(--ui-success-soft); color: var(--ui-success-text); }
+  .tag.ok .dot { background: var(--ui-success); }
+  .tag.warn { background: var(--ui-warning-soft); color: var(--ui-warning-text); }
+  .tag.warn .dot { background: var(--ui-warning); }
+  .tag.danger { background: var(--ui-danger-soft); color: var(--ui-danger-text); }
+  .tag.danger .dot { background: var(--ui-danger); }
+  .tag.info { background: var(--ui-info-soft); color: var(--ui-info-text); }
+  .tag.info .dot { background: var(--ui-info); }
+
+  /* 空状态 */
+  .empty-box {
+    padding: 56px 24px;
+    text-align: center;
+    background: var(--ui-surface-sunken);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .empty-box h3 { margin: 0; font-size: 15px; font-weight: 650; }
+  .empty-box p { margin: 0; max-width: 46ch; color: var(--ui-text-secondary); font-size: 13px; }
+
+  /* 架构流程图（策略页） */
+  .arch-flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) 28px minmax(0, 1fr) 28px minmax(0, 1fr);
+    align-items: stretch;
+    gap: 10px;
+  }
+  .arch-col {
+    background: var(--ui-surface);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .arch-col h4 { margin: 0; font-size: 13px; font-weight: 660; }
+  .arch-col p { margin: 0; font-size: 12px; color: var(--ui-text-secondary); line-height: 1.55; }
+  .arch-arrow { display: grid; place-items: center; color: var(--ui-text-tertiary); }
+  .arch-chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .arch-chip {
+    font-size: 11.5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--ui-surface-sunken);
+    color: var(--ui-text-primary);
+    font-family: var(--ui-mono);
+  }
+
+  .spec-prose { max-width: 72ch; font-size: 13px; color: var(--ui-text-secondary); line-height: 1.65; margin: 0; }
+  .code-pill {
+    font-family: var(--ui-mono);
+    font-size: 11.5px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--ui-control);
+    color: var(--ui-text-primary);
+  }
+
+  /* 移动端抽屉遮罩 */
+  .drawer-scrim {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--ui-scrim);
+    z-index: 40;
+  }
+
+  /* ─── 响应式断点 ─── */
+  @media (max-width: 1160px) {
+    .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .kpi-cell:nth-child(4)::before { display: none; }
+    .kpi-cell:nth-child(n+4) { border-top: 1px solid var(--ui-line); }
+    .grid-2, .grid-2-eq { grid-template-columns: 1fr; }
+    .arch-flow { grid-template-columns: 1fr; }
+    .arch-arrow { transform: rotate(90deg); height: 22px; }
+  }
+  @media (max-width: 860px) {
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      z-index: 50;
+      background: var(--ui-tint);
+      transform: translateX(-100%);
+      transition: transform 200ms var(--ui-ease);
+      box-shadow: var(--ui-shadow-menu);
+    }
+    .sidebar.is-open { transform: translateX(0); }
+    .drawer-scrim.is-open { display: block; }
+    .mobile-menu-btn { display: grid; }
+    .main-wrap { padding: 0; }
+    .main-panel { border-radius: 0; box-shadow: none; }
+    .topbar { padding: 12px 16px; }
+    .site-tabs { padding: 0 12px; }
+    .content { padding: 16px; }
+    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi-cell:nth-child(odd)::before { display: none; }
+    .kpi-cell:nth-child(n+3) { border-top: 1px solid var(--ui-line); }
+    .funnel-step { grid-template-columns: 112px minmax(0, 1fr) 92px; gap: 8px; }
+  }
+  @media (max-width: 520px) {
+    .kpi-strip { grid-template-columns: 1fr; }
+    .kpi-cell::before { display: none; }
+    .kpi-cell + .kpi-cell { border-top: 1px solid var(--ui-line); }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div id="scrim" class="drawer-scrim" onclick="toggleMobileNav(false)"></div>
+
+  <!-- 左侧导航（与 manager.xiangban.xyz 管理后台一致） -->
+  <aside id="sidebar" class="sidebar" aria-label="小伴管理后台导航">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">小伴管理站</div>
+        <div class="brand-host">manager.xiangban.xyz</div>
+      </div>
+    </div>
+
+    <nav class="nav-group">
+      <div class="nav-label">工作台</div>
+      <button class="nav-item" type="button" onclick="showToast('示例入口：返回六个业务后台导航页')">
+        <svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        后台导航
+      </button>
+      <button class="nav-item" type="button" onclick="showToast('示例入口：壁纸站与客户端运营总览')">
+        <svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 13h8V3H3v10zm10 8h8V11h-8v10zM3 21h8v-6H3v6zm10-18v6h8V3h-8z"/></svg>
+        运营总览
+      </button>
+      <button class="nav-item is-active" type="button" onclick="selectTab('overview')">
+        <svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>
+        数据监控
+        <span class="nav-badge is-accent">5 站</span>
+      </button>
+    </nav>
+
+    <nav class="nav-group">
+      <div class="nav-label">产品与分发</div>
+      <button class="nav-item" type="button" onclick="selectTab('download')">
+        <svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        下载页统计
+        <span class="nav-badge">v3.1.8</span>
+      </button>
+      <button class="nav-item" type="button" onclick="selectTab('people')">
+        <svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-4 5-6 8-6s6.4 2 8 6"/></svg>
+        人格贩卖机
+      </button>
+      <button class="nav-item" type="button" onclick="selectTab('game')">
+        <svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r="1"/><circle cx="17.5" cy="13" r="1"/></svg>
+        小伴游戏厅
+      </button>
+      <button class="nav-item" type="button" onclick="selectTab('wallpaper')">
+        <svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+        壁纸站前台
+      </button>
+      <button class="nav-item" type="button" onclick="selectTab('toolbox')">
+        <svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.6 5.6l-5.3 5.3a1.5 1.5 0 0 0 2.1 2.1l5.3-5.3a4 4 0 0 0 5.6-5.6l-2.3 2.3-2.1-2.1 2.3-2.3z"/></svg>
+        云端工具箱
+      </button>
+    </nav>
+
+    <nav class="nav-group">
+      <div class="nav-label">方案评审</div>
+      <button class="nav-item" type="button" onclick="selectTab('specs')">
+        <svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        采集策略与埋点表
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="accent-row">
+        <span style="font-size:11.5px;color:var(--ui-text-tertiary)">主题色</span>
+        <div class="accent-dots" role="group" aria-label="官方主题色">
+          <button class="accent-dot is-on" data-accent="red" style="background:#D93A44" title="小伴红" onclick="setAccent('red')"></button>
+          <button class="accent-dot" data-accent="green" style="background:#2E8B5E" title="松针绿" onclick="setAccent('green')"></button>
+          <button class="accent-dot" data-accent="blue" style="background:#2F6FDB" title="晴空蓝" onclick="setAccent('blue')"></button>
+          <button class="accent-dot" data-accent="purple" style="background:#7152D8" title="星雾紫" onclick="setAccent('purple')"></button>
+          <button class="accent-dot" data-accent="amber" style="background:#C98220" title="琥珀金" onclick="setAccent('amber')"></button>
+          <button class="accent-dot" data-accent="graphite" style="background:#43434A" title="石墨黑" onclick="setAccent('graphite')"></button>
+        </div>
+      </div>
+      <button class="nav-item" type="button" onclick="toggleTheme()">
+        <svg id="themeIco" class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span id="themeText">切换深色模式</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- 右侧浮起面板 -->
+  <div class="main-wrap">
+    <main class="main-panel">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" type="button" aria-label="打开导航菜单" onclick="toggleMobileNav(true)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+          <h1 class="page-title" id="pageTitle">全站数据监控</h1>
+          <span class="demo-pill" title="设计评审原型，当前展示的数值均为模拟演示数据">
+            <i></i>设计稿 · 模拟演示数据
+          </span>
+        </div>
+
+        <div class="topbar-right">
+          <div class="seg" role="group" aria-label="统计周期" id="rangeSeg">
+            <button type="button" data-range="1" onclick="setRange(1)">今日</button>
+            <button type="button" class="is-on" data-range="7" onclick="setRange(7)">近 7 天</button>
+            <button type="button" data-range="14" onclick="setRange(14)">近 14 天</button>
+            <button type="button" data-range="30" onclick="setRange(30)">近 30 天</button>
+          </div>
+
+          <div class="seg" role="group" aria-label="用户口径" id="userSeg" title="按登录态拆分：依赖统一账号中心登录标记">
+            <button type="button" class="is-on" data-aud="all" onclick="setAudience('all')">全部访客</button>
+            <button type="button" data-aud="login" onclick="setAudience('login')">仅登录</button>
+            <button type="button" data-aud="anon" onclick="setAudience('anon')">仅匿名</button>
+          </div>
+
+          <div class="seg" role="group" aria-label="界面状态预览" title="切换评审态：正常数据 / 异常IP告警 / 接入前空态">
+            <button type="button" class="is-on" data-state="normal" onclick="setViewState('normal')">正常</button>
+            <button type="button" data-state="alert" onclick="setViewState('alert')">异常告警</button>
+            <button type="button" data-state="empty" onclick="setViewState('empty')">空态</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- 站点切换导航 -->
+      <div class="site-tabs" role="tablist" aria-label="监控站点视图">
+        <button class="site-tab is-on" role="tab" data-tab="overview" onclick="selectTab('overview')">全站总览</button>
+        <button class="site-tab" role="tab" data-tab="download" onclick="selectTab('download')">下载页 <span class="tab-host">xiaban.xyz</span></button>
+        <button class="site-tab" role="tab" data-tab="people" onclick="selectTab('people')">人格贩卖机 <span class="tab-host">people.xiaban.xyz</span></button>
+        <button class="site-tab" role="tab" data-tab="game" onclick="selectTab('game')">小伴游戏厅 <span class="tab-host">game.xiaban.xyz</span></button>
+        <button class="site-tab" role="tab" data-tab="wallpaper" onclick="selectTab('wallpaper')">壁纸站前台 <span class="tab-host">wallpaper.xiangban.xyz</span></button>
+        <button class="site-tab" role="tab" data-tab="toolbox" onclick="selectTab('toolbox')">云端工具箱 <span class="tab-host">tools.xiangban.xyz</span></button>
+        <button class="site-tab is-spec" role="tab" data-tab="specs" onclick="selectTab('specs')">采集策略与埋点规范</button>
+      </div>
+
+      <!-- 动态主内容容器 -->
+      <div id="content" class="content"></div>
+    </main>
+  </div>
+</div>
+
+<!-- 轻提示 -->
+<div id="toast" style="position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--ui-text-primary);color:var(--ui-surface);padding:8px 14px;border-radius:9px;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity 160ms,transform 160ms;z-index:80;box-shadow:var(--ui-shadow-tip)"></div>
+
+<script>
+// ─── 状态管理 ───
+const state = {
+  tab: 'overview',
+  range: 7,       // 1 | 7 | 14 | 30
+  audience: 'all',// all | login | anon
+  viewState: 'normal', // normal | alert | empty
+  chartMode: 'traffic', // traffic | downloads
+};
+
+// 生成稳定的日期序列（截止当前设计稿日期）
+function buildDates(n) {
+  const out = [];
+  const base = new Date(2026, 11, 3); // 2026-12-03
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(base);
+    d.setDate(base.getDate() - i);
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    out.push(`${m}-${day}`);
+  }
+  return out;
+}
+
+// 确定性伪随机，保证切换周期平滑一致
+function seeded(i, salt) {
+  const x = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+// 构造 30 天演示数据（各站点 + 各平台下载）
+const DAYS_30 = buildDates(30).map((day, idx) => {
+  const weekendBoost = (idx % 7 === 5 || idx % 7 === 6) ? 1.24 : 1.0;
+  const trend = 0.82 + (idx / 29) * 0.36;
+  const wave = (s) => 0.88 + seeded(idx + 1, s) * 0.24;
+
+  const peopleUv = Math.round(620 * weekendBoost * trend * wave(1));
+  const gameUv = Math.round(410 * weekendBoost * trend * wave(2));
+  const wallUv = Math.round(290 * trend * wave(3));
+  const toolUv = Math.round(185 * (weekendBoost > 1 ? 0.85 : 1.08) * trend * wave(4));
+  const dlPageUv = Math.round(480 * weekendBoost * trend * wave(5));
+
+  const winDl = Math.round(118 * trend * wave(6));
+  const macArmDl = Math.round(54 * trend * wave(7));
+  const macX64Dl = Math.round(14 * trend * wave(8));
+  const androidDl = Math.round(142 * weekendBoost * trend * wave(9));
+  const totalDl = winDl + macArmDl + macX64Dl + androidDl;
+
+  const totalUv = Math.round((peopleUv + gameUv + wallUv + toolUv + dlPageUv) * 0.86);
+  const loginUv = Math.round(gameUv * 0.28 + wallUv * 0.34 + dlPageUv * 0.12 + peopleUv * 0.06 + toolUv * 0.04);
+  const anonUv = Math.max(0, totalUv - loginUv);
+  const ips = Math.round(totalUv * 0.81);
+  const pv = Math.round(totalUv * 3.4);
+
+  return {
+    day,
+    totalUv, loginUv, anonUv, ips, pv,
+    totalDl, winDl, macArmDl, macX64Dl, androidDl,
+    dlClick: Math.round(totalDl * 1.19),
+    wechatBlocked: Math.round(androidDl * 0.36),
+    sites: {
+      download: { uv: dlPageUv, login: Math.round(dlPageUv * 0.12), ips: Math.round(dlPageUv * 0.84), pv: Math.round(dlPageUv * 1.9), dl: totalDl, avgSec: 86 },
+      people:   { uv: peopleUv, login: Math.round(peopleUv * 0.06), ips: Math.round(peopleUv * 0.83), pv: Math.round(peopleUv * 3.8), finish: Math.round(peopleUv * 0.64), share: Math.round(peopleUv * 0.27), avgSec: 232 },
+      game:     { uv: gameUv,   login: Math.round(gameUv * 0.28),   ips: Math.round(gameUv * 0.80),   pv: Math.round(gameUv * 4.2), starts: Math.round(gameUv * 2.65), avgSec: 495 },
+      wallpaper:{ uv: wallUv,   login: Math.round(wallUv * 0.34),   ips: Math.round(wallUv * 0.82),   pv: Math.round(wallUv * 5.1), dl: Math.round(wallUv * 0.88), fav: Math.round(wallUv * 0.24), avgSec: 178 },
+      toolbox:  { uv: toolUv,   login: Math.round(toolUv * 0.04),   ips: Math.round(toolUv * 0.86),   pv: Math.round(toolUv * 2.1), launches: Math.round(toolUv * 1.72), avgSec: 124 },
+    }
+  };
+});
+
+function sliceRange() {
+  return DAYS_30.slice(-state.range);
+}
+
+function audScale(siteKey) {
+  if (state.audience === 'all') return 1;
+  const loginShare = {
+    all: 0.18, download: 0.12, people: 0.06, game: 0.28, wallpaper: 0.34, toolbox: 0.04
+  }[siteKey] ?? 0.18;
+  return state.audience === 'login' ? loginShare : (1 - loginShare);
+}
+
+function fmtNum(n) { return Math.round(n).toLocaleString('zh-CN'); }
+function fmtDur(sec) {
+  const m = Math.floor(sec / 60);
+  const s = Math.round(sec % 60);
+  return m > 0 ? `${m}分${String(s).padStart(2, '0')}秒` : `${s}秒`;
+}
+
+// ─── 控件交互 ───
+function selectTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll('.site-tab').forEach(el => el.classList.toggle('is-on', el.dataset.tab === tab));
+  document.querySelectorAll('.sidebar .nav-item').forEach(el => el.classList.remove('is-active'));
+  const map = { overview: '数据监控', download: '下载页统计', people: '人格贩卖机', game: '小伴游戏厅', wallpaper: '壁纸站前台', toolbox: '云端工具箱', specs: '采集策略与埋点表' };
+  document.querySelectorAll('.sidebar .nav-item').forEach(el => {
+    if (el.textContent.trim().startsWith(map[tab])) el.classList.add('is-active');
+  });
+  const titles = {
+    overview: '全站数据监控',
+    download: '下载页与客户端分发监控',
+    people: '人格贩卖机 H5 监控',
+    game: '小伴游戏厅 H5 监控',
+    wallpaper: '壁纸站前台监控',
+    toolbox: '相伴云端工具箱监控',
+    specs: '采集策略与全站埋点规范',
+  };
+  document.getElementById('pageTitle').textContent = titles[tab];
+  document.getElementById('rangeSeg').style.display = tab === 'specs' ? 'none' : 'inline-flex';
+  document.getElementById('userSeg').style.display = tab === 'specs' ? 'none' : 'inline-flex';
+  toggleMobileNav(false);
+  render();
+}
+
+function setRange(r) {
+  state.range = r;
+  document.querySelectorAll('#rangeSeg button').forEach(b => b.classList.toggle('is-on', Number(b.dataset.range) === r));
+  render();
+}
+
+function setAudience(a) {
+  state.audience = a;
+  document.querySelectorAll('#userSeg button').forEach(b => b.classList.toggle('is-on', b.dataset.aud === a));
+  render();
+}
+
+function setViewState(s) {
+  state.viewState = s;
+  document.querySelectorAll('[data-state]').forEach(b => b.classList.toggle('is-on', b.dataset.state === s));
+  render();
+}
+
+function setChartMode(m) {
+  state.chartMode = m;
+  render();
+}
+
+function setAccent(a) {
+  document.documentElement.setAttribute('data-admin-accent', a);
+  document.querySelectorAll('.accent-dot').forEach(d => d.classList.toggle('is-on', d.dataset.accent === a));
+}
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-admin-theme');
+  const next = cur === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-admin-theme', next);
+  document.getElementById('themeText').textContent = next === 'dark' ? '切换浅色模式' : '切换深色模式';
+}
+
+function toggleMobileNav(open) {
+  document.getElementById('sidebar').classList.toggle('is-open', open);
+  document.getElementById('scrim').classList.toggle('is-open', open);
+}
+
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.opacity = '1';
+  el.style.transform = 'translateX(-50%) translateY(0)';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateX(-50%) translateY(12px)';
+  }, 2200);
+}
+
+// ─── 通用交互式 SVG 趋势图 ───
+function renderBarChart(containerId, rows, config) {
+  const W = 860, H = 228, padL = 44, padR = 16, padT = 16, padB = 30;
+  const innerW = W - padL - padR;
+  const innerH = H - padT - padB;
+  const maxVal = Math.max(10, ...rows.map(config.maxOf));
+  const niceMax = Math.ceil(maxVal / 10) * 10;
+  const step = innerW / Math.max(rows.length, 1);
+  const barW = Math.min(34, Math.max(8, step * 0.56));
+
+  let grid = '';
+  for (let i = 0; i <= 3; i++) {
+    const y = padT + (innerH / 3) * i;
+    const val = Math.round(niceMax * (1 - i / 3));
+    grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--ui-line)" stroke-width="1"/>`;
+    grid += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--ui-text-tertiary)" class="num">${val >= 1000 ? (val/1000).toFixed(1)+'k' : val}</text>`;
+  }
+
+  let bars = '';
+  let linePts = [];
+  rows.forEach((r, idx) => {
+    const cx = padL + idx * step + step / 2;
+    const x = cx - barW / 2;
+
+    if (config.stacked) {
+      let yCursor = padT + innerH;
+      config.series.forEach((s, si) => {
+        const v = s.get(r);
+        const h = (v / niceMax) * innerH;
+        yCursor -= h;
+        const rx = si === config.series.length - 1 ? 3 : 0;
+        bars += `<rect x="${x.toFixed(1)}" y="${yCursor.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1, h).toFixed(1)}" rx="${rx}" fill="${s.color}" opacity="0.9"/>`;
+      });
+    } else {
+      const v = config.bar.get(r);
+      const h = (v / niceMax) * innerH;
+      const y = padT + innerH - h;
+      bars += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}" rx="4" fill="${config.bar.color}" opacity="${idx === rows.length - 1 ? 0.95 : 0.34}"/>`;
+      if (config.line) {
+        const lv = config.line.get(r);
+        const ly = padT + innerH - (lv / niceMax) * innerH;
+        linePts.push(`${cx.toFixed(1)},${ly.toFixed(1)}`);
+      }
+    }
+
+    const showLabel = rows.length <= 10 || idx % Math.ceil(rows.length / 8) === 0 || idx === rows.length - 1;
+    if (showLabel) {
+      bars += `<text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--ui-text-tertiary)" class="num">${r.day}</text>`;
+    }
+
+    // 悬停热区
+    bars += `<rect x="${(padL + idx * step).toFixed(1)}" y="${padT}" width="${step.toFixed(1)}" height="${innerH}" fill="transparent" data-idx="${idx}" class="chart-hit" style="cursor:pointer"/>`;
+  });
+
+  let lineSvg = '';
+  if (linePts.length > 1) {
+    lineSvg = `<polyline fill="none" stroke="${config.line.color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${linePts.join(' ')}"/>`;
+    linePts.forEach(pt => {
+      const [px, py] = pt.split(',');
+      lineSvg += `<circle cx="${px}" cy="${py}" r="3" fill="var(--ui-surface)" stroke="${config.line.color}" stroke-width="2"/>`;
+    });
+  }
+
+  return `
+    <div class="chart-wrap" id="${containerId}">
+      <svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${config.ariaLabel}">
+        ${grid}${bars}${lineSvg}
+      </svg>
+      <div class="chart-tooltip" id="${containerId}-tip"></div>
+    </div>
+  `;
+}
+
+function bindChartTooltip(containerId, rows, tipBuilder) {
+  const wrap = document.getElementById(containerId);
+  const tip = document.getElementById(`${containerId}-tip`);
+  if (!wrap || !tip) return;
+  wrap.querySelectorAll('.chart-hit').forEach(hit => {
+    hit.addEventListener('mouseenter', (e) => {
+      const idx = Number(e.target.dataset.idx);
+      const r = rows[idx];
+      tip.innerHTML = tipBuilder(r);
+      const rect = wrap.getBoundingClientRect();
+      const hitRect = e.target.getBoundingClientRect();
+      const left = Math.min(Math.max(hitRect.left - rect.left + hitRect.width / 2, 100), rect.width - 100);
+      tip.style.left = `${left}px`;
+      tip.style.top = '12px';
+      tip.classList.add('is-show');
+    });
+    hit.addEventListener('mouseleave', () => tip.classList.remove('is-show'));
+  });
+}
+
+// ─── 主渲染入口 ───
+function render() {
+  const root = document.getElementById('content');
+
+  if (state.tab === 'specs') {
+    root.innerHTML = renderSpecs();
+    return;
+  }
+
+  if (state.viewState === 'empty') {
+    root.innerHTML = `
+      <div class="empty-box">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--ui-text-tertiary)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>
+        <h3>尚未收到该站点的上报事件</h3>
+        <p>请确认已在前端页面引入轻量探针 <span class="code-pill">xb-track.js</span>，并在 Nginx 开启 <span class="code-pill">/api/v1/metrics/collect</span> 转发。服务端下载计数在开启新版本部署后立即生效。</p>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button class="btn-ctrl is-primary" type="button" onclick="selectTab('specs')">查看接入方案与埋点表</button>
+          <button class="btn-ctrl" type="button" onclick="setViewState('normal')">恢复演示数据</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const alertHtml = state.viewState === 'alert' ? `
+    <div class="alert-bar" role="alert">
+      <div class="alert-bar-left">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span><strong>检测到异常流量波峰：</strong>今日已自动过滤 <strong>1,482 次</strong> 无头爬虫/高频单 IP 请求（来源 <span class="mono">45.142.*.*</span> 访问下载接口 620 次），核心指标已排除噪声。</span>
+      </div>
+      <button class="btn-ctrl" type="button" onclick="showToast('已将异常网段加入统计排除名单')">查看风控明细</button>
+    </div>
+  ` : '';
+
+  if (state.tab === 'overview') {
+    root.innerHTML = alertHtml + renderOverview();
+    attachOverviewCharts();
+  } else if (state.tab === 'download') {
+    root.innerHTML = alertHtml + renderDownloadView();
+    attachDownloadCharts();
+  } else if (state.tab === 'people') {
+    root.innerHTML = alertHtml + renderPeopleView();
+    attachSiteTrend('people-chart', 'people', 'uv', 'finish', '每日独立访客 UV', '每日完答人数');
+  } else if (state.tab === 'game') {
+    root.innerHTML = alertHtml + renderGameView();
+    attachSiteTrend('game-chart', 'game', 'uv', 'starts', '每日玩家 UV', '每日开局次数');
+  } else if (state.tab === 'wallpaper') {
+    root.innerHTML = alertHtml + renderWallpaperView();
+    attachSiteTrend('wall-chart', 'wallpaper', 'uv', 'dl', '每日访客 UV', '每日壁纸下载数');
+  } else if (state.tab === 'toolbox') {
+    root.innerHTML = alertHtml + renderToolboxView();
+    attachSiteTrend('tool-chart', 'toolbox', 'uv', 'launches', '每日访客 UV', '每日工具启动次数');
+  }
+}
+
+// ─── 1. 全站总览 ───
+function renderOverview() {
+  const rows = sliceRange();
+  const s = audScale('all');
+  const sum = (fn) => rows.reduce((acc, r) => acc + fn(r), 0);
+
+  const uv = Math.round(sum(r => r.totalUv) * s);
+  const loginUv = sum(r => r.loginUv);
+  const anonUv = sum(r => r.anonUv);
+  const ips = Math.round(sum(r => r.ips) * s);
+  const dl = Math.round(sum(r => r.totalDl) * (state.audience === 'login' ? 0.14 : state.audience === 'anon' ? 0.86 : 1));
+  const winDl = Math.round(sum(r => r.winDl) * (state.audience === 'login' ? 0.14 : state.audience === 'anon' ? 0.86 : 1));
+  const macDl = Math.round(sum(r => r.macArmDl + r.macX64Dl) * (state.audience === 'login' ? 0.14 : state.audience === 'anon' ? 0.86 : 1));
+  const andDl = Math.round(sum(r => r.androidDl) * (state.audience === 'login' ? 0.14 : state.audience === 'anon' ? 0.86 : 1));
+  const pv = Math.round(sum(r => r.pv) * s);
+
+  const siteRows = [
+    { key: 'download',  name: '下载页与总站', domain: 'xiaban.xyz',           metricName: '真实下载', metricVal: sum(r => r.sites.download.dl),   ret: '—',   avg: 86,  loginPct: 12, ico: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3' },
+    { key: 'people',    name: '人格贩卖机 H5', domain: 'people.xiaban.xyz',   metricName: '完答 / 分享', metricVal: `${fmtNum(sum(r=>r.sites.people.finish))} / ${fmtNum(sum(r=>r.sites.people.share))}`, ret: '18%', avg: 232, loginPct: 6, ico: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c1.6-4 5-6 8-6s6.4 2 8 6' },
+    { key: 'game',      name: '小伴游戏厅 H5', domain: 'game.xiaban.xyz',     metricName: '开局次数', metricVal: fmtNum(sum(r => r.sites.game.starts)), ret: '34%', avg: 495, loginPct: 28, ico: 'M2 10a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4v-4z' },
+    { key: 'wallpaper', name: '壁纸站前台',    domain: 'wallpaper.xiangban.xyz', metricName: '下载壁纸', metricVal: fmtNum(sum(r => r.sites.wallpaper.dl)), ret: '29%', avg: 178, loginPct: 34, ico: 'M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5z' },
+    { key: 'toolbox',   name: '相伴云端工具箱', domain: 'tools.xiangban.xyz',  metricName: '工具启动', metricVal: fmtNum(sum(r => r.sites.toolbox.launches)), ret: '24%', avg: 124, loginPct: 4, ico: 'M14.7 6.3a4 4 0 0 0-5.6 5.6l-5.3 5.3a1.5 1.5 0 0 0 2.1 2.1l5.3-5.3a4 4 0 0 0 5.6-5.6z' },
+  ];
+
+  const chartLegend = state.chartMode === 'traffic'
+    ? `<div class="chart-legend">
+         <span class="legend-item"><i class="legend-dot" style="background:var(--ui-btn)"></i>访客 UV（按日去重）</span>
+         <span class="legend-item"><i class="legend-line" style="background:var(--ch-ip)"></i>独立 IP 数</span>
+       </div>`
+    : `<div class="chart-legend">
+         <span class="legend-item"><i class="legend-dot" style="background:var(--ch-android)"></i>Android APK</span>
+         <span class="legend-item"><i class="legend-dot" style="background:var(--ch-win)"></i>Windows</span>
+         <span class="legend-item"><i class="legend-dot" style="background:var(--ch-mac-arm)"></i>macOS (Apple)</span>
+         <span class="legend-item"><i class="legend-dot" style="background:var(--ch-mac-x64)"></i>macOS (Intel)</span>
+       </div>`;
+
+  const chartSvg = state.chartMode === 'traffic'
+    ? renderBarChart('overview-chart', rows, {
+        ariaLabel: '全站每日访客与独立IP趋势',
+        maxOf: r => Math.round(r.totalUv * s),
+        bar: { color: 'var(--ui-btn)', get: r => Math.round(r.totalUv * s) },
+        line: { color: 'var(--ch-ip)', get: r => Math.round(r.ips * s) },
+      })
+    : renderBarChart('overview-chart', rows, {
+        ariaLabel: '每日客户端各平台下载趋势',
+        stacked: true,
+        maxOf: r => r.totalDl,
+        series: [
+          { color: 'var(--ch-android)', get: r => r.androidDl },
+          { color: 'var(--ch-win)', get: r => r.winDl },
+          { color: 'var(--ch-mac-arm)', get: r => r.macArmDl },
+          { color: 'var(--ch-mac-x64)', get: r => r.macX64Dl },
+        ],
+      });
+
+  return `
+    <!-- 核心指标带 -->
+    <section class="kpi-strip" aria-label="核心概览指标">
+      <div class="kpi-cell">
+        <div class="kpi-head">
+          <span>全站访客 (UV·天)</span>
+          <span class="delta up">+14.2%</span>
+        </div>
+        <div class="kpi-val num">${fmtNum(uv)}</div>
+        <div class="kpi-sub">
+          <span>登录 <strong class="num" style="color:var(--ui-text-primary)">${fmtNum(loginUv)}</strong></span>
+          <span>·</span>
+          <span>匿名 <strong class="num" style="color:var(--ui-text-primary)">${fmtNum(anonUv)}</strong></span>
+        </div>
+      </div>
+
+      <div class="kpi-cell">
+        <div class="kpi-head">
+          <span>独立 IP 数</span>
+          <span class="delta up">+11.6%</span>
+        </div>
+        <div class="kpi-val num">${fmtNum(ips)}</div>
+        <div class="kpi-sub">已排除已知爬虫 · 占 UV 81%</div>
+      </div>
+
+      <div class="kpi-cell">
+        <div class="kpi-head">
+          <span>客户端真实下载</span>
+          <span class="delta up">+18.5%</span>
+        </div>
+        <div class="kpi-val num">${fmtNum(dl)}</div>
+        <div class="kpi-sub">Win ${fmtNum(winDl)} · Mac ${fmtNum(macDl)} · And ${fmtNum(andDl)}</div>
+      </div>
+
+      <div class="kpi-cell">
+        <div class="kpi-head">
+          <span>页面浏览 (PV)</span>
+          <span class="delta up">+9.8%</span>
+        </div>
+        <div class="kpi-val num">${fmtNum(pv)}</div>
+        <div class="kpi-sub">人均 3.4 页 / 次访问</div>
+      </div>
+
+      <div class="kpi-cell">
+        <div class="kpi-head">
+          <span>有效平均停留</span>
+          <span class="delta flat">持平</span>
+        </div>
+        <div class="kpi-val num">3分42秒</div>
+        <div class="kpi-sub">仅计前台可见活跃时长</div>
+      </div>
+    </section>
+
+    <!-- 主趋势图 -->
+    <section class="sec-block">
+      <div class="sec-head">
+        <h2 class="sec-title">
+          每日核心趋势
+          <span class="sec-note">悬停柱条查看当日各维度明细</span>
+        </h2>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          ${chartLegend}
+          <div class="seg">
+            <button type="button" class="${state.chartMode === 'traffic' ? 'is-on' : ''}" onclick="setChartMode('traffic')">访客与 IP</button>
+            <button type="button" class="${state.chartMode === 'downloads' ? 'is-on' : ''}" onclick="setChartMode('downloads')">客户端下载</button>
+          </div>
+        </div>
+      </div>
+      <div class="surface-box">
+        ${chartSvg}
+      </div>
+    </section>
+
+    <!-- 五大站点横向对比表 -->
+    <section class="sec-block">
+      <div class="sec-head">
+        <h2 class="sec-title">
+          五大站点数据明细
+          <span class="sec-note">点击任意站点行进入该站专属监控视图</span>
+        </h2>
+      </div>
+      <div class="surface-box" style="padding:8px 10px">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>站点</th>
+                <th class="r">访客 UV</th>
+                <th>登录 / 匿名占比</th>
+                <th class="r">独立 IP</th>
+                <th class="r">核心转化指标</th>
+                <th class="r">有效停留</th>
+                <th class="r">次日留存</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${siteRows.map(sr => {
+                const rawUv = sum(r => r.sites[sr.key].uv);
+                const dispUv = Math.round(rawUv * audScale(sr.key));
+                const dispIp = Math.round(sum(r => r.sites[sr.key].ips) * audScale(sr.key));
+                return `
+                  <tr class="is-click" onclick="selectTab('${sr.key}')">
+                    <td>
+                      <div class="site-cell">
+                        <span class="site-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${sr.ico}"/></svg></span>
+                        <div>
+                          <div class="site-name">${sr.name}</div>
+                          <div class="site-domain">${sr.domain}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="r num"><strong>${fmtNum(dispUv)}</strong></td>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:8px">
+                        <span class="split-bar" title="登录 ${sr.loginPct}% / 匿名 ${100 - sr.loginPct}%">
+                          <i class="login" style="width:${sr.loginPct}%"></i>
+                          <i class="anon" style="width:${100 - sr.loginPct}%"></i>
+                        </span>
+                        <span class="num" style="font-size:11.5px;color:var(--ui-text-secondary)">${sr.loginPct}% / ${100 - sr.loginPct}%</span>
+                      </div>
+                    </td>
+                    <td class="r num">${fmtNum(dispIp)}</td>
+                    <td class="r num"><span style="color:var(--ui-text-tertiary);margin-right:6px;font-size:12px">${sr.metricName}</span><strong>${typeof sr.metricVal === 'number' ? fmtNum(sr.metricVal) : sr.metricVal}</strong></td>
+                    <td class="r num">${fmtDur(sr.avg)}</td>
+                    <td class="r num">${sr.ret}</td>
+                    <td class="r" style="color:var(--ui-text-tertiary)">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底部双栏：来源渠道 & 独立 IP 风控 -->
+    <div class="grid-2">
+      <section class="sec-block">
+        <div class="sec-head">
+          <h2 class="sec-title">流量来源与访问端型</h2>
+          <span class="tag info"><i class="dot"></i>移动端 64% · 桌面 36%</span>
+        </div>
+        <div class="surface-box">
+          <div class="rank-list">
+            ${[
+              { name: '小红书 / 微信分享回流', share: 38, uv: Math.round(uv * 0.38), tag: '海报扫码主力' },
+              { name: '直接输入 / 书签 / 桌面跳转', share: 27, uv: Math.round(uv * 0.27), tag: '老用户回访' },
+              { name: '小伴社区 & 产品矩阵互导', share: 16, uv: Math.round(uv * 0.16), tag: 'chat.xiangban.xyz' },
+              { name: '搜索引擎（百度 / Bing / Google）', share: 12, uv: Math.round(uv * 0.12), tag: '自然流量' },
+              { name: 'B 站 / 知乎 / GitHub 外链', share: 7, uv: Math.round(uv * 0.07), tag: '长尾内容' },
+            ].map(src => `
+              <div class="rank-item">
+                <div class="rank-top">
+                  <span class="rank-name">${src.name} <span class="tag">${src.tag}</span></span>
+                  <span class="rank-meta num"><strong>${fmtNum(src.uv)}</strong> (${src.share}%)</span>
+                </div>
+                <div class="meter is-neutral"><i style="width:${src.share * 2.3}%"></i></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+
+      <section class="sec-block">
+        <div class="sec-head">
+          <h2 class="sec-title">独立 IP 频次与防刷观察</h2>
+          <span class="sec-note">IP 脱敏展示，仅留 7 天风控</span>
+        </div>
+        <div class="surface-box" style="padding:10px 14px">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>来源 IP（脱敏）</th>
+                <th>高频目标</th>
+                <th class="r">请求数</th>
+                <th class="r">状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">45.142.*.*</td>
+                <td>下载接口 /downloads</td>
+                <td class="r num">620</td>
+                <td class="r"><span class="tag warn"><i class="dot"></i>已自动剔除</span></td>
+              </tr>
+              <tr>
+                <td class="mono">112.64.*.*</td>
+                <td>人格贩卖机（校园网 NAT）</td>
+                <td class="r num">214</td>
+                <td class="r"><span class="tag ok"><i class="dot"></i>正常计入</span></td>
+              </tr>
+              <tr>
+                <td class="mono">183.14.*.*</td>
+                <td>壁纸站列表翻页</td>
+                <td class="r num">186</td>
+                <td class="r"><span class="tag ok"><i class="dot"></i>正常计入</span></td>
+              </tr>
+              <tr>
+                <td class="mono">101.226.*.*</td>
+                <td>小伴游戏厅资源</td>
+                <td class="r num">142</td>
+                <td class="r"><span class="tag ok"><i class="dot"></i>正常计入</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+function attachOverviewCharts() {
+  const rows = sliceRange();
+  const s = audScale('all');
+  if (state.chartMode === 'traffic') {
+    bindChartTooltip('overview-chart', rows, r => `
+      <div class="tt-date">2026-${r.day}</div>
+      <div class="tt-row"><span class="tt-label"><i class="legend-dot" style="background:var(--ui-btn)"></i>全站 UV</span><strong class="num">${fmtNum(r.totalUv * s)}</strong></div>
+      <div class="tt-row"><span class="tt-label"><i class="legend-dot" style="background:var(--ch-ip)"></i>独立 IP</span><strong class="num">${fmtNum(r.ips * s)}</strong></div>
+      <div class="tt-row"><span class="tt-label">登录 / 匿名</span><span class="num">${fmtNum(r.loginUv)} / ${fmtNum(r.anonUv)}</span></div>
+      <div class="tt-row"><span class="tt-label">客户端下载</span><strong class="num">${fmtNum(r.totalDl)} 次</strong></div>
+    `);
+  } else {
+    bindChartTooltip('overview-chart', rows, r => `
+      <div class="tt-date">2026-${r.day} · 合计 ${fmtNum(r.totalDl)} 次</div>
+      <div class="tt-row"><span class="tt-label"><i class="legend-dot" style="background:var(--ch-android)"></i>Android APK</span><strong class="num">${fmtNum(r.androidDl)}</strong></div>
+      <div class="tt-row"><span class="tt-label"><i class="legend-dot" style="background:var(--ch-win)"></i>Windows</span><strong class="num">${fmtNum(r.winDl)}</strong></div>
+      <div class="tt-row"><span class="tt-label"><i class="legend-dot" style="background:var(--ch-mac-arm)"></i>macOS Apple</span><strong class="num">${fmtNum(r.macArmDl)}</strong></div>
+      <div class="tt-row"><span class="tt-label"><i class="legend-dot" style="background:var(--ch-mac-x64)"></i>macOS Intel</span><strong class="num">${fmtNum(r.macX64Dl)}</strong></div>
+    `);
+  }
+}
+
+// ─── 2. 下载页专属监控（xiaban.xyz + 服务端实下计数） ───
+function renderDownloadView() {
+  const rows = sliceRange();
+  const sum = (fn) => rows.reduce((a, r) => a + fn(r), 0);
+  const uv = sum(r => r.sites.download.uv);
+  const clicks = sum(r => r.dlClick);
+  const totalDl = sum(r => r.totalDl);
+  const win = sum(r => r.winDl), macArm = sum(r => r.macArmDl), macX64 = sum(r => r.macX64Dl), and = sum(r => r.androidDl);
+  const wechat = sum(r => r.wechatBlocked);
+  const conv = Math.round((totalDl / Math.max(1, uv)) * 100);
+
+  const chart = renderBarChart('dl-chart', rows, {
+    ariaLabel: '每日分平台真实下载次数',
+    stacked: true,
+    maxOf: r => r.totalDl,
+    series: [
+      { color: 'var(--ch-android)', get: r => r.androidDl },
+      { color: 'var(--ch-win)', get: r => r.winDl },
+      { color: 'var(--ch-mac-arm)', get: r => r.macArmDl },
+      { color: 'var(--ch-mac-x64)', get: r => r.macX64Dl },
+    ],
+  });
+
+  return `
+    <section class="kpi-strip">
+      <div class="kpi-cell">
+        <div class="kpi-head"><span>服务端真实下载</span><span class="delta up">+18.5%</span></div>
+        <div class="kpi-val num">${fmtNum(totalDl)}<small>次</small></div>
+        <div class="kpi-sub">已排除 Range 分片续传重复</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-head"><span>下载页 UV / 独立 IP</span><span class="delta up">+12.1%</span></div>
+        <div class="kpi-val num">${fmtNum(uv)}</div>
+        <div class="kpi-sub">独立 IP ${fmtNum(sum(r => r.sites.download.ips))}</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-head"><span>进页 → 真实下载转化</span><span class="delta up">+2.4%</span></div>
+        <div class="kpi-val num">${conv}%</div>
+        <div class="kpi-sub">按钮点击 ${fmtNum(clicks)} 次</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-head"><span>Android / Windows 占比</span></div>
+        <div class="kpi-val num">${Math.round(and/totalDl*100)}% <small>/ ${Math.round(win/totalDl*100)}%</small></div>
+        <div class="kpi-sub">macOS 占 ${Math.round((macArm+macX64)/totalDl*100)}%</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-head"><span>微信 / QQ 内置拦截</span><span class="tag warn"><i class="dot"></i>需关注</span></div>
+        <div class="kpi-val num">${fmtNum(wechat)}<small>次</small></div>
+        <div class="kpi-sub">跳出浏览器继续下载率 71%</div>
+      </div>
+    </section>
+
+    <section class="sec-block">
+      <div class="sec-head">
+        <h2 class="sec-title">每日下载次数（分平台堆叠）<span class="sec-note">服务端 GET /api/v1/desktop/downloads/{id} 实计口径</span></h2>
+        <div class="chart-legend">
+          <span class="legend-item"><i class="legend-dot" style="background:var(--ch-android)"></i>Android APK (${fmtNum(and)})</span>
+          <span class="legend-item"><i class="legend-dot" style="background:var(--ch-win)"></i>Windows (${fmtNum(win)})</span>
+          <span class="legend-item"><i class="legend-dot" style="background:var(--ch-mac-arm)"></i>macOS Apple (${fmtNum(macArm)})</span>
+          <span class="legend-item"><i class="legend-dot" style="background:var(--ch-mac-x64)"></i>macOS Intel (${fmtNum(macX64)})</span>
+        </div>
+      </div>
+      <div class="surface-box">${chart}</div>
+    </section>
+
+    <div class="grid-2">
+      <section class="sec-block">
+        <div class="sec-head"><h2 class="sec-title">下载页转化漏斗</h2></div>
+        <div class="surface-box">
+          <div class="funnel-list">
+            ${[
+              { label: '1. 进入下载页 (/desktop /app)', val: uv, pct: 100 },
+              { label: '2. 点击立即下载按钮', val: clicks, pct: Math.round(clicks/uv*100) },
+              { label: '3. 服务端真实开始下发包体', val: totalDl, pct: Math.round(totalDl/uv*100) },
+              { label: '4. 打开安装指引抽屉 / 重试', val: Math.round(totalDl*0.62), pct: Math.round(totalDl*0.62/uv*100) },
+            ].map(f => `
+              <div class="funnel-step">
+                <div class="funnel-label">${f.label}</div>
+                <div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:${Math.min(100, f.pct)}%"></div></div>
+                <div class="funnel-stat num"><strong>${fmtNum(f.val)}</strong>${f.pct}%</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+
+      <section class="sec-block">
+        <div class="sec-head"><h2 class="sec-title">各平台与版本下载明细</h2></div>
+        <div class="surface-box" style="padding:10px 14px">
+          <table class="tbl">
+            <thead>
+              <tr><th>平台包</th><th>当前版本</th><th class="r">点击数</th><th class="r">真实下载</th><th class="r">占比</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Android (arm64)</strong></td><td class="mono">v3.1.8</td><td class="r num">${fmtNum(and*1.25)}</td><td class="r num"><strong>${fmtNum(and)}</strong></td><td class="r num">${Math.round(and/totalDl*100)}%</td></tr>
+              <tr><td><strong>Windows x64 NSIS</strong></td><td class="mono">v3.1.8</td><td class="r num">${fmtNum(win*1.12)}</td><td class="r num"><strong>${fmtNum(win)}</strong></td><td class="r num">${Math.round(win/totalDl*100)}%</td></tr>
+              <tr><td><strong>macOS Apple Silicon</strong></td><td class="mono">v3.1.8</td><td class="r num">${fmtNum(macArm*1.10)}</td><td class="r num"><strong>${fmtNum(macArm)}</strong></td><td class="r num">${Math.round(macArm/totalDl*100)}%</td></tr>
+              <tr><td><strong>macOS Intel x64</strong></td><td class="mono">v3.1.8</td><td class="r num">${fmtNum(macX64*1.14)}</td><td class="r num"><strong>${fmtNum(macX64)}</strong></td><td class="r num">${Math.round(macX64/totalDl*100)}%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+function attachDownloadCharts() {
+  const rows = sliceRange();
+  bindChartTooltip('dl-chart', rows, r => `
+    <div class="tt-date">2026-${r.day} · 总下载 ${fmtNum(r.totalDl)} 次</div>
+    <div class="tt-row"><span class="tt-label"><i class="legend-dot" style="background:var(--ch-android)"></i>Android APK</span><strong class="num">${fmtNum(r.androidDl)}</strong></div>
+    <div class="tt-row"><span class="tt-label"><i class="legend-dot" style="background:var(--ch-win)"></i>Windows</span><strong class="num">${fmtNum(r.winDl)}</strong></div>
+    <div class="tt-row"><span class="tt-label"><i class="legend-dot" style="background:var(--ch-mac-arm)"></i>macOS Apple</span><strong class="num">${fmtNum(r.macArmDl)}</strong></div>
+    <div class="tt-row"><span class="tt-label"><i class="legend-dot" style="background:var(--ch-mac-x64)"></i>macOS Intel</span><strong class="num">${fmtNum(r.macX64Dl)}</strong></div>
+    <div class="tt-row"><span class="tt-label">微信拦截提示</span><span class="num">${fmtNum(r.wechatBlocked)} 次</span></div>
+  `);
+}
+
+// ─── 3. 人格贩卖机 H5 ───
+function renderPeopleView() {
+  const rows = sliceRange();
+  const sum = (fn) => rows.reduce((a, r) => a + fn(r), 0);
+  const uv = sum(r => r.sites.people.uv);
+  const start = Math.round(uv * 0.84);
+  const finish = sum(r => r.sites.people.finish);
+  const share = sum(r => r.sites.people.share);
+  const pair = Math.round(share * 0.41);
+
+  const chart = renderBarChart('people-chart', rows, {
+    ariaLabel: '人格贩卖机每日访客与完答趋势',
+    maxOf: r => r.sites.people.uv,
+    bar: { color: 'var(--ui-btn)', get: r => r.sites.people.uv },
+    line: { color: 'var(--ui-success)', get: r => r.sites.people.finish },
+  });
+
+  const quizzes = [
+    { id: 'C1', name: '人类真实面具（SBTI 毒舌解构风）', starts: Math.round(start*0.24), rate: 78, share: 39 },
+    { id: 'C4', name: '《和我相处的避雷说明书》',        starts: Math.round(start*0.18), rate: 74, share: 44 },
+    { id: 'C3', name: '动物塑深度版',                    starts: Math.round(start*0.15), rate: 76, share: 35 },
+    { id: 'C5', name: '精神状态 & 心理电量体检单',        starts: Math.round(start*0.13), rate: 81, share: 32 },
+    { id: 'P1', name: '16 型人格速测版',                 starts: Math.round(start*0.11), rate: 63, share: 28 },
+    { id: 'C7', name: '中式修仙灵根录',                  starts: Math.round(start*0.09), rate: 72, share: 31 },
+    { id: 'R2', name: '亲密关系依恋类型（含双人合盘）',   starts: Math.round(start*0.06), rate: 69, share: 47 },
+    { id: 'P3', name: '人格暗面 · 三联征',               starts: Math.round(start*0.04), rate: 66, share: 25 },
+  ];
+
+  return `
+    <section class="kpi-strip">
+      <div class="kpi-cell"><div class="kpi-head"><span>独立访客 UV</span><span class="delta up">+21.4%</span></div><div class="kpi-val num">${fmtNum(uv)}</div><div class="kpi-sub">独立 IP ${fmtNum(sum(r=>r.sites.people.ips))}</div></div>
+      <div class="kpi-cell"><div class="kpi-head"><span>总完答人次</span><span class="delta up">+19.0%</span></div><div class="kpi-val num">${fmtNum(finish)}</div><div class="kpi-sub">开测 → 完答率 ${Math.round(finish/start*100)}%</div></div>
+      <div class="kpi-cell"><div class="kpi-head"><span>海报保存 / 分享</span><span class="delta up">+26.3%</span></div><div class="kpi-val num">${fmtNum(share)}</div><div class="kpi-sub">完答 → 分享率 ${Math.round(share/finish*100)}%</div></div>
+      <div class="kpi-cell"><div class="kpi-head"><span>双人合盘完成</span></div><div class="kpi-val num">${fmtNum(pair)}</div><div class="kpi-sub">合盘链接回流 UV ${fmtNum(pair*1.7)}</div></div>
+      <div class="kpi-cell"><div class="kpi-head"><span>平均停留时长</span></div><div class="kpi-val num">3分52秒</div><div class="kpi-sub">移动端占比 91%</div></div>
+    </section>
+
+    <section class="sec-block">
+      <div class="sec-head">
+        <h2 class="sec-title">每日访客与完答人数趋势</h2>
+        <div class="chart-legend">
+          <span class="legend-item"><i class="legend-dot" style="background:var(--ui-btn)"></i>每日 UV</span>
+          <span class="legend-item"><i class="legend-line" style="background:var(--ui-success)"></i>每日完答数</span>
+        </div>
+      </div>
+      <div class="surface-box">${chart}</div>
+    </section>
+
+    <div class="grid-2">
+      <section class="sec-block">
+        <div class="sec-head"><h2 class="sec-title">拉新与裂变漏斗</h2></div>
+        <div class="surface-box">
+          <div class="funnel-list">
+            ${[
+              { label: '1. 访问测评首页 / 专题', val: uv, pct: 100 },
+              { label: '2. 进入答题 (quiz_start)', val: start, pct: Math.round(start/uv*100) },
+              { label: '3. 完成出报告 (quiz_complete)', val: finish, pct: Math.round(finish/uv*100) },
+              { label: '4. 导出海报 / 系统分享', val: share, pct: Math.round(share/uv*100) },
+              { label: '5. 发起并完成双人合盘', val: pair, pct: Math.round(pair/uv*100) },
+            ].map(f => `
+              <div class="funnel-step">
+                <div class="funnel-label">${f.label}</div>
+                <div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:${f.pct}%"></div></div>
+                <div class="funnel-stat num"><strong>${fmtNum(f.val)}</strong>${f.pct}%</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+
+      <section class="sec-block">
+        <div class="sec-head"><h2 class="sec-title">12 套测评热度排行（Top 8）</h2></div>
+        <div class="surface-box" style="padding:10px 14px">
+          <table class="tbl">
+            <thead><tr><th>题集</th><th class="r">开测次数</th><th class="r">完答率</th><th class="r">分享率</th></tr></thead>
+            <tbody>
+              ${quizzes.map(q => `
+                <tr>
+                  <td><span class="mono" style="color:var(--ui-text-tertiary);margin-right:6px">${q.id}</span><strong>${q.name}</strong></td>
+                  <td class="r num">${fmtNum(q.starts)}</td>
+                  <td class="r num">${q.rate}%</td>
+                  <td class="r num"><span class="tag ${q.share>=38?'ok':''}">${q.share}%</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+// ─── 4. 小伴游戏厅 H5 ───
+function renderGameView() {
+  const rows = sliceRange();
+  const sum = (fn) => rows.reduce((a, r) => a + fn(r), 0);
+  const uv = sum(r => r.sites.game.uv);
+  const login = sum(r => r.sites.game.login);
+  const starts = sum(r => r.sites.game.starts);
+
+  const chart = renderBarChart('game-chart', rows, {
+    ariaLabel: '小伴游戏厅每日玩家与开局数',
+    maxOf: r => r.sites.game.starts,
+    bar: { color: 'var(--ui-btn)', get: r => r.sites.game.starts },
+    line: { color: 'var(--ui-info)', get: r => r.sites.game.uv },
+  });
+
+  const games = [
+    { id: 'happy-match', name: '快乐大消除', mode: '竖屏', share: 23, dur: 580, ret: '41%' },
+    { id: 'water-sort',  name: '倒杯快乐',   mode: '竖/横', share: 19, dur: 520, ret: '38%' },
+    { id: 'ink-blade',   name: '水墨剑客',   mode: '横屏', share: 15, dur: 640, ret: '36%' },
+    { id: 'block-puzzle',name: '方块爆破',   mode: '竖屏', share: 13, dur: 460, ret: '33%' },
+    { id: 'merge-2048',  name: '2048',      mode: '竖屏', share: 10, dur: 390, ret: '29%' },
+    { id: 'dusk-glider', name: '暮色滑翔',   mode: '横屏', share: 7,  dur: 340, ret: '24%' },
+    { id: 'snake-arena', name: '小伴贪吃蛇', mode: '横屏', share: 6,  dur: 310, ret: '22%' },
+    { id: 'jade-gomoku', name: '雅韵五子棋', mode: '横屏', share: 4,  dur: 480, ret: '27%' },
+    { id: 'pro-cube',    name: '3D全阶魔方', mode: '横屏', share: 3,  dur: 420, ret: '21%' },
+  ];
+
+  return `
+    <section class="kpi-strip">
+      <div class="kpi-cell"><div class="kpi-head"><span>玩家 UV</span><span class="delta up">+15.8%</span></div><div class="kpi-val num">${fmtNum(uv)}</div><div class="kpi-sub">登录 ${fmtNum(login)} · 匿名 ${fmtNum(uv-login)}</div></div>
+      <div class="kpi-cell"><div class="kpi-head"><span>游戏开局总次数</span><span class="delta up">+19.2%</span></div><div class="kpi-val num">${fmtNum(starts)}</div><div class="kpi-sub">人均 ${(starts/Math.max(1,uv)).toFixed(1)} 局 / 天</div></div>
+      <div class="kpi-cell"><div class="kpi-head"><span>单日平均游玩时长</span><span class="delta up">+38秒</span></div><div class="kpi-val num">8分15秒</div><div class="kpi-sub">按游戏页激活时长统计</div></div>
+      <div class="kpi-cell"><div class="kpi-head"><span>独立 IP 数</span></div><div class="kpi-val num">${fmtNum(sum(r=>r.sites.game.ips))}</div><div class="kpi-sub">PWA 离线重访占 18%</div></div>
+      <div class="kpi-cell"><div class="kpi-head"><span>次日留存率</span><span class="delta up">+2.1%</span></div><div class="kpi-val num">34%</div><div class="kpi-sub">登录玩家留存 49%</div></div>
+    </section>
+
+    <section class="sec-block">
+      <div class="sec-head">
+        <h2 class="sec-title">每日开局次数与玩家 UV</h2>
+        <div class="chart-legend">
+          <span class="legend-item"><i class="legend-dot" style="background:var(--ui-btn)"></i>每日开局次数</span>
+          <span class="legend-item"><i class="legend-line" style="background:var(--ui-info)"></i>每日玩家 UV</span>
+        </div>
+      </div>
+      <div class="surface-box">${chart}</div>
+    </section>
+
+    <section class="sec-block">
+      <div class="sec-head"><h2 class="sec-title">9 款官方游戏排行与时长分布</h2><span class="sec-note">由 xb-bridge.js 在游戏开始与退出/切后台时轻量结算</span></div>
+      <div class="surface-box" style="padding:10px 14px">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>游戏</th><th>方向</th><th class="r">开局次数</th><th>开局占比</th><th class="r">单次平均时长</th><th class="r">次日留存</th></tr></thead>
+            <tbody>
+              ${games.map(g => `
+                <tr>
+                  <td><strong>${g.name}</strong> <span class="mono" style="color:var(--ui-text-tertiary);margin-left:4px">${g.id}</span></td>
+                  <td><span class="tag">${g.mode}</span></td>
+                  <td class="r num"><strong>${fmtNum(starts * g.share / 100)}</strong></td>
+                  <td style="width:160px"><div class="meter"><i style="width:${g.share * 3.8}%"></i></div></td>
+                  <td class="r num">${fmtDur(g.dur)}</td>
+                  <td class="r num">${g.ret}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+// ─── 5. 壁纸站前台 ───
+function renderWallpaperView() {
+  const rows = sliceRange();
+  const sum = (fn) => rows.reduce((a, r) => a + fn(r), 0);
+  const uv = sum(r => r.sites.wallpaper.uv);
+  const login = sum(r => r.sites.wallpaper.login);
+  const dl = sum(r => r.sites.wallpaper.dl);
+  const fav = sum(r => r.sites.wallpaper.fav);
+
+  const chart = renderBarChart('wall-chart', rows, {
+    ariaLabel: '壁纸站每日访客与壁纸下载数',
+    maxOf: r => Math.max(r.sites.wallpaper.uv, r.sites.wallpaper.dl),
+    bar: { color: 'var(--ui-btn)', get: r => r.sites.wallpaper.uv },
+    line: { color: 'var(--ui-success)', get: r => r.sites.wallpaper.dl },
+  });
+
+  return `
+    <section class="kpi-strip">
+      <div class="kpi-cell"><div class="kpi-head"><span>壁纸站访客 UV</span><span class="delta up">+8.6%</span></div><div class="kpi-val num">${fmtNum(uv)}</div><div class="kpi-sub">登录 ${fmtNum(login)} (${Math.round(login/uv*100)}%) · 匿名 ${fmtNum(uv-login)}</div></div>
+      <div class="kpi-cell"><div class="kpi-head"><span>壁纸下载总次数</span><span class="delta up">+12.4%</span></div><div class="kpi-val num">${fmtNum(dl)}</div><div class="kpi-sub">动态视频占 38% · 静图占 62%</div></div>
+      <div class="kpi-cell"><div class="kpi-head"><span>新增收藏</span></div><div class="kpi-val num">${fmtNum(fav)}</div><div class="kpi-sub">仅登录用户可收藏</div></div>
+      <div class="kpi-cell"><div class="kpi-head"><span>独立 IP 数</span></div><div class="kpi-val num">${fmtNum(sum(r=>r.sites.wallpaper.ips))}</div><div class="kpi-sub">人均浏览 5.1 张详情</div></div>
+      <div class="kpi-cell"><div class="kpi-head"><span>导流至下载页点击</span></div><div class="kpi-val num">${fmtNum(uv*0.14)}</div><div class="kpi-sub">导流转化率 14%</div></div>
+    </section>
+
+    <section class="sec-block">
+      <div class="sec-head">
+        <h2 class="sec-title">每日访客与壁纸下载趋势</h2>
+        <div class="chart-legend">
+          <span class="legend-item"><i class="legend-dot" style="background:var(--ui-btn)"></i>访客 UV</span>
+          <span class="legend-item"><i class="legend-line" style="background:var(--ui-success)"></i>壁纸下载数</span>
+        </div>
+      </div>
+      <div class="surface-box">${chart}</div>
+    </section>
+
+    <div class="grid-2-eq">
+      <section class="sec-block">
+        <div class="sec-head"><h2 class="sec-title">浏览与下载漏斗</h2></div>
+        <div class="surface-box">
+          <div class="funnel-list">
+            ${[
+              { label: '1. 访问壁纸流 / 分类页', val: uv, pct: 100 },
+              { label: '2. 点开壁纸大图预览', val: Math.round(uv*0.74), pct: 74 },
+              { label: '3. 点击下载壁纸文件', val: Math.round(uv*0.42), pct: 42 },
+              { label: '4. 登录并收藏壁纸', val: Math.round(uv*0.17), pct: 17 },
+              { label: '5. 点「下载小伴桌面」', val: Math.round(uv*0.14), pct: 14 },
+            ].map(f => `
+              <div class="funnel-step">
+                <div class="funnel-label">${f.label}</div>
+                <div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:${f.pct}%"></div></div>
+                <div class="funnel-stat num"><strong>${fmtNum(f.val)}</strong>${f.pct}%</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+
+      <section class="sec-block">
+        <div class="sec-head"><h2 class="sec-title">下载规格与热门分类</h2></div>
+        <div class="surface-box">
+          <div class="rank-list">
+            ${[
+              { name: '4K 原图 / 原画视频', pct: 64, cnt: Math.round(dl*0.64) },
+              { name: '高清 (1080p / 2K)', pct: 27, cnt: Math.round(dl*0.27) },
+              { name: '标准分辨率', pct: 9, cnt: Math.round(dl*0.09) },
+            ].map(x => `
+              <div class="rank-item">
+                <div class="rank-top"><span class="rank-name">${x.name}</span><span class="rank-meta num"><strong>${fmtNum(x.cnt)}</strong> (${x.pct}%)</span></div>
+                <div class="meter is-ok"><i style="width:${x.pct}%"></i></div>
+              </div>
+            `).join('')}
+            <div style="border-top:1px solid var(--ui-line);padding-top:10px;display:flex;flex-wrap:wrap;gap:6px">
+              <span class="tag">热门分类：自然风景 31%</span>
+              <span class="tag">二次元动漫 24%</span>
+              <span class="tag">赛博霓虹 17%</span>
+              <span class="tag">极简纯色 15%</span>
+              <span class="tag">萌宠治愈 13%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+// ─── 6. 相伴云端工具箱 ───
+function renderToolboxView() {
+  const rows = sliceRange();
+  const sum = (fn) => rows.reduce((a, r) => a + fn(r), 0);
+  const uv = sum(r => r.sites.toolbox.uv);
+  const launches = sum(r => r.sites.toolbox.launches);
+
+  const chart = renderBarChart('tool-chart', rows, {
+    ariaLabel: '相伴云端工具箱每日访客与启动数',
+    maxOf: r => r.sites.toolbox.launches,
+    bar: { color: 'var(--ui-btn)', get: r => r.sites.toolbox.launches },
+    line: { color: 'var(--ui-info)', get: r => r.sites.toolbox.uv },
+  });
+
+  const tools = [
+    { id: 'pdfcraft',   name: 'PdfCraft（PDF 工具箱）',    share: 29, avg: 340 },
+    { id: 'photocraft', name: 'PhotoCraft（图片编辑）',     share: 23, avg: 410 },
+    { id: 'excalidraw', name: 'Excalidraw（手绘白板）',     share: 19, avg: 520 },
+    { id: 'drawio',     name: 'Draw.io（流程图）',          share: 14, avg: 490 },
+    { id: 'vectorcraft',name: 'VectorCraft（矢量编辑）',    share: 9,  avg: 280 },
+    { id: 'cadcraft',   name: 'CADCraft（CAD 查看）',       share: 6,  avg: 260 },
+  ];
+
+  return `
+    <section class="kpi-strip">
+      <div class="kpi-cell"><div class="kpi-head"><span>工具箱访客 UV</span><span class="delta up">+11.2%</span></div><div class="kpi-val num">${fmtNum(uv)}</div><div class="kpi-sub">工作日访问明显高于周末</div></div>
+      <div class="kpi-cell"><div class="kpi-head"><span>工具启动总次数</span><span class="delta up">+16.4%</span></div><div class="kpi-val num">${fmtNum(launches)}</div><div class="kpi-sub">人均启动 ${(launches/Math.max(1,uv)).toFixed(1)} 个工具</div></div>
+      <div class="kpi-cell"><div class="kpi-head"><span>独立 IP 数</span></div><div class="kpi-val num">${fmtNum(sum(r=>r.sites.toolbox.ips))}</div><div class="kpi-sub">桌面浏览器占比 89%</div></div>
+      <div class="kpi-cell"><div class="kpi-head"><span>导航页平均停留</span></div><div class="kpi-val num">2分04秒</div><div class="kpi-sub">不含新标签页工具内时长</div></div>
+      <div class="kpi-cell"><div class="kpi-head"><span>使用自定义文件夹</span></div><div class="kpi-val num">19%</div><div class="kpi-sub">快捷键 ⌘K 搜索占启动 14%</div></div>
+    </section>
+
+    <section class="sec-block">
+      <div class="sec-head">
+        <h2 class="sec-title">每日工具启动次数与访客 UV</h2>
+        <div class="chart-legend">
+          <span class="legend-item"><i class="legend-dot" style="background:var(--ui-btn)"></i>工具启动次数</span>
+          <span class="legend-item"><i class="legend-line" style="background:var(--ui-info)"></i>每日访客 UV</span>
+        </div>
+      </div>
+      <div class="surface-box">${chart}</div>
+    </section>
+
+    <div class="grid-2">
+      <section class="sec-block">
+        <div class="sec-head"><h2 class="sec-title">6 款开源工具启动排行</h2></div>
+        <div class="surface-box">
+          <div class="rank-list">
+            ${tools.map(t => `
+              <div class="rank-item">
+                <div class="rank-top">
+                  <span class="rank-name">${t.name} <span class="mono" style="color:var(--ui-text-tertiary)">${t.id}</span></span>
+                  <span class="rank-meta num"><strong>${fmtNum(launches * t.share / 100)}</strong> 次 (${t.share}%)</span>
+                </div>
+                <div class="meter"><i style="width:${t.share * 3}%"></i></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+
+      <section class="sec-block">
+        <div class="sec-head"><h2 class="sec-title">启动入口分布与行为</h2></div>
+        <div class="surface-box">
+          <div class="rank-list">
+            ${[
+              { name: '桌面图标单击', pct: 58 },
+              { name: '底部 Dock 栏点击', pct: 21 },
+              { name: 'Spotlight 搜索 (⌘K / Ctrl+K)', pct: 14 },
+              { name: '自定义文件夹内启动', pct: 7 },
+            ].map(e => `
+              <div class="rank-item">
+                <div class="rank-top"><span class="rank-name">${e.name}</span><span class="rank-meta num"><strong>${e.pct}%</strong></span></div>
+                <div class="meter is-neutral"><i style="width:${e.pct}%"></i></div>
+              </div>
+            `).join('')}
+          </div>
+          <p class="spec-prose" style="margin-top:14px;font-size:12px">
+            说明：由于工具箱是纯前端打开资源机 <span class="code-pill">res.xiangban.xyz/toolbox/</span>，导航页统计点击启动次数与入口；若需统计工具页真实停留时长，可在资源机工具包 HTML 注入同一探针脚本。
+          </p>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+function attachSiteTrend(id, key, k1, k2, l1, l2) {
+  const rows = sliceRange();
+  bindChartTooltip(id, rows, r => `
+    <div class="tt-date">2026-${r.day}</div>
+    <div class="tt-row"><span class="tt-label">${l1}</span><strong class="num">${fmtNum(r.sites[key][k1])}</strong></div>
+    <div class="tt-row"><span class="tt-label">${l2}</span><strong class="num">${fmtNum(r.sites[key][k2])}</strong></div>
+    <div class="tt-row"><span class="tt-label">独立 IP</span><span class="num">${fmtNum(r.sites[key].ips)}</span></div>
+  `);
+}
+
+// ─── 7. 采集策略与全站埋点规范页 ───
+function renderSpecs() {
+  return `
+    <section class="sec-block">
+      <div class="sec-head">
+        <h2 class="sec-title">一、整体监控架构（零额外组件，复用现有 Rust + PostgreSQL）</h2>
+        <span class="tag ok"><i class="dot"></i>低资源消耗 · 隐私合规</span>
+      </div>
+      <div class="surface-box">
+        <div class="arch-flow">
+          <div class="arch-col">
+            <h4>1. 五大站点采集端</h4>
+            <p>引入 <strong>&lt; 2 KB 零依赖</strong> 探针 <span class="code-pill">xb-track.js</span>，通过 <span class="code-pill">sendBeacon</span> 批量上报，不阻塞首屏。</p>
+            <div class="arch-chip-list">
+              <span class="arch-chip">xiaban.xyz</span>
+              <span class="arch-chip">people.xiaban.xyz</span>
+              <span class="arch-chip">game.xiaban.xyz</span>
+              <span class="arch-chip">wallpaper.xiangban.xyz</span>
+              <span class="arch-chip">tools.xiangban.xyz</span>
+            </div>
+            <p style="margin-top:4px">下载接口同时在 <strong>服务端</strong> 埋点（<span class="code-pill">app_packages.rs</span>），精准统计真实开始下载。</p>
+          </div>
+
+          <div class="arch-arrow">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </div>
+
+          <div class="arch-col">
+            <h4>2. 统一采集网关（server-xiaoban）</h4>
+            <p>新增轻量接口 <span class="code-pill">POST /api/v1/metrics/collect</span>，各静态站 Nginx 可选同域反代避免跨域拦截。</p>
+            <p>• <strong>爬虫过滤</strong>：剔除已知 Bot UA 与单 IP 异常高频请求<br>• <strong>IP 处理</strong>：取 <span class="code-pill">X-Real-IP</span> 算 <span class="code-pill">SHA-256(day_salt+ip)</span> 计独立 IP，脱敏网段仅保留 7 天<br>• <strong>下载去重</strong>：忽略非 <span class="code-pill">bytes=0-</span> 的分片续传请求</p>
+          </div>
+
+          <div class="arch-arrow">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </div>
+
+          <div class="arch-col">
+            <h4>3. 日聚合存储与统一看板</h4>
+            <p>PostgreSQL 新增 3 张轻量日聚合表（不存原始明细流水，磁盘占用极小）：</p>
+            <div class="arch-chip-list">
+              <span class="arch-chip">site_visitors_daily</span>
+              <span class="arch-chip">site_events_daily</span>
+              <span class="arch-chip">app_downloads_daily</span>
+            </div>
+            <p style="margin-top:4px">直接挂入 <span class="code-pill">manager.xiangban.xyz/admin/analytics</span>，沿用现有管理员鉴权。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec-block">
+      <div class="sec-head"><h2 class="sec-title">二、核心口径定义（设备 / 登录 / 匿名 / IP / 时长）</h2></div>
+      <div class="surface-box" style="padding:10px 14px">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th style="width:150px">统计维度</th><th>实现方案</th><th>精准度与合规说明</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>匿名访客 UV</strong></td>
+                <td>同主域 First-Party Cookie（<span class="code-pill">.xiaban.xyz</span> / <span class="code-pill">.xiangban.xyz</span>）+ <span class="code-pill">localStorage</span> 随机 UUID；服务端加盐哈希存库</td>
+                <td>同主域下跨站点自动去重（如从总站跳游戏厅/测评站算同一人），不采硬件指纹，合规风险极低</td>
+              </tr>
+              <tr>
+                <td><strong>登录用户 vs 匿名</strong></td>
+                <td>若站点持有统一账号会话（游戏厅、壁纸站等），上报带 <span class="code-pill">is_logged_in=true</span> 及加盐 <span class="code-pill">uid_hash</span></td>
+                <td>直接按天统计登录 UV 与匿名 UV，同一人多设备登录可去重，不暴露真实账号名/手机号</td>
+              </tr>
+              <tr>
+                <td><strong>独立 IP 数</strong></td>
+                <td>服务端提取真实客户端 IP，按「当日盐 + IP」哈希去重计数；异常高频 IP 仅脱敏展示前两段（如 <span class="code-pill">45.142.*.*</span>）</td>
+                <td>准确反映真实网络出口数与异常刷量，默认 7 天滚动清理，不长期保留明文 IP</td>
+              </tr>
+              <tr>
+                <td><strong>有效使用时长</strong></td>
+                <td>监听 <span class="code-pill">visibilitychange</span> 与 <span class="code-pill">pagehide</span>，只累加页面处于前台可见的活跃秒数，单次会话封顶 30 分钟</td>
+                <td>避免用户开着标签页挂一整夜拉爆平均时长；页面关闭时由 <span class="code-pill">sendBeacon</span> 兜底补发</td>
+              </tr>
+              <tr>
+                <td><strong>客户端每日下载</strong></td>
+                <td><strong>双口径</strong>：前端记按钮点击（<span class="code-pill">dl_click</span>）+ 服务端 <span class="code-pill">app_packages.rs</span> 记真实下发（<span class="code-pill">target + version</span>），对 <span class="code-pill">Range</span> 续传与同 IP 5 分钟内重复拉取去重</td>
+                <td>同时掌握「想下的人」与「真正下到包的人」，且能发现微信/QQ 拦截造成的流失</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec-block">
+      <div class="sec-head"><h2 class="sec-title">三、五大站点白名单事件表（拒绝自由文本，防止脏数据）</h2></div>
+      <div class="surface-box" style="padding:10px 14px">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>站点</th><th>事件名（白名单）</th><th>维度字段（dim）</th><th>核心分析目标</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>下载页</strong><div class="site-domain">xiaban.xyz</div></td>
+                <td class="mono">page_view, dl_click, dl_wechat_block, dl_retry, dl_guide_open, [服务端] pkg_download</td>
+                <td class="mono">windows-x86_64 / darwin-aarch64 / darwin-x86_64 / android-arm64 + version</td>
+                <td>每日分平台下载量、转化漏斗、微信拦截流失率</td>
+              </tr>
+              <tr>
+                <td><strong>人格贩卖机 H5</strong><div class="site-domain">people.xiaban.xyz</div></td>
+                <td class="mono">page_view, quiz_start, quiz_complete, poster_export, share_click, pair_create, pair_complete</td>
+                <td class="mono">quiz_id (c1~c8, p1~p3, r2)</td>
+                <td>12 套测评热度、完答率、海报分享率、双人合盘裂变率</td>
+              </tr>
+              <tr>
+                <td><strong>小伴游戏厅 H5</strong><div class="site-domain">game.xiaban.xyz</div></td>
+                <td class="mono">page_view, game_start, game_exit (含时长), game_resume, game_share, auth_login</td>
+                <td class="mono">game_id (happy-match 等 9 款)</td>
+                <td>9 款游戏开局数、单局时长、登录玩家占比、次日留存</td>
+              </tr>
+              <tr>
+                <td><strong>壁纸站前台</strong><div class="site-domain">wallpaper.xiangban.xyz</div></td>
+                <td class="mono">page_view, wp_search, wp_preview, wp_download, wp_favorite, desktop_cta_click</td>
+                <td class="mono">media_type (image/video), quality (original/large/medium), category</td>
+                <td>壁纸下载量与清晰度偏好、静图 vs 动态视频热度、客户端导流</td>
+              </tr>
+              <tr>
+                <td><strong>云端工具箱</strong><div class="site-domain">tools.xiangban.xyz</div></td>
+                <td class="mono">page_view, tool_launch, folder_create, spotlight_open</td>
+                <td class="mono">tool_id (pdfcraft 等 6 款), entry (desktop/dock/spotlight/folder)</td>
+                <td>6 款开源工具使用排行、桌面交互入口使用习惯</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+// 初始化渲染
+render();
+</script>
+</body>
+</html>

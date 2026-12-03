@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { track } from '../lib/analytics'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { BRAND_ICON_URL, assetUrl } from '../data/products'
 import { getDesktopProduct, type DesktopProductDownload } from '../lib/desktop'
@@ -199,11 +200,14 @@ function onPrimaryDownload() {
     toast('该平台安装包即将发布')
     return
   }
+  track('dl_click', selectedId.value, activeDownload.value.version)
+  track('dl_guide_open', selectedId.value)
   triggerFileDownload(activeDownload.value)
   sheetMode.value = 'download'
 }
 
 function onRetryDownload() {
+  track('dl_retry', selectedId.value)
   if (!activeDownload.value) return
   triggerFileDownload(activeDownload.value)
   toast(`已重新触发 ${activeMeta.value.tab} 安装包下载`)
@@ -353,7 +357,7 @@ onUnmounted(() => {
           <!-- 主下载区 -->
           <div v-if="error" class="err-box">
             <span>{{ error }}</span>
-            <button type="button" class="err-retry" @click="load">重试</button>
+            <button type="button" class="err-retry" @click="track('dl_retry', selectedId); load()">重试</button>
           </div>
           <div v-else class="cta-row">
             <button
@@ -634,7 +638,7 @@ onUnmounted(() => {
           <button
             type="button"
             class="btn-primary-dl compact"
-            @click="sheetMode === 'download' ? onRetryDownload() : (triggerFileDownload(activeDownload), sheetMode = 'download')"
+            @click="sheetMode === 'download' ? onRetryDownload() : (track('dl_click', selectedId, activeDownload.version), track('dl_guide_open', selectedId), triggerFileDownload(activeDownload), sheetMode = 'download')"
           >
             {{ sheetMode === 'download' ? '重新下载' : `立即下载 ${activeMeta.tab} 版` }}
             <template v-if="formatBytes(activeDownload.bytes)">（{{ formatBytes(activeDownload.bytes) }}）</template>

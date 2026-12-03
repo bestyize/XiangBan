@@ -114,6 +114,13 @@ fn new_token() -> String {
 }
 
 impl AdminService {
+    #[cfg(test)]
+    pub(crate) fn for_route_test(store: Store) -> Self {
+        Self { inner: Arc::new(Inner {
+            store: Some(store), sessions: Mutex::new(HashMap::new()),
+            throttle: Mutex::new(Throttle::default()),
+        }) }
+    }
     /// Creates the default account (admin / 123456) the first time the database is used.
     pub async fn bootstrap(store: Option<Store>) -> Result<Self, AppError> {
         if let Some(store) = &store {

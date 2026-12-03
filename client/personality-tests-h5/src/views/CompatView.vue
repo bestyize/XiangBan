@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { track } from '../lib/analytics';
 import { computed, ref } from 'vue';
 import { ALL_TESTS, getTestById } from '../data';
 import { computeCompatibility } from '../engine/scoring';
@@ -58,6 +59,8 @@ async function copyInviteLink() {
     emit('toast', '先花 2 分钟测完这套题，就能生成你的专属合盘链接');
     return;
   }
+  track('pair_create', currentTest.value.id.toLowerCase());
+  track('share_click', currentTest.value.id.toLowerCase());
   const url = encodePeerShareUrl(
     window.location.href,
     currentTest.value,
@@ -74,6 +77,7 @@ async function copyInviteLink() {
 
 function downloadCompatPoster() {
   if (!report.value) return;
+  track('poster_export', currentTest.value.id.toLowerCase());
   const url = renderCompatPosterDataUrl(currentTest.value, report.value, props.nickname);
   const a = document.createElement('a');
   a.download = `vendme-compat-${currentTest.value.id}-${report.value.score}.png`;
@@ -87,6 +91,8 @@ async function systemShareCompat() {
     emit('toast', '先测完当前盲盒即可系统分享双人合盘');
     return;
   }
+  track('pair_create', currentTest.value.id.toLowerCase());
+  track('share_click', currentTest.value.id.toLowerCase());
   const shareUrl = encodePeerShareUrl(
     window.location.href,
     currentTest.value,

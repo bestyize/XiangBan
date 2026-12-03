@@ -24,6 +24,7 @@ impl Store {
     pub async fn init(pool: PgPool) -> Result<Self, AppError> {
         let sql = include_str!("../../migrations/20261009000000_admin.sql");
         sqlx::raw_sql(sql).execute(&pool).await?;
+        sqlx::raw_sql(include_str!("../../migrations/20261203000000_analytics.sql")).execute(&pool).await?;
         Ok(Self { pool })
     }
 }

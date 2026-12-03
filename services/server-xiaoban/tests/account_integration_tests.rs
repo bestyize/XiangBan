@@ -83,6 +83,7 @@ impl TestHarness {
         let client_id = "xiangban-wallpaper-web".to_string();
 
         let cfg = AppConfig {
+            analytics_salt: None,
             server_host: "127.0.0.1".into(),
             server_port: 0,
             database_url: None,

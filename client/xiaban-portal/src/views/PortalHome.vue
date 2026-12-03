@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { track } from '../lib/analytics';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import {
   BRAND_ICON_URL,
@@ -124,7 +125,7 @@ onBeforeUnmount(() => {
               :target="isInternalPortalUrl(item.url) ? undefined : '_blank'"
               :rel="isInternalPortalUrl(item.url) ? undefined : 'noopener noreferrer'"
               :aria-label="item.name"
-              @click="onPortalLinkClick($event, item.url)"
+              @click="track('product_card_click', item.id); onPortalLinkClick($event, item.url)"
             >
               <div v-if="item.previewKind === 'dual-phone'" class="shot-studio">
                 <div class="phone-shot primary">
@@ -194,7 +195,7 @@ onBeforeUnmount(() => {
             :href="item.url"
             :target="isInternalPortalUrl(item.url) ? undefined : '_blank'"
             :rel="isInternalPortalUrl(item.url) ? undefined : 'noopener noreferrer'"
-            @click="onPortalLinkClick($event, item.url)"
+            @click="track('product_card_click', item.id); onPortalLinkClick($event, item.url)"
           >
             <div class="card-head">
               <div class="card-title">
@@ -269,7 +270,7 @@ onBeforeUnmount(() => {
             :href="activeLightbox.url"
             :target="isInternalPortalUrl(activeLightbox.url) ? undefined : '_blank'"
             :rel="isInternalPortalUrl(activeLightbox.url) ? undefined : 'noopener noreferrer'"
-            @click="onPortalLinkClick($event, activeLightbox.url)"
+            @click="track('product_card_click', activeLightbox.id); onPortalLinkClick($event, activeLightbox.url)"
           >
             打开产品 ↗
           </a>

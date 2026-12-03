@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { track } from './lib/analytics';
 import { onBeforeUnmount, onMounted, watch } from 'vue';
 import PortalHome from './views/PortalHome.vue';
 import DesktopDownloadView from './views/DesktopDownloadView.vue';
@@ -43,7 +44,7 @@ function applySeo(view: PortalView) {
   document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', meta.description);
 }
 
-watch(currentView, (view) => applySeo(view), { immediate: true });
+watch(currentView, (view) => { applySeo(view); track('page_view', view === 'mobile' ? 'app' : view); }, { immediate: true });
 
 function onPopstate() {
   syncRouteFromLocation();

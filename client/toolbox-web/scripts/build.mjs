@@ -25,6 +25,7 @@ const runtimeConfig = {
   ...config,
   siteUrl,
   toolsBaseUrl,
+  analyticsEndpoint: process.env.ANALYTICS_ENDPOINT || 'https://manager.xiangban.xyz/api/v1/metrics/collect',
 };
 
 const internalApps = runtimeConfig.apps.filter((app) => !app.externalUrl);

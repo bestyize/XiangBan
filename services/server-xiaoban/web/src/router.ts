@@ -64,6 +64,7 @@ export const router = createRouter({
         ] : []),
         ...(showProductAdmin ? [
           { path: adminNavigationPath, name: 'admin-navigation', component: () => import('./views/admin/AdminNavigationView.vue') },
+          { path: 'analytics', name: 'admin-analytics', component: () => import('./views/admin/AnalyticsView.vue') },
           { path: 'apps', name: 'admin-apps', component: () => import('./views/admin/AppReleasesView.vue') },
           { path: 'desktop', name: 'admin-desktop', component: () => import('./views/admin/DesktopAdminView.vue') },
           { path: 'ai-providers', name: 'admin-ai-providers', component: () => import('./views/admin/AiProvidersView.vue') },

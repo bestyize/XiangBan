@@ -20,6 +20,10 @@ async fn no_store(mut response: Response) -> Response {
 /// added to the protected group is private by default.
 pub fn admin_router(state: AppState) -> Router<AppState> {
     let manager = Router::new()
+        .route("/analytics/overview", get(crate::analytics::overview))
+        .route("/analytics/site/{site}", get(crate::analytics::site))
+        .route("/analytics/exclude-ip", post(crate::analytics::exclude_ip))
+        .route("/analytics/exclude-ip/{ip_prefix}", axum::routing::delete(crate::analytics::delete_excluded_ip))
         .route("/android/features", get(crate::android_features::get).put(crate::android_features::save))
         .route("/ai/providers", get(crate::ai_providers::admin_get).put(crate::ai_providers::admin_save))
         .route("/desktop/packages", post(crate::app_packages::upload).layer(axum::extract::DefaultBodyLimit::max(513 * 1024 * 1024)))

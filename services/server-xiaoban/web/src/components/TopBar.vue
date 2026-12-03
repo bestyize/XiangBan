@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { track } from '@/analytics'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAccount } from '@/stores/account'
@@ -40,7 +41,7 @@ const links = [
           <Icon name="search" :size="18" />
           <span>搜索壁纸</span>
         </RouterLink>
-        <a href="https://xiaban.xyz/download" target="_blank" rel="noopener noreferrer" class="portal-link" title="下载小伴客户端">
+        <a @click="track('desktop_cta_click', 'header')" href="https://xiaban.xyz/download" target="_blank" rel="noopener noreferrer" class="portal-link" title="下载小伴客户端">
           <span>小伴客户端</span>
           <Icon name="external" :size="13" />
         </a>

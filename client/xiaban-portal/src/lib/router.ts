@@ -1,3 +1,4 @@
+import { track } from './analytics.ts';
 import { computed, ref } from 'vue';
 
 export type PortalView = 'home' | 'desktop' | 'mobile' | 'service';
@@ -44,6 +45,7 @@ export function syncRouteFromLocation() {
   if (typeof window === 'undefined') return;
   const p = readPath();
   if (p === '/download') {
+    track('page_view', 'download');
     const target = isMobileUa() ? '/app' : '/desktop';
     const nextUrl = `${target}${window.location.search}`;
     window.history.replaceState(null, '', nextUrl);
@@ -64,6 +66,7 @@ export function navigate(to: string, opts?: { replace?: boolean }) {
   }
   let nextPath = normalizePath(url.pathname);
   if (nextPath === '/download') {
+    track('page_view', 'download');
     nextPath = isMobileUa() ? '/app' : '/desktop';
   }
   const finalUrl = `${nextPath}${url.search}${url.hash}`;

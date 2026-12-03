@@ -51,7 +51,7 @@ fn admin_redirect(uri: &Uri, site: Site) -> Option<Response> {
             Some(Redirect::temporary("/admin/navigation").into_response())
         }
         Site::Wallpaper
-            if matches!(path.as_str(), "/admin/apps" | "/admin/desktop" | "/admin/ai-providers") =>
+            if matches!(path.as_str(), "/admin/apps" | "/admin/desktop" | "/admin/ai-providers" | "/admin/analytics") =>
         {
             let target = uri.path_and_query().map_or(uri.path(), |value| value.as_str());
             Some(Redirect::temporary(&format!("https://{MANAGER_HOST}{target}")).into_response())

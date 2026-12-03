@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { onKeyStroke } from '@vueuse/core'
+import { track, wallpaperDimensions } from '@/analytics'
 import { getWallpaper } from '@/api'
 import { setAmbient } from '@/composables/ambient'
 import { toast } from '@/composables/toast'
@@ -23,6 +24,7 @@ interface Variant {
   label: string
   detail: string
   url: string
+  size: 'original' | 'large' | 'medium'
 }
 
 const route = useRoute()
@@ -62,15 +64,16 @@ const variants = computed<Variant[]>(() => {
   const it = item.value
   if (!it) return []
   if (it.video?.qualities.length) {
-    return it.video.qualities.map((q) => ({ label: q.quality, detail: `${q.width}×${q.height}`, url: q.url }))
+    const ranked = [...it.video.qualities].sort((a, b) => b.width * b.height - a.width * a.height)
+    return it.video.qualities.map((q) => ({ label: q.quality, detail: `${q.width}×${q.height}`, url: q.url, size: ranked.indexOf(q) === 0 ? 'original' : ranked.indexOf(q) === 1 ? 'large' : 'medium' }))
   }
   const out: Variant[] = []
-  const add = (label: string, url: string | undefined, detail = '') => {
-    if (url && !out.some((v) => v.url === url)) out.push({ label, detail, url })
+  const add = (label: string, url: string | undefined, size: Variant['size'], detail = '') => {
+    if (url && !out.some((v) => v.url === url)) out.push({ label, detail, url, size })
   }
-  add('原图', it.downloads.original, `${it.resolution.width}×${it.resolution.height}`)
-  add('高清', it.downloads.large)
-  add('标准', it.downloads.medium)
+  add('原图', it.downloads.original, 'original', `${it.resolution.width}×${it.resolution.height}`)
+  add('高清', it.downloads.large, 'large')
+  add('标准', it.downloads.medium, 'medium')
   return out
 })
 
@@ -94,6 +97,7 @@ watch(
   (it, old) => {
     if (!it) return
     if (it.id !== old?.id) {
+      track('wp_preview', ...wallpaperDimensions(it))
       variantIndex.value = 0
       chrome.value = true
     }
@@ -218,6 +222,7 @@ async function download() {
   const it = item.value
   const variant = variants.value[variantIndex.value]
   if (!it || !variant) return
+  track('wp_download', wallpaperDimensions(it)[0], variant.size)
   downloading.value = true
   const outcome = await downloadFile(variant.url, it)
   downloading.value = false
@@ -391,7 +396,7 @@ const companionAppText = computed(() => {
           </button>
         </div>
 
-        <a class="app-tip" :href="companionAppHref" target="_blank" rel="noopener noreferrer">
+        <a class="app-tip" @click="track('desktop_cta_click', 'viewer')" :href="companionAppHref" target="_blank" rel="noopener noreferrer">
           <span>{{ companionAppText }}</span>
           <Icon name="external" :size="14" />
         </a>

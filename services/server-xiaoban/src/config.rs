@@ -2,6 +2,7 @@ use std::env;
 
 #[derive(Debug, Clone)]
 pub struct AppConfig {
+    pub analytics_salt: Option<String>,
     pub server_host: String,
     pub server_port: u16,
     pub database_url: Option<String>,
@@ -86,6 +87,7 @@ impl AppConfig {
             .filter(|s| !s.trim().is_empty());
 
         Self {
+            analytics_salt: env::var("ANALYTICS_SALT").ok().filter(|s| !s.trim().is_empty()).or_else(|| env::var("ADMIN_JWT_SECRET").ok().filter(|s| !s.trim().is_empty())),
             server_host,
             server_port,
             database_url,

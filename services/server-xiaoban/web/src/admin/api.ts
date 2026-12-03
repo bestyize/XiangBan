@@ -37,7 +37,7 @@ export function setUnauthorizedHandler(handler: (() => void) | null) {
   onUnauthorized = handler
 }
 
-async function request<T>(path: string, method = 'GET', body?: unknown, signal?: AbortSignal): Promise<T> {
+export async function request<T>(path: string, method = 'GET', body?: unknown, signal?: AbortSignal): Promise<T> {
   const res = await fetch(`/api/v1/admin${path}`, {
     method,
     signal,
@@ -58,6 +58,7 @@ async function request<T>(path: string, method = 'GET', body?: unknown, signal?:
     if (res.status === 401 && !isSessionCheck) onUnauthorized?.()
     throw new ApiError(res.status, message)
   }
+  if (res.status === 204) return undefined as T
   return (await res.json()) as T
 }
 

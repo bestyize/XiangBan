@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { track } from '../lib/analytics'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { BRAND_ICON_URL, assetUrl } from '../data/products'
 import { getDesktopProduct, type DesktopProductDownload } from '../lib/desktop'
@@ -371,6 +372,7 @@ function startApkDownload() {
     toast('当前暂无可用的 Android 安装包')
     return
   }
+  track('dl_click', 'android-arm64', download.value.version)
   const a = document.createElement('a')
   a.href = download.value.url
   a.rel = 'noopener'
@@ -381,6 +383,7 @@ function startApkDownload() {
 
 function onPrimaryAction() {
   if (env.value === 'wechat') {
+    track('dl_wechat_block', /iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'ios' : 'android-arm64')
     showWechatMask.value = true
     return
   }
@@ -398,9 +401,11 @@ function onPrimaryAction() {
   }
   startApkDownload()
   sheetMode.value = 'download'
+  track('dl_guide_open', 'android-arm64')
 }
 
 function onRetryDownload() {
+  track('dl_retry', 'android-arm64')
   startApkDownload()
   toast('已重新触发 APK 下载')
 }
@@ -479,6 +484,7 @@ onMounted(() => {
     dark.value = window.matchMedia('(prefers-color-scheme: dark)').matches
   }
   if (env.value === 'wechat') {
+    track('dl_wechat_block', /iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'ios' : 'android-arm64')
     showWechatMask.value = true
   }
   load()
@@ -563,7 +569,7 @@ onUnmounted(() => {
 
           <div v-if="error" class="err-box pc-err-box">
             <span>{{ error }}</span>
-            <button type="button" class="err-retry" @click="load">重试</button>
+            <button type="button" class="err-retry" @click="track('dl_retry', 'android-arm64'); load()">重试</button>
           </div>
           <div v-else class="qr-panel">
             <div class="qr-box" aria-label="手机扫码下载二维码">
@@ -724,7 +730,7 @@ onUnmounted(() => {
         <div v-else class="hero-cta-box">
           <div v-if="error" class="err-box">
             <span>{{ error }}</span>
-            <button type="button" class="err-retry" @click="load">重试</button>
+            <button type="button" class="err-retry" @click="track('dl_retry', 'android-arm64'); load()">重试</button>
           </div>
           <button
             v-else
@@ -1175,7 +1181,7 @@ onUnmounted(() => {
             <button
               type="button"
               class="btn-primary-dl compact"
-              @click="sheetMode === 'download' ? onRetryDownload() : (startApkDownload(), sheetMode = 'download')"
+              @click="sheetMode === 'download' ? onRetryDownload() : (startApkDownload(), track('dl_guide_open', 'android-arm64'), sheetMode = 'download')"
             >
               {{ sheetMode === 'download' ? '重新下载' : '立即下载 Android 版' }}
               <template v-if="formatBytes(download.bytes)">（{{ formatBytes(download.bytes) }}）</template>

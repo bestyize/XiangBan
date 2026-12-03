@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onActivated, onDeactivated, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { track } from '@/analytics'
 import FeedBar from '@/components/FeedBar.vue'
 import FeedFooter from '@/components/FeedFooter.vue'
 import Icon from '@/components/Icon.vue'
@@ -67,6 +68,7 @@ const recent = ref<string[]>(readRecent())
 function runSearch(term: string) {
   const value = term.trim()
   if (!value) return
+  track('wp_search', media)
   recent.value = [value, ...recent.value.filter((t) => t !== value)].slice(0, 8)
   try {
     localStorage.setItem(RECENT_KEY, JSON.stringify(recent.value))

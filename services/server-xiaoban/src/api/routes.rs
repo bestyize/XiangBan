@@ -60,6 +60,7 @@ pub fn create_api_router(state: AppState) -> Router {
         .route_layer(from_fn_with_state(Site::Wallpaper, require_site));
 
     Router::new()
+        .route("/api/v1/metrics/collect", post(crate::analytics::collect).layer(axum::extract::DefaultBodyLimit::max(32 * 1024)))
         .merge(manager)
         .merge(wallpaper)
         // Admin console

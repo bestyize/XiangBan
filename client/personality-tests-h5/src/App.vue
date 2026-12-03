@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { track, setAnalyticsUser } from './lib/analytics';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { getTestById } from './data';
 import {
   AccountApiError,
@@ -50,6 +51,8 @@ const authSession = ref<StoredAuthSession | null>(
   inXiaobanHost.value ? null : localStorageAdapter.getAuthSession()
 );
 const currentUid = computed(() => (inXiaobanHost.value ? undefined : authSession.value?.user.uid));
+watch(currentUid, uid => setAnalyticsUser(uid), { immediate: true });
+watch(() => route.value.name, name => { const page = ({ home: 'home', quiz: 'quiz', result: 'result', compat: 'pair', mine: 'mine' } as Record<string, string>)[name]; if (page) track('page_view', page); }, { immediate: true });
 const results = ref<Partial<Record<TestId, EvaluatedResult>>>(
   localStorageAdapter.getResults(currentUid.value)
 );
@@ -264,6 +267,7 @@ async function handleLogout() {
 }
 
 function startTest(testId: TestId, clearOldDraft = false) {
+  track('quiz_start', testId.toLowerCase());
   if (clearOldDraft) {
     localStorageAdapter.clearDraft(testId);
     refreshDrafts();
@@ -291,6 +295,8 @@ function openCompat(testId?: TestId, peer?: PeerPayload) {
 }
 
 function handleQuizCompleted(result: EvaluatedResult, peer?: PeerPayload) {
+  track('quiz_complete', result.testId.toLowerCase());
+  if (peer) track('pair_complete', result.testId.toLowerCase());
   localStorageAdapter.saveResult(result, currentUid.value);
   results.value = { ...results.value, [result.testId]: result };
   refreshDrafts();
@@ -329,6 +335,8 @@ const showBottomTabs = computed(
 const localStickerCount = computed(() => Object.keys(results.value).length);
 
 async function copyCurrentShareLink() {
+  track('share_click', activeTest.value.id.toLowerCase());
+  track('pair_create', activeTest.value.id.toLowerCase());
   if (!activeResult.value) return;
   const url = encodePeerShareUrl(
     window.location.href,
@@ -350,6 +358,8 @@ async function copyCurrentShareLink() {
 }
 
 async function handleResultSystemShare(imageDataUrl?: string, filename?: string) {
+  track('share_click', activeTest.value.id.toLowerCase());
+  track('pair_create', activeTest.value.id.toLowerCase());
   if (!activeResult.value || !activeProfile.value) return;
   const url = encodePeerShareUrl(
     window.location.href,
@@ -521,7 +531,7 @@ async function handleResultSystemShare(imageDataUrl?: string, filename?: string)
         @close="posterOpen = false"
         @copy-link="copyCurrentShareLink"
         @system-share="(img, file) => handleResultSystemShare(img, file)"
-        @downloaded="(msg) => showToast(msg)"
+        @downloaded="(msg) => { track('poster_export', activeTest.id.toLowerCase()); showToast(msg); }"
       />
     </div>
 

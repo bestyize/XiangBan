@@ -8,6 +8,7 @@ import './composables/install'
 import { isManagerHost } from './admin/site'
 import App from './App.vue'
 import { router } from './router'
+import { initAnalytics } from './analytics'
 
 // 发版后旧标签页请求已被清理的异步 chunk 时自动刷新一次恢复
 window.addEventListener('vite:preloadError', (event) => {
@@ -18,7 +19,9 @@ window.addEventListener('vite:preloadError', (event) => {
   window.location.reload()
 })
 
-createApp(App).use(createPinia()).use(router).mount('#app')
+const app = createApp(App).use(createPinia())
+initAnalytics(router)
+app.use(router).mount('#app')
 
 if (isManagerHost) {
   document.querySelector('link[rel="manifest"]')?.remove()

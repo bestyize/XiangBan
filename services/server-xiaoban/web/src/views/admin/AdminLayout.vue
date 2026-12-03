@@ -44,6 +44,7 @@ const NAV_GROUPS: { label: string; visible: boolean; items: NavItem[] }[] = [
     visible: showProductAdmin,
     items: [
       { to: adminNavigationPath, label: '后台导航', icon: 'grid', desc: '打开小伴的各个管理后台' },
+      { to: '/admin/analytics', label: '数据监控', icon: 'dashboard', desc: '查看站点访问与下载统计' },
     ],
   },
   {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { track, setAnalyticsUser, flushAnalytics } from './lib/analytics';
 import AuthSheet from './components/AuthSheet.vue';
 import DeepLinkView from './components/DeepLinkView.vue';
 import GameHall from './components/GameHall.vue';
@@ -37,6 +38,12 @@ const previewGame = ref<GameItem | null>(null);
 const runningGame = ref<GameItem | null>(null);
 const deeplinkGame = ref<GameItem | null>(null);
 const authOpen = ref(false);
+watch(() => session.value?.user.uid, uid => setAnalyticsUser(uid), { immediate: true, flush: 'sync' });
+watch([runningGame, deeplinkGame, activeTab], ([game, link, tab]) => { const page = game ? 'play' : link ? 'share' : tab === 'mine' ? 'mine' : 'hall'; track('page_view', page); }, { immediate: true });
+let gameStarted = 0;
+function settleGame() { if (runningGame.value && gameStarted) { track('game_exit', runningGame.value.id, undefined, Date.now() - gameStarted); gameStarted = 0; } }
+function gamePageHide() { settleGame(); flushAnalytics(); }
+function gameVisibility() { if (document.visibilityState !== 'visible') { settleGame(); flushAnalytics(); } else if (runningGame.value && !gameStarted) gameStarted = Date.now(); }
 const toastText = ref('');
 
 let toastTimer: number | undefined;
@@ -114,6 +121,7 @@ function toggleFavorite(id: string) {
 }
 
 async function shareGame(game: GameItem) {
+  track('game_share', game.id);
   const shareUrl = `${window.location.origin}${window.location.pathname}#/play/${game.id}`;
   const shareTitle = `小伴游戏厅 · ${game.name}`;
   if (navigator.share) {
@@ -133,6 +141,9 @@ async function shareGame(game: GameItem) {
 }
 
 function launchGame(game: GameItem) {
+  track('game_start', game.id);
+  if (state.value.records[game.id]?.hasSave) track('game_resume', game.id);
+  gameStarted = document.visibilityState === 'visible' ? Date.now() : 0;
   previewGame.value = null;
   deeplinkGame.value = null;
   state.value = recordGameLaunch(state.value, game.id);
@@ -140,6 +151,7 @@ function launchGame(game: GameItem) {
 }
 
 function handleGameExit(playedSeconds: number) {
+  settleGame();
   if (runningGame.value) {
     state.value = recordGameDuration(state.value, runningGame.value.id, playedSeconds);
   }
@@ -168,8 +180,9 @@ function handleImported(count: number) {
   showToast(`已成功恢复 ${count} 项存档与配置`);
 }
 
-function handleAuthSuccess(nextSession: AuthSession, msg: string) {
+function handleAuthSuccess(nextSession: AuthSession, msg: string, method: 'code' | 'password' | 'register') {
   session.value = nextSession;
+  track('auth_login', method);
   authOpen.value = false;
   showToast(msg);
 }
@@ -212,12 +225,17 @@ function switchTab(tab: TabKey) {
 
 onMounted(() => {
   applyThemeTokens();
+  document.addEventListener('visibilitychange', gameVisibility);
+  window.addEventListener('pagehide', gamePageHide);
   syncFromHash();
   window.addEventListener('hashchange', syncFromHash);
   window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
 });
 
 onBeforeUnmount(() => {
+  settleGame();
+  document.removeEventListener('visibilitychange', gameVisibility);
+  window.removeEventListener('pagehide', gamePageHide);
   window.removeEventListener('hashchange', syncFromHash);
   window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
   window.clearTimeout(toastTimer);

@@ -6,6 +6,41 @@
   const APPS = Array.isArray(CONFIG.apps) ? CONFIG.apps : [];
   const TOOLS_BASE_URL = String(CONFIG.toolsBaseUrl || CONFIG.defaultToolsBaseUrl || '').replace(/\/+$/, '');
 
+  // Lightweight, failure-isolated analytics; batches while the page is visible.
+  const analytics = (() => {
+    let id = '';
+    try { id = document.cookie.match(/(?:^|;\s*)xb_vid=([A-Za-z0-9]{32})(?:;|$)/)?.[1] || localStorage.getItem('xb_vid') || ''; } catch { /* storage unavailable */ }
+    if (!/^[A-Za-z0-9]{32}$/.test(id)) {
+      const bytes = new Uint8Array(16);
+      try { crypto.getRandomValues(bytes); } catch { for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256); }
+      id = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+    }
+    try { localStorage.setItem('xb_vid', id); } catch { /* unavailable */ }
+    try { const domain = /(^|\.)xiangban\.xyz$/.test(location.hostname) ? '; Domain=.xiangban.xyz' : /(^|\.)xiaban\.xyz$/.test(location.hostname) ? '; Domain=.xiaban.xyz' : ''; document.cookie = `xb_vid=${id}; Path=/; Max-Age=31536000; SameSite=Lax; Secure${domain}`; } catch { /* unavailable */ }
+    let source = 'direct';
+    try {
+      const value = (new URLSearchParams(location.search).get('utm_source') || (document.referrer ? new URL(document.referrer).hostname : '')).toLowerCase();
+      source = !value ? 'direct' : /wechat|weixin|weibo|qq|xiaohongshu|douyin|tiktok/.test(value) ? 'social' : /(^|\.)(xiangban|xiaban)\.xyz$/.test(value) ? 'community' : /baidu|google|bing|sogou|so\.com|360|quark|sm\.cn/.test(value) ? 'search' : 'external';
+    } catch { /* direct */ }
+    let queue = [], started = document.visibilityState === 'visible' ? Date.now() : 0;
+    function flush() {
+      try {
+        const now = Date.now(), active = started ? Math.max(0, now - started) : 0;
+        if (started) started = now;
+        if (!queue.length && !active) return;
+        const events = queue.splice(0, 30);
+        void fetch(CONFIG.analyticsEndpoint || 'https://manager.xiangban.xyz/api/v1/metrics/collect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, mode: 'cors', body: JSON.stringify({ site: 'toolbox', visitor_id: id, logged_in: false, user_key: null, device_type: /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ? 'mobile' : 'desktop', source, active_ms: active, events }) }).catch(() => {});
+        if (queue.length) flush();
+      } catch { /* never interrupt the app */ }
+    }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') started = Date.now(); else { flush(); started = 0; } });
+    window.addEventListener('pagehide', () => { flush(); started = 0; });
+    window.addEventListener('pageshow', () => { if (document.visibilityState === 'visible' && !started) started = Date.now(); });
+    window.setInterval(flush, 15000);
+    return (name, dim = '-', sub_dim) => { try { queue.push({ name, dim, ...(sub_dim ? { sub_dim } : {}) }); if (queue.length >= 30) flush(); } catch { /* ignore */ } };
+  })();
+  analytics('page_view', 'desktop');
+
   const WALLPAPERS = ['sequoia', 'sonoma', 'monterey', 'sand'];
   const STORAGE_KEY = 'xiangban_toolbox_desktop_v1';
   const WALLPAPER_KEY = 'xiangban_toolbox_wallpaper_v1';
@@ -84,6 +119,7 @@
   function openAppWindow(appId, opts = {}) {
     const app = getAppById(appId);
     if (!app) return;
+    if (['photocraft', 'vectorcraft', 'pdfcraft', 'cadcraft', 'excalidraw', 'drawio'].includes(appId)) analytics('tool_launch', appId, opts.entry || 'desktop');
     if (app.externalUrl) {
       window.open(app.externalUrl, '_blank', 'noopener,noreferrer');
       return;
@@ -102,6 +138,7 @@
       return;
     }
 
+    if (['photocraft', 'vectorcraft', 'pdfcraft', 'cadcraft', 'excalidraw', 'drawio'].includes(appId)) analytics('tool_launch', appId, 'desktop');
     const targetUrl = getAppLaunchUrl(app);
     const isLight = app.id === 'excalidraw' || app.id === 'drawio';
 
@@ -640,6 +677,7 @@
 
   /* ========= Folder Actions ========= */
   function createNewFolder(x, y) {
+    analytics('folder_create');
     const slot = getGridSlot(desktopItems.length);
     const fx = typeof x === 'number' ? Math.max(16, Math.min(window.innerWidth - 120, x - 52)) : slot.x;
     const fy = typeof y === 'number' ? Math.max(44, Math.min(window.innerHeight - 200, y - 52)) : slot.y;
@@ -661,6 +699,7 @@
   function mergeAppsIntoNewFolder(draggedAppId, targetAppId) {
     const targetItem = desktopItems.find(i => i.type === 'app' && i.id === targetAppId);
     if (!targetItem) return;
+    analytics('folder_create');
     const fx = targetItem.x;
     const fy = targetItem.y;
     desktopItems = desktopItems.filter(i => !(i.type === 'app' && (i.id === draggedAppId || i.id === targetAppId)));
@@ -801,7 +840,7 @@
         cell.append(ejectBtn, createSquircleIcon(app), label);
         cell.addEventListener('click', () => {
           closeFolderModal();
-          launchApp(app.id);
+          launchApp(app.id, { entry: 'folder' });
         });
         folderGridEl.appendChild(cell);
       });
@@ -863,7 +902,7 @@
       const dot = document.createElement('div');
       dot.className = 'dock-dot';
       btn.append(createSquircleIcon(app), dot);
-      btn.addEventListener('click', () => launchApp(app.id, { toggleFromDock: true }));
+      btn.addEventListener('click', () => launchApp(app.id, { toggleFromDock: true, entry: 'dock' }));
       dockEl.appendChild(btn);
     });
 
@@ -1121,13 +1160,14 @@
       row.append(left, hint);
       row.addEventListener('click', () => {
         closeSpotlight();
-        launchApp(app.id);
+        launchApp(app.id, { entry: 'spotlight' });
       });
       spotlightList.appendChild(row);
     });
   }
 
   function openSpotlight() {
+    analytics('spotlight_open');
     closeMenus();
     spotlightEl.classList.add('open');
     spotlightInput.value = '';
@@ -1148,7 +1188,7 @@
       const first = spotlightList.querySelector('.spotlight-row');
       if (first) {
         closeSpotlight();
-        launchApp(first.dataset.appId);
+        launchApp(first.dataset.appId, { entry: 'spotlight' });
       }
     } else if (e.key === 'Escape') {
       closeSpotlight();

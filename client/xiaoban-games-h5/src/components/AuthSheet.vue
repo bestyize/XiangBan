@@ -19,7 +19,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   close: [];
-  success: [session: AuthSession, message: string];
+  success: [session: AuthSession, message: string, method: 'code' | 'password' | 'register'];
   toast: [msg: string];
 }>();
 
@@ -152,7 +152,7 @@ async function handleSubmit() {
         return;
       }
       if (res.session) {
-        emit('success', res.session, `欢迎回来，${res.session.user.username}`);
+        emit('success', res.session, `欢迎回来，${res.session.user.username}`, 'code');
       }
     } else if (mode.value === 'register') {
       if (!username.value.trim() || password.value.length < 8) {
@@ -160,14 +160,14 @@ async function handleSubmit() {
         return;
       }
       const session = await completeRegistration(registrationToken.value, username.value, password.value);
-      emit('success', session, `欢迎加入相伴，${session.user.username}`);
+      emit('success', session, `欢迎加入相伴，${session.user.username}`, 'register');
     } else if (mode.value === 'pwd') {
       if (!identifier.value.trim() || !password.value) {
         errorText.value = '请输入账号和密码';
         return;
       }
       const session = await loginWithPassword(identifier.value, password.value);
-      emit('success', session, `已登录相伴账号（${session.user.username}）`);
+      emit('success', session, `已登录相伴账号（${session.user.username}）`, 'password');
     } else {
       if (!identifier.value.trim() || !code.value.trim() || password.value.length < 8) {
         errorText.value = '请填写邮箱/手机、验证码与至少 8 位新密码';
@@ -175,7 +175,7 @@ async function handleSubmit() {
       }
       await resetPassword(identifier.value, code.value, password.value);
       const session = await loginWithPassword(identifier.value, password.value);
-      emit('success', session, '密码已重置并登录成功');
+      emit('success', session, '密码已重置并登录成功', 'password');
     }
   } catch (e) {
     errorText.value = (e as Error).message || '操作失败，请稍后重试';

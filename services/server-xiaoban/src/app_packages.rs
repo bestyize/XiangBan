@@ -343,6 +343,9 @@ pub async fn download(
     {
         return Err(AppError::NotFound("安装包文件不可用".into()));
     }
+    if let Some(release) = config.releases.iter().find(|r| r.published && r.published_at <= chrono::Utc::now() && r.platforms.values().any(|p| package_id(&p.url) == Some(id.as_str()))) {
+        tokio::spawn(crate::analytics::record_package_download(state.clone(), request.headers().clone(), request.extensions().get::<axum::extract::ConnectInfo<std::net::SocketAddr>>().map(|p| p.0.ip()), uploaded.target.clone(), release.version.clone()));
+    }
     let response = tower_http::services::ServeFile::new(path(&uploaded))
         .oneshot(request)
         .await

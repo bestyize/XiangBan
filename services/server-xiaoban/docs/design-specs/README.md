@@ -2,6 +2,18 @@
 
 状态：设计参考（功能页/下载页已合入 `ProductFeatures.vue` 与 `ProductDownload.vue`，管理后台已合入 `services/server-xiaoban/web/src/views/admin/`），静态文件不参与生产构建。全端统一入口见[小伴设计稿总导航](../../../../docs/design-preview/index.html)。
 
+## 数据监控看板设计稿（五大站点与每日下载统计 · 评审中）
+
+[小伴数据监控设计稿](prototypes/web-analytics-monitor.html) 规划挂入 `manager.xiangban.xyz/admin/analytics`，沿用小伴管理后台 v2.0 方案四外壳、6 套官方主题色 × 明暗切换与响应式布局，统一监控 **下载页（`xiaban.xyz`）、人格贩卖机 H5（`people.xiaban.xyz`）、小伴游戏厅 H5（`game.xiaban.xyz`）、壁纸站前台（`wallpaper.xiangban.xyz`）、相伴云端工具箱（`tools.xiangban.xyz`）** 五大站点：
+
+- **全站总览**：一体式五列指标带（UV 拆登录/匿名、独立 IP、分平台客户端真实下载、PV、有效平均停留时长）、访客/IP 与分平台下载双模式交互式趋势图、五站横向对比表、来源渠道与异常高频 IP 脱敏风控观察，支持切换正常 / 异常告警 / 空态评审。
+- **五站专属下钻**：下载页分平台堆叠下载与微信拦截流失、人格贩卖机 12 套测评漏斗与合盘裂变、小伴游戏厅 9 款游戏排行与时长、壁纸站下载规格与导流、云端工具箱 6 款工具与启动入口。
+- **内置采集策略与埋点规范页**：直接呈现复用现有 Rust + PostgreSQL 的采集架构、设备/登录/IP/时长口径与五站白名单事件表。
+
+- [本地预览（总导航）](http://127.0.0.1:1455/services/server-xiaoban/docs/design-specs/prototypes/web-analytics-monitor.html) · [本地预览（本目录）](http://127.0.0.1:1452/docs/design-specs/prototypes/web-analytics-monitor.html)
+
+---
+
 ## 小伴后台导航（manager.xiangban.xyz）
 
 登录小伴管理后台后进入六个业务后台的导航页。设计沿用小伴控制台的侧栏和主题，桌面使用双列目录，手机使用单列。站内入口前往发版页，跨站入口在新标签页打开。[设计稿](prototypes/manager-navigation.html) · [在线预览](https://res.xiangban.xyz/files/design-preview/manager-navigation.html) · [正式入口](https://manager.xiangban.xyz/)
