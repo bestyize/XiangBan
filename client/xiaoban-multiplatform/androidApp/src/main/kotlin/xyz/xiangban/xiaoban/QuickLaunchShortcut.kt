@@ -20,8 +20,7 @@ import java.util.UUID
 /** Targets are chosen by the host, never supplied as an arbitrary URI by a work. */
 internal object QuickLaunchShortcut {
     // This is the same curated 104-app catalog as the bundled Quick Launch work.
-    // Home launches intentionally use Android's MAIN/LAUNCHER activity rather than
-    // guessing private URL schemes (e.g. a bare "bilibili://" URI).
+    // Fixed home links and their sources are documented in docs/quick-launch-homepages.md.
     data class Target(
         val name: String,
         val image: String,
@@ -34,22 +33,22 @@ internal object QuickLaunchShortcut {
         Target("微信", "wechat.webp", packages = listOf("com.tencent.mm")),
         Target("支付宝", "alipay.webp", packages = listOf("com.eg.android.AlipayGphone")),
         Target("淘宝", "taobao.webp", packages = listOf("com.taobao.taobao")),
-        Target("京东", "jd.webp", packages = listOf("com.jingdong.app.mall")),
-        Target("拼多多", "pdd.webp", packages = listOf("com.xunmeng.pinduoduo")),
-        Target("美团", "meituan.webp", packages = listOf("com.sankuai.meituan")),
+        Target("京东", "jd.webp", packages = listOf("com.jingdong.app.mall"), homepage = "openapp.jdmobile://virtual?params=%7B%22category%22%3A%22jump%22%2C%22des%22%3A%22HomePage%22%7D"),
+        Target("拼多多", "pdd.webp", packages = listOf("com.xunmeng.pinduoduo"), homepage = "https://mobile.yangkeduo.com/"),
+        Target("美团", "meituan.webp", packages = listOf("com.sankuai.meituan"), homepage = "https://i.meituan.com/"),
         Target("哔哩哔哩", "bilibili.webp", packages = listOf("tv.danmaku.bili"), labels = listOf("bilibili"), homepage = "bilibili://home"),
-        Target("微博", "weibo.webp", packages = listOf("com.sina.weibo")),
-        Target("抖音", "douyin.webp", packages = listOf("com.ss.android.ugc.aweme")),
-        Target("小红书", "xiaohongshu.webp", packages = listOf("com.xingin.xhs")),
+        Target("微博", "weibo.webp", packages = listOf("com.sina.weibo"), homepage = "sinaweibo://gotohome"),
+        Target("抖音", "douyin.webp", packages = listOf("com.ss.android.ugc.aweme"), homepage = "https://www.douyin.com/"),
+        Target("小红书", "xiaohongshu.webp", packages = listOf("com.xingin.xhs"), homepage = "xhsdiscover://home/explore"),
         Target("QQ", "qq.webp", packages = listOf("com.tencent.mobileqq")),
-        Target("高德地图", "amap.webp", packages = listOf("com.autonavi.minimap")),
-        Target("淘宝闪购", "shan_gou.webp", packages = listOf("com.taobao.ele.me"), labels = listOf("饿了么")),
+        Target("高德地图", "amap.webp", packages = listOf("com.autonavi.minimap"), homepage = "androidamap://rootmap?sourceApplication=xiaoban"),
+        Target("淘宝闪购", "shan_gou.webp", packages = listOf("me.ele"), labels = listOf("饿了么"), homepage = "eleme://home"),
         Target("网易云音乐", "netease.webp", packages = listOf("com.netease.cloudmusic")),
-        Target("知乎", "zhihu.webp", packages = listOf("com.zhihu.android")),
-        Target("快手", "kuaishou.webp", packages = listOf("com.smile.gifmaker")),
+        Target("知乎", "zhihu.webp", packages = listOf("com.zhihu.android"), homepage = "https://www.zhihu.com/"),
+        Target("快手", "kuaishou.webp", packages = listOf("com.smile.gifmaker"), homepage = "kwai://home"),
         Target("百度网盘", "baidunetdisk.webp", packages = listOf("com.baidu.netdisk")),
         Target("钉钉", "dingtalk.webp", packages = listOf("com.alibaba.android.rimet")),
-        Target("百度地图", "baidumap.webp", packages = listOf("com.baidu.BaiduMap")),
+        Target("百度地图", "baidumap.webp", packages = listOf("com.baidu.BaiduMap"), homepage = "baidumap://map?src=andr.xiangban.xiaoban"),
         Target("滴滴出行", "didi.webp", packages = listOf("com.sdu.didi.psnger")),
         Target("携程旅行", "ctrip.webp", packages = listOf("ctrip.android.view")),
         Target("闲鱼", "xianyu.webp", packages = listOf("com.taobao.idlefish")),
@@ -57,12 +56,12 @@ internal object QuickLaunchShortcut {
         Target("红果短剧", "appstore-6451407032.webp", labels = listOf("红果免费短剧")),
         Target("红果漫剧", "appstore-6745890963.webp"),
         Target("国家网络身份认证", "appstore-1588080869.webp", labels = listOf("国家网络身份认证APP")),
-        Target("千问", "appstore-6466733523.webp", packages = listOf("com.aliyun.tongyi"), labels = listOf("通义千问", "通义")),
-        Target("豆包", "appstore-6459478672.webp", packages = listOf("com.larus.nova")),
+        Target("千问", "appstore-6466733523.webp", packages = listOf("com.aliyun.tongyi"), labels = listOf("通义千问", "通义"), homepage = "https://www.qianwen.com/"),
+        Target("豆包", "appstore-6459478672.webp", packages = listOf("com.larus.nova"), homepage = "https://www.doubao.com/chat/"),
         Target("汽水音乐", "appstore-1605585211.webp"),
         Target("云闪付", "appstore-600273928.webp"),
         Target("WorkBuddy", "appstore-6761374913.webp"),
-        Target("芒果TV", "appstore-629774477.webp"),
+        Target("芒果TV", "appstore-629774477.webp", packages = listOf("com.hunantv.imgo.activity"), homepage = "imgotv://home"),
         Target("抖省省", "appstore-6756863766.webp"),
         Target("剪映", "appstore-1458072671.webp"),
         Target("中国移动（手机营业厅）", "appstore-583700738.webp", labels = listOf("中国移动", "中国移动APP")),
@@ -74,7 +73,7 @@ internal object QuickLaunchShortcut {
         Target("UC浏览器", "appstore-586871187.webp", packages = listOf("com.UCMobile")),
         Target("铁路12306", "appstore-564818797.webp", packages = listOf("com.MobileTicket"), labels = listOf("12306")),
         Target("转转", "appstore-1002355194.webp"),
-        Target("阿里巴巴(1688)", "appstore-507097717.webp", labels = listOf("1688", "阿里巴巴")),
+        Target("阿里巴巴(1688)", "appstore-507097717.webp", packages = listOf("com.alibaba.wireless"), labels = listOf("1688", "阿里巴巴"), homepage = "https://m.1688.com/"),
         Target("腾讯会议", "appstore-1484048379.webp", packages = listOf("com.tencent.wemeet.app")),
         Target("今日水印相机", "appstore-1319071502.webp"),
         Target("醒图", "appstore-1500526240.webp"),
@@ -83,8 +82,8 @@ internal object QuickLaunchShortcut {
         Target("扫描全能王", "appstore-388627783.webp"),
         Target("企业微信", "appstore-1087897068.webp", packages = listOf("com.tencent.wework")),
         Target("多闪", "appstore-1435602536.webp"),
-        Target("大众点评", "appstore-351091731.webp", packages = listOf("com.dianping.v1")),
-        Target("BOSS直聘", "appstore-887314963.webp", packages = listOf("com.hpbr.bosszhipin")),
+        Target("大众点评", "appstore-351091731.webp", packages = listOf("com.dianping.v1"), homepage = "dianping://home"),
+        Target("BOSS直聘", "appstore-887314963.webp", packages = listOf("com.hpbr.bosszhipin"), homepage = "bosszp://bosszhipin.app/openwith?type=openmain&tab=0&subtab=0&tag=1&encryptSubId=abcdefg&stuTab=0"),
         Target("中国工商银行", "appstore-423514795.webp"),
         Target("优酷视频", "appstore-336141475.webp", packages = listOf("com.youku.phone")),
         Target("滴滴", "appstore-554499054.webp", packages = listOf("com.sdu.didi.psnger")),
@@ -98,26 +97,26 @@ internal object QuickLaunchShortcut {
         Target("个人所得税", "appstore-1436002627.webp"),
         Target("微店", "appstore-860384719.webp"),
         Target("学信网", "appstore-1488854568.webp"),
-        Target("DeepSeek", "appstore-6737597349.webp", packages = listOf("com.deepseek.chat")),
+        Target("DeepSeek", "appstore-6737597349.webp", packages = listOf("com.deepseek.chat"), homepage = "https://chat.deepseek.com/"),
         Target("夸克网盘", "appstore-6755949705.webp"),
-        Target("番茄小说", "appstore-1468454200.webp"),
+        Target("番茄小说", "appstore-1468454200.webp", packages = listOf("com.dragon.read"), homepage = "dragon1967://main?tabName=bookmall"),
         Target("米家", "appstore-957323480.webp", packages = listOf("com.xiaomi.smarthome")),
-        Target("大麦", "appstore-513829338.webp"),
-        Target("58同城", "appstore-480079300.webp", labels = listOf("58同城")),
+        Target("大麦", "appstore-513829338.webp", packages = listOf("cn.damai"), homepage = "https://m.damai.cn/damai/home/index.html"),
+        Target("58同城", "appstore-480079300.webp", packages = listOf("com.wuba"), homepage = "wbmain://jump/core/main?pid=7653&params=%7B%7D"),
         Target("美图秀秀", "appstore-416048305.webp"),
-        Target("唯品会", "appstore-417200582.webp"),
+        Target("唯品会", "appstore-417200582.webp", packages = listOf("com.achievo.vipshop"), homepage = "https://m.vip.com/v3/index.html"),
         Target("中国银行", "appstore-399608199.webp"),
-        Target("多邻国Duolingo英语日语法语", "appstore-570060128.webp", labels = listOf("多邻国", "Duolingo")),
+        Target("多邻国Duolingo英语日语法语", "appstore-570060128.webp", packages = listOf("com.duolingo"), labels = listOf("多邻国", "Duolingo"), homepage = "https://www.duolingo.com/learn"),
         Target("山姆会员商店", "appstore-818237113.webp", labels = listOf("山姆会员商店", "山姆会员商店App")),
         Target("美颜相机", "appstore-592331499.webp"),
         Target("蚂蚁阿福", "appstore-6743828427.webp"),
-        Target("爱奇艺", "appstore-393765873.webp", packages = listOf("com.qiyi.video")),
+        Target("爱奇艺", "appstore-393765873.webp", packages = listOf("com.qiyi.video"), homepage = "http://m.iqiyi.com/"),
         Target("盒马", "appstore-1063183999.webp"),
         Target("Apple Developer", "appstore-640199958.webp"),
         Target("百度", "appstore-382201985.webp", packages = listOf("com.baidu.searchbox")),
-        Target("X（前身为Twitter）", "appstore-333903271.webp", packages = listOf("com.twitter.android"), labels = listOf("X", "Twitter")),
+        Target("X（前身为Twitter）", "appstore-333903271.webp", packages = listOf("com.twitter.android"), labels = listOf("X", "Twitter"), homepage = "https://x.com/home"),
         Target("倒数日 · Days Matter", "appstore-406170251.webp", labels = listOf("倒数日", "Days Matter")),
-        Target("同程旅行", "appstore-475966832.webp"),
+        Target("同程旅行", "appstore-475966832.webp", packages = listOf("com.tongcheng.android"), homepage = "tctclient://homepage/homePage"),
         Target("小象超市", "appstore-1444411068.webp"),
         Target("飓风相机", "appstore-6749835845.webp"),
         Target("天猫", "appstore-518966501.webp"),
@@ -131,7 +130,7 @@ internal object QuickLaunchShortcut {
         Target("Apple 支持", "appstore-1130498044.webp"),
         Target("抖音商城", "appstore-1485191072.webp"),
         Target("快手极速版", "appstore-1472502819.webp"),
-        Target("QQ邮箱", "appstore-473225145.webp", packages = listOf("com.tencent.androidqqmail")),
+        Target("QQ邮箱", "appstore-473225145.webp", packages = listOf("com.tencent.androidqqmail"), homepage = "https://mail.qq.com/"),
         Target("京东金融", "appstore-895682747.webp", labels = listOf("京东金融", "京东金融App")),
         Target("QQ浏览器", "appstore-370139302.webp", packages = listOf("com.tencent.mtt")),
         Target("QQ音乐", "appstore-414603431.webp", packages = listOf("com.tencent.qqmusic"), labels = listOf("QQ音乐")),
@@ -191,16 +190,22 @@ internal object QuickLaunchShortcut {
         val target = targets[name] ?: return false
         val fallback = launcherIntent(activity, target) ?: return false
 
-        // A verified home deep link can open the actual home tab rather than
-        // restoring the app's last screen. It is always package-constrained.
-        // If an update removes the route, the system launcher still works.
         val homepage = target.homepage
-        if (homepage != null && target.packages.isNotEmpty()) {
-            val home = Intent(Intent.ACTION_VIEW, Uri.parse(homepage))
-                .setPackage(target.packages.first())
+        val packageName = fallback.component?.packageName ?: fallback.`package`
+        if (homepage != null && packageName != null && packageName in target.packages) {
+            val uri = Uri.parse(homepage)
+            val home = Intent(Intent.ACTION_VIEW, uri).setPackage(packageName)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            val supported = runCatching { home.resolveActivity(activity.packageManager) != null }.getOrDefault(false)
-            if (supported && runCatching { activity.startActivity(home) }.isSuccess) return true
+            if (uri.scheme == "https" || uri.scheme == "http") home.addCategory(Intent.CATEGORY_BROWSABLE)
+            val opened = runCatching {
+                val handler = home.resolveActivity(activity.packageManager)
+                if (handler?.packageName != packageName) false
+                else {
+                    activity.startActivity(home)
+                    true
+                }
+            }.getOrDefault(false)
+            if (opened) return true
         }
         return try {
             activity.startActivity(fallback)

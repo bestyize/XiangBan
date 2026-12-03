@@ -104,11 +104,11 @@ Android 提醒返回稳定 id；`list_reminders` 查询，`update_reminder` 修�
 
 针对性 JVM 回归覆盖 `CustomPlainCompletionTest`、`ConversationReadTest`、`MobileConversationIsolationTest`、`ChatModelsTest`、`ChatHistoryTest`、`ImageAgentToolsTest`、`ImageGenerationTest`、`ReminderManagementTest`、`SetReminderToolTest`、`MobileReliabilityTest`。原生桥验证需设置 `AGENT_MOBILE_LIB` 后运行 Agent 测试；Android 通知、后台限制与 iOS 界面仍需设备验收。
 
-## Android 内置「轻启」（开发中）
+## Android 内置「秒开」（开发中）
 
-「应用 → 广场 → 精选工具 → 轻启」提供 104 个应用的离线目录与系统固定快捷方式。运行包位于 `androidApp/src/main/assets/game-packs-v2/quick-launch`。哔哩哔哩使用已知首页路由 `bilibili://home`（失败自动回退），其余优先使用 Android `ACTION_MAIN` + `CATEGORY_LAUNCHER` 的主入口，不再依赖未验证的空 URL Scheme；系统入口可能恢复该 App 上次停留的页面；已知应用包名优先匹配，其他目录应用按已安装的 Launcher 显示名称（及少量正式别名）匹配，无法识别时明确提示不可启动；仅 Apple 平台的应用不在 Android 上启动。首次检测会受系统应用可见性及设备安装状态影响，实际能否拉起需设备验收。入口能打开不代表能跳过广告。Android 桌面快捷方式带闪电角标，需系统桌面支持并由用户确认。小程序与宿主共用固定的 104 项白名单，不接受作品传入任意包名或 URI；宿主只对与内置作品入口字节一致的包开放该能力，并检查前台用户手势。快捷方式启动时校验固定 ID 和随机令牌。
+「应用 → 广场 → 精选工具 → 秒开」提供 104 个应用的离线目录与系统固定快捷方式。运行包位于 `androidApp/src/main/assets/game-packs-v2/quick-launch`。已收录 14 项自定义首页 Scheme 和 14 项官方网页候选入口，见[首页入口清单](docs/quick-launch-homepages.md)。宿主只尝试目标包可以响应的链接，无法解析或启动失败时回退到普通系统入口。其余 Android 应用直接使用系统入口，可能恢复上次停留的页面。已知应用包名优先匹配，其他目录应用按已安装的 Launcher 显示名称（及少量正式别名）匹配，无法识别时明确提示不可启动；仅 Apple 平台的应用不在 Android 上启动。首次检测会受系统应用可见性及设备安装状态影响，实际能否拉起需设备验收。入口能打开不代表能跳过广告。Android 桌面快捷方式带闪电角标，需系统桌面支持并由用户确认。小程序与宿主共用固定的 104 项白名单，不接受作品传入任意包名或 URI；宿主只对与内置作品入口字节一致的包开放该能力，并检查前台用户手势。快捷方式启动时校验固定 ID 和随机令牌。
 
-新增检查：`node tools/check-quick-launch.mjs` 校验页面与宿主 104 项目录、图标、Android 权限可见性及不再依赖 URL Scheme。此前小米 14 验证过微信快捷方式创建与拉起；本轮尚未逐个设备验证所有候选应用。
+新增检查：`node tools/check-quick-launch.mjs` 校验页面与宿主 104 项目录、图标、Android 权限可见性、固定首页 URI 与系统启动回退。此前小米 14 验证过微信快捷方式创建与拉起；本轮尚未逐个设备验证所有候选应用。
 
 ## Android 内置「遥控器」
 
@@ -128,7 +128,7 @@ Android 提醒返回稳定 id；`list_reminders` 查询，`update_reminder` 修�
 
 ## 游戏中心 A 版（2026-10-31）
 
-当时的手机版游戏页采用轻量游戏库布局，包含双列封面、玩法筛选、最近游玩、我的作品、详情及创作弹层。Android 安装包随包提供画框马里奥，并保留 9 款共用官方作品的清单和缩略图，打开主界面后后台从资源机下载游戏包，按内置清单校验大小和 SHA-256 并缓存在应用私有目录；首次下载约 6 MB，也会使用移动网络。首次打开未缓存的游戏会等待下载，缓存后可离线运行；损坏的缓存会重新下载。手机和桌面共用游戏包，手机宿主在读取入口时加入自身适配；遥控器和轻启仍随应用打包。游戏不写入用户创作工作区，不放宽自定义游戏保留 ID、网络或权限限制。创作时需要的 Three.js 从已验证的魔方游戏缓存读取，未缓存时按需下载。精选游戏按方块爆破、暮色滑翔、水墨剑客、画框马里奥开头排列。
+当时的手机版游戏页采用轻量游戏库布局，包含双列封面、玩法筛选、最近游玩、我的作品、详情及创作弹层。Android 安装包随包提供画框马里奥，并保留 9 款共用官方作品的清单和缩略图，打开主界面后后台从资源机下载游戏包，按内置清单校验大小和 SHA-256 并缓存在应用私有目录；首次下载约 6 MB，也会使用移动网络。首次打开未缓存的游戏会等待下载，缓存后可离线运行；损坏的缓存会重新下载。手机和桌面共用游戏包，手机宿主在读取入口时加入自身适配；遥控器和秒开仍随应用打包。游戏不写入用户创作工作区，不放宽自定义游戏保留 ID、网络或权限限制。创作时需要的 Three.js 从已验证的魔方游戏缓存读取，未缓存时按需下载。精选游戏按方块爆破、暮色滑翔、水墨剑客、画框马里奥开头排列。
 
 验证：在本目录执行 `XIAOBAN_BUILTIN_DISTRIBUTION="$PWD/../../assets/game-packs/distribution.json" ./gradlew :androidApp:testDebugUnitTest --tests '*BuiltinDistributionTest*' :androidApp:assembleDebug`，从资源机验证 9 个共用包、宿主适配、缓存复用与损坏后修复。正式安装包仍需按仓库规范手动构建发布。
 

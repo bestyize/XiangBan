@@ -17,7 +17,7 @@ const mbti = builtinGame('mbti')!
 const wallpaperIcon = `${import.meta.env.BASE_URL}creation-previews/live-wallpapers.webp`
 const mobileTools = [
   { ...MOBILE_ONLY_APPS.remoteControl, genre: '工具', desc: '电视空调红外遥控', note: '在支持红外的 Android 手机中，打开「应用 → 广场 → 精选工具 → 遥控器」。' },
-  { ...MOBILE_ONLY_APPS.quickLaunch, genre: '效率', desc: '桌面快捷启动', note: '在 Android 小伴 App 中打开「应用 → 广场 → 精选工具 → 轻启」，为已安装的应用创建桌面快捷方式。' },
+  { ...MOBILE_ONLY_APPS.quickLaunch, genre: '效率', desc: '桌面快捷启动', note: '在 Android 小伴 App 中打开「应用 → 广场 → 精选工具 → 秒开」，为已安装的应用创建桌面快捷方式。' },
 ]
 const mobileTool = ref<(typeof mobileTools)[number] | null>(null)
 const showAllGames = computed(() => route.query.kind === 'game')

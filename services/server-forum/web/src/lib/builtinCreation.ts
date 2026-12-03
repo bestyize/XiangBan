@@ -15,7 +15,7 @@ export const BUILTIN_GAMES = [
 
 export const MOBILE_ONLY_APPS = {
   remoteControl: { id:'remote-control', name:'遥控器', icon:builtinAsset('remote-control/icon.webp') },
-  quickLaunch: { id:'quick-launch', name:'轻启', icon:builtinAsset('quick-launch/icon.webp') },
+  quickLaunch: { id:'quick-launch', name:'秒开', icon:builtinAsset('quick-launch/icon.webp') },
 } as const
 
 export const WANCISOU_ICON = builtinAsset('wancisou/icon.webp')

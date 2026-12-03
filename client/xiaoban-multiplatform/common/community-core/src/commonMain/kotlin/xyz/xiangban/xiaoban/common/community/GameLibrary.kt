@@ -20,7 +20,7 @@ object BuiltinMobileGames {
         "mbti" -> "格"
         "egg-timer" -> "蛋"
         REMOTE_CONTROL -> "控"
-        QUICK_LAUNCH -> "启"
+        QUICK_LAUNCH -> "秒"
         else -> null
     }
     fun genre(id: String): String = when (id) {

@@ -51,7 +51,7 @@ def public_docs():
         "小伴 Android 和桌面支持本地导入协议 2 作品。网页独立作品源仍待联动，iOS 宿主尚未交付。\n\n"
         + excerpt(runtime, "## 3. 应用包", "## 5. 安全模型")
         + "\n" + excerpt(runtime, "## 6. 生命周期", "## 7. SDK")
-        + "\n" + excerpt(runtime, "## 7. SDK", "#### Android 轻启专用接口")
+        + "\n" + excerpt(runtime, "## 7. SDK", "#### Android 秒开专用接口")
         + "\n" + excerpt(runtime, "## 8. 权限", "## 10. 发布与检查")
         + "\n## 社区发布\n\n"
         "先校验 ZIP，并在目标宿主检查首屏、返回键、读写存档和断网行为。"

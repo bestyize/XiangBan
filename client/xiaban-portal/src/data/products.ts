@@ -75,7 +75,7 @@ export const PRODUCTS: ProductItem[] = [
     domainLabel: 'xiaban.xyz/app',
     badge: 'Android · iOS 开发中',
     category: 'client',
-    description: '随身小伴 AI、一句话创造工具与游戏、内置游乐场、轻启跳过开屏广告与原生社区。',
+    description: '随身小伴 AI、一句话创造工具与游戏、内置游乐场、秒开跳过开屏广告与原生社区。',
     url: MOBILE_URL,
     previewKind: 'dual-phone',
     previewImages: {

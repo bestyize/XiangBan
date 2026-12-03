@@ -24,10 +24,24 @@ for (const [, name, image] of nativeEntries) {
     'missing icon for ' + name + ': ' + image);
 }
 assert.match(native, /getLaunchIntentForPackage/, 'known app packages must use Android launcher');
-assert.match(native, /bilibili:\/\/home/, 'Bilibili must use its home deep link with launcher fallback');
+const inventory = read('client/xiaoban-multiplatform/docs/quick-launch-homepages.md');
+const homeTargets = new Map([...native.matchAll(/^ *Target\("([^"]+)".*homepage = "([^"]+)"/gm)]
+  .map(match => [match[1], match[2]]));
+const documented = [...inventory.matchAll(/^\| ([^|]+) \| [^|]+ \| `([^`]+)` \|/gm)];
+assert.equal(homeTargets.size, documented.length, 'keep the home link inventory in sync');
+for (const [, name, address] of documented) {
+  assert.equal(homeTargets.get(name), address, 'undocumented or mismatched home link for ' + name);
+  assert.ok(new URL(address).hostname, 'home link must have a destination: ' + name);
+  const target = native.split('\n').find(line => line.includes('Target("' + name + '",'));
+  assert.ok(target.includes('packages = listOf("'), 'home link must be bound to a package: ' + name);
+}
+assert.equal(homeTargets.get('哔哩哔哩'), 'bilibili://home');
+assert.equal(homeTargets.get('小红书'), 'xhsdiscover://home/explore');
+assert.match(native, /setPackage\(packageName\)/, 'home intents must be restricted to the installed target');
+assert.match(native, /activity\.startActivity\(fallback\)/, 'unsupported home links must use the normal launcher');
 assert.match(native, /queryIntentActivities/, 'unknown packages must resolve installed launchers');
 assert.match(native, /appleOnly/, 'unsupported Apple-only entries must not start arbitrary apps');
 assert.match(manifest, /android\.intent\.category\.LAUNCHER/, 'launcher package visibility is required');
 assert.ok(!/<uses-permission[^>]*QUERY_ALL_PACKAGES/.test(manifest), 'do not request broad package inventory access');
 assert.match(html, /quickLaunch\.available/, 'detail must check installed launchability');
-console.log('Quick Launch: 104 matching apps, launcher resolution, icons and manifest verified.');
+console.log(`Quick Launch: 104 apps, ${homeTargets.size} documented home links, package scoping, fallback and icons verified.`);
