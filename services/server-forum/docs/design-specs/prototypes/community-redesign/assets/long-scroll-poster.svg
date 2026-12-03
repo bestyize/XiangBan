@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 960" width="400" height="960">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#131936"/>
+      <stop offset="28%" stop-color="#27396B"/>
+      <stop offset="56%" stop-color="#58699E"/>
+      <stop offset="78%" stop-color="#E59A7C"/>
+      <stop offset="100%" stop-color="#1E2438"/>
+    </linearGradient>
+    <linearGradient id="moonGlow" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#FFF5D6" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#FFD494" stop-opacity="0.25"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2F3B63"/>
+      <stop offset="50%" stop-color="#222C4D"/>
+      <stop offset="100%" stop-color="#14192C"/>
+    </linearGradient>
+    <linearGradient id="lantern" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFE69B"/>
+      <stop offset="100%" stop-color="#FF785A"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="400" height="960" fill="url(#sky)"/>
+
+  <!-- Top edge (demonstrates > 1:2 top center-crop region) -->
+  <g opacity="0.72" fill="#FFF7DF">
+    <circle cx="62" cy="48" r="2"/>
+    <circle cx="144" cy="36" r="1.5"/>
+    <circle cx="290" cy="54" r="2.2"/>
+    <circle cx="348" cy="78" r="1.5"/>
+    <circle cx="106" cy="96" r="1.6"/>
+    <circle cx="222" cy="84" r="2"/>
+    <circle cx="324" cy="126" r="1.8"/>
+  </g>
+  <text x="200" y="72" text-anchor="middle" fill="rgba(255,244,218,0.82)" font-family="PingFang SC, Noto Sans SC, sans-serif" font-size="16" font-weight="600" letter-spacing="6">二十四节气 · 长卷</text>
+
+  <!-- Center focal area (kept intact inside 1:2 center crop) -->
+  <circle cx="200" cy="240" r="64" fill="url(#moonGlow)" opacity="0.22"/>
+  <circle cx="200" cy="240" r="38" fill="#FFF4D4"/>
+
+  <!-- Cloud ribbons -->
+  <path d="M-10 315 Q90 290 190 312 T410 302 L410 355 L-10 355 Z" fill="#F8D8C2" opacity="0.22"/>
+  <path d="M-10 355 Q110 330 230 352 T410 342 L410 398 L-10 398 Z" fill="#FFE6CF" opacity="0.16"/>
+
+  <!-- Distant mountain layers -->
+  <path d="M0 445 L72 365 L148 418 L236 332 L322 396 L400 350 L400 560 L0 560 Z" fill="#32416C"/>
+  <path d="M0 495 L88 424 L172 478 L272 405 L358 468 L400 442 L400 620 L0 620 Z" fill="#232E52"/>
+
+  <!-- Midground pavilion & warm window glow -->
+  <g transform="translate(132, 418)">
+    <path d="M12 52 L68 24 L124 52 Z" fill="#181F38"/>
+    <path d="M2 54 Q68 38 134 54 L122 60 L14 60 Z" fill="#D95D5B"/>
+    <rect x="28" y="60" width="80" height="44" rx="4" fill="#1A223B"/>
+    <rect x="44" y="70" width="18" height="24" rx="3" fill="url(#lantern)"/>
+    <rect x="74" y="70" width="18" height="24" rx="3" fill="url(#lantern)"/>
+    <rect x="18" y="104" width="100" height="8" rx="3" fill="#2A3558"/>
+  </g>
+
+  <!-- River & lantern reflections -->
+  <rect x="0" y="556" width="400" height="260" fill="url(#water)"/>
+  <g opacity="0.72">
+    <ellipse cx="200" cy="596" rx="52" ry="6" fill="#FFD28E" opacity="0.45"/>
+    <ellipse cx="185" cy="624" rx="34" ry="4.5" fill="#FF9A76" opacity="0.52"/>
+    <ellipse cx="218" cy="654" rx="44" ry="5" fill="#FFD28E" opacity="0.38"/>
+    <ellipse cx="196" cy="692" rx="28" ry="4" fill="#FF8C6B" opacity="0.46"/>
+    <ellipse cx="206" cy="732" rx="48" ry="5.5" fill="#FFE0A6" opacity="0.28"/>
+  </g>
+
+  <!-- Floating koi lanterns -->
+  <g>
+    <circle cx="98" cy="640" r="14" fill="#FF8B64" opacity="0.24"/>
+    <ellipse cx="98" cy="640" rx="8" ry="5" fill="url(#lantern)"/>
+    <circle cx="294" cy="676" r="16" fill="#FFD285" opacity="0.22"/>
+    <ellipse cx="294" cy="676" rx="9" ry="5.5" fill="url(#lantern)"/>
+    <circle cx="152" cy="742" r="13" fill="#FF8B64" opacity="0.2"/>
+    <ellipse cx="152" cy="742" rx="7.5" ry="4.5" fill="url(#lantern)"/>
+  </g>
+
+  <!-- Foreground pine silhouettes -->
+  <path d="M0 780 Q95 745 180 795 L180 865 L0 865 Z" fill="#13192C"/>
+  <path d="M230 804 Q320 756 400 790 L400 865 L230 865 Z" fill="#13192C"/>
+
+  <!-- Bottom edge (demonstrates > 1:2 bottom center-crop region) -->
+  <rect x="0" y="816" width="400" height="144" fill="#121728"/>
+  <rect x="148" y="852" width="104" height="32" rx="16" fill="rgba(255,101,132,0.18)" stroke="rgba(255,142,158,0.45)"/>
+  <text x="200" y="873" text-anchor="middle" fill="#FFB3BE" font-family="PingFang SC, Noto Sans SC, sans-serif" font-size="13" font-weight="600">山海夜行录</text>
+  <text x="200" y="914" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-family="PingFang SC, Noto Sans SC, sans-serif" font-size="11">原图比例 1:2.4 · 瀑布流按 3:4 居中裁切</text>
+</svg>

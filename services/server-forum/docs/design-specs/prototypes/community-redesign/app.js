@@ -981,6 +981,7 @@
     page: initialPage,
     role: VALID_ROLES.has(params.get('role')) ? params.get('role') : 'author',
     osCategory: '推荐',
+    showDesignNotes: true,
     navCat: 'models',
     discussTab: 'all',
     discussSort: 'latest',
@@ -1088,45 +1089,97 @@
   function isLiked(key) { return state.likedIds.has(key); }
   function likeDelta(key, base) { return base + (isLiked(key) ? 1 : 0); }
 
-  function renderWorkCard(w) {
+  // 发现页封面宽高比规范：最大 4:3（1.3333），最小 3:4（0.75）；
+  // 区间内按原图比例适配，超出区间按对应边界比例居中裁切。
+  const FEED_COVER_MIN_RATIO = 3 / 4;
+  const FEED_COVER_MAX_RATIO = 4 / 3;
+
+  function getFeedCoverSpec(w) {
+    const rawW = Number(w.coverWidth) || 4;
+    const rawH = Number(w.coverHeight) || 3;
+    const rawRatio = rawW / rawH;
+    if (rawRatio > FEED_COVER_MAX_RATIO + 0.001) {
+      return {
+        clampedRatio: FEED_COVER_MAX_RATIO,
+        mode: 'crop-max',
+        badge: `${w.ratioLabel || '宽图'} → 4:3 裁切`
+      };
+    }
+    if (rawRatio < FEED_COVER_MIN_RATIO - 0.001) {
+      return {
+        clampedRatio: FEED_COVER_MIN_RATIO,
+        mode: 'crop-min',
+        badge: `${w.ratioLabel || '长图'} → 3:4 裁切`
+      };
+    }
+    return {
+      clampedRatio: rawRatio,
+      mode: 'fit',
+      badge: `${w.ratioLabel || `${rawW}:${rawH}`} 原比例`
+    };
+  }
+
+  function distributeMasonry(items, colCount) {
+    const cols = Array.from({ length: colCount }, () => ({ height: 0, items: [] }));
+    items.forEach(item => {
+      const spec = getFeedCoverSpec(item);
+      // 最短列优先排布：估算卡片相对高度 = 封面高(1/ratio) + 标题实际行数(1或2行) + 底部信息栏
+      const estTitleLines = String(item.title || '').length > 13 ? 2 : 1;
+      const estHeight = (1 / spec.clampedRatio) + (estTitleLines === 2 ? 0.34 : 0.22) + 0.16;
+      let target = cols[0];
+      for (let i = 1; i < cols.length; i += 1) {
+        if (cols[i].height < target.height) target = cols[i];
+      }
+      target.items.push(item);
+      target.height += estHeight;
+    });
+    return cols.map(c => c.items);
+  }
+
+  function renderWorkCard(w, device) {
+    const spec = getFeedCoverSpec(w);
+    const liked = isLiked(w.id);
+    const likes = likeDelta(w.id, w.likes || 0);
+    const coverSrc = w.feedCover || w.cover;
+    const noteHtml = state.showDesignNotes
+      ? `<span class="xhs-ratio-note is-${spec.mode}" title="封面规则：3:4 ~ 4:3 区间原比例适配，超出区间居中裁切">${esc(spec.badge)}</span>`
+      : '';
+
     return `
-      <article class="vb-work-card" data-action="open-work" data-id="${w.id}">
-        <button type="button" class="work-cover" style="border:0;padding:0;width:100%" data-action="open-work" data-id="${w.id}">
-          <img src="${w.cover}" alt="${esc(w.title)}" loading="lazy">
-          <span class="vb-glass-tag">${esc(w.category)}</span>
+      <article class="xhs-feed-card" data-action="open-work" data-id="${w.id}">
+        <button type="button" class="xhs-feed-cover" style="--cover-ratio:${spec.clampedRatio.toFixed(4)}" data-action="open-work" data-id="${w.id}">
+          <img src="${coverSrc}" alt="${esc(w.title)}" loading="lazy">
+          <span class="vb-glass-tag">${w.featured ? '✨ 主推 · ' : ''}${esc(w.category)}</span>
+          ${noteHtml}
         </button>
-        <div class="vb-work-body">
-          <button type="button" class="vb-work-title" data-action="open-work" data-id="${w.id}">${esc(w.title)}</button>
-          <div class="vb-work-foot">
+        <div class="xhs-feed-body">
+          <button type="button" class="xhs-feed-title" data-action="open-work" data-id="${w.id}">${esc(w.title)}</button>
+          <div class="xhs-feed-foot">
             <span class="author-chip">
               <span class="mini-avatar" style="background:${w.avatarBg}">${esc(w.author[0].replace('@', '').toUpperCase())}</span>
               <span>${esc(w.author)}</span>
             </span>
-            <span class="work-date">${esc(w.date.slice(5))}</span>
+            <button type="button" class="xhs-like-btn ${liked ? 'is-liked' : ''}" data-action="toggle-like" data-key="${w.id}" aria-pressed="${liked}" aria-label="点赞 ${esc(w.title)}">
+              ${icon('heart', device === 'mobile' ? 12 : 13)}
+              <span>${likes}</span>
+            </button>
           </div>
         </div>
       </article>`;
   }
 
-  function renderIdeasPage() {
-    const hero = WORKS[0];
-    const cards = [...WORKS.slice(1), WORKS[0]];
+  function renderIdeasPage(device = 'desktop') {
+    const colCount = device === 'mobile' ? 2 : 4;
+    const columns = distributeMasonry(WORKS, colCount);
 
     return `
-      <div class="vb-matrix">
-        <button type="button" class="vb-spot-main" data-action="open-work" data-id="${hero.id}">
-          <img src="${hero.cover}" alt="${esc(hero.title)}">
-          <div class="vb-spot-scrim">
-            <span class="glass-pill">✨ 本周主推 · ${esc(hero.category)}</span>
-            <div class="vb-spot-copy">
-              <h3>${esc(hero.title)}</h3>
-              <p>${esc(hero.description)}</p>
-              <span class="vb-spot-cta">立即体验 ${icon('arrow', 13)}</span>
-            </div>
+      <div class="xhs-masonry" data-cols="${colCount}" aria-label="发现瀑布信息流">
+        ${columns.map(col => `
+          <div class="xhs-masonry-col">
+            ${col.map(w => renderWorkCard(w, device)).join('')}
           </div>
-        </button>
+        `).join('')}
       </div>
-      <div class="vb-ideas-grid">${cards.map(renderWorkCard).join('')}</div>
     `;
   }
 
@@ -2639,7 +2692,10 @@
   function renderActiveContent(device) {
     if (state.detail) return renderDetailView(device);
     switch (state.page) {
-      case 'ideas': return (device === 'desktop' ? renderPcSectionHead('发现', 'Spotlight、微观展厅与可运行桌面作品') : '') + renderIdeasPage();
+      case 'ideas':
+        return (device === 'desktop'
+          ? renderPcSectionHead('发现', '小红书式瀑布信息流 · 封面 3:4 ~ 4:3 自适应与双行不定高标题')
+          : '') + renderIdeasPage(device);
       case 'news':
       case 'opensource':
       case 'rankings':
@@ -2678,7 +2734,7 @@
       case 'apps': return renderAppsPage();
       case 'ai': return renderAiPage();
       case 'me': return renderMePage();
-      default: return renderIdeasPage();
+      default: return renderIdeasPage(device);
     }
   }
 
@@ -3048,6 +3104,12 @@
     if (themeBtn) themeBtn.setAttribute('aria-pressed', String(state.theme === 'dark'));
     if (themeIcon) themeIcon.innerHTML = icon(state.theme === 'dark' ? 'moon' : 'sun', 14);
     if (themeLabel) themeLabel.textContent = state.theme === 'dark' ? '夜间' : '日间';
+
+    const notesBtn = document.getElementById('wb-notes-btn');
+    if (notesBtn) {
+      notesBtn.classList.toggle('is-active', state.showDesignNotes);
+      notesBtn.setAttribute('aria-pressed', String(state.showDesignNotes));
+    }
   }
 
   function renderOverlay() {
@@ -3074,10 +3136,23 @@
               <tbody>
                 <tr><td>PC 端布局</td><td>顶部通栏（小伴社区品牌、居中全局搜索条、小伴官网（xiaban.xyz）与发布入口）+ 左侧 macOS 风格极简导航栏（默认全展开二级目录、一二级分层高亮与底部状态区）</td></tr>
                 <tr><td>移动 H5 顶栏</td><td>「发现 / 广场 / 情报 / 工具箱」严格居中、搜索与通知纯图标无背景底色收于右上角</td></tr>
-                <tr><td>发现页</td><td>2:1 沉浸式视觉主推矩阵 + 4 列（H5 双列）统一 3:2 封面视觉卡片流与可点击小红心</td></tr>
+                <tr><td>发现页</td><td>小红书式瀑布信息流（PC 4 列 / 移动 H5 双列，最短列优先排布）：封面宽高比限制在 <strong>3:4 ~ 4:3</strong>，区间内按原图比例适配，超出区间按对应边界居中裁切；标题最多两行，标题区不设固定高度按实际行数自适应，底部配作者与点赞</td></tr>
                 <tr><td>广场与工具箱</td><td>已取消「默认」及休闲泛娱乐子栏目；广场保留全部/设计/教程/闲聊/互助/站务（发帖可不选二级 TAB，未选的放在「全部」中），工具箱保留许愿池/开源软件/导航/影视</td></tr>
                 <tr><td>详情页体验入口</td><td>将核心体验/访问/下载操作从灰底信息条提升为品牌实心胶囊主按钮（PC 与标题同行居右 42px，H5 标题下通栏 46px 保证首屏可见），「说明」等辅助条回退为中性弱色避免视觉抢镜</td></tr>
                 <tr><td>主题与双模式</td><td>完整保留客户端 6 套主题色（小伴红 / 薄荷绿 / 海湾蓝 / 暮紫 / 琥珀 / 石墨）与高对比度日夜双模式</td></tr>
+              </tbody>
+            </table>
+            <h3 class="spec-subhead">发现页 · 小红书式瀑布流设计备注</h3>
+            <table class="spec-table">
+              <thead>
+                <tr><th>规范项</th><th>具体约束与实现备注</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>瀑布流排布</td><td>PC 端 4 列（列间距 16px、卡片纵距 16px），移动 H5 双列（列间距 8px、卡片纵距 8px）；采用「最短列优先」算法分配卡片，保持从左到右阅读顺序与底部列高平衡（禁止 CSS <code>column-count</code> 纵向折列）。</td></tr>
+                <tr><td>封面比例区间</td><td>宽高比（W/H）区间锁定为 <strong>最小 3:4（0.75）~ 最大 4:3（1.333）</strong>。位于该区间内的图片（如 3:4、4:5、1:1、4:3）按原图真实比例自适应容器，不做裁切。</td></tr>
+                <tr><td>越界居中裁切</td><td>宽于 4:3 的横图（如 3:2、16:9）容器锁定 <strong>4:3</strong>；窄于 3:4 的长竖图（如 2:3、9:16、1:2.4）容器锁定 <strong>3:4</strong>；均采用 <code>object-fit: cover; object-position: center</code> 居中裁切。接口应下发封面原始宽高，避免加载阶段瀑布流跳动（CLS）。</td></tr>
+                <tr><td>标题与卡片高度</td><td>标题最多展示 <strong>2 行</strong>（<code>-webkit-line-clamp: 2</code>，超长末尾省略号 <code>…</code>）；<strong>标题区不设固定高度或最小高度</strong>，1 行标题占 1 行高度、2 行标题占 2 行高度，随实际内容自然撑开。</td></tr>
+                <tr><td>底部信息与互动</td><td>单行收口「左：作者头像 + 昵称（超长单行截断） / 右：点赞小红心与计数」，点击点赞不触发进入详情页。</td></tr>
               </tbody>
             </table>
           </div>
@@ -3190,6 +3265,38 @@
     `).join('') : '<p style="opacity:0.65;text-align:center;padding:18px 0">没有找到匹配的示例内容</p>';
   }
 
+  function renderDiscoveryNotesBanner() {
+    if (state.page !== 'ideas' || state.detail || !state.showDesignNotes) return '';
+    return `
+      <aside class="wb-design-notes" role="note" aria-label="发现页瀑布流设计备注">
+        <div class="wb-notes-head">
+          <div class="wb-notes-title">
+            <span class="wb-notes-pill">设计备注</span>
+            <strong>发现页 · 小红书式瀑布信息流规范</strong>
+          </div>
+          <div class="wb-notes-actions">
+            <button type="button" class="wb-notes-link" data-action="open-spec">完整说明</button>
+            <button type="button" class="wb-notes-link" data-action="toggle-notes">隐藏备注与比例标注</button>
+          </div>
+        </div>
+        <div class="wb-notes-grid">
+          <div class="wb-note-item">
+            <span class="wb-note-k">瀑布流结构</span>
+            <p>PC 端 <b>4 列</b>（间距 16px）/ 移动 H5 <b>2 列</b>（间距 8px），按「最短列优先」排布，无二级分类筛选与大横幅，首屏直接进入视觉流。</p>
+          </div>
+          <div class="wb-note-item">
+            <span class="wb-note-k">封面比例约束</span>
+            <p>宽高比限制在 <b>3:4 ~ 4:3</b>：区间内（如 <code>3:4</code> / <code>4:5</code> / <code>1:1</code> / <code>4:3</code>）按原图比例适配；超出 <code>4:3</code> 或小于 <code>3:4</code>（如 <code>2:3</code> / <code>9:16</code> / <code>1:2.4</code>）锁定边界并<b>居中裁切</b>（<code>object-fit: cover; object-position: center</code>）。</p>
+          </div>
+          <div class="wb-note-item">
+            <span class="wb-note-k">标题不定高</span>
+            <p>标题<b>最多 2 行</b>（超出末尾省略号 <code>…</code>），标题区域<b>不设固定高度 / 最小高度</b>，1 行或 2 行按实际高度自然撑开，底部单行收口作者与点赞。</p>
+          </div>
+        </div>
+      </aside>
+    `;
+  }
+
   function render(resetScroll = false) {
     captureScroll();
     renderWorkbenchState();
@@ -3198,12 +3305,15 @@
     const stage = document.getElementById('stage');
     if (!stage) return;
 
+    const notesHtml = renderDiscoveryNotesBanner();
+
     if (state.device === 'desktop') {
-      stage.innerHTML = `<div class="single-desktop-wrap">${renderDesktopApp(false)}</div>`;
+      stage.innerHTML = `${notesHtml}<div class="single-desktop-wrap">${renderDesktopApp(false)}</div>`;
     } else if (state.device === 'mobile') {
-      stage.innerHTML = `<div class="phone-stage is-single-mobile">${renderPhoneUnit(false)}</div>`;
+      stage.innerHTML = `${notesHtml}<div class="phone-stage is-single-mobile">${renderPhoneUnit(false)}</div>`;
     } else {
       stage.innerHTML = `
+        ${notesHtml}
         <div class="both-grid">
           <div class="compare-pane">
             <div class="pane-head">
@@ -3353,6 +3463,14 @@
           }
         }
         render(true);
+        break;
+      case 'toggle-notes':
+        state.showDesignNotes = !state.showDesignNotes;
+        render(false);
+        break;
+      case 'open-spec':
+        state.overlay = 'spec';
+        renderOverlay();
         break;
       case 'os-cat':
         state.osCategory = btn.getAttribute('data-val');
@@ -3902,6 +4020,11 @@
 
   document.getElementById('wb-theme-btn')?.addEventListener('click', () => {
     state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    render(false);
+  });
+
+  document.getElementById('wb-notes-btn')?.addEventListener('click', () => {
+    state.showDesignNotes = !state.showDesignNotes;
     render(false);
   });
 
