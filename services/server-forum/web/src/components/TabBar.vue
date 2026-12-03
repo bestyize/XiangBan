@@ -60,7 +60,9 @@ function publishWork() {
       <AppIcon name="search" :size="14" /><span>搜索作品、开源项目、导航或帖子…</span><kbd>⌘K</kbd>
     </button>
     <div class="topbar-actions">
-      <RouterLink class="wish-button" :to="{ name: 'resources', query: { tab: 'resource-help', postDialog: 'new', postSection: 'resources', postBoard: 'resource-help' } }">提个许愿</RouterLink>
+      <a class="official-site-button" href="https://xiaban.xyz" target="_blank" rel="noopener noreferrer" title="访问小伴官网（xiaban.xyz）">
+        <span>小伴官网</span><AppIcon name="external" :size="12" />
+      </a>
       <button class="publish-button" type="button" aria-haspopup="dialog" :aria-expanded="publishing" @click="publishing = true">
         <AppIcon name="plus" :size="14" />发布 / 创作
       </button>
@@ -203,12 +205,14 @@ function publishWork() {
   .topbar-search > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .topbar-search kbd { flex: none; margin-inline-start: auto; padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); font-size: 10.5px; }
   .topbar-actions { display: flex; flex: none; align-items: center; gap: 8px; white-space: nowrap; }
-  .wish-button, .publish-button, .topbar-account {
+  .official-site-button, .publish-button, .topbar-account {
     display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 32px; padding: 0 13px;
     border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 12.5px; font-weight: 550;
   }
+  .official-site-button svg { opacity: .62; transition: opacity .14s, transform .14s; }
+  .official-site-button:hover svg { opacity: .95; transform: translate(.5px, -.5px); }
   .publish-button { padding: 0 14px; border: 0; background: var(--brand-fill); color: var(--brand-ink); font-weight: 600; }
-  .wish-button:hover, .topbar-account:hover { background: var(--surface-2); }
+  .official-site-button:hover, .topbar-account:hover { background: var(--surface-2); }
   .publish-button:hover { background: var(--brand-hover); }
   .topbar-account { padding: 0 8px; border: 0; }
   .desktop-rail {

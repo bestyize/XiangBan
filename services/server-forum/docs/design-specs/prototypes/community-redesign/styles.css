@@ -637,7 +637,7 @@ body.wb-collapsed .app-shell[data-device="desktop"].is-unframed {
   overflow: hidden;
 }
 
-/* PC 顶部通栏（参考图风格：品牌 + 搜索 + 提个许愿 / 发布） */
+/* PC 顶部通栏（参考图风格：品牌 + 搜索 + 小伴官网 / 发布） */
 .pc-topbar {
   grid-column: 1 / -1;
   display: flex;
@@ -714,6 +714,9 @@ body.wb-collapsed .app-shell[data-device="desktop"].is-unframed .pc-topbar {
 }
 
 .pc-top-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   height: 32px;
   padding: 0 13px;
   border-radius: 999px;
@@ -722,11 +725,23 @@ body.wb-collapsed .app-shell[data-device="desktop"].is-unframed .pc-topbar {
   color: var(--ink-1);
   font-size: 12.5px;
   font-weight: 550;
+  text-decoration: none;
+  white-space: nowrap;
   transition: background-color 0.14s, border-color 0.14s;
+}
+
+.pc-top-ghost-btn svg {
+  opacity: 0.62;
+  transition: opacity 0.14s, transform 0.14s;
 }
 
 .pc-top-ghost-btn:hover {
   background: var(--bg-subtle);
+}
+
+.pc-top-ghost-btn:hover svg {
+  opacity: 0.95;
+  transform: translate(0.5px, -0.5px);
 }
 
 .pc-top-cta-btn {

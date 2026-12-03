@@ -11,7 +11,7 @@
 | [实时语音通话页](prototypes/voice-call-redesign.html) | 已合入 | 同步最新「双星相伴 · 日落珊瑚」AppIcon，88dp 同心呼吸光球（回答态上收至 64dp 释放 224dp 渐隐歌词字幕区），思考/聆听/回答三态与 390/360px、六套主题色。[本机预览](http://127.0.0.1:1421/prototypes/voice-call-redesign.html) |
 | [小伴 AI 聊天窗口视觉优化](prototypes/ai-chat-ui.html) | 已合入 | 通栏流式阅读排版与无底星标；思考/任务完成/执行过程三合一摘要卡；统一 16px 白底细框卡片语法覆盖作品交付、提醒、生图、代码块、文件变更撤销及贴底审批/提问/方案确认与续作卡，四屏覆盖全场景。[本机预览](http://127.0.0.1:1421/prototypes/ai-chat-ui.html) |
 | [小伴 AI 首页](prototypes/ai-home.html) | 已合入 | 个人 Agent 连续主线 + 并行任务三屏定稿（默认浏览态、键盘弹出态、个人 Agent 配置页），极简三段顶栏与分离悬浮胶囊输入框。[本机预览](http://127.0.0.1:1421/prototypes/ai-home.html) |
-| [「我的」页与个人主页](prototypes/mine-redesign.html) | 已合入 | 手机「我的」页定稿（方案 1 通栏精修）与个人主页（本人视角 + 他人视角）三屏联动：三宫格（收藏/作品/通知）与两组线性列表、68px 头像与四列数据条、他人屏蔽收进右上角菜单。[本机预览](http://127.0.0.1:1421/prototypes/mine-redesign.html) |
+| [「我的」页与个人主页](prototypes/mine-redesign.html) | 已合入 | 手机「我的」页定稿（方案 1 通栏精修）与个人主页（本人视角 + 他人视角）三屏联动：三宫格（收藏/作品/通知）与两组 5 行线性列表（在「交流群」后新增直达 `xiaban.xyz` 的「小伴官网」入口）、68px 头像与四列数据条、他人屏蔽收进右上角菜单。[本机预览](http://127.0.0.1:1421/prototypes/mine-redesign.html) |
 | [我的作品 / 通知](prototypes/mine-subpages-redesign.html) | 已合入 | 我的作品统一收口「本机草稿 + 社区已发布」（草稿虚线轻描边、全状态删除二次确认区分下架与永久删除）；通知将「全部已读」收进顶栏右上角并补齐头像与未读红点。[本机预览](http://127.0.0.1:1421/prototypes/mine-subpages-redesign.html) |
 | [模型配置全链路](prototypes/model-config-redesign.html) | 已合入 | 模型配置主页、小伴 AI 官方配置、添加第三方服务、第三方服务商配置及对话模型+思考等级五屏统一重设计，严格控色与贴底思考等级 BottomSheet。[本机预览](http://127.0.0.1:1421/prototypes/model-config-redesign.html) |
 | [详情页分享面板](prototypes/detail-share-sheet.html) | 已合入 | 全站详情页统一分享面板：单行预览条 + 单行可横滑图标轨（主态末尾删除单次内联确认）+ 沉浸式磨砂分享卡片舞台（极简白 / 暖纸笺 / 墨夜）。[本机预览](http://127.0.0.1:1421/prototypes/detail-share-sheet.html) |

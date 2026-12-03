@@ -227,6 +227,20 @@ const unreadBadge = computed(() => (inbox.unread > 99 ? '99+' : inbox.unread > 0
             </span>
             <AppIcon name="arrow" :size="14" class="chev" />
           </RouterLink>
+          <a
+            href="https://xiaban.xyz"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="me-menu-row me-menu-row--mobile-only"
+          >
+            <AppIcon name="globe" :size="19" class="lead" />
+            <span class="me-menu-copy">
+              <strong>小伴官网</strong>
+              <small>xiaban.xyz</small>
+            </span>
+            <span class="me-menu-val">xiaban.xyz</span>
+            <AppIcon name="external" :size="14" class="chev" />
+          </a>
         </nav>
       </div>
     </div>
@@ -507,6 +521,8 @@ const unreadBadge = computed(() => (inbox.unread > 99 ? '99+' : inbox.unread > 0
 .me-menu-copy { flex: 1; min-width: 0; }
 .me-menu-copy strong { display: block; font-size: 14.5px; font-weight: 550; color: var(--ink); }
 .me-menu-copy small { display: block; font-size: 12px; color: var(--ink-3); margin-top: 1px; }
+.me-menu-row--mobile-only,
+.me-menu-val { display: none; }
 
 /* ─── Mobile H5: Scheme 1 Full-bleed Refined ─── */
 @media (width < 960px) {
@@ -628,5 +644,12 @@ const unreadBadge = computed(() => (inbox.unread > 99 ? '99+' : inbox.unread > 0
   }
   .me-menu-copy strong { font-size: 15px; font-weight: 450; }
   .me-menu-copy small { display: none; }
+  .me-menu-row--mobile-only { display: flex; }
+  .me-menu-val {
+    display: inline;
+    font-size: 12.5px;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
 }
 </style>

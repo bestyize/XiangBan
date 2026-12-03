@@ -58,6 +58,7 @@ import kotlinx.coroutines.CancellationException
 
 private enum class LoginMode(val label: String) { Code("验证码登录"), Password("密码登录") }
 internal const val CONTACT_URL = "https://chat.xiangban.xyz/contact"
+internal const val OFFICIAL_SITE_URL = "https://xiaban.xyz"
 
 /** 登录与完成注册共用一个弹窗，成功后回到当前页面。 */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -399,6 +400,9 @@ fun MineScreen(env: CommunityEnv, open: (Route) -> Unit) {
                 Column(Modifier.padding(top = 10.dp).fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
                     MineMenuRow(XIcons.Question, "帮助与反馈", first = true) { env.platform?.openUrl("$site/discuss?tab=site") }
                     MineMenuRow(XIcons.Message, "交流群") { env.platform?.openInBrowser(CONTACT_URL) }
+                    MineMenuRow(XIcons.Globe, "小伴官网", value = "xiaban.xyz", trailingIcon = XIcons.ExternalLink) {
+                        env.platform?.openInBrowser(OFFICIAL_SITE_URL)
+                    }
                 }
 
                 Spacer(Modifier.height(NavInset))
@@ -476,6 +480,7 @@ private fun MineMenuRow(
     value: String? = null,
     valueOnline: Boolean = false,
     first: Boolean = false,
+    trailingIcon: ImageVector = XIcons.ChevronRight,
     onClick: () -> Unit,
 ) {
     val extra = LocalExtraColors.current
@@ -506,7 +511,7 @@ private fun MineMenuRow(
                     )
                 }
             }
-            XIcon(XIcons.ChevronRight, tint = extra.ink3, size = 15.dp)
+            XIcon(trailingIcon, tint = extra.ink3, size = 15.dp)
         }
     }
 }

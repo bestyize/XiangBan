@@ -2277,6 +2277,7 @@
           <div class="me-row" data-action="go-page" data-page="opensource"><span>我的收藏</span><span class="section-meta">${state.savedIds.size} 个开源项目 ${icon('arrow', 14)}</span></div>
           <div class="me-row" data-action="toast" data-msg="请在小伴桌面或手机客户端查看 AI 额度与兑换记录"><span>AI 额度与兑换</span><span class="section-meta">在桌面/手机查看 ${icon('arrow', 14)}</span></div>
           <div class="me-row" data-action="toast" data-msg="QQ 群 / 微信交流群入口请前往社区公告查看"><span>社区交流群</span><span class="section-meta">QQ 群 / 微信群 ${icon('arrow', 14)}</span></div>
+          <a class="me-row" href="https://xiaban.xyz" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none"><span>小伴官网</span><span class="section-meta">xiaban.xyz ${icon('external', 13)}</span></a>
         </div>
       </div>
     `;
@@ -2701,7 +2702,9 @@
             <span class="search-kbd">⌘K</span>
           </button>
           <div class="pc-top-actions">
-            <button type="button" class="pc-top-ghost-btn" data-action="open-wish">提个许愿</button>
+            <a class="pc-top-ghost-btn" href="https://xiaban.xyz" target="_blank" rel="noopener noreferrer" title="访问小伴官网（xiaban.xyz）">
+              <span>小伴官网</span>${icon('external', 12)}
+            </a>
             <button type="button" class="pc-top-cta-btn" data-action="open-publish">
               ${icon('plus', 14)}<span>发布 / 创作</span>
             </button>
@@ -3069,7 +3072,7 @@
                 <tr><th>模块 / 维度</th><th>设计要点</th></tr>
               </thead>
               <tbody>
-                <tr><td>PC 端布局</td><td>顶部通栏（小伴社区品牌、居中全局搜索条、提个许愿与发布入口）+ 左侧 macOS 风格极简导航栏（默认全展开二级目录、一二级分层高亮与底部状态区）</td></tr>
+                <tr><td>PC 端布局</td><td>顶部通栏（小伴社区品牌、居中全局搜索条、小伴官网（xiaban.xyz）与发布入口）+ 左侧 macOS 风格极简导航栏（默认全展开二级目录、一二级分层高亮与底部状态区）</td></tr>
                 <tr><td>移动 H5 顶栏</td><td>「发现 / 广场 / 情报 / 工具箱」严格居中、搜索与通知纯图标无背景底色收于右上角</td></tr>
                 <tr><td>发现页</td><td>2:1 沉浸式视觉主推矩阵 + 4 列（H5 双列）统一 3:2 封面视觉卡片流与可点击小红心</td></tr>
                 <tr><td>广场与工具箱</td><td>已取消「默认」及休闲泛娱乐子栏目；广场保留全部/设计/教程/闲聊/互助/站务（发帖可不选二级 TAB，未选的放在「全部」中），工具箱保留许愿池/开源软件/导航/影视</td></tr>
