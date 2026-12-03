@@ -1,5 +1,5 @@
 export type Audience = 'all' | 'login' | 'anon'
-export type AnalyticsSite = 'download' | 'people' | 'game' | 'wallpaper' | 'toolbox'
+export type AnalyticsSite = 'download' | 'people' | 'game' | 'wallpaper' | 'toolbox' | 'vote'
 export interface Summary {
   uv: number; login_uv: number; anon_uv: number; pv: number; unique_ips: number; avg_active_sec: number
   prev_uv?: number; prev_unique_ips?: number; downloads_total?: number; prev_downloads_total?: number
@@ -8,6 +8,7 @@ export interface Summary {
   dl_clicks?: number; wechat_blocks?: number; quiz_starts?: number; quiz_completes?: number; shares?: number; pair_completes?: number
   game_starts?: number; avg_session_sec?: number; wp_downloads?: number; wp_favorites?: number; desktop_cta_clicks?: number; video_ratio_pct?: number
   tool_launches?: number; folder_creates?: number; spotlight_opens?: number
+  votes_cast?: number; polls_created?: number; comments_posted?: number
 }
 export interface Daily { day: string; uv: number; unique_ips: number; downloads_total?: number; primary_metric_value?: number; win: number; mac_arm: number; mac_x64: number; android: number }
 export interface Ranking { dim?: string; type?: string; target?: string; version?: string; hits?: number; dl_clicks?: number; starts?: number; completes?: number; shares?: number; uv?: number; avg_duration_sec?: number; launches?: number; count?: number }

@@ -1,0 +1,22 @@
+[Unit]
+Description=XiangBan Daily Voting Service (toupiao.xiaban.xyz)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=xb-vote
+Group=xb-vote
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/xiangban-vote/data
+PrivateTmp=true
+WorkingDirectory=/srv/xiangban-vote
+EnvironmentFile=/srv/xiangban-vote/.env
+ExecStart=/srv/xiangban-vote/current/app
+Restart=always
+RestartSec=3
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

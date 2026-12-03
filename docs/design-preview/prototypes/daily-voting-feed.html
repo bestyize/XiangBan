@@ -1,0 +1,2122 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-viewport="auto">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>每日一议 · 投票与讨论</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+
+  :root {
+    --canvas: #F5F5F7;
+    --surface: #FFFFFF;
+    --surface-2: #F0F0F3;
+    --surface-hover: #E8E8ED;
+    --nav-glass: rgba(255, 255, 255, 0.82);
+
+    --ink: #1D1D1F;
+    --ink-2: #515154;
+    --ink-3: #636368;
+    --line: rgba(0, 0, 0, 0.07);
+    --line-strong: rgba(0, 0, 0, 0.13);
+
+    --brand: #E01E3C;
+    --brand-hover: #C81834;
+    --brand-soft: #FFF0F2;
+    --brand-fill: #FFE3E8;
+    --brand-ink: #C2132F;
+
+    --blue: #0066CC;
+    --blue-soft: #EDF5FF;
+    --blue-fill: #D9EBFF;
+    --blue-ink: #0055B3;
+
+    --green: #008A5C;
+    --green-soft: #EAF8F2;
+    --green-fill: #D2F1E4;
+    --green-ink: #006B47;
+
+    --amber: #B45309;
+    --amber-soft: #FFF5E5;
+    --amber-fill: #FFE7C2;
+    --amber-ink: #92400E;
+
+    --overlay: rgba(0, 0, 0, 0.42);
+    --float-shadow: 0 22px 64px rgba(0, 0, 0, 0.18);
+    --seg-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+
+    --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
+    --font-mono: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  }
+
+  html[data-theme="dark"] {
+    --canvas: #000000;
+    --surface: #161618;
+    --surface-2: #222226;
+    --surface-hover: #2C2C32;
+    --nav-glass: rgba(22, 22, 24, 0.82);
+
+    --ink: #F5F5F7;
+    --ink-2: #B0B0B8;
+    --ink-3: #8E8E98;
+    --line: rgba(255, 255, 255, 0.09);
+    --line-strong: rgba(255, 255, 255, 0.17);
+
+    --brand: #E52B48;
+    --brand-hover: #F53D5A;
+    --brand-soft: rgba(229, 43, 72, 0.16);
+    --brand-fill: rgba(229, 43, 72, 0.24);
+    --brand-ink: #FF8598;
+
+    --blue: #4DA3FF;
+    --blue-soft: rgba(77, 163, 255, 0.16);
+    --blue-fill: rgba(77, 163, 255, 0.24);
+    --blue-ink: #8CC4FF;
+
+    --green: #2CC58E;
+    --green-soft: rgba(44, 197, 142, 0.16);
+    --green-fill: rgba(44, 197, 142, 0.24);
+    --green-ink: #72E4BA;
+
+    --amber: #F5A623;
+    --amber-soft: rgba(245, 166, 35, 0.16);
+    --amber-fill: rgba(245, 166, 35, 0.24);
+    --amber-ink: #FFD080;
+
+    --overlay: rgba(0, 0, 0, 0.68);
+    --float-shadow: 0 24px 68px rgba(0, 0, 0, 0.56);
+    --seg-shadow: 0 1px 3px rgba(0, 0, 0, 0.36);
+  }
+
+  ::selection { background: var(--brand-fill); color: var(--brand-ink); }
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 999px; }
+
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    caret-color: var(--brand);
+    overflow-x: hidden;
+  }
+
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { border: 0; background: none; cursor: pointer; padding: 0; text-align: left; }
+  button:disabled { cursor: not-allowed; opacity: 0.45; }
+  a { color: inherit; text-decoration: none; text-underline-offset: 3px; }
+  svg { display: block; flex-shrink: 0; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .mono-code { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  /* Viewport Preview Frame */
+  .stage-shell { min-height: 100dvh; display: flex; flex-direction: column; background: var(--canvas); }
+  html[data-viewport="pc"] body { background: #141416; }
+  html[data-viewport="pc"] .stage-shell {
+    width: 1280px; margin: 0 auto; border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+  }
+  html[data-viewport="h5"] body { background: #141416; padding: 18px 0 28px; }
+  html[data-viewport="h5"] .stage-shell {
+    width: 390px; min-height: 844px; margin: 0 auto; border-radius: 34px; overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 28px 72px rgba(0, 0, 0, 0.5);
+    position: relative;
+  }
+
+  /* Apple Frosted Topbar (54px) */
+  .topbar {
+    position: sticky; top: 0; z-index: 40; height: 54px;
+    background: var(--nav-glass);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center;
+  }
+  .topbar-inner {
+    width: 100%; max-width: 960px; margin: 0 auto; padding: 0 20px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .brand { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .brand-dot {
+    width: 22px; height: 22px; border-radius: 6px; background: var(--brand); color: #FFFFFF;
+    display: grid; place-items: center; font-size: 12px; font-weight: 800;
+  }
+  .brand-name { font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+
+  /* Apple Segmented Control */
+  .seg-nav {
+    display: inline-flex; padding: 3px; border-radius: 10px; background: var(--surface-2);
+    gap: 2px; flex-shrink: 0;
+  }
+  .seg-btn {
+    height: 28px; padding: 0 12px; border-radius: 7.5px; font-size: 12.5px; font-weight: 600;
+    color: var(--ink-2); white-space: nowrap; transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  }
+  .seg-btn:hover { color: var(--ink); }
+  .seg-btn[aria-current="page"] {
+    background: var(--surface); color: var(--ink); box-shadow: var(--seg-shadow);
+  }
+
+  /* Slim Spotlight Search */
+  .search-wrap { flex: 1; max-width: 250px; margin-left: auto; position: relative; display: flex; align-items: center; }
+  .search-icon { position: absolute; left: 10px; color: var(--ink-3); pointer-events: none; }
+  .search-input {
+    width: 100%; height: 32px; border-radius: 9px; border: 1px solid transparent;
+    background: var(--surface-2); padding: 0 26px 0 30px; font-size: 13px; color: var(--ink);
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .search-input::placeholder { color: var(--ink-3); }
+  .search-input:focus { background: var(--surface); border-color: var(--line-strong); outline: none; }
+  .search-clear {
+    position: absolute; right: 5px; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--surface-hover); color: var(--ink-2); display: none; place-items: center;
+  }
+  .search-clear.show { display: grid; }
+
+  .top-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .vp-switch { display: inline-flex; padding: 2px; border-radius: 8px; background: var(--surface-2); }
+  .vp-btn { height: 26px; padding: 0 8px; border-radius: 6px; font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
+  .vp-btn[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--seg-shadow); }
+
+  .icon-btn {
+    width: 32px; height: 32px; border-radius: 9px; background: var(--surface-2);
+    color: var(--ink-2); display: grid; place-items: center; transition: background 0.14s, color 0.14s;
+  }
+  .icon-btn:hover { background: var(--surface-hover); color: var(--ink); }
+
+  .btn-new {
+    height: 32px; padding: 0 12px; border-radius: 999px; background: var(--brand); color: #FFFFFF;
+    font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;
+    transition: background 0.14s; white-space: nowrap;
+  }
+  .btn-new:hover { background: var(--brand-hover); }
+
+  .acct-btn {
+    width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: var(--canvas);
+    font-size: 12px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0;
+    transition: opacity 0.14s;
+  }
+  .acct-btn:hover { opacity: 0.85; }
+
+  /* Centered Compact Container (max 960px) */
+  .page {
+    width: 100%; max-width: 960px; margin: 0 auto; padding: 16px 20px 64px;
+    display: flex; flex-direction: column; gap: 14px; flex: 1;
+  }
+  .page.is-hidden { display: none; }
+
+  /* Compact Feed Utility Bar (Count + Tomorrow Pool + Sort) */
+  .daily-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .feed-summary { font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
+
+  .bar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .pool-chip {
+    height: 30px; padding: 0 11px; border-radius: 999px; background: var(--brand-soft);
+    color: var(--brand-ink); font-size: 12px; font-weight: 700; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 4px; transition: background 0.14s;
+  }
+  .pool-chip:hover { background: var(--brand-fill); }
+
+  /* Custom Apple Pill Dropdown (Single SVG Chevron) */
+  .sort-wrap { position: relative; display: inline-flex; flex-shrink: 0; }
+  .sort-trigger {
+    height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--surface); font-size: 12px; font-weight: 600; color: var(--ink-2);
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    transition: border-color 0.14s, color 0.14s;
+  }
+  .sort-trigger:hover { border-color: var(--line-strong); color: var(--ink); }
+  .sort-menu {
+    position: absolute; top: calc(100% + 6px); right: 0; min-width: 104px; z-index: 95;
+    background: var(--surface); border-radius: 12px; box-shadow: var(--float-shadow);
+    border: 1px solid var(--line); padding: 4px; display: none; flex-direction: column; gap: 2px;
+  }
+  .sort-menu.open { display: flex; }
+  .sort-item {
+    height: 30px; padding: 0 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    color: var(--ink-2); display: flex; align-items: center; justify-content: space-between;
+    white-space: nowrap; transition: background 0.12s, color 0.12s;
+  }
+  .sort-item:hover { background: var(--surface-2); color: var(--ink); }
+  .sort-item[aria-selected="true"] { color: var(--brand-ink); background: var(--brand-soft); }
+
+  .mobile-controls { display: none; }
+
+  /* Pinned Today Hero Card (No leaked options) */
+  .hero-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+    padding: 20px 24px; display: flex; flex-direction: column; gap: 11px;
+    cursor: pointer; transition: border-color 0.16s, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .hero-card:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+  .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .hero-badges { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+  .issue-pill {
+    padding: 2px 8px; border-radius: 6px; background: var(--brand); color: #FFFFFF;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.02em;
+  }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px;
+    background: var(--brand-soft); color: var(--brand-ink); font-size: 12px; font-weight: 700;
+  }
+  .live-pill.done { background: var(--green-soft); color: var(--green-ink); }
+  .pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
+
+  .hero-title {
+    margin: 0; font-size: 22px; line-height: 1.32; font-weight: 800;
+    letter-spacing: -0.025em; color: var(--ink);
+  }
+  .hero-desc { margin: 0; font-size: 14px; line-height: 1.58; color: var(--ink-2); max-width: 72ch; }
+  .hero-foot {
+    padding-top: 10px; border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .meta-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-3); }
+  .meta-item { display: inline-flex; align-items: center; gap: 4px; }
+  .done-pill {
+    display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700; white-space: nowrap;
+    background: var(--green-soft); color: var(--green-ink);
+  }
+
+  .enter-cta {
+    height: 34px; padding: 0 15px; border-radius: 999px; background: var(--ink); color: var(--canvas);
+    font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;
+    transition: opacity 0.14s; white-space: nowrap;
+  }
+  .enter-cta.primary { background: var(--brand); color: #FFFFFF; }
+  .hero-card:hover .enter-cta { opacity: 0.9; }
+
+  /* 2-Column Compact Feed Grid (Zero leaked options) */
+  .feed-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .feed-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+    padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 9px;
+    cursor: pointer; transition: border-color 0.15s, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .feed-card:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+
+  .fc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ink-3); }
+  .fc-source { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 600; color: var(--ink-2); }
+  .fc-type {
+    padding: 1px 7px; border-radius: 6px; background: var(--surface-2); color: var(--ink-2);
+    font-size: 11px; font-weight: 700; flex-shrink: 0;
+  }
+  .fc-status { font-size: 11.5px; font-weight: 600; color: var(--ink-3); white-space: nowrap; flex-shrink: 0; }
+  .fc-status.live { color: var(--brand-ink); }
+  .fc-status.voted { color: var(--green-ink); }
+
+  .fc-title {
+    margin: 0; font-size: 16px; line-height: 1.38; font-weight: 700;
+    letter-spacing: -0.015em; color: var(--ink);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .fc-desc {
+    margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  .fc-cue { margin-top: auto; padding-top: 4px; display: flex; flex-direction: column; gap: 5px; }
+  .pk-thin { height: 5px; border-radius: 999px; background: var(--surface-2); overflow: hidden; display: flex; gap: 2px; }
+  .pk-thin-a { background: var(--brand); border-radius: 999px; }
+  .pk-thin-b { background: var(--blue); border-radius: 999px; }
+  .cue-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--ink-3); }
+
+  .fc-foot {
+    padding-top: 9px; border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ink-3);
+  }
+  .fc-stats { display: flex; align-items: center; gap: 12px; }
+  .like-mini {
+    display: inline-flex; align-items: center; gap: 4px; color: var(--ink-3); font-weight: 600;
+    padding: 2px 6px; margin-left: -6px; border-radius: 999px; transition: background 0.12s, color 0.12s;
+  }
+  .like-mini:hover { background: var(--surface-2); color: var(--ink); }
+  .like-mini.liked { color: var(--brand); }
+  .fc-enter { font-weight: 700; color: var(--ink-2); display: inline-flex; align-items: center; gap: 2px; }
+  .feed-card:hover .fc-enter { color: var(--ink); }
+
+  /* =========================================================
+     STANDALONE POLL DETAIL PAGE (NOT a modal!)
+     ========================================================= */
+  .detail-page {
+    width: 100%; max-width: 740px; margin: 0 auto; padding: 16px 20px 72px;
+    display: flex; flex-direction: column; gap: 14px; flex: 1;
+  }
+  .detail-page.is-hidden { display: none; }
+
+  .detail-nav-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .back-btn {
+    height: 32px; padding: 0 12px 0 9px; border-radius: 999px; background: var(--surface);
+    border: 1px solid var(--line); color: var(--ink); font-size: 13px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 5px; transition: border-color 0.14s, background 0.14s;
+  }
+  .back-btn:hover { border-color: var(--line-strong); background: var(--surface-2); }
+
+  .detail-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+    padding: 24px 26px 20px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .dp-title {
+    margin: 0; font-size: 23px; line-height: 1.32; font-weight: 800;
+    letter-spacing: -0.025em; color: var(--ink);
+  }
+  .dp-meta {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    font-size: 12.5px; color: var(--ink-3);
+  }
+  .dp-desc { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
+  .dp-rules { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .rule-tag {
+    padding: 2px 8px; border-radius: 6px; background: var(--surface-2); color: var(--ink-2);
+    font-size: 11.5px; font-weight: 600;
+  }
+  .blind-tip {
+    padding: 10px 13px; border-radius: 11px; background: var(--amber-soft); color: var(--amber-ink);
+    font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 7px;
+  }
+
+  /* Compact Single-Line Options (ZERO explanations!) */
+  .opt-list { display: flex; flex-direction: column; gap: 8px; }
+  .opt-btn {
+    position: relative; width: 100%; overflow: hidden; min-height: 46px;
+    border-radius: 12px; border: 1.5px solid transparent;
+    background: var(--surface-2); padding: 11px 14px;
+    transition: background 0.14s, border-color 0.14s;
+  }
+  .opt-btn:hover:not(:disabled) { background: var(--surface-hover); }
+  .opt-btn.is-picked { border-color: var(--brand); background: var(--brand-soft); }
+  .opt-btn.is-checked { border-color: var(--ink); background: var(--surface); }
+  .opt-btn.is-locked { cursor: default; }
+  .opt-btn.is-locked:disabled,
+  .pk-box:disabled,
+  .r-dot.on:disabled { opacity: 1; }
+
+  .opt-fill {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0%; z-index: 0;
+    background: var(--surface-hover); transition: width 0.46s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .opt-btn.is-picked .opt-fill { background: var(--brand-fill); }
+
+  .opt-in { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .opt-l { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .opt-key {
+    width: 23px; height: 23px; border-radius: 50%; flex-shrink: 0;
+    background: var(--surface); border: 1px solid var(--line-strong);
+    display: grid; place-items: center; font-size: 11.5px; font-weight: 700; color: var(--ink-2);
+  }
+  .opt-btn.is-picked .opt-key { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+  .opt-btn.is-checked .opt-key { background: var(--ink); border-color: var(--ink); color: var(--canvas); }
+  .opt-lbl { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.38; }
+  .opt-r { display: flex; align-items: baseline; gap: 7px; flex-shrink: 0; }
+  .opt-pct { font-size: 14px; font-weight: 800; color: var(--ink); }
+  .opt-cnt { font-size: 11.5px; color: var(--ink-3); }
+  .opt-btn.is-picked .opt-pct, .opt-btn.is-picked .opt-cnt { color: var(--brand-ink); }
+
+  /* Compact Binary PK */
+  .pk-bar { height: 7px; border-radius: 999px; background: var(--surface-2); overflow: hidden; display: flex; gap: 2px; }
+  .pk-bar-a { background: var(--brand); border-radius: 999px; transition: width 0.46s cubic-bezier(0.16, 1, 0.3, 1); }
+  .pk-bar-b { background: var(--blue); border-radius: 999px; transition: width 0.46s cubic-bezier(0.16, 1, 0.3, 1); }
+  .pk-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pk-box {
+    border-radius: 14px; padding: 14px 16px; border: 1.5px solid transparent;
+    background: var(--surface-2); display: flex; flex-direction: column; gap: 9px;
+    transition: background 0.14s, border-color 0.14s;
+  }
+  .pk-box:hover:not(:disabled) { background: var(--surface-hover); }
+  .pk-box.a.is-picked { background: var(--brand-soft); border-color: var(--brand); }
+  .pk-box.b.is-picked { background: var(--blue-soft); border-color: var(--blue); }
+  .pk-h { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; }
+  .pk-box.a .pk-h { color: var(--brand-ink); }
+  .pk-box.b .pk-h { color: var(--blue-ink); }
+  .pk-t { font-size: 14.5px; font-weight: 700; color: var(--ink); line-height: 1.38; }
+  .pk-f { margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; font-size: 13.5px; font-weight: 800; }
+
+  /* Compact 1-5 Rating Scale */
+  .rate-list { display: flex; flex-direction: column; gap: 8px; }
+  .rate-row {
+    padding: 10px 14px; border-radius: 12px; background: var(--surface-2);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .rate-lbl { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+  .rate-sub { font-size: 11.5px; color: var(--ink-3); }
+  .rate-btns { display: flex; gap: 5px; flex-shrink: 0; }
+  .r-dot {
+    width: 30px; height: 30px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line-strong);
+    font-size: 12.5px; font-weight: 700; color: var(--ink-2); display: grid; place-items: center;
+  }
+  .r-dot:hover:not(:disabled) { border-color: var(--brand); color: var(--brand-ink); }
+  .r-dot.on { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+
+  .dp-actions {
+    padding-top: 12px; border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .btn-soft {
+    height: 32px; padding: 0 13px; border-radius: 999px; background: var(--surface-2); color: var(--ink);
+    font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;
+    transition: background 0.14s;
+  }
+  .btn-soft:hover:not(:disabled) { background: var(--surface-hover); }
+  .btn-brand {
+    height: 34px; padding: 0 16px; border-radius: 999px; background: var(--brand); color: #FFFFFF;
+    font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;
+    transition: background 0.14s; white-space: nowrap;
+  }
+  .btn-brand:hover:not(:disabled) { background: var(--brand-hover); }
+
+  .custom-opt-row { display: none; gap: 8px; }
+  .custom-opt-row.open { display: flex; }
+  .field-in {
+    width: 100%; height: 38px; min-height: 38px; flex: 0 0 auto;
+    border-radius: 10px; border: 1px solid transparent;
+    background: var(--surface-2); padding: 0 12px; font-size: 13.5px; color: var(--ink);
+    transition: background 0.14s, border-color 0.14s;
+  }
+  .field-in:focus { background: var(--surface); border-color: var(--line-strong); outline: none; }
+  .custom-opt-row .field-in,
+  .dyn-row .field-in { flex: 1 1 0%; width: auto; min-width: 0; }
+
+  /* Clean Pure Discussion Card (NO stance badges, NO camp filters, ONLY 高赞 / 最新 sort) */
+  .discuss-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+    padding: 20px 26px 22px; display: flex; flex-direction: column; gap: 16px;
+  }
+  .discuss-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .discuss-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--ink); }
+
+  .inline-composer { display: flex; flex-direction: column; gap: 8px; }
+  .quote-chip {
+    display: none; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 11px; border-radius: 9px; background: var(--surface-2); font-size: 12px; color: var(--ink-2);
+  }
+  .quote-chip.show { display: flex; }
+  .comp-row { display: flex; align-items: center; gap: 8px; }
+  .comp-in {
+    flex: 1; height: 38px; border-radius: 999px; border: 1px solid transparent;
+    background: var(--surface-2); padding: 0 15px; font-size: 13.5px; color: var(--ink);
+  }
+  .comp-in:focus { background: var(--surface); border-color: var(--line-strong); outline: none; }
+
+  .cmt-list { display: flex; flex-direction: column; }
+  .cmt-item {
+    display: flex; gap: 11px; align-items: flex-start;
+    padding: 14px 0; border-top: 1px solid var(--line);
+  }
+  .cmt-item:first-child { border-top: 0; padding-top: 2px; }
+  .cmt-av {
+    width: 30px; height: 30px; border-radius: 50%; background: var(--surface-2);
+    color: var(--ink-2); font-size: 12px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0;
+  }
+  .cmt-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .cmt-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-3); }
+  .cmt-author { font-weight: 700; color: var(--ink); font-size: 13px; }
+  .cmt-quote { padding: 6px 10px; border-radius: 8px; background: var(--surface-2); font-size: 12px; color: var(--ink-3); }
+  .cmt-txt { font-size: 13.5px; line-height: 1.58; color: var(--ink); }
+  .cmt-acts { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+  .cmt-act { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--ink-3); }
+  .cmt-act:hover, .cmt-act.liked { color: var(--brand); }
+
+  /* Related / Continue Reading Strip at Bottom of Detail Page */
+  .next-section { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+  .next-head { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink-2); padding-left: 2px; }
+  .next-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .next-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;
+    cursor: pointer; transition: border-color 0.14s, transform 0.16s;
+  }
+  .next-card:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+  .next-title { margin: 0; font-size: 14.5px; font-weight: 700; line-height: 1.38; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .next-meta { font-size: 12px; color: var(--ink-3); display: flex; justify-content: space-between; }
+
+  /* Subtle Footer */
+  .page-foot {
+    margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    font-size: 12px; color: var(--ink-3);
+  }
+  .page-foot a:hover { color: var(--ink); text-decoration: underline; }
+
+  /* Empty State */
+  .empty-box {
+    grid-column: 1 / -1; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 18px; padding: 44px 20px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .empty-title { margin: 0; font-size: 15.5px; font-weight: 700; }
+  .empty-desc { margin: 0; font-size: 13px; color: var(--ink-3); }
+
+  /* Lightweight Action Modals ONLY (Composer / Tomorrow Pool / Share / Auth) */
+  .modal-wrap {
+    position: fixed; inset: 0; z-index: 80; display: none;
+    align-items: center; justify-content: center; padding: 20px;
+    background: var(--overlay);
+  }
+  .modal-wrap.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 500px; max-height: 86dvh; overflow: hidden;
+    background: var(--surface); border-radius: 22px; box-shadow: var(--float-shadow);
+    display: flex; flex-direction: column;
+  }
+  .modal-box.narrow { max-width: 390px; }
+  .modal-head {
+    padding: 16px 20px 13px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+  }
+  .modal-head h2 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.015em; }
+  .modal-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 13px; flex: 1; overflow-y: auto; }
+  .modal-foot {
+    padding: 12px 20px; border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-shrink: 0;
+  }
+  .close-btn {
+    width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2);
+    color: var(--ink-2); display: grid; place-items: center; flex-shrink: 0;
+  }
+  .close-btn:hover { background: var(--surface-hover); color: var(--ink); }
+
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-label { font-size: 12.5px; font-weight: 700; color: var(--ink); display: flex; justify-content: space-between; }
+  .form-textarea {
+    width: 100%; min-height: 76px; resize: vertical; border-radius: 10px; border: 1px solid transparent;
+    background: var(--surface-2); padding: 10px 12px; font-size: 13.5px; line-height: 1.5; color: var(--ink);
+  }
+  .form-textarea:focus { background: var(--surface); border-color: var(--line-strong); outline: none; }
+  .seg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .seg-grid.three { grid-template-columns: repeat(3, 1fr); }
+  .seg-grid.four { grid-template-columns: repeat(4, 1fr); }
+  .seg-opt {
+    height: 38px; border-radius: 10px; background: var(--surface-2);
+    font-size: 13px; font-weight: 600; color: var(--ink-2); display: grid; place-items: center;
+    transition: background 0.14s, color 0.14s;
+  }
+  .seg-opt:hover { background: var(--surface-hover); color: var(--ink); }
+  .seg-opt[aria-pressed="true"] { background: var(--ink); color: var(--canvas); font-weight: 700; }
+  .dyn-row { display: flex; gap: 8px; align-items: center; }
+  .rule-toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .toggle-row {
+    height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 0 12px; border-radius: 10px; background: var(--surface-2);
+    font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer;
+  }
+  .toggle-row.span-all { grid-column: 1 / -1; }
+  .toggle-row input { accent-color: var(--brand); width: 15px; height: 15px; flex-shrink: 0; }
+  .form-err { font-size: 12px; color: var(--brand-ink); font-weight: 600; display: none; }
+  .form-err.show { display: block; }
+  .text-link { color: var(--brand-ink); font-weight: 700; font-size: 12px; }
+  .text-link:hover { text-decoration: underline; }
+
+  .prop-row {
+    padding: 11px 0; border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .prop-row:first-child { border-top: 0; padding-top: 2px; }
+  .prop-t { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.42; }
+  .prop-m { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+  .up-btn {
+    flex-shrink: 0; height: 30px; min-width: 54px; padding: 0 10px; border-radius: 999px;
+    background: var(--surface-2); color: var(--ink-2); font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  }
+  .up-btn.on { background: var(--brand-soft); color: var(--brand-ink); }
+
+  .share-card {
+    background: var(--canvas); border-radius: 16px; padding: 18px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .sc-box {
+    padding: 11px 13px; border-radius: 12px; background: var(--surface);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+
+  .toast {
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(14px);
+    z-index: 120; background: var(--ink); color: var(--canvas);
+    padding: 8px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: opacity 0.18s, transform 0.18s; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .h5-bottom { display: none; }
+
+  /* Responsive Mobile (<= 760px) */
+  @media (max-width: 760px) {
+    .topbar { height: 52px; }
+    .topbar-inner { padding: 0 14px; justify-content: space-between; }
+    .seg-nav, .search-wrap, .vp-switch, .btn-new { display: none; }
+    .page { padding: 10px 12px 78px; gap: 10px; }
+    .detail-page { padding: 10px 12px 78px; gap: 12px; }
+    .detail-card, .discuss-card { padding: 16px; border-radius: 18px; }
+    .dp-title { font-size: 19px; }
+    .mobile-controls { display: flex; flex-direction: column; gap: 8px; }
+    .pool-chip { display: none; }
+    .hero-card { padding: 16px; border-radius: 18px; }
+    .hero-title { font-size: 18.5px; }
+    .feed-grid, .next-grid, .pk-pair { grid-template-columns: 1fr; gap: 10px; }
+    .feed-card { padding: 15px 16px 13px; border-radius: 16px; }
+    .modal-wrap { padding: 0; align-items: flex-end; }
+    .modal-box { max-width: 100%; border-radius: 22px 22px 0 0; }
+    .rule-toggles { grid-template-columns: 1fr; }
+    .h5-bottom {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; height: 56px;
+      background: var(--nav-glass); backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+    }
+    .h5-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--ink-3); height: 100%; }
+    .h5-btn.on { color: var(--ink); font-weight: 700; }
+    .h5-plus { width: 40px; height: 30px; border-radius: 9px; background: var(--brand); color: #FFFFFF; display: grid; place-items: center; }
+  }
+
+  /* Explicit H5 390px Preview Mode */
+  html[data-viewport="h5"] .topbar { height: 52px; }
+  html[data-viewport="h5"] .topbar-inner { padding: 0 14px; justify-content: space-between; }
+  html[data-viewport="h5"] .seg-nav,
+  html[data-viewport="h5"] .search-wrap,
+  html[data-viewport="h5"] .btn-new { display: none; }
+  html[data-viewport="h5"] .page { padding: 10px 12px 72px; gap: 10px; }
+  html[data-viewport="h5"] .detail-page { padding: 10px 12px 72px; gap: 12px; }
+  html[data-viewport="h5"] .detail-card,
+  html[data-viewport="h5"] .discuss-card { padding: 16px; border-radius: 18px; }
+  html[data-viewport="h5"] .dp-title { font-size: 19px; }
+  html[data-viewport="h5"] .mobile-controls { display: flex; flex-direction: column; gap: 8px; }
+  html[data-viewport="h5"] .pool-chip { display: none; }
+  html[data-viewport="h5"] .hero-card { padding: 16px; border-radius: 18px; }
+  html[data-viewport="h5"] .hero-title { font-size: 18.5px; }
+  html[data-viewport="h5"] .feed-grid,
+  html[data-viewport="h5"] .next-grid,
+  html[data-viewport="h5"] .pk-pair { grid-template-columns: 1fr; gap: 10px; }
+  html[data-viewport="h5"] .feed-card { padding: 15px 16px 13px; border-radius: 16px; }
+  html[data-viewport="h5"] .h5-bottom {
+    position: sticky; bottom: 0; z-index: 45; height: 56px;
+    background: var(--nav-glass); backdrop-filter: saturate(180%) blur(20px);
+    border-top: 1px solid var(--line);
+    display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+  }
+  html[data-viewport="h5"] .h5-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--ink-3); height: 100%; }
+  html[data-viewport="h5"] .h5-btn.on { color: var(--ink); font-weight: 700; }
+  html[data-viewport="h5"] .h5-plus { width: 40px; height: 30px; border-radius: 9px; background: var(--brand); color: #FFFFFF; display: grid; place-items: center; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="stage-shell">
+  <!-- Apple Frosted Minimalist Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#/" onclick="goHome(); return false;">
+        <span class="brand-dot">议</span>
+        <span class="brand-name">每日一议</span>
+      </a>
+
+      <nav class="seg-nav" id="desktopSegNav" aria-label="视图切换">
+        <button class="seg-btn" data-view="all" aria-current="page" type="button">全部</button>
+        <button class="seg-btn" data-view="official" type="button">每日议题</button>
+        <button class="seg-btn" data-view="community" type="button">社区</button>
+        <button class="seg-btn" data-view="voted" type="button">已表态</button>
+      </nav>
+
+      <div class="search-wrap">
+        <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="globalSearch" class="search-input" type="search" placeholder="搜索议题或期号" aria-label="搜索投票议题" />
+        <button id="clearSearchBtn" class="search-clear" type="button" aria-label="清空搜索">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="top-right">
+        <div class="vp-switch" role="group" aria-label="尺寸预览">
+          <button class="vp-btn" data-vp="auto" aria-pressed="true" type="button">自适应</button>
+          <button class="vp-btn" data-vp="pc" aria-pressed="false" type="button">PC</button>
+          <button class="vp-btn" data-vp="h5" aria-pressed="false" type="button">H5</button>
+        </div>
+        <button id="themeBtn" class="icon-btn" type="button" title="切换浅色或深色" aria-label="切换浅色或深色模式">
+          <svg id="themeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+        <button id="openComposerBtn" class="btn-new" type="button">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>发起</span>
+        </button>
+        <button id="accountBtn" class="acct-btn" type="button" title="相伴统一账号" aria-label="相伴统一账号">林</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: Centered Compact Feed Page -->
+  <main class="page" id="feedPage">
+    <div class="mobile-controls">
+      <input id="mobileSearch" class="search-input" style="height:34px;padding-left:12px;" type="search" placeholder="搜索投票议题或期号…" aria-label="搜索投票议题" />
+    </div>
+
+    <!-- Compact Utility Bar: Count + Tomorrow Pool + Sort -->
+    <div class="daily-bar">
+      <span class="feed-summary tnum" id="feedSummary">共 7 个投票</span>
+      <div class="bar-right">
+        <button class="pool-chip" id="openPoolBtn" type="button">
+          <span>明日选题池</span>
+          <span class="tnum" id="poolCount">3</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <div class="sort-wrap" id="feedSortWrap">
+          <button class="sort-trigger" id="sortTriggerBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span id="sortLabel">推荐</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="sort-menu" id="sortMenu" role="listbox" aria-label="排序方式">
+            <button class="sort-item" data-val="featured" aria-selected="true" type="button">推荐</button>
+            <button class="sort-item" data-val="hot" aria-selected="false" type="button">最热</button>
+            <button class="sort-item" data-val="discussed" aria-selected="false" type="button">热议</button>
+            <button class="sort-item" data-val="closing" aria-selected="false" type="button">将截止</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="heroContainer"></section>
+    <section class="feed-grid" id="feedGrid" aria-label="投票信息流"></section>
+
+    <footer class="page-foot">
+      <span>每日一议 · 演示数据（点击任意卡片进入独立投票详情页）</span>
+      <div style="display:flex;gap:14px;">
+        <a href="https://xiaban.xyz" target="_blank" rel="noreferrer">小伴官网 xiaban.xyz</a>
+        <a href="https://chat.xiangban.xyz" target="_blank" rel="noreferrer">超级小伴社区</a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- VIEW 2: Dedicated Standalone Poll Detail Page (NOT a modal!) -->
+  <main class="detail-page is-hidden" id="detailPage" aria-label="投票详情页">
+    <div class="detail-nav-bar">
+      <button class="back-btn" type="button" onclick="goHome()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        <span>返回信息流</span>
+      </button>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn-soft" id="detailLikeBtn" type="button"></button>
+        <button class="btn-soft" id="detailShareBtn" type="button">分享</button>
+      </div>
+    </div>
+
+    <!-- Poll Voting Card -->
+    <section class="detail-card" id="detailVoteSection"></section>
+
+    <!-- Pure Discussion Card (NO stance badges, NO camp filters, ONLY 高赞 / 最新 sort) -->
+    <section class="discuss-card" aria-labelledby="discussHeading">
+      <div class="discuss-head">
+        <h2 class="discuss-title" id="discussHeading">讨论</h2>
+        <div class="sort-wrap" id="cmtSortWrap">
+          <button class="sort-trigger" id="cmtSortTrigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span id="cmtSortLabel">高赞</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="sort-menu" id="cmtSortMenu" role="listbox" aria-label="评论排序">
+            <button class="sort-item" data-val="likes" aria-selected="true" type="button">高赞</button>
+            <button class="sort-item" data-val="latest" aria-selected="false" type="button">最新</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="inline-composer">
+        <div class="quote-chip" id="quoteBanner">
+          <span id="quoteBannerText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+          <button type="button" class="text-link" onclick="clearQuote()">取消</button>
+        </div>
+        <div class="comp-row">
+          <input id="commentInput" class="comp-in" type="text" placeholder="写下你的想法，参与讨论…" />
+          <button class="btn-brand" id="submitCommentBtn" type="button" style="height:38px;">发布</button>
+        </div>
+      </div>
+
+      <div class="cmt-list" id="detailCommentList"></div>
+    </section>
+
+    <!-- Continue Browsing Other Polls -->
+    <section class="next-section" aria-label="其他投票">
+      <h3 class="next-head">继续看其他投票</h3>
+      <div class="next-grid" id="detailNextGrid"></div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Bar -->
+  <nav class="h5-bottom" aria-label="移动端导航">
+    <button class="h5-btn on" id="h5All" type="button" onclick="setView('all')">发现</button>
+    <button class="h5-btn" id="h5Official" type="button" onclick="setView('official')">每日</button>
+    <button class="h5-btn" type="button" onclick="openComposer('community','single')" aria-label="发起投票">
+      <span class="h5-plus"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+    </button>
+    <button class="h5-btn" id="h5Voted" type="button" onclick="setView('voted')">已投</button>
+    <button class="h5-btn" type="button" onclick="openPoolModal()">选题池</button>
+  </nav>
+</div>
+
+<!-- Tomorrow Proposals Modal -->
+<div class="modal-wrap" id="poolModal" role="dialog" aria-modal="true" aria-labelledby="poolModalTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="poolModalTitle">明日主议题投稿池</h2>
+      <button class="close-btn" type="button" onclick="closeModal('poolModal')" aria-label="关闭">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="poolModalBody"></div>
+    <div class="modal-foot">
+      <button class="btn-soft" type="button" onclick="closeModal('poolModal')">关闭</button>
+      <button class="btn-brand" type="button" onclick="closeModal('poolModal'); openComposer('proposal','single')">+ 投稿新选题</button>
+    </div>
+  </div>
+</div>
+
+<!-- Poll Composer Modal -->
+<div class="modal-wrap" id="composerModal" role="dialog" aria-modal="true" aria-labelledby="composerModalTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="composerModalTitle">发起投票</h2>
+      <button class="close-btn" type="button" onclick="closeModal('composerModal')" aria-label="关闭">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <div class="form-label">发布方式</div>
+        <div class="seg-grid" id="publishTargetSeg">
+          <button class="seg-opt" data-target="community" aria-pressed="true" type="button">直接发布到信息流</button>
+          <button class="seg-opt" data-target="proposal" aria-pressed="false" type="button">投稿至明日头条池</button>
+        </div>
+      </div>
+      <div class="form-group" id="pollTypeGroup">
+        <div class="form-label">投票题型</div>
+        <div class="seg-grid four" id="composeTypeSeg">
+          <button class="seg-opt" data-ctype="single" aria-pressed="true" type="button">单选</button>
+          <button class="seg-opt" data-ctype="pk" aria-pressed="false" type="button">二元 PK</button>
+          <button class="seg-opt" data-ctype="multi" aria-pressed="false" type="button">多选</button>
+          <button class="seg-opt" data-ctype="rating" aria-pressed="false" type="button">评分</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="cpTitle">议题标题</label>
+        <input id="cpTitle" class="field-in" type="text" placeholder="例如：你会为完全无广告的手机系统按年付费吗？" maxlength="80" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="cpDesc">导语 <span style="font-weight:500;color:var(--ink-3);">可选</span></label>
+        <textarea id="cpDesc" class="form-textarea" placeholder="一两句话交代背景前提…"></textarea>
+      </div>
+      <div class="form-group" id="cpDeadlineGroup">
+        <div class="form-label">截止时长</div>
+        <div class="seg-grid three" id="composeDeadlineSeg">
+          <button class="seg-opt" data-deadline="24 小时后截止" aria-pressed="true" type="button">24 小时</button>
+          <button class="seg-opt" data-deadline="3 天后截止" aria-pressed="false" type="button">3 天</button>
+          <button class="seg-opt" data-deadline="7 天后截止" aria-pressed="false" type="button">7 天</button>
+        </div>
+      </div>
+      <div class="form-group" id="cpOptionsGroup">
+        <div class="form-label">
+          <span id="cpOptionsLabel">精炼选项（2–6 项，无需解释）</span>
+          <button class="text-link" type="button" id="addComposeOptBtn">+ 增加</button>
+        </div>
+        <div id="composeOptionsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div class="form-group" id="cpRulesGroup">
+        <div class="form-label">规则控制</div>
+        <div class="rule-toggles">
+          <label class="toggle-row"><span>投后可见结果</span><input id="ruleBlind" type="checkbox" checked /></label>
+          <label class="toggle-row"><span>允许改票</span><input id="ruleEditable" type="checkbox" checked /></label>
+          <label class="toggle-row"><span>匿名投票</span><input id="ruleAnon" type="checkbox" /></label>
+          <label class="toggle-row"><span>允许补充选项</span><input id="ruleCustom" type="checkbox" /></label>
+          <label class="toggle-row span-all"><span>仅限相伴账号投票（开启实名防刷）</span><input id="ruleAuth" type="checkbox" checked /></label>
+        </div>
+      </div>
+      <div class="form-err" id="composeError"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-soft" type="button" onclick="closeModal('composerModal')">取消</button>
+      <button class="btn-brand" id="publishPollBtn" type="button">发布</button>
+    </div>
+  </div>
+</div>
+
+<!-- Share Card Modal -->
+<div class="modal-wrap" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <h2 id="shareModalTitle">分享投票</h2>
+      <button class="close-btn" type="button" onclick="closeModal('shareModal')" aria-label="关闭">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="shareModalBody"></div>
+    <div class="modal-foot">
+      <button class="btn-soft" type="button" id="copyShareTextBtn">复制文案</button>
+      <button class="btn-brand" type="button" id="copyShareLinkBtn">复制链接</button>
+    </div>
+  </div>
+</div>
+
+<!-- XiangBan Unified Account Modal -->
+<div class="modal-wrap" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <h2 id="authModalTitle">相伴统一账号</h2>
+      <button class="close-btn" type="button" onclick="closeModal('authModal')" aria-label="关闭">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="authModalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const KEYS = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const TYPE_LABEL = { single: '单选', pk: '二元 PK', multi: '多选', rating: '评分' };
+  const ICO = {
+    check: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    plus: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    arrow: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg>',
+    chevR: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+    up: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>',
+    x: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>'
+  };
+
+  let state = {
+    user: { loggedIn: true, name: '林川', initial: '林' },
+    view: 'all',
+    search: '',
+    sort: 'featured',
+    routePollId: null, // null = Feed Page, pollId = Dedicated Detail Page
+    commentSort: 'likes', // 'likes' | 'latest'
+    replyQuote: null,
+    pendingAction: null,
+    composeTarget: 'community',
+    composeType: 'single',
+    composeDeadline: '24 小时后截止',
+    multiDrafts: {},
+    ratingDrafts: {},
+    editingPollIds: {},
+    openCustomOpt: {}
+  };
+
+  let proposals = [
+    { id: 'pr1', title: '外卖平台是否应该强制公开后厨实时监控？', author: '苏禾', votes: 148, upvoted: false },
+    { id: 'pr2', title: '周末发工作消息但声明“周一再看”，你反感吗？', author: '顾言', votes: 121, upvoted: true },
+    { id: 'pr3', title: '买手机更看重 5500mAh 续航还是 180g 轻薄手感？', author: '知秋', votes: 94, upvoted: false }
+  ];
+
+  // Clean polls: zero option explanations; pure discussion comments with createdAt for latest sort
+  let polls = [
+    {
+      id: 'p-042',
+      issueNo: 'NO.042',
+      dayLabel: '12/03',
+      pinned: true,
+      source: 'official',
+      author: '每日主议题',
+      type: 'single',
+      dateLabel: '今天 08:00',
+      status: 'open',
+      countdown: '08:42:15',
+      closingRank: 1,
+      likes: 412,
+      liked: false,
+      title: '四天工作制但日均工时拉长到 10 小时，你会接受吗？',
+      desc: '每周多出一整天完整假期，代价是周一至周四晚间个人时间大幅压缩。',
+      rules: { blindUntilVote: true, editable: true, anonymous: false, allowCustomOption: true, requireAuth: true },
+      totalVotes: 3842,
+      userVote: null,
+      changedCount: 0,
+      options: [
+        { id: 'a', label: '坚决支持，少通勤一天换三天连休', votes: 1775 },
+        { id: 'b', label: '拒绝，连轴转 10 小时吃不消', votes: 1206 },
+        { id: 'c', label: '允许团队内自由选 4×10 或 5×8', votes: 619 },
+        { id: 'd', label: '本来每天就 10 小时，少干一天纯福利', votes: 242 }
+      ],
+      comments: [
+        { id: 'c1', author: '沈知行', time: '12 分钟前', ts: 400, likes: 184, liked: false, text: '我单程通勤 55 分钟，换 4×10 实际净赚两小时通勤，还能完整空出周五去医院或银行办事。' },
+        { id: 'c2', author: '周南', time: '28 分钟前', ts: 300, likes: 152, liked: false, text: '试过半年大小周就知道，第 9、10 小时只剩无效耗电。有娃或要健身的人连着四天 9 点回家根本扛不住。' },
+        { id: 'c3', author: '陈予', time: '46 分钟前', ts: 200, likes: 119, liked: false, text: '前提是上下游协作同步，不然周五客户照常拉会，最后只会变成 4×10 加周五半天。' },
+        { id: 'c4', author: '陆小满', time: '1 小时前', ts: 100, likes: 89, liked: false, quote: '周南：连着四天 9 点回家根本扛不住。', text: '如果把多休的一天放在周三呢？上两天休一天体感会轻松很多。' }
+      ]
+    },
+    {
+      id: 'p-041',
+      issueNo: 'NO.041',
+      dayLabel: '12/02',
+      pinned: false,
+      source: 'official',
+      author: '每日主议题',
+      type: 'pk',
+      dateLabel: '昨天',
+      status: 'open',
+      countdown: '02:15:40',
+      closingRank: 0,
+      likes: 368,
+      liked: true,
+      title: '手机取消实体 SIM 卡槽、强制全面 eSIM，你站哪一边？',
+      desc: '内部空间可换更大电池与防水，但坏机应急插卡与跨境换卡门槛仍存争议。',
+      rules: { blindUntilVote: false, editable: true, anonymous: false, allowCustomOption: false, requireAuth: true },
+      totalVotes: 4190,
+      userVote: 'b',
+      changedCount: 0,
+      options: [
+        { id: 'a', label: '支持全面 eSIM', votes: 1718 },
+        { id: 'b', label: '必须保留实体卡槽', votes: 2472 }
+      ],
+      comments: [
+        { id: 'c21', author: '方舟', time: '35 分钟前', ts: 200, likes: 214, liked: false, text: '手机摔坏黑屏时，实体卡拔出来插备用机 10 秒就能接验证码，eSIM 在紧急时刻真的让人抓狂。' },
+        { id: 'c22', author: '许清', time: '1 小时前', ts: 100, likes: 163, liked: false, text: '核心不在技术本身，而在运营商能否做到手机端 30 秒自助迁移不收补卡费。' }
+      ]
+    },
+    {
+      id: 'p-comm-1',
+      issueNo: null,
+      dayLabel: null,
+      pinned: false,
+      source: 'community',
+      author: '程序员老K',
+      type: 'multi',
+      maxSelect: 3,
+      dateLabel: '今天 11:20',
+      status: 'open',
+      countdown: '2 天后截止',
+      closingRank: 2,
+      likes: 205,
+      liked: false,
+      title: '2026 年你每天真正离不开的 AI 能力是哪几项？（最多 3 项）',
+      desc: '去掉尝鲜场景，只选你每周高频使用 5 次以上的刚需，本投票全程匿名保护。',
+      rules: { blindUntilVote: false, editable: true, anonymous: true, allowCustomOption: false, requireAuth: false },
+      totalVotes: 1624,
+      userVote: null,
+      changedCount: 0,
+      options: [
+        { id: 'm1', label: '代码编写与报错排查', votes: 1185 },
+        { id: 'm2', label: '长文档与会议纪要总结', votes: 942 },
+        { id: 'm3', label: '外语精准翻译与润色', votes: 760 },
+        { id: 'm4', label: '复杂搜索与资料核查', votes: 894 },
+        { id: 'm5', label: '生图或音视频素材生成', votes: 382 }
+      ],
+      comments: [
+        { id: 'c31', author: '阿远', time: '22 分钟前', ts: 200, likes: 76, liked: false, text: '写代码 + 搜资料 + 读长 PDF 已经彻底回不去了。' },
+        { id: 'c32', author: '木子', time: '54 分钟前', ts: 100, likes: 43, liked: false, text: '最离不开的是外语邮件润色，省了大量措辞内耗。' }
+      ]
+    },
+    {
+      id: 'p-comm-2',
+      issueNo: null,
+      dayLabel: null,
+      pinned: false,
+      source: 'community',
+      author: '桌面体验官',
+      type: 'rating',
+      dateLabel: '昨天 19:40',
+      status: 'open',
+      countdown: '4 天后截止',
+      closingRank: 3,
+      likes: 138,
+      liked: false,
+      title: '给桌面软件最影响你留存的体验项打分（1–5 分）',
+      desc: '5 分代表决定去留的核心底线，提交后实时刷新全站加权均分。',
+      rules: { blindUntilVote: false, editable: true, anonymous: false, allowCustomOption: false, requireAuth: false },
+      totalVotes: 936,
+      userVote: null,
+      changedCount: 0,
+      options: [
+        { id: 'r1', label: '零弹窗广告与克制界面', avg: 4.7, count: 936 },
+        { id: 'r2', label: '内存占用与待机耗电', avg: 4.4, count: 936 },
+        { id: 'r3', label: '桌面与手机跨端同步', avg: 4.1, count: 936 },
+        { id: 'r4', label: '离线可用与本地数据导出', avg: 3.9, count: 936 }
+      ],
+      comments: [
+        { id: 'c41', author: '北风', time: '2 小时前', ts: 100, likes: 68, liked: false, text: '零广告和本地导出必须双 5 分，一更新就弹会员窗真的直接卸载。' }
+      ]
+    },
+    {
+      id: 'p-040',
+      issueNo: 'NO.040',
+      dayLabel: '12/01',
+      pinned: false,
+      source: 'official',
+      author: '每日主议题',
+      type: 'single',
+      dateLabel: '12 月 1 日',
+      status: 'closed',
+      countdown: '已结票',
+      closingRank: 9,
+      likes: 529,
+      liked: false,
+      title: '餐厅强制扫码点单且不提供纸质菜单，你怎么看？',
+      desc: '本期投票已截止归档，支持查看最终票数分布与讨论。',
+      rules: { blindUntilVote: false, editable: false, anonymous: false, allowCustomOption: false, requireAuth: true },
+      totalVotes: 4518,
+      userVote: 'x1',
+      changedCount: 0,
+      options: [
+        { id: 'x1', label: '强烈反对，必须保留纸质菜单', votes: 3226 },
+        { id: 'x2', label: '免登录、无广告秒开才接受', votes: 1039 },
+        { id: 'x3', label: '更喜欢扫码，社恐友好方便加菜', votes: 253 }
+      ],
+      comments: [
+        { id: 'c51', author: '林雾', time: '12-01', ts: 200, likes: 312, liked: false, text: '带爸妈吃饭时最明显，纸质菜单翻开一家人一起挑才是聚餐。' },
+        { id: 'c52', author: '小满', time: '12-01', ts: 100, likes: 198, liked: false, text: '一个人吃快餐扫码省事，但如果强迫关注公众号和手机号就直接走人。' }
+      ]
+    },
+    {
+      id: 'p-comm-3',
+      issueNo: null,
+      dayLabel: null,
+      pinned: false,
+      source: 'community',
+      author: '清茶',
+      type: 'single',
+      dateLabel: '昨天 14:15',
+      status: 'open',
+      countdown: '5 天后截止',
+      closingRank: 4,
+      likes: 164,
+      liked: false,
+      title: '周末难得有半天完全属于自己，你最想用来做什么？',
+      desc: '抛开社交义务与待办，选出最能让你彻底回血的方式（游客可直投）。',
+      rules: { blindUntilVote: false, editable: true, anonymous: false, allowCustomOption: true, requireAuth: false },
+      totalVotes: 1285,
+      userVote: null,
+      changedCount: 0,
+      options: [
+        { id: 'l1', label: '宅家看电影或打游戏', votes: 548 },
+        { id: 'l2', label: '去公园散步慢跑晒太阳', votes: 362 },
+        { id: 'l3', label: '咖啡馆看书或折腾个人项目', votes: 249 },
+        { id: 'l4', label: '做顿好饭并整理房间', votes: 126 }
+      ],
+      comments: [
+        { id: 'c61', author: '阿宁', time: '3 小时前', ts: 100, likes: 54, liked: false, text: '坐了一周电脑前，天气好去公园晒两小时太阳比补觉管用。' }
+      ]
+    },
+    {
+      id: 'p-039',
+      issueNo: 'NO.039',
+      dayLabel: '11/30',
+      pinned: false,
+      source: 'official',
+      author: '每日主议题',
+      type: 'pk',
+      dateLabel: '11 月 30 日',
+      status: 'closed',
+      countdown: '已结票',
+      closingRank: 10,
+      likes: 492,
+      liked: false,
+      title: '高铁静音车厢是否应该扩大到全列一半以上？',
+      desc: '本期投票已结票归档，聚焦长途出行安静体验与亲子家庭车厢之间的平衡。',
+      rules: { blindUntilVote: false, editable: false, anonymous: false, allowCustomOption: false, requireAuth: true },
+      totalVotes: 5021,
+      userVote: null,
+      changedCount: 0,
+      options: [
+        { id: 'q1', label: '支持扩大，多数乘客更想要安静', votes: 3916 },
+        { id: 'q2', label: '保持现状，需兼顾老人小孩出行', votes: 1105 }
+      ],
+      comments: [
+        { id: 'c71', author: '季风', time: '11-30', ts: 200, likes: 246, liked: false, text: '其实不是排斥孩子，而是希望能分区明确，想睡觉和带娃的互不打扰。' },
+        { id: 'c72', author: '嘉木', time: '11-30', ts: 100, likes: 118, liked: false, text: '单设 2 节静音车厢 + 1 节亲子友好车厢比直接砍一半更合理。' }
+      ]
+    }
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  const fmt = (n) => Number(n).toLocaleString('zh-CN');
+
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2100);
+  }
+
+  function hasVoted(p) {
+    if (p.type === 'multi') return Array.isArray(p.userVote) && p.userVote.length > 0;
+    if (p.type === 'rating') return p.userVote && Object.keys(p.userVote).length > 0;
+    return Boolean(p.userVote);
+  }
+
+  function showResults(p) {
+    if (p.status === 'closed') return true;
+    if (!p.rules.blindUntilVote) return true;
+    return hasVoted(p) && !state.editingPollIds[p.id];
+  }
+
+  function requireAuth(poll, fn) {
+    if (poll && poll.rules.requireAuth && !state.user.loggedIn) {
+      state.pendingAction = fn;
+      openAuthModal('该投票已开启相伴账号防刷，登录后自动完成表态');
+      return false;
+    }
+    fn();
+    return true;
+  }
+
+  // Page Navigation (Feed <-> Standalone Poll Detail Page with URL hash sync)
+  window.openPollPage = (pollId, pushHash = true) => {
+    const p = polls.find((x) => x.id === pollId);
+    if (!p) return;
+    state.routePollId = pollId;
+    state.replyQuote = null;
+    if (pushHash && location.hash !== `#/poll/${pollId}`) {
+      history.pushState(null, '', `#/poll/${pollId}`);
+    }
+    syncPageView();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  window.goHome = (pushHash = true) => {
+    state.routePollId = null;
+    state.replyQuote = null;
+    if (pushHash && location.hash) {
+      history.pushState(null, '', location.pathname + location.search);
+    }
+    syncPageView();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  function syncPageView() {
+    const inDetail = Boolean(state.routePollId);
+    $('feedPage').classList.toggle('is-hidden', inDetail);
+    $('detailPage').classList.toggle('is-hidden', !inDetail);
+    if (inDetail) renderDetailPage();
+    else renderFeedView();
+  }
+
+  // Feed View Rendering
+  function renderDailyStrip() {
+    $('poolCount').textContent = proposals.length;
+  }
+
+  function getFiltered() {
+    const list = polls.filter((p) => {
+      if (state.view === 'official' && p.source !== 'official') return false;
+      if (state.view === 'community' && p.source !== 'community') return false;
+      if (state.view === 'voted' && !hasVoted(p)) return false;
+      if (state.search) {
+        const q = state.search.toLowerCase();
+        const hay = `${p.issueNo || ''} ${p.title} ${p.desc} ${p.author}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    list.sort((a, b) => {
+      if (state.sort === 'hot') return b.totalVotes - a.totalVotes;
+      if (state.sort === 'discussed') return b.comments.length - a.comments.length;
+      if (state.sort === 'closing') return (a.closingRank ?? 9) - (b.closingRank ?? 9);
+      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+      return 0;
+    });
+    return list;
+  }
+
+  function renderFeedView() {
+    renderDailyStrip();
+    const list = getFiltered();
+    $('feedSummary').textContent = `共 ${list.length} 个投票`;
+    const heroBox = $('heroContainer');
+    const grid = $('feedGrid');
+
+    const heroPoll = (!state.search && state.sort === 'featured' && (state.view === 'all' || state.view === 'official'))
+      ? list.find((p) => p.pinned)
+      : null;
+    const rest = heroPoll ? list.filter((p) => p.id !== heroPoll.id) : list;
+
+    if (heroPoll) {
+      const voted = hasVoted(heroPoll);
+      heroBox.innerHTML = `
+        <article class="hero-card" id="card-${heroPoll.id}" onclick="openPollPage('${heroPoll.id}')" role="button" tabindex="0">
+          <h1 class="hero-title">${esc(heroPoll.title)}</h1>
+          <div class="hero-top">
+            <div class="hero-badges">
+              <span class="issue-pill mono-code">${esc(heroPoll.issueNo)}</span>
+              <span>今日主议题</span>
+              <span>·</span>
+              <span>${TYPE_LABEL[heroPoll.type]}</span>
+              ${heroPoll.rules.blindUntilVote ? '<span>· 投后可见</span>' : ''}
+            </div>
+            <span class="live-pill ${voted ? 'done' : ''}">
+              ${voted ? '已表态' : '<i class="pulse-dot"></i>'}
+              <span class="mono-code">${esc(heroPoll.countdown)}</span>
+            </span>
+          </div>
+          <p class="hero-desc">${esc(heroPoll.desc)}</p>
+          <div class="hero-foot">
+            <div class="meta-group">
+              <span class="meta-item tnum">${heroPoll.options.length} 个选项</span>
+              <span class="meta-item tnum">${fmt(heroPoll.totalVotes)} 人参与</span>
+              <span class="meta-item tnum">${heroPoll.comments.length} 条讨论</span>
+              ${voted ? '<span class="done-pill">已投票</span>' : ''}
+            </div>
+            <span class="enter-cta ${voted ? '' : 'primary'}"><span>${voted ? '查看详情与讨论' : '进入投票'}</span>${ICO.arrow}</span>
+          </div>
+        </article>`;
+    } else {
+      heroBox.innerHTML = '';
+    }
+
+    if (rest.length === 0 && !heroPoll) {
+      grid.innerHTML = `
+        <div class="empty-box">
+          <h3 class="empty-title">没有找到匹配的投票</h3>
+          <p class="empty-desc">换个关键词试试，或发起一条新的投票议题。</p>
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <button class="btn-soft" type="button" onclick="resetAll()">清空筛选</button>
+            <button class="btn-brand" type="button" onclick="openComposer('community','single')">发起投票</button>
+          </div>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = rest.map((p) => {
+      const voted = hasVoted(p);
+      const statusCls = p.status === 'closed' ? '' : (voted ? 'voted' : 'live');
+      const statusTxt = p.status === 'closed' ? '已结票' : (voted ? `已表态 · ${p.countdown}` : p.countdown);
+
+      let cueHtml = '';
+      if (p.type === 'pk') {
+        const [a, b] = p.options;
+        const tot = (a.votes + b.votes) || 1;
+        const pa = Math.round((a.votes / tot) * 1000) / 10;
+        const pb = Math.round((100 - pa) * 10) / 10;
+        const vis = showResults(p);
+        cueHtml = `
+          <div class="fc-cue">
+            <div class="pk-thin"><div class="pk-thin-a" style="width:${vis ? pa : 50}%"></div><div class="pk-thin-b" style="width:${vis ? pb : 50}%"></div></div>
+            <div class="cue-row tnum">
+              <span>${vis ? `正方 ${pa.toFixed(1)}% · 反方 ${pb.toFixed(1)}%` : '2 个阵营 · 投后揭晓'}</span>
+              ${voted ? '<span class="done-pill">已投</span>' : ''}
+            </div>
+          </div>`;
+      } else {
+        const ruleCue = p.rules.anonymous ? '匿名投票' : (p.rules.blindUntilVote && !voted ? '投后可见分布' : `${p.options.length} 个选项`);
+        cueHtml = `
+          <div class="fc-cue">
+            <div class="cue-row">
+              <span>${esc(ruleCue)}</span>
+              ${voted ? '<span class="done-pill">已投</span>' : ''}
+            </div>
+          </div>`;
+      }
+
+      return `
+        <article class="feed-card" id="card-${p.id}" onclick="openPollPage('${p.id}')" role="button" tabindex="0">
+          <h2 class="fc-title">${esc(p.title)}</h2>
+          <div class="fc-top">
+            <div class="fc-source">
+              <span class="fc-type">${TYPE_LABEL[p.type]}</span>
+              <span class="${p.issueNo ? 'mono-code' : ''}">${esc(p.issueNo || p.author)}</span>
+            </div>
+            <span class="fc-status ${p.countdown.includes(':') ? 'mono-code' : 'tnum'} ${statusCls}">${esc(statusTxt)}</span>
+          </div>
+          <p class="fc-desc">${esc(p.desc)}</p>
+          ${cueHtml}
+          <div class="fc-foot">
+            <div class="fc-stats tnum">
+              <button class="like-mini ${p.liked ? 'liked' : ''}" type="button" onclick="event.stopPropagation(); togglePollLike('${p.id}')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="${p.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg>
+                ${fmt(p.likes)}
+              </button>
+              <span>${fmt(p.totalVotes)} 票</span>
+              <span>${p.comments.length} 讨论</span>
+            </div>
+            <span class="fc-enter"><span>进入</span>${ICO.chevR}</span>
+          </div>
+        </article>`;
+    }).join('');
+  }
+
+  // Dedicated Standalone Detail Page Rendering
+  function renderDetailPage() {
+    const p = polls.find((x) => x.id === state.routePollId);
+    if (!p) { goHome(false); return; }
+    const voted = hasVoted(p);
+    const editing = Boolean(state.editingPollIds[p.id]);
+    const vis = showResults(p);
+
+    // Top bar like + share controls
+    const likeBtn = $('detailLikeBtn');
+    likeBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="${p.liked ? 'var(--brand)' : 'none'}" stroke="${p.liked ? 'var(--brand)' : 'currentColor'}" stroke-width="2" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg><span class="tnum">${fmt(p.likes)}</span>`;
+    likeBtn.onclick = () => { togglePollLike(p.id); };
+    $('detailShareBtn').onclick = () => openShareModal(p.id);
+
+    const rules = [
+      TYPE_LABEL[p.type] + (p.type === 'multi' ? `（限 ${p.maxSelect || 3} 项）` : ''),
+      p.rules.blindUntilVote ? '投后可见' : '实时公开',
+      p.rules.editable && p.status === 'open' ? '可改票' : '不可改票',
+      p.rules.anonymous ? '匿名' : (p.rules.requireAuth ? '账号防刷' : '游客可投'),
+      p.rules.allowCustomOption ? '可补选项' : null
+    ].filter(Boolean);
+
+    let voteHtml = '';
+    if (p.type === 'single') {
+      const tot = p.options.reduce((s, o) => s + o.votes, 0) || 1;
+      const blind = (!vis && p.rules.blindUntilVote && !editing)
+        ? `<div class="blind-tip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>投后解锁实时分布，避免从众偏差</span></div>` : '';
+      const opts = p.options.map((o, i) => {
+        const pct = Math.round((o.votes / tot) * 1000) / 10;
+        const picked = p.userVote === o.id;
+        const dis = p.status === 'closed' || (voted && !editing);
+        return `
+          <button class="opt-btn ${picked ? 'is-picked' : ''} ${dis ? 'is-locked' : ''}"
+                  type="button" ${dis ? 'disabled' : ''} onclick="castSingleVote('${p.id}','${o.id}')">
+            <div class="opt-fill" style="width:${vis ? pct : 0}%"></div>
+            <div class="opt-in">
+              <div class="opt-l">
+                <span class="opt-key tnum">${picked ? ICO.check : KEYS[i]}</span>
+                <span class="opt-lbl">${esc(o.label)}</span>
+              </div>
+              ${vis ? `<div class="opt-r tnum"><span class="opt-pct">${pct.toFixed(1)}%</span><span class="opt-cnt">${fmt(o.votes)} 票</span></div>` : ''}
+            </div>
+          </button>`;
+      }).join('');
+      const custom = (p.rules.allowCustomOption && p.status === 'open') ? `
+        <div class="custom-opt-row ${state.openCustomOpt[p.id] ? 'open' : ''}">
+          <input id="customOptIn" class="field-in" type="text" placeholder="输入简短新选项…" maxlength="28" />
+          <button class="btn-brand" type="button" onclick="submitCustomOpt('${p.id}')">添加并投票</button>
+        </div>` : '';
+      voteHtml = `${blind}<div class="opt-list">${opts}</div>${custom}`;
+    } else if (p.type === 'pk') {
+      const [a, b] = p.options;
+      const tot = (a.votes + b.votes) || 1;
+      const pa = Math.round((a.votes / tot) * 1000) / 10;
+      const pb = Math.round((100 - pa) * 10) / 10;
+      const dis = p.status === 'closed' || (voted && !editing);
+      voteHtml = `
+        <div class="pk-bar"><div class="pk-bar-a" style="width:${vis ? pa : 50}%"></div><div class="pk-bar-b" style="width:${vis ? pb : 50}%"></div></div>
+        <div class="pk-pair">
+          <button class="pk-box a ${p.userVote === a.id ? 'is-picked' : ''}" type="button" ${dis ? 'disabled' : ''} onclick="castSingleVote('${p.id}','${a.id}')">
+            <div class="pk-h"><span>正方</span><span style="display:inline-flex;align-items:center;gap:3px;">${p.userVote === a.id ? `${ICO.check} 已投` : '选择'}</span></div>
+            <div class="pk-t">${esc(a.label)}</div>
+            ${vis ? `<div class="pk-f tnum"><span style="color:var(--brand-ink);">${pa.toFixed(1)}%</span><span style="font-size:12px;color:var(--ink-3);font-weight:500;">${fmt(a.votes)} 票</span></div>` : ''}
+          </button>
+          <button class="pk-box b ${p.userVote === b.id ? 'is-picked' : ''}" type="button" ${dis ? 'disabled' : ''} onclick="castSingleVote('${p.id}','${b.id}')">
+            <div class="pk-h"><span>反方</span><span style="display:inline-flex;align-items:center;gap:3px;">${p.userVote === b.id ? `${ICO.check} 已投` : '选择'}</span></div>
+            <div class="pk-t">${esc(b.label)}</div>
+            ${vis ? `<div class="pk-f tnum"><span style="color:var(--blue-ink);">${pb.toFixed(1)}%</span><span style="font-size:12px;color:var(--ink-3);font-weight:500;">${fmt(b.votes)} 票</span></div>` : ''}
+          </button>
+        </div>`;
+    } else if (p.type === 'multi') {
+      const maxSel = p.maxSelect || 3;
+      const draft = state.multiDrafts[p.id] || (Array.isArray(p.userVote) ? [...p.userVote] : []);
+      const active = !voted || editing;
+      const tot = p.totalVotes || 1;
+      const opts = p.options.map((o, i) => {
+        const chk = active ? draft.includes(o.id) : (p.userVote || []).includes(o.id);
+        const hit = active && !chk && draft.length >= maxSel;
+        const pct = Math.min(100, Math.round((o.votes / tot) * 1000) / 10);
+        return `
+          <button class="opt-btn ${chk ? (active ? 'is-checked' : 'is-picked') : ''} ${!active ? 'is-locked' : ''}"
+                  type="button" ${(!active || hit) ? 'disabled' : ''} onclick="toggleMulti('${p.id}','${o.id}')">
+            <div class="opt-fill" style="width:${vis ? pct : 0}%"></div>
+            <div class="opt-in">
+              <div class="opt-l">
+                <span class="opt-key tnum">${chk ? ICO.check : ICO.plus}</span>
+                <span class="opt-lbl">${esc(o.label)}</span>
+              </div>
+              ${vis ? `<div class="opt-r tnum"><span class="opt-pct">${pct.toFixed(1)}%</span><span class="opt-cnt">${fmt(o.votes)} 人</span></div>` : ''}
+            </div>
+          </button>`;
+      }).join('');
+      voteHtml = `
+        <div class="opt-list">${opts}</div>
+        ${active ? `<div style="display:flex;justify-content:space-between;align-items:center;"><span class="tnum" style="font-size:12.5px;color:var(--ink-2);font-weight:600;">已选 ${draft.length} / ${maxSel} 项</span><button class="btn-brand" type="button" ${!draft.length ? 'disabled' : ''} onclick="submitMulti('${p.id}')">${p.rules.anonymous ? '匿名提交' : '确认提交'}</button></div>` : ''}`;
+    } else if (p.type === 'rating') {
+      const draft = state.ratingDrafts[p.id] || (p.userVote ? { ...p.userVote } : {});
+      const active = !voted || editing;
+      const cnt = Object.keys(draft).length;
+      const rows = p.options.map((o) => {
+        const my = draft[o.id] || 0;
+        const btns = [1, 2, 3, 4, 5].map((n) => `<button class="r-dot tnum ${my === n ? 'on' : ''}" type="button" ${!active ? 'disabled' : ''} onclick="setRate('${p.id}','${o.id}',${n})">${n}</button>`).join('');
+        return `<div class="rate-row"><div><div class="rate-lbl">${esc(o.label)}</div><div class="rate-sub tnum">均分 ${o.avg.toFixed(1)} / 5.0</div></div><div class="rate-btns">${btns}</div></div>`;
+      }).join('');
+      voteHtml = `
+        <div class="rate-list">${rows}</div>
+        ${active ? `<div style="display:flex;justify-content:space-between;align-items:center;"><span class="tnum" style="font-size:12.5px;color:var(--ink-2);font-weight:600;">已评 ${cnt} / ${p.options.length} 项</span><button class="btn-brand" type="button" ${!cnt ? 'disabled' : ''} onclick="submitRate('${p.id}')">提交评分</button></div>` : ''}`;
+    }
+
+    $('detailVoteSection').innerHTML = `
+      <h1 class="dp-title">${esc(p.title)}</h1>
+      <div class="dp-meta">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          ${p.issueNo ? `<span class="issue-pill mono-code">${esc(p.issueNo)}</span>` : `<span class="fc-type">${esc(p.author)}</span>`}
+          <span>${esc(p.dateLabel)}</span>
+          <span>·</span>
+          <span class="tnum">${fmt(p.totalVotes)} 人参与</span>
+          ${p.changedCount > 0 ? '<span style="color:var(--amber-ink);font-weight:700;">· 已改票</span>' : ''}
+        </div>
+        <span class="${p.countdown.includes(':') ? 'mono-code' : 'tnum'}" style="font-weight:700;color:${p.status === 'closed' ? 'var(--ink-3)' : 'var(--brand-ink)'};">${esc(p.countdown)}</span>
+      </div>
+      ${p.desc ? `<p class="dp-desc">${esc(p.desc)}</p>` : ''}
+      <div class="dp-rules">${rules.map((r) => `<span class="rule-tag">${esc(r)}</span>`).join('')}</div>
+      ${voteHtml}
+      <div class="dp-actions">
+        <div style="display:flex;gap:8px;align-items:center;">
+          ${voted && p.rules.editable && p.status === 'open' && !editing ? `<button class="btn-soft" type="button" onclick="toggleEdit('${p.id}')">改票</button>` : ''}
+          ${editing ? `<button class="btn-soft" type="button" onclick="toggleEdit('${p.id}')">取消改票</button>` : ''}
+          ${p.rules.allowCustomOption && p.status === 'open' ? `<button class="btn-soft" type="button" onclick="toggleCustomForm('${p.id}')">+ 补充选项</button>` : ''}
+        </div>
+        <span class="tnum" style="font-size:12px;color:var(--ink-3);">${p.status === 'closed' ? '已结票归档' : (voted ? '你已完成投票' : '点击选项即可投票')}</span>
+      </div>
+    `;
+
+    // Pure Discussion Section (NO who-voted badges, NO camp filters, ONLY 高赞 / 最新)
+    $('discussHeading').textContent = `讨论 (${p.comments.length})`;
+    syncCmtSortUI();
+
+    const sortedCmts = [...p.comments].sort((a, b) =>
+      state.commentSort === 'latest' ? (b.ts - a.ts) : (b.likes - a.likes)
+    );
+
+    $('detailCommentList').innerHTML = sortedCmts.length ? sortedCmts.map((c) => `
+      <div class="cmt-item">
+        <div class="cmt-av">${esc(c.author[0])}</div>
+        <div class="cmt-body">
+          <div class="cmt-meta">
+            <span class="cmt-author">${esc(c.author)}</span>
+            <span>${esc(c.time)}</span>
+          </div>
+          ${c.quote ? `<div class="cmt-quote">引用 ${esc(c.quote)}</div>` : ''}
+          <div class="cmt-txt">${esc(c.text)}</div>
+          <div class="cmt-acts">
+            <button class="cmt-act ${c.liked ? 'liked' : ''}" type="button" onclick="toggleCmtLike('${p.id}','${c.id}')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="${c.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg>
+              <span class="tnum">${c.likes}</span>
+            </button>
+            <button class="cmt-act" type="button" onclick="quoteCmt('${p.id}','${c.id}')">引用回复</button>
+          </div>
+        </div>
+      </div>
+    `).join('') : `<div style="text-align:center;padding:32px 12px;color:var(--ink-3);font-size:13px;">还没有评论，来发表第一条观点吧。</div>`;
+
+    if (state.replyQuote) {
+      $('quoteBannerText').textContent = `引用 ${state.replyQuote}`;
+      $('quoteBanner').classList.add('show');
+    } else {
+      $('quoteBanner').classList.remove('show');
+    }
+
+    // Related Polls (Next 2)
+    const others = polls.filter((x) => x.id !== p.id).slice(0, 2);
+    $('detailNextGrid').innerHTML = others.map((o) => `
+      <article class="next-card" onclick="openPollPage('${o.id}')" role="button" tabindex="0">
+        <h4 class="next-title">${esc(o.title)}</h4>
+        <div class="next-meta tnum">
+          <span>${TYPE_LABEL[o.type]} · ${fmt(o.totalVotes)} 票</span>
+          <span>${o.comments.length} 讨论</span>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  // Voting Handlers
+  window.castSingleVote = (id, oid) => {
+    const p = polls.find((x) => x.id === id);
+    if (!p || p.status === 'closed') return;
+    requireAuth(p, () => {
+      const prev = p.userVote;
+      if (prev && prev !== oid) {
+        const po = p.options.find((o) => o.id === prev);
+        if (po && po.votes > 0) po.votes--;
+        p.changedCount++;
+      }
+      if (!prev) p.totalVotes++;
+      const no = p.options.find((o) => o.id === oid);
+      if (no && prev !== oid) no.votes++;
+      p.userVote = oid;
+      delete state.editingPollIds[id];
+      renderDetailPage();
+      showToast(prev ? '已更新投票选择' : '投票成功，实时分布已解锁');
+    });
+  };
+
+  window.toggleEdit = (id) => {
+    const p = polls.find((x) => x.id === id);
+    if (!p) return;
+    if (state.editingPollIds[id]) {
+      delete state.editingPollIds[id];
+      delete state.multiDrafts[id];
+      delete state.ratingDrafts[id];
+    } else {
+      state.editingPollIds[id] = true;
+      if (p.type === 'multi') state.multiDrafts[id] = [...(p.userVote || [])];
+      if (p.type === 'rating') state.ratingDrafts[id] = { ...(p.userVote || {}) };
+    }
+    renderDetailPage();
+  };
+
+  window.toggleCustomForm = (id) => {
+    state.openCustomOpt[id] = !state.openCustomOpt[id];
+    renderDetailPage();
+    if (state.openCustomOpt[id]) setTimeout(() => $('customOptIn')?.focus(), 20);
+  };
+
+  window.submitCustomOpt = (id) => {
+    const p = polls.find((x) => x.id === id);
+    const inp = $('customOptIn');
+    if (!p || !inp) return;
+    const t = inp.value.trim();
+    if (t.length < 2) { showToast('请输入至少 2 个字'); return; }
+    if (p.options.length >= 6) { showToast('选项已达上限'); return; }
+    requireAuth(p, () => {
+      const nid = 'u' + Date.now();
+      p.options.push({ id: nid, label: t, votes: 0 });
+      state.openCustomOpt[id] = false;
+      window.castSingleVote(id, nid);
+    });
+  };
+
+  window.toggleMulti = (id, oid) => {
+    const p = polls.find((x) => x.id === id);
+    if (!p) return;
+    const cur = state.multiDrafts[id] ? [...state.multiDrafts[id]] : (Array.isArray(p.userVote) ? [...p.userVote] : []);
+    const i = cur.indexOf(oid);
+    if (i >= 0) cur.splice(i, 1);
+    else if (cur.length < (p.maxSelect || 3)) cur.push(oid);
+    state.multiDrafts[id] = cur;
+    renderDetailPage();
+  };
+
+  window.submitMulti = (id) => {
+    const p = polls.find((x) => x.id === id);
+    const d = state.multiDrafts[id] || [];
+    if (!p || !d.length) return;
+    requireAuth(p, () => {
+      if (Array.isArray(p.userVote) && p.userVote.length) {
+        p.userVote.forEach((oid) => { const o = p.options.find((x) => x.id === oid); if (o && o.votes > 0) o.votes--; });
+        p.changedCount++;
+      } else p.totalVotes++;
+      d.forEach((oid) => { const o = p.options.find((x) => x.id === oid); if (o) o.votes++; });
+      p.userVote = [...d];
+      delete state.multiDrafts[id];
+      delete state.editingPollIds[id];
+      renderDetailPage();
+      showToast(p.rules.anonymous ? '已匿名提交' : '已提交多选');
+    });
+  };
+
+  window.setRate = (id, oid, s) => {
+    if (!state.ratingDrafts[id]) state.ratingDrafts[id] = {};
+    state.ratingDrafts[id][oid] = s;
+    renderDetailPage();
+  };
+
+  window.submitRate = (id) => {
+    const p = polls.find((x) => x.id === id);
+    const d = state.ratingDrafts[id];
+    if (!p || !d || !Object.keys(d).length) return;
+    requireAuth(p, () => {
+      if (!p.userVote) p.totalVotes++; else p.changedCount++;
+      p.options.forEach((o) => {
+        if (d[o.id]) { o.avg = Math.round(((o.avg * o.count + d[o.id]) / (o.count + 1)) * 10) / 10; o.count++; }
+      });
+      p.userVote = { ...d };
+      delete state.ratingDrafts[id];
+      delete state.editingPollIds[id];
+      renderDetailPage();
+      showToast('评分已提交');
+    });
+  };
+
+  window.togglePollLike = (id) => {
+    const p = polls.find((x) => x.id === id);
+    if (!p) return;
+    p.liked = !p.liked;
+    p.likes += p.liked ? 1 : -1;
+    syncPageView();
+  };
+
+  window.toggleCmtLike = (pid, cid) => {
+    const p = polls.find((x) => x.id === pid);
+    const c = p && p.comments.find((x) => x.id === cid);
+    if (!c) return;
+    c.liked = !c.liked;
+    c.likes += c.liked ? 1 : -1;
+    renderDetailPage();
+  };
+
+  window.quoteCmt = (pid, cid) => {
+    const p = polls.find((x) => x.id === pid);
+    const c = p && p.comments.find((x) => x.id === cid);
+    if (!c) return;
+    state.replyQuote = `${c.author}：${c.text.slice(0, 32)}${c.text.length > 32 ? '…' : ''}`;
+    renderDetailPage();
+    $('commentInput').focus();
+  };
+  window.clearQuote = () => { state.replyQuote = null; renderDetailPage(); };
+
+  function submitComment() {
+    const p = polls.find((x) => x.id === state.routePollId);
+    const txt = $('commentInput').value.trim();
+    if (!p || !txt) return;
+    if (!state.user.loggedIn) {
+      state.pendingAction = submitComment;
+      openAuthModal('登录相伴账号后发表评论');
+      return;
+    }
+    p.comments.unshift({
+      id: 'c-' + Date.now(),
+      author: state.user.name,
+      time: '刚刚',
+      ts: Date.now(),
+      likes: 1,
+      liked: true,
+      quote: state.replyQuote || null,
+      text: txt
+    });
+    $('commentInput').value = '';
+    state.replyQuote = null;
+    state.commentSort = 'latest';
+    renderDetailPage();
+    showToast('评论已发布');
+  }
+
+  // Tomorrow Pool Modal
+  window.openPoolModal = () => {
+    $('poolModalBody').innerHTML = proposals.map((pr) => `
+      <div class="prop-row">
+        <div>
+          <div class="prop-t">${esc(pr.title)}</div>
+          <div class="prop-m">@${esc(pr.author)} 投稿</div>
+        </div>
+        <button class="up-btn tnum ${pr.upvoted ? 'on' : ''}" type="button" onclick="toggleProp('${pr.id}')">${ICO.up}<span>${pr.votes}</span></button>
+      </div>
+    `).join('');
+    $('poolModal').classList.add('open');
+  };
+
+  window.toggleProp = (id) => {
+    const pr = proposals.find((x) => x.id === id);
+    if (!pr) return;
+    pr.upvoted = !pr.upvoted;
+    pr.votes += pr.upvoted ? 1 : -1;
+    proposals.sort((a, b) => b.votes - a.votes);
+    openPoolModal();
+    renderDailyStrip();
+  };
+
+  // Composer Modal
+  let composeOptions = ['', '', ''];
+  window.openComposer = (target = 'community', type = 'single') => {
+    state.composeTarget = target;
+    state.composeType = type;
+    composeOptions = type === 'pk' ? ['支持', '反对'] : ['', '', ''];
+    $('cpTitle').value = '';
+    $('cpDesc').value = '';
+    $('composeError').classList.remove('show');
+    syncComposer();
+    $('composerModal').classList.add('open');
+    setTimeout(() => $('cpTitle').focus(), 40);
+  };
+
+  function syncComposer() {
+    $('publishTargetSeg').querySelectorAll('.seg-opt').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.target === state.composeTarget)));
+    $('composeTypeSeg').querySelectorAll('.seg-opt').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ctype === state.composeType)));
+    $('composeDeadlineSeg').querySelectorAll('.seg-opt').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.deadline === state.composeDeadline)));
+    const isProp = state.composeTarget === 'proposal';
+    ['pollTypeGroup', 'cpDeadlineGroup', 'cpOptionsGroup', 'cpRulesGroup'].forEach((id) => { $(id).style.display = isProp ? 'none' : 'flex'; });
+    $('publishPollBtn').textContent = isProp ? '提交投稿' : '发布';
+    if (!isProp) {
+      $('cpOptionsLabel').textContent = state.composeType === 'pk' ? '对立双方（2 项）' : (state.composeType === 'rating' ? '评分项（2–5 项）' : '精炼选项（2–6 项）');
+      $('addComposeOptBtn').style.display = state.composeType === 'pk' ? 'none' : 'inline';
+      if (state.composeType === 'pk' && composeOptions.length !== 2) composeOptions = [composeOptions[0] || '', composeOptions[1] || ''];
+      renderComposeOpts();
+    }
+  }
+
+  function renderComposeOpts() {
+    $('composeOptionsList').innerHTML = composeOptions.map((v, i) => `
+      <div class="dyn-row">
+        <span class="opt-key tnum">${state.composeType === 'pk' ? (i === 0 ? '正' : '反') : KEYS[i]}</span>
+        <input class="field-in" type="text" value="${esc(v)}" placeholder="选项 ${i + 1}" oninput="updOpt(${i},this.value)" />
+        ${composeOptions.length > 2 && state.composeType !== 'pk' ? `<button class="close-btn" type="button" onclick="rmOpt(${i})" aria-label="移除选项">${ICO.x}</button>` : ''}
+      </div>
+    `).join('');
+  }
+  window.updOpt = (i, v) => { composeOptions[i] = v; };
+  window.rmOpt = (i) => { composeOptions.splice(i, 1); renderComposeOpts(); };
+
+  function publishNewPoll() {
+    const err = $('composeError');
+    const title = $('cpTitle').value.trim();
+    const desc = $('cpDesc').value.trim();
+    if (title.length < 4) { err.textContent = '请输入至少 4 个字的议题标题。'; err.classList.add('show'); return; }
+    if (state.composeTarget === 'proposal') {
+      proposals.unshift({ id: 'pr-' + Date.now(), title, author: state.user.loggedIn ? state.user.name : '网友', votes: 1, upvoted: true });
+      closeModal('composerModal');
+      renderDailyStrip();
+      showToast('已投稿至明日选题池');
+      return;
+    }
+    const opts = composeOptions.map((s) => s.trim()).filter(Boolean);
+    if (opts.length < 2) { err.textContent = '请至少填写 2 个选项。'; err.classList.add('show'); return; }
+    const np = {
+      id: 'p-new-' + Date.now(),
+      issueNo: null, dayLabel: null, pinned: false, source: 'community',
+      author: state.user.loggedIn ? state.user.name : '访客',
+      type: state.composeType,
+      maxSelect: state.composeType === 'multi' ? Math.min(3, opts.length) : undefined,
+      dateLabel: '刚刚', status: 'open', countdown: state.composeDeadline, closingRank: 0,
+      likes: 1, liked: true, title, desc: desc || '点击进入投票并参与讨论。',
+      rules: {
+        blindUntilVote: $('ruleBlind').checked,
+        editable: $('ruleEditable').checked,
+        anonymous: $('ruleAnon').checked,
+        allowCustomOption: $('ruleCustom').checked,
+        requireAuth: $('ruleAuth').checked
+      },
+      totalVotes: 0, userVote: null, changedCount: 0,
+      options: opts.map((l, i) => state.composeType === 'rating' ? { id: 'o' + i, label: l, avg: 0, count: 0 } : { id: 'o' + i, label: l, votes: 0 }),
+      comments: []
+    };
+    polls.splice(1, 0, np);
+    closeModal('composerModal');
+    openPollPage(np.id);
+    showToast('已发布并进入投票详情页');
+  }
+
+  // Share Card
+  window.openShareModal = (id) => {
+    const p = polls.find((x) => x.id === id);
+    if (!p) return;
+    $('shareModalBody').innerHTML = `
+      <div class="share-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink-3);">
+          <strong style="color:var(--ink);">每日一议</strong>
+          <span class="tnum">${esc(p.issueNo || '社区投票')} · ${fmt(p.totalVotes)} 人参与</span>
+        </div>
+        <div style="font-size:16.5px;font-weight:800;line-height:1.38;">${esc(p.title)}</div>
+        <div class="sc-box">
+          <span style="font-size:12.5px;color:var(--ink-2);">已有 <strong class="tnum" style="color:var(--ink);">${fmt(p.totalVotes)}</strong> 人表态 · <strong class="tnum" style="color:var(--ink);">${p.comments.length}</strong> 条讨论</span>
+          <span class="done-pill">${p.status === 'closed' ? '已结票' : '进行中'}</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--ink-3);display:flex;justify-content:space-between;">
+          <span>打开链接参与投票与讨论</span>
+          <span class="mono-code">vote.xiangban.xyz/${esc(p.id)}</span>
+        </div>
+      </div>
+    `;
+    $('copyShareTextBtn').onclick = () => { navigator.clipboard?.writeText(`【每日一议】${p.title}\nhttps://vote.xiangban.xyz/${p.id}`).catch(() => {}); showToast('已复制文案'); };
+    $('copyShareLinkBtn').onclick = () => { navigator.clipboard?.writeText(`https://vote.xiangban.xyz/${p.id}`).catch(() => {}); showToast('已复制链接'); };
+    $('shareModal').classList.add('open');
+  };
+
+  // Account Modal
+  function openAuthModal(note = '') {
+    const b = $('authModalBody');
+    if (state.user.loggedIn) {
+      b.innerHTML = `
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="acct-btn" style="width:40px;height:40px;font-size:15px;">${esc(state.user.initial)}</span>
+          <div>
+            <div style="font-size:15px;font-weight:800;">${esc(state.user.name)}</div>
+            <div style="font-size:12px;color:var(--ink-3);">相伴统一账号 · account.xiangban.xyz</div>
+          </div>
+        </div>
+        <div style="font-size:12.5px;color:var(--ink-2);padding:10px 12px;border-radius:10px;background:var(--surface-2);">
+          已通过统一账号防刷校验，切换游客态可体验未登录拦截。
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button class="btn-soft" type="button" onclick="logoutDemo()">切为游客</button>
+          <button class="btn-brand" type="button" onclick="closeModal('authModal')">保持登录</button>
+        </div>`;
+    } else {
+      b.innerHTML = `
+        ${note ? `<div class="blind-tip" style="background:var(--brand-soft);color:var(--brand-ink);">${esc(note)}</div>` : ''}
+        <div class="form-group"><label class="form-label" for="aPhone">手机号 / 邮箱</label><input id="aPhone" class="field-in" value="linchuan@xiaban.xyz" /></div>
+        <div class="form-group"><label class="form-label" for="aCode">验证码</label><div class="dyn-row"><input id="aCode" class="field-in mono-code" value="842619" /><button class="btn-soft" style="height:38px;" type="button" onclick="showToast('演示验证码：842619')">获取</button></div></div>
+        <button class="btn-brand" style="width:100%;justify-content:center;height:38px;" type="button" onclick="loginDemo()">使用相伴账号登录</button>`;
+    }
+    $('authModal').classList.add('open');
+  }
+
+  window.loginDemo = () => {
+    state.user = { loggedIn: true, name: '林川', initial: '林' };
+    syncAcct(); closeModal('authModal'); showToast('已登录：林川');
+    if (typeof state.pendingAction === 'function') { const fn = state.pendingAction; state.pendingAction = null; fn(); }
+  };
+  window.logoutDemo = () => {
+    state.user = { loggedIn: false, name: '游客', initial: '客' };
+    syncAcct(); closeModal('authModal'); showToast('已切为游客态');
+  };
+  function syncAcct() { $('accountBtn').textContent = state.user.loggedIn ? state.user.initial : '客'; }
+  window.closeModal = (id) => { $(id).classList.remove('open'); if (id === 'authModal') state.pendingAction = null; };
+
+  window.setView = (v) => {
+    state.view = v;
+    if (state.routePollId) goHome();
+    else { syncNav(); renderFeedView(); }
+    syncNav();
+  };
+  window.resetAll = () => {
+    state.view = 'all'; state.search = '';
+    $('globalSearch').value = ''; $('mobileSearch').value = ''; $('clearSearchBtn').classList.remove('show');
+    syncNav();
+    if (state.routePollId) goHome();
+    else renderFeedView();
+  };
+
+  function syncNav() {
+    $('desktopSegNav').querySelectorAll('.seg-btn').forEach((b) => b.setAttribute('aria-current', b.dataset.view === state.view ? 'page' : 'false'));
+    $('h5All').classList.toggle('on', state.view === 'all');
+    $('h5Official').classList.toggle('on', state.view === 'official');
+    $('h5Voted').classList.toggle('on', state.view === 'voted');
+  }
+
+  // Dropdown Menus
+  function closeAllMenus() {
+    $('sortMenu').classList.remove('open');
+    $('sortTriggerBtn').setAttribute('aria-expanded', 'false');
+    $('cmtSortMenu').classList.remove('open');
+    $('cmtSortTrigger').setAttribute('aria-expanded', 'false');
+  }
+  function syncCmtSortUI() {
+    $('cmtSortLabel').textContent = state.commentSort === 'latest' ? '最新' : '高赞';
+    $('cmtSortMenu').querySelectorAll('.sort-item').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.val === state.commentSort)));
+  }
+
+  $('sortTriggerBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = !$('sortMenu').classList.contains('open');
+    closeAllMenus();
+    if (open) { $('sortMenu').classList.add('open'); $('sortTriggerBtn').setAttribute('aria-expanded', 'true'); }
+  });
+  $('sortMenu').querySelectorAll('.sort-item').forEach((b) => b.addEventListener('click', () => {
+    state.sort = b.dataset.val;
+    $('sortLabel').textContent = b.textContent;
+    $('sortMenu').querySelectorAll('.sort-item').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    closeAllMenus();
+    renderFeedView();
+  }));
+
+  $('cmtSortTrigger').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = !$('cmtSortMenu').classList.contains('open');
+    closeAllMenus();
+    if (open) { $('cmtSortMenu').classList.add('open'); $('cmtSortTrigger').setAttribute('aria-expanded', 'true'); }
+  });
+  $('cmtSortMenu').querySelectorAll('.sort-item').forEach((b) => b.addEventListener('click', () => {
+    state.commentSort = b.dataset.val;
+    closeAllMenus();
+    renderDetailPage();
+  }));
+  document.addEventListener('click', closeAllMenus);
+
+  // Wiring
+  $('desktopSegNav').querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+
+  const onSearch = (v) => {
+    state.search = v.trim();
+    $('globalSearch').value = v; $('mobileSearch').value = v;
+    $('clearSearchBtn').classList.toggle('show', Boolean(state.search));
+    if (state.routePollId && state.search) goHome();
+    else renderFeedView();
+  };
+  $('globalSearch').addEventListener('input', (e) => onSearch(e.target.value));
+  $('mobileSearch').addEventListener('input', (e) => onSearch(e.target.value));
+  $('clearSearchBtn').addEventListener('click', () => onSearch(''));
+
+  document.querySelectorAll('.vp-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const vp = btn.dataset.vp;
+      document.documentElement.setAttribute('data-viewport', vp);
+      document.querySelectorAll('.vp-btn').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      showToast(vp === 'h5' ? '已切至 390px H5 预览' : (vp === 'pc' ? '已切至 1280px PC 预览' : '自适应模式'));
+    });
+  });
+
+  $('themeBtn').addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    $('themeIcon').innerHTML = next === 'dark'
+      ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-14.93 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2M20 12h2m-15.66 6.34-1.41 1.41m14.14-14.14-1.41 1.41"/>'
+      : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>';
+  });
+
+  $('openComposerBtn').addEventListener('click', () => openComposer('community', 'single'));
+  $('openPoolBtn').addEventListener('click', openPoolModal);
+  $('accountBtn').addEventListener('click', () => openAuthModal());
+  $('submitCommentBtn').addEventListener('click', submitComment);
+  $('commentInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submitComment(); } });
+
+  $('publishTargetSeg').querySelectorAll('.seg-opt').forEach((b) => b.addEventListener('click', () => { state.composeTarget = b.dataset.target; syncComposer(); }));
+  $('composeTypeSeg').querySelectorAll('.seg-opt').forEach((b) => b.addEventListener('click', () => { state.composeType = b.dataset.ctype; syncComposer(); }));
+  $('composeDeadlineSeg').querySelectorAll('.seg-opt').forEach((b) => b.addEventListener('click', () => { state.composeDeadline = b.dataset.deadline; syncComposer(); }));
+  $('addComposeOptBtn').addEventListener('click', () => {
+    if (composeOptions.length >= 6) { showToast('最多支持 6 个选项'); return; }
+    composeOptions.push(''); renderComposeOpts();
+  });
+  $('publishPollBtn').addEventListener('click', publishNewPoll);
+
+  document.querySelectorAll('.modal-wrap').forEach((w) => {
+    w.addEventListener('click', (e) => { if (e.target === w) closeModal(w.id); });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeAllMenus(); ['poolModal', 'composerModal', 'shareModal', 'authModal'].forEach(closeModal); }
+  });
+
+  // Browser back/forward hash routing
+  function syncFromHash() {
+    const m = location.hash.match(/^#\/poll\/([a-zA-Z0-9_-]+)$/);
+    if (m && polls.some((x) => x.id === m[1])) {
+      state.routePollId = m[1];
+    } else {
+      state.routePollId = null;
+    }
+    syncPageView();
+  }
+  window.addEventListener('hashchange', syncFromHash);
+
+  // Live 1s countdown tick
+  setInterval(() => {
+    const p = polls.find((x) => x.id === 'p-042');
+    if (!p || p.status !== 'open') return;
+    const [h, m, s] = p.countdown.split(':').map(Number);
+    let tot = Math.max(0, h * 3600 + m * 60 + s - 1);
+    p.countdown = [Math.floor(tot / 3600), Math.floor((tot % 3600) / 60), tot % 60].map((v) => String(v).padStart(2, '0')).join(':');
+    const card = $('card-p-042');
+    const el = card && card.querySelector('.live-pill .mono-code');
+    if (el) el.textContent = p.countdown;
+    if (state.routePollId === 'p-042') {
+      const dpClock = $('detailVoteSection')?.querySelector('.dp-meta > span.mono-code');
+      if (dpClock) dpClock.textContent = p.countdown;
+    }
+  }, 1000);
+
+  const params = new URLSearchParams(location.search);
+  if (params.get('theme') === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    $('themeIcon').innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-14.93 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2M20 12h2m-15.66 6.34-1.41 1.41m14.14-14.14-1.41 1.41"/>';
+  }
+  const initVp = params.get('vp');
+  if (initVp === 'pc' || initVp === 'h5') {
+    document.documentElement.setAttribute('data-viewport', initVp);
+    document.querySelectorAll('.vp-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vp === initVp)));
+  }
+
+  syncAcct();
+  syncNav();
+  syncFromHash();
+})();
+</script>
+</body>
+</html>
