@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { track } from '../lib/analytics'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { BRAND_ICON_URL, assetUrl } from '../data/products'
+import { BRAND_ICON_URL, PRODUCTS, assetUrl } from '../data/products'
 import { getDesktopProduct, type DesktopProductDownload } from '../lib/desktop'
 import { navigate, routeQuery } from '../lib/router'
 import { toast } from '../lib/toast'
@@ -1072,7 +1072,7 @@ onUnmounted(() => {
           <div class="eco-card">
             <div class="eco-head">
               <span class="eco-title">小伴全端生态</span>
-              <a href="/" class="eco-all" @click.prevent="navigate('/')">全部 10 款产品 ↗</a>
+              <a href="/" class="eco-all" @click.prevent="navigate('/')">全部 {{ PRODUCTS.length }} 款产品 ↗</a>
             </div>
             <div class="eco-grid">
               <a class="eco-link" href="/desktop" @click.prevent="navigate('/desktop')">

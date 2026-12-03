@@ -58,12 +58,13 @@ export const DESKTOP_URL = 'https://xiaban.xyz/desktop';
 export const SERVICE_URL = 'https://xiaban.xyz/service';
 export const DEVELOPER_CENTER_URL = 'https://dev.xiaban.xyz/';
 export const TOOLBOX_URL = 'https://tools.xiangban.xyz/';
+const VOTE_URL = 'https://toupiao.xiaban.xyz/';
 const AI_SUBSCRIPTIONS_URL = 'https://aireset.xiaban.xyz/';
 
 export const FILTERS: Array<{ key: ProductCategory; label: string; count: number }> = [
-  { key: 'all', label: '全部', count: 10 },
+  { key: 'all', label: '全部', count: 11 },
   { key: 'client', label: '客户端', count: 2 },
-  { key: 'web', label: '网站', count: 6 },
+  { key: 'web', label: '网站', count: 7 },
   { key: 'h5', label: '轻玩 H5', count: 2 },
 ];
 
@@ -248,6 +249,25 @@ export const PRODUCTS: ProductItem[] = [
     ],
   },
   {
+    id: 'vote',
+    name: '每日一议',
+    domainLabel: 'toupiao.xiaban.xyz',
+    badge: 'Web · 投票与讨论',
+    category: 'web',
+    description: '给今天的议题投一票，看看大家怎么想，也可以提名明天想聊的话题。',
+    url: VOTE_URL,
+    previewKind: 'full-center',
+    previewImages: {
+      primary: assetUrl('site-vote-cover.webp'),
+      primaryAlt: '一张打勾的选票投入红色投票箱，旁边摆着对话气泡',
+    },
+    lightboxTitle: '每日一议界面预览',
+    lightboxButtonLabel: '看预览',
+    shots: [
+      { label: '每日议题与投票信息流', src: assetUrl('site-vote.webp') },
+    ],
+  },
+  {
     id: 'tech-services',
     name: '技术服务',
     domainLabel: 'xiaban.xyz/service',
@@ -296,5 +316,6 @@ export const FOOTER_LINKS: Array<{ label: string; url: string }> = [
   { label: '相伴云端工具箱', url: TOOLBOX_URL },
   { label: 'AI 订阅测评', url: AI_SUBSCRIPTIONS_URL },
   { label: '开发者中心', url: DEVELOPER_CENTER_URL },
+  { label: '每日一议', url: VOTE_URL },
   { label: '技术服务', url: SERVICE_URL },
 ];

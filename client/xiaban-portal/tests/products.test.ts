@@ -14,7 +14,7 @@ import {
 } from '../src/data/products.ts';
 import { resolveView } from '../src/lib/router.ts';
 
-test('catalog contains all 10 expected products in order with toolbox before AI subscriptions and tech services last', () => {
+test('catalog contains all 11 expected products in order with daily voting second to last', () => {
   assert.deepEqual(
     PRODUCTS.map((p) => p.id),
     [
@@ -27,6 +27,7 @@ test('catalog contains all 10 expected products in order with toolbox before AI 
       'toolbox',
       'ai-subscriptions',
       'developer-center',
+      'vote',
       'tech-services',
     ]
   );
@@ -38,14 +39,15 @@ test('catalog contains all 10 expected products in order with toolbox before AI 
   }
 });
 
-test('toolbox, AI subscriptions, developer center, and tech services use separate covers and screenshots', () => {
+test('website cards use dedicated covers and screenshots', () => {
   const portals = [
     { id: 'toolbox', label: '相伴云端工具箱', url: TOOLBOX_URL },
     { id: 'ai-subscriptions', label: 'AI 订阅测评', url: 'https://aireset.xiaban.xyz/' },
     { id: 'developer-center', label: '开发者中心', url: 'https://dev.xiaban.xyz/' },
+    { id: 'vote', label: '每日一议', url: 'https://toupiao.xiaban.xyz/' },
     { id: 'tech-services', label: '技术服务', url: SERVICE_URL },
   ];
-  assert.deepEqual(FOOTER_LINKS.slice(-4), portals.map(({ label, url }) => ({ label, url })));
+  assert.deepEqual(FOOTER_LINKS.slice(-portals.length), portals.map(({ label, url }) => ({ label, url })));
   for (const { id, url } of portals) {
     const item = PRODUCTS.find((product) => product.id === id);
     assert.ok(item);
