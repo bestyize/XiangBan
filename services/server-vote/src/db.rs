@@ -196,7 +196,7 @@ impl VoteStore {
         let store = Self {
             conn: Mutex::new(conn),
         };
-        store.init(|conn| conn.execute_batch(include_str!("launch.sql")))?;
+        store.init()?;
         Ok(store)
     }
 
@@ -206,12 +206,13 @@ impl VoteStore {
         let store = Self {
             conn: Mutex::new(conn),
         };
-        store.init(seed_initial_data)?;
+        store.init()?;
+        seed_initial_data(&store.conn.lock().unwrap())?;
         Ok(store)
     }
 
-    fn init(&self, seed: fn(&Connection) -> rusqlite::Result<()>) -> Result<(), StoreError> {
-        let mut conn = self.conn.lock().unwrap();
+    fn init(&self) -> Result<(), StoreError> {
+        let conn = self.conn.lock().unwrap();
         conn.execute_batch(
             "PRAGMA journal_mode = WAL;
              PRAGMA foreign_keys = ON;
@@ -311,12 +312,6 @@ impl VoteStore {
              );",
         )?;
 
-        let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
-        let count: i64 = tx.query_row("SELECT COUNT(*) FROM polls", [], |r| r.get(0))?;
-        if count == 0 {
-            seed(&tx)?;
-        }
-        tx.commit()?;
         Ok(())
     }
 

@@ -33,4 +33,4 @@ npm --prefix services/server-vote/web run build
 node tools/cargo.mjs zigbuild --release --target x86_64-unknown-linux-gnu.2.35 --manifest-path services/server-vote/Cargo.toml
 ```
 
-编辑可从现有开放投票中选取当日主议题，每个北京时间自然日限一条。上线议题采用真实票数，演示票数仅在测试和设计稿中使用。每日发布命令、部署配置与 Nginx / systemd 模板见 [`infra/vote/README.md`](../../infra/vote/README.md)。
+议题和候选选题由编辑独立下发至 SQLite，空库启动只创建表。客户端从服务端接口读取内容。编辑可从现有开放投票中选取当日主议题，每个北京时间自然日限一条。上线议题采用真实票数，演示票数仅在测试和设计稿中使用。每日发布命令、部署配置与 Nginx / systemd 模板见 [`infra/vote/README.md`](../../infra/vote/README.md)。
