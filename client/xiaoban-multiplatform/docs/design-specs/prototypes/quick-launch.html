@@ -1,11 +1,341 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>轻启 · 小伴小程序设计稿</title><style>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>秒开 · 小伴小程序设计稿</title><style>
 *{box-sizing:border-box}body{margin:0;background:#e9ede9;color:#1e2a25;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif}button,input{font:inherit}button{cursor:pointer} .stage{min-height:100vh;display:flex;justify-content:center;align-items:center;gap:64px;padding:40px}.intro{width:270px}.eyebrow{font-size:11px;letter-spacing:.18em;font-weight:800;color:#588371}.intro h1{font-size:45px;letter-spacing:-3px;margin:15px 0 8px}.intro p{color:#75847b;font-size:14px;line-height:1.9}.legend{margin-top:35px;font-size:12px;color:#8a9990;line-height:2}.phone{width:390px;height:844px;max-height:calc(100vh - 40px);min-height:680px;background:#f7f8f5;border:8px solid #25332c;border-radius:42px;overflow:hidden;box-shadow:0 30px 80px #345b4330;position:relative}.status{height:38px;padding:12px 23px 0;font-size:12px;font-weight:700;display:flex;justify-content:space-between}.host{position:absolute;right:17px;top:42px;z-index:4;width:43px;height:35px;border:0;background:transparent;font-size:24px;color:#303c35}.screen{height:calc(100% - 38px);overflow:auto;scrollbar-width:none;padding:11px 22px 30px}.screen::-webkit-scrollbar{display:none}.topline{display:flex;align-items:center;height:37px}.back{border:0;background:none;padding:0 15px 0 0;font-size:26px;color:#273a30}.toplabel{font-size:14px;font-weight:700}.header{padding:20px 0 22px}.header .tag{color:#6d907c;font-size:11px;letter-spacing:.16em;font-weight:800}.header h2{font-size:32px;letter-spacing:-1.5px;margin:8px 0}.header p{color:#859088;font-size:13px;margin:0;line-height:1.7}.hero{background:#deeee3;border-radius:20px;padding:19px 18px;position:relative;overflow:hidden;margin-bottom:25px}.hero:after{content:'↗';position:absolute;font-size:95px;right:12px;top:-18px;color:#b3d5bd;font-weight:300}.hero b,.hero p{position:relative;z-index:1}.hero b{font-size:15px}.hero p{font-size:12px;color:#718c79;margin:7px 0 0;line-height:1.6}.section{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 13px}.section h3{font-size:16px;margin:0}.section span{font-size:11px;color:#9aa59d}.search{display:flex;align-items:center;gap:9px;background:white;border-radius:13px;padding:13px 14px;color:#a1aaa3}.search input{width:100%;border:0;outline:0;background:transparent;font-size:13px;color:#2c3b32}.chips{display:flex;gap:7px;margin:15px 0;overflow:auto}.chip{white-space:nowrap;border:0;border-radius:20px;padding:7px 12px;background:#edf0eb;color:#78877c;font-size:11px}.chip.active{background:#315b43;color:white}.list{background:white;border-radius:19px;padding:0 14px}.row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #f1f3ef;cursor:pointer}.row:last-child{border:0}.icon{width:45px;height:45px;border-radius:14px;display:grid;place-items:center;color:white;font-weight:800;font-size:18px;flex-shrink:0}.row-info{flex:1;min-width:0}.row-info b{display:block;font-size:14px}.row-info small{display:block;margin-top:5px;color:#a0aaa1;font-size:11px}.arrow{color:#b8c2b9;font-size:21px}.note{font-size:11px;color:#a1aaa3;line-height:1.7;margin:15px 3px}.detail-head{text-align:center;padding:27px 0 18px}.detail-head .icon{width:70px;height:70px;border-radius:22px;margin:auto;font-size:28px;box-shadow:0 10px 25px #315b4320}.detail-head h2{font-size:24px;margin:15px 0 5px}.detail-head p{font-size:12px;color:#98a49a;margin:0}.card{background:white;border-radius:19px;padding:17px;margin:12px 0}.card-title{font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center}.badge{font-size:10px;background:#f6f1df;color:#a58b48;padding:5px 8px;border-radius:7px;font-weight:600}.scheme{font-family:ui-monospace,monospace;font-size:12px;color:#6c7d70;background:#f6f8f5;padding:12px;border-radius:9px;margin:13px 0 8px;overflow-wrap:anywhere}.card p{font-size:11px;line-height:1.7;color:#9aa69c;margin:0}.btn{display:block;width:100%;border:0;border-radius:13px;padding:15px;font-size:14px;font-weight:700;background:#315e43;color:white;margin-top:10px}.btn.secondary{background:#eaf2eb;color:#456f52}.btn.light{background:#f0f3ee;color:#52665a}.explain{display:flex;gap:10px;color:#8d9b90;font-size:11px;line-height:1.7;margin:18px 2px}.explain strong{color:#64816c}.result{background:#e8f3e9;color:#4f7c5b;border-radius:12px;padding:12px;font-size:12px;line-height:1.6;margin:12px 0}.overlay{position:absolute;inset:0;background:#18231e80;display:flex;align-items:flex-end;z-index:8}.sheet{width:100%;background:#fff;border-radius:26px 26px 0 0;padding:12px 22px 30px}.handle{width:35px;height:4px;border-radius:4px;background:#dfe4df;margin:0 auto 22px}.sheet h3{margin:0 0 8px;font-size:18px}.sheet p{font-size:12px;color:#98a49a;line-height:1.7}.sheet .preview{display:flex;align-items:center;gap:12px;background:#f7f9f6;border-radius:14px;padding:14px;margin:18px 0}.preview b{font-size:14px}.preview small{display:block;color:#9fa9a0;font-size:11px;margin-top:5px}.toast{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#263b2e;color:white;padding:11px 16px;border-radius:12px;font-size:12px;z-index:12}.hidden{display:none}@media(max-width:800px){.stage{padding:0;min-height:100dvh}.intro{display:none}.phone{width:100%;height:100dvh;max-height:none;min-height:0;border:0;border-radius:0;box-shadow:none}.status{padding-top:12px}}
 </style>
 <style>
 body{background:#e5e5e9;color:#1c1c1e;letter-spacing:-.01em}.stage{gap:75px}.intro{color:#1c1c1e}.intro .eyebrow{color:#8a8a93;letter-spacing:.13em}.intro h1{font-size:42px;letter-spacing:-2px}.intro p,.legend{color:#86868e}.phone{width:393px;height:852px;max-height:calc(100vh - 36px);min-height:680px;border:9px solid #202124;border-radius:55px;background:#f2f2f7;box-shadow:0 0 0 2px #a8a8ac,0 30px 70px #34343e35}.phone:before{content:'';position:absolute;top:9px;left:50%;transform:translateX(-50%);width:110px;height:29px;background:#171719;border-radius:22px;z-index:9;pointer-events:none}.status{height:54px;padding:16px 25px 0;font-size:14px;letter-spacing:-.3px}.host{right:19px;top:63px;width:40px;height:40px;border-radius:50%;background:#e5e5eb;font-size:23px;line-height:35px;color:#51515a}.screen{height:calc(100% - 54px);padding:5px 20px 32px}.topline{height:43px}.toplabel{font-size:14px;font-weight:600;color:#7d7d85}.back{font-size:30px;color:#007aff}.header{padding:18px 0 20px}.header .tag{display:none}.header h2{font-size:34px;letter-spacing:.01em;margin:0 0 5px;font-weight:750}.header p{font-size:14px;color:#85858e}.hero{background:linear-gradient(130deg,#dbeafa,#e8e8fd);border-radius:18px;padding:18px;margin-bottom:22px;min-height:91px}.hero:after{content:'↗';font-size:88px;right:16px;top:-7px;color:#b7cafa}.hero b{font-size:15px;color:#233852}.hero p{font-size:12px;color:#71849b;margin-top:6px}.search{background:#e4e4ea;border-radius:11px;padding:10px 12px;font-size:17px}.search input{font-size:16px}.search input::placeholder{color:#9999a2}.chips{gap:8px;margin:16px 0 20px}.chip{font-size:13px;background:#e7e7ed;color:#6c6c75;padding:7px 14px;font-weight:500}.chip.active{background:#1c1c1e;color:white}.section{margin:24px 2px 10px}.section h3{font-size:20px;font-weight:700}.section span{color:#9898a1;font-size:12px}.list{border-radius:14px;padding:0 14px}.row{min-height:69px;padding:11px 0;border-color:#eeeef2;gap:12px}.icon{width:46px;height:46px;border-radius:11px;font-size:19px;box-shadow:inset 0 0 0 1px #0000000a}.row-info b{font-size:16px;font-weight:600}.row-info small{font-size:12px;color:#9898a0;margin-top:4px}.arrow{color:#c7c7cc;font-size:22px;font-weight:600}.note{color:#9999a1;font-size:12px;margin:13px 4px}.detail-head{padding:26px 0 22px}.detail-head .icon{width:76px;height:76px;border-radius:18px;box-shadow:0 5px 16px #00000014}.detail-head h2{font-size:25px}.detail-head p{font-size:13px;color:#8e8e98}.card{border-radius:14px;padding:16px;margin:12px 0}.card-title{font-size:15px}.badge{background:#fff4dc;color:#a77724;font-size:11px;border-radius:7px}.scheme{background:#f2f2f7;color:#63636c;font-size:12px}.card p{font-size:12px;color:#8e8e98}.btn{background:#007aff;border-radius:12px;font-size:16px;padding:14px;font-weight:600}.btn.secondary{background:#fff;color:#007aff}.btn.light{background:#f2f2f7;color:#007aff}.result{background:#e6f3eb;color:#398055}.explain{color:#92929b;font-size:12px}.explain strong{color:#007aff}.overlay{background:#0006}.sheet{background:#f9f9fb;border-radius:15px 15px 0 0;padding:12px 20px 31px}.handle{background:#c8c8ce;width:36px;height:5px}.sheet h3{font-size:20px}.sheet p{font-size:13px;color:#8e8e98}.sheet .preview{background:white}.toast{background:#26262bdc;backdrop-filter:blur(12px);border-radius:14px}.screen{scrollbar-width:none}@media(max-width:800px){body{background:#f2f2f7}.phone{border:0;border-radius:0;width:100%;height:100dvh;max-height:none;box-shadow:none}.phone:before{display:none}.status{height:48px}.screen{height:calc(100% - 48px)}.host{top:55px}}
 </style><style>
 .list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 8px;background:transparent;padding:3px 0 10px}.row{border:0;display:flex;flex-direction:column;justify-content:flex-start;gap:8px;min-height:0;padding:0;text-align:center}.row .icon{width:60px;height:60px;border-radius:14px}.row-info{flex:initial;max-width:100%}.row-info b{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row-info small,.row .arrow{display:none}
-</style><style>.chips{scrollbar-width:none}.chips::-webkit-scrollbar{display:none}</style><style>.shortcut-icon{position:relative;flex-shrink:0;width:50px;height:50px}.shortcut-icon .icon{width:50px;height:50px}.bolt-badge{position:absolute;right:-6px;bottom:-6px;width:23px;height:23px;border:2px solid white;border-radius:50%;background:#ffdb58;display:grid;place-items:center;box-shadow:0 2px 5px #0003}.bolt-badge svg{width:14px;height:14px}</style><style>.filter-bar{position:sticky;top:0;z-index:3;background:#f2f2f7;padding-top:6px}.filter-bar .chips{margin-bottom:0;padding-bottom:14px}.section{margin-top:10px}</style><style>.screen.home-screen{display:flex;flex-direction:column;overflow:hidden}.home-screen .filter-bar{position:static;flex-shrink:0}.home-screen .list-scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}.home-screen .list-scroll::-webkit-scrollbar{display:none}</style><style>.home-title{height:48px;flex-shrink:0;display:flex;align-items:center;font-size:22px;font-weight:700;color:#1c1c1e}</style></head><body><main class="stage"><aside class="intro"><div class="eyebrow">XIAOBAN · CONCEPT 01</div><h1>轻启</h1><p>把常用应用的快捷入口，<br>轻轻放到手机桌面。</p><div class="legend">小伴手机小程序 / Android<br>可交互设计稿 · 演示数据<br>选择应用 → 测试 → 添加到桌面</div></aside><section class="phone"><div class="status"><span>9:41</span><span>◒ ▮▮  100%</span></div><button class="host" aria-label="宿主菜单" onclick="showToast('宿主菜单示意')">⋮</button><div class="screen" id="screen"></div><div class="overlay hidden" id="overlay"></div><div class="toast hidden" id="toast"></div></section></main><script>
-const apps=[{name:'微信',mark:'微',color:'#52bd6b',scheme:'weixin://',type:'社交'},{name:'支付宝',mark:'支',color:'#318df2',scheme:'alipay://',type:'生活'},{name:'淘宝',mark:'淘',color:'#fa7042',scheme:'taobao://',type:'购物'},{name:'京东',mark:'京',color:'#eb5b58',scheme:'openapp.jdmobile://',type:'购物'},{name:'拼多多',mark:'拼',color:'#ed6660',scheme:'pinduoduo://',type:'购物'},{name:'美团',mark:'美',color:'#e9b932',scheme:'imeituan://',type:'生活'},{name:'哔哩哔哩',mark:'哔',color:'#e481a3',scheme:'bilibili://',type:'影音'},{name:'微博',mark:'博',color:'#e77366',scheme:'sinaweibo://',type:'社交'},{"name":"抖音","mark":"抖","color":"#888","scheme":"snssdk1128://","type":"影音"},{"name":"小红书","mark":"小","color":"#888","scheme":"xhsdiscover://","type":"社交"},{"name":"QQ","mark":"Q","color":"#888","scheme":"mqq://","type":"社交"},{"name":"高德地图","mark":"高","color":"#888","scheme":"iosamap://","type":"出行"},{"name":"淘宝闪购","mark":"饿","color":"#888","scheme":"eleme://","type":"生活"},{"name":"网易云音乐","mark":"网","color":"#888","scheme":"orpheus://","type":"影音"},{"name":"知乎","mark":"知","color":"#888","scheme":"zhihu://","type":"社交"},{"name":"快手","mark":"快","color":"#888","scheme":"kwai://","type":"影音"},{"name":"百度网盘","mark":"百","color":"#888","scheme":"baiduyun://","type":"工具"},{"name":"钉钉","mark":"钉","color":"#888","scheme":"dingtalk://","type":"工具"},{"name":"百度地图","mark":"百","color":"#888","scheme":"baidumap://","type":"出行"},{"name":"滴滴出行","mark":"滴","color":"#888","scheme":"diditaxi://","type":"出行"},{"name":"携程旅行","mark":"携","color":"#888","scheme":"ctrip://","type":"出行"},{"name":"闲鱼","mark":"闲","color":"#888","scheme":"fleamarket://","type":"购物"},{"name":"飞书","mark":"飞","color":"#888","scheme":"feishu://","type":"工具"},{"name":"红果短剧","mark":"红","color":"#888","scheme":"","type":"影音"},{"name":"红果漫剧","mark":"红","color":"#888","scheme":"","type":"影音"},{"name":"国家网络身份认证","mark":"国","color":"#888","scheme":"","type":"工具"},{"name":"千问","mark":"千","color":"#888","scheme":"","type":"工具"},{"name":"豆包","mark":"豆","color":"#888","scheme":"","type":"工具"},{"name":"汽水音乐","mark":"汽","color":"#888","scheme":"","type":"影音"},{"name":"云闪付","mark":"云","color":"#888","scheme":"","type":"工具"},{"name":"WorkBuddy","mark":"W","color":"#888","scheme":"","type":"工具"},{"name":"芒果TV","mark":"芒","color":"#888","scheme":"","type":"影音"},{"name":"抖省省","mark":"抖","color":"#888","scheme":"","type":"购物"},{"name":"剪映","mark":"剪","color":"#888","scheme":"","type":"影音"},{"name":"中国移动（手机营业厅）","mark":"中","color":"#888","scheme":"","type":"工具"},{"name":"电子税务局","mark":"电","color":"#888","scheme":"","type":"工具"},{"name":"得物","mark":"得","color":"#888","scheme":"","type":"工具"},{"name":"夸克","mark":"夸","color":"#888","scheme":"","type":"工具"},{"name":"交管12123","mark":"交","color":"#888","scheme":"","type":"生活"},{"name":"迅雷","mark":"迅","color":"#888","scheme":"","type":"工具"},{"name":"UC浏览器","mark":"U","color":"#888","scheme":"","type":"工具"},{"name":"铁路12306","mark":"铁","color":"#888","scheme":"","type":"出行"},{"name":"转转","mark":"转","color":"#888","scheme":"","type":"购物"},{"name":"阿里巴巴(1688)","mark":"阿","color":"#888","scheme":"","type":"购物"},{"name":"腾讯会议","mark":"腾","color":"#888","scheme":"","type":"工具"},{"name":"今日水印相机","mark":"今","color":"#888","scheme":"","type":"影音"},{"name":"醒图","mark":"醒","color":"#888","scheme":"","type":"影音"},{"name":"中国农业银行","mark":"中","color":"#888","scheme":"","type":"工具"},{"name":"WPS Office","mark":"W","color":"#888","scheme":"","type":"工具"},{"name":"扫描全能王","mark":"扫","color":"#888","scheme":"","type":"工具"},{"name":"企业微信","mark":"企","color":"#888","scheme":"","type":"工具"},{"name":"多闪","mark":"多","color":"#888","scheme":"","type":"社交"},{"name":"大众点评","mark":"大","color":"#888","scheme":"","type":"生活"},{"name":"BOSS直聘","mark":"B","color":"#888","scheme":"","type":"工具"},{"name":"中国工商银行","mark":"中","color":"#888","scheme":"","type":"工具"},{"name":"优酷视频","mark":"优","color":"#888","scheme":"","type":"影音"},{"name":"滴滴","mark":"滴","color":"#888","scheme":"","type":"出行"},{"name":"腾讯视频","mark":"腾","color":"#888","scheme":"","type":"影音"},{"name":"中国电信","mark":"中","color":"#888","scheme":"","type":"工具"},{"name":"国家医保服务平台","mark":"国","color":"#888","scheme":"","type":"工具"},{"name":"中国联通","mark":"中","color":"#888","scheme":"","type":"工具"},{"name":"DJI Mimo","mark":"D","color":"#888","scheme":"","type":"影音"},{"name":"中国建设银行","mark":"中","color":"#888","scheme":"","type":"工具"},{"name":"系统电池分析","mark":"系","color":"#888","scheme":"","type":"工具"},{"name":"个人所得税","mark":"个","color":"#888","scheme":"","type":"工具"},{"name":"微店","mark":"微","color":"#888","scheme":"","type":"购物"},{"name":"学信网","mark":"学","color":"#888","scheme":"","type":"工具"},{"name":"DeepSeek","mark":"D","color":"#888","scheme":"","type":"工具"},{"name":"夸克网盘","mark":"夸","color":"#888","scheme":"","type":"工具"},{"name":"番茄小说","mark":"番","color":"#888","scheme":"","type":"影音"},{"name":"米家","mark":"米","color":"#888","scheme":"","type":"生活"},{"name":"大麦","mark":"大","color":"#888","scheme":"","type":"影音"},{"name":"58同城","mark":"5","color":"#888","scheme":"","type":"生活"},{"name":"美图秀秀","mark":"美","color":"#888","scheme":"","type":"影音"},{"name":"唯品会","mark":"唯","color":"#888","scheme":"","type":"购物"},{"name":"中国银行","mark":"中","color":"#888","scheme":"","type":"工具"},{"name":"多邻国Duolingo英语日语法语","mark":"多","color":"#888","scheme":"","type":"工具"},{"name":"山姆会员商店","mark":"山","color":"#888","scheme":"","type":"购物"},{"name":"美颜相机","mark":"美","color":"#888","scheme":"","type":"影音"},{"name":"蚂蚁阿福","mark":"蚂","color":"#888","scheme":"","type":"工具"},{"name":"爱奇艺","mark":"爱","color":"#888","scheme":"","type":"影音"},{"name":"盒马","mark":"盒","color":"#888","scheme":"","type":"生活"},{"name":"Apple Developer","mark":"A","color":"#888","scheme":"","type":"工具"},{"name":"百度","mark":"百","color":"#888","scheme":"","type":"工具"},{"name":"X（前身为Twitter）","mark":"X","color":"#888","scheme":"","type":"工具"},{"name":"倒数日 · Days Matter","mark":"倒","color":"#888","scheme":"","type":"工具"},{"name":"同程旅行","mark":"同","color":"#888","scheme":"","type":"出行"},{"name":"小象超市","mark":"小","color":"#888","scheme":"","type":"生活"},{"name":"飓风相机","mark":"飓","color":"#888","scheme":"","type":"影音"},{"name":"天猫","mark":"天","color":"#888","scheme":"","type":"购物"},{"name":"即梦AI","mark":"即","color":"#888","scheme":"","type":"影音"},{"name":"招商银行","mark":"招","color":"#888","scheme":"","type":"工具"},{"name":"麦当劳McDonald's","mark":"麦","color":"#888","scheme":"","type":"生活"},{"name":"小米运动健康","mark":"小","color":"#888","scheme":"","type":"生活"},{"name":"邮储银行","mark":"邮","color":"#888","scheme":"","type":"工具"},{"name":"灵光","mark":"灵","color":"#888","scheme":"","type":"工具"},{"name":"我的桌面 · iScreen","mark":"我","color":"#888","scheme":"","type":"工具"},{"name":"Apple 支持","mark":"A","color":"#888","scheme":"","type":"工具"},{"name":"抖音商城","mark":"抖","color":"#888","scheme":"","type":"购物"},{"name":"快手极速版","mark":"快","color":"#888","scheme":"","type":"工具"},{"name":"QQ邮箱","mark":"Q","color":"#888","scheme":"","type":"工具"},{"name":"京东金融","mark":"京","color":"#888","scheme":"","type":"工具"},{"name":"QQ浏览器","mark":"Q","color":"#888","scheme":"","type":"工具"},{"name":"QQ音乐","mark":"Q","color":"#888","scheme":"","type":"影音"}];let category='全部',current=null,tested=false,added=[];const screen=document.querySelector('#screen'),overlay=document.querySelector('#overlay');const iconFiles={"微信": "wechat", "支付宝": "alipay", "淘宝": "taobao", "京东": "jd", "拼多多": "pdd", "美团": "meituan", "哔哩哔哩": "bilibili", "微博": "weibo"};Object.assign(iconFiles,{"抖音": "douyin", "小红书": "xiaohongshu", "QQ": "qq", "高德地图": "amap", "淘宝闪购": "eleme", "网易云音乐": "netease", "知乎": "zhihu", "快手": "kuaishou", "百度网盘": "baidunetdisk", "钉钉": "dingtalk", "淘宝闪购": "shan_gou"});Object.assign(iconFiles,{"百度地图": "baidumap", "滴滴出行": "didi", "携程旅行": "ctrip", "闲鱼": "xianyu", "飞书": "feishu"});Object.assign(iconFiles,{"红果短剧": "appstore-6451407032", "红果漫剧": "appstore-6745890963", "国家网络身份认证": "appstore-1588080869", "千问": "appstore-6466733523", "豆包": "appstore-6459478672", "汽水音乐": "appstore-1605585211", "云闪付": "appstore-600273928", "WorkBuddy": "appstore-6761374913", "芒果TV": "appstore-629774477", "抖省省": "appstore-6756863766", "剪映": "appstore-1458072671", "中国移动（手机营业厅）": "appstore-583700738", "电子税务局": "appstore-6468941332", "得物": "appstore-1012871328", "夸克": "appstore-1160172628", "交管12123": "appstore-1039727169", "迅雷": "appstore-1503466530", "UC浏览器": "appstore-586871187", "铁路12306": "appstore-564818797", "转转": "appstore-1002355194", "阿里巴巴(1688)": "appstore-507097717", "腾讯会议": "appstore-1484048379", "今日水印相机": "appstore-1319071502", "醒图": "appstore-1500526240", "中国农业银行": "appstore-515651240", "WPS Office": "appstore-599852710", "扫描全能王": "appstore-388627783", "企业微信": "appstore-1087897068", "多闪": "appstore-1435602536", "大众点评": "appstore-351091731", "BOSS直聘": "appstore-887314963", "中国工商银行": "appstore-423514795", "优酷视频": "appstore-336141475", "滴滴": "appstore-554499054", "腾讯视频": "appstore-458318329", "中国电信": "appstore-513836029", "国家医保服务平台": "appstore-1490383593", "中国联通": "appstore-416457422", "DJI Mimo": "appstore-1431720653", "中国建设银行": "appstore-391965015", "系统电池分析": "appstore-6752317272", "个人所得税": "appstore-1436002627", "微店": "appstore-860384719", "学信网": "appstore-1488854568", "DeepSeek": "appstore-6737597349", "夸克网盘": "appstore-6755949705", "番茄小说": "appstore-1468454200", "米家": "appstore-957323480", "大麦": "appstore-513829338", "58同城": "appstore-480079300", "美图秀秀": "appstore-416048305", "唯品会": "appstore-417200582", "中国银行": "appstore-399608199", "多邻国Duolingo英语日语法语": "appstore-570060128", "山姆会员商店": "appstore-818237113", "美颜相机": "appstore-592331499", "蚂蚁阿福": "appstore-6743828427", "爱奇艺": "appstore-393765873", "盒马": "appstore-1063183999", "Apple Developer": "appstore-640199958", "百度": "appstore-382201985", "X（前身为Twitter）": "appstore-333903271", "倒数日 · Days Matter": "appstore-406170251", "同程旅行": "appstore-475966832", "小象超市": "appstore-1444411068", "飓风相机": "appstore-6749835845", "天猫": "appstore-518966501", "即梦AI": "appstore-6503676563", "招商银行": "appstore-392899425", "麦当劳McDonald's": "appstore-1054598922", "小米运动健康": "appstore-1493500777", "邮储银行": "appstore-493489515", "灵光": "appstore-6751496092", "我的桌面 · iScreen": "appstore-1534704608", "Apple 支持": "appstore-1130498044"});Object.assign(iconFiles,{"抖音商城": "appstore-1485191072", "快手极速版": "appstore-1472502819", "QQ邮箱": "appstore-473225145", "京东金融": "appstore-895682747", "QQ浏览器": "appstore-370139302", "QQ音乐": "appstore-414603431", "麦当劳McDonald's": "appstore-1054598922"});function icon(a){return `<img class="icon" src="quick-launch-icons/${iconFiles[a.name]}.webp" alt="" />`}function home(){screen.classList.add('home-screen');screen.innerHTML=`<div class="home-title">轻启</div><div class="filter-bar"><label class="search"><span>⌕</span><input id="search" placeholder="搜索常用应用" oninput="drawList()"></label><div class="chips">${['全部','社交','购物','生活','影音','出行','工具'].map(c=>`<button class="chip ${category===c?'active':''}" onclick="filter('${c}')">${c}</button>`).join('')}</div></div><div class="list-scroll"><div class="section"><h3>常用应用</h3><span>点击查看快捷入口</span></div><div class="list" id="list"></div></div>`;drawList()}function filter(c){category=c;home()}function drawList(){let q=document.querySelector('#search').value.trim();let matched=apps.filter(a=>(category==='全部'||a.type===category)&&a.name.includes(q));document.querySelector('#list').innerHTML=matched.length?matched.map(a=>`<div class="row" role="button" tabindex="0" onclick="detailByIndex(${apps.indexOf(a)})" onkeydown="if(event.key==='Enter')detailByIndex(${apps.indexOf(a)})">${icon(a)}<div class="row-info"><b>${a.name}</b><small>${added.includes(a.name)?'已模拟添加 · ':'首页入口 · '}待实机验证</small></div><span class="arrow">›</span></div>`).join(''):'<p class="note" style="padding:18px 0">没有找到这个应用，换个名字试试。</p>'}function detailByIndex(index){detail(apps[index].name)}function detail(name){current=apps.find(a=>a.name===name);tested=false;renderDetail()}function renderDetail(){screen.classList.remove('home-screen');let a=current;screen.scrollTop=0;screen.innerHTML=`<div class="topline"><button class="back" aria-label="返回" onclick="home()">‹</button></div><div class="detail-head">${icon(a)}<h2>${a.name}</h2></div><button class="btn secondary" onclick="testApp()">测试打开</button><button class="btn" onclick="confirmAdd()">添加到桌面</button>`}function testApp(){tested=true;renderDetail();showToast('演示操作：未实际打开应用')}function confirmAdd(){let a=current;overlay.innerHTML=`<div class="sheet"><div class="handle"></div><h3>添加桌面快捷方式</h3><p>即将向手机桌面发送添加请求，请在系统提示中确认。</p><div class="preview"><div class="shortcut-icon">${icon(a)}<span class="bolt-badge"><svg viewBox="0 0 24 24" aria-label="闪电角标"><path d="M13.4 2.7 5.7 13h5l-1 8.3L18.4 10h-5.1z" fill="#fff" stroke="#8e5b00" stroke-width="1.3" stroke-linejoin="round"/></svg></span></div><div><b>${a.name}</b><small>首页快捷入口 · 小伴</small></div></div><button class="btn" onclick="finishAdd()">继续添加</button><button class="btn light" onclick="closeSheet()">取消</button><p style="text-align:center">此处为原型演示，不会实际创建快捷方式</p></div>`;overlay.classList.remove('hidden')}function closeSheet(){overlay.classList.add('hidden')}function finishAdd(){if(!added.includes(current.name))added.push(current.name);closeSheet();showToast('演示：系统确认后才会添加到桌面')}let timer;function showToast(s){let t=document.querySelector('#toast');t.textContent=s;t.classList.remove('hidden');clearTimeout(timer);timer=setTimeout(()=>t.classList.add('hidden'),2600)}home();
+</style><style>.chips{scrollbar-width:none}.chips::-webkit-scrollbar{display:none}</style><style>.shortcut-icon{position:relative;flex-shrink:0;width:50px;height:50px}.shortcut-icon .icon{width:50px;height:50px}.bolt-badge{position:absolute;right:-6px;bottom:-6px;width:23px;height:23px;border:2px solid white;border-radius:50%;background:#ffdb58;display:grid;place-items:center;box-shadow:0 2px 5px #0003}.bolt-badge svg{width:14px;height:14px}</style><style>.filter-bar{position:sticky;top:0;z-index:3;background:#f2f2f7;padding-top:6px}.filter-bar .chips{margin-bottom:0;padding-bottom:14px}.section{margin-top:10px}</style><style>.screen.home-screen{display:flex;flex-direction:column;overflow:hidden}.home-screen .filter-bar{position:static;flex-shrink:0}.home-screen .list-scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}.home-screen .list-scroll::-webkit-scrollbar{display:none}</style><style>.home-title{height:48px;flex-shrink:0;display:flex;align-items:center;font-size:22px;font-weight:700;color:#1c1c1e}</style>
+<style>
+.guide-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; border: 0; background: transparent; font-weight: 600; }
+.guide-link svg { width: 17px; height: 17px; }
+.screen[hidden], .usage-guide [hidden] { display: none; }
+.usage-guide, .catalog-screen {
+  --page: #f2f2f7; --group: #fff; --label: #1c1c1e; --secondary: #595960;
+  --rule: #dedee3; --accent: #145fc7; --primary: #1265d7; --pressed: #e6e7ec;
+  --number: #e9f1ff; --preview: #e7effa; --nav-pill: #fff; --chevron: #86868d;
+  --inset: max(18px, .95rem);
+}
+.usage-guide {
+  display: flex; flex-direction: column; overflow: hidden; background: var(--page); color: var(--label);
+  padding: var(--xb-safe-top, 0px) var(--xb-safe-right, 0px) 0 var(--xb-safe-left, 0px);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", Roboto, "Microsoft YaHei", sans-serif;
+}
+.usage-guide button { font: inherit; color: inherit; border: 0; }
+.guide-nav { position: relative; flex: none; display: flex; align-items: center; min-height: 50px; padding: 2px 12px; }
+.guide-back {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 4px; min-height: 44px;
+  padding: 0 11px; border-radius: 24px; background: transparent; font-weight: 600;
+}
+.guide-back::before { content: ""; position: absolute; z-index: -1; inset: 4px 0; border-radius: inherit; background: var(--nav-pill); box-shadow: 0 1px 3px #00000010; }
+.guide-back svg { width: 12px; height: 19px; }
+.guide-back span { font-size: .9375rem; }
+.guide-nav-title { position: absolute; left: 50%; transform: translateX(-50%); font-size: 1.0625rem; font-weight: 650; pointer-events: none; opacity: 0; }
+.guide-nav[data-compact="true"] .guide-nav-title { opacity: 1; }
+.guide-pane { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.guide-body { width: 100%; max-width: 540px; margin: 0 auto; padding: 4px var(--inset) max(22px, var(--xb-safe-bottom, 0px)); }
+.guide-body h1 { margin: 2px 0 16px; font-size: 2.125rem; line-height: 1.22; letter-spacing: -.025em; }
+.guide-body h1:focus { outline: none; }
+.guide-body h2 { margin: 20px 0 8px 3px; font-size: 1.0625rem; font-weight: 650; line-height: 1.35; }
+.guide-demo {
+  display: flex; align-items: center; gap: 17px; margin: 0; padding: 19px 17px; border-radius: 16px;
+  background: linear-gradient(112deg, var(--preview), var(--group) 90%);
+}
+.guide-sample { position: relative; flex: none; }
+.guide-sample img { display: block; width: 60px; height: 60px; border-radius: 14px; }
+.guide-bolt { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #ffd745; border: 2px solid white; }
+.guide-bolt svg { width: 17px; height: 17px; }
+.guide-demo figcaption { min-width: 0; }
+.guide-demo strong { display: block; font-size: 1.0625rem; line-height: 1.4; }
+.guide-demo p, .guide-steps p, .guide-facts dd, .guide-intro, .guide-footnote {
+  margin: 3px 0 0; font-size: .875rem; line-height: 1.5; color: var(--secondary);
+}
+.guide-demo p { margin-top: 4px; text-wrap: pretty; }
+.guide-group { padding: 0; margin: 0; list-style: none; border-radius: 15px; background: var(--group); overflow: hidden; }
+.guide-steps li { display: flex; gap: 12px; align-items: baseline; padding-left: 14px; }
+.guide-ordinal { flex: none; display: grid; place-items: center; align-self: flex-start; width: 25px; height: 25px; margin-top: 13px; border-radius: 50%; background: var(--number); color: var(--accent); font-size: .8125rem; font-weight: 700; }
+.guide-step { flex: 1; min-width: 0; padding: 12px 14px 12px 0; }
+.guide-steps li + li .guide-step, .guide-facts div + div { border-top: 1px solid var(--rule); }
+.guide-step strong, .guide-facts dt { font-size: 1rem; line-height: 1.4; font-weight: 600; }
+.guide-row { display: flex; width: 100%; padding: 0 0 0 14px; align-items: center; gap: 12px; background: transparent; text-align: left; }
+.guide-symbol { display: grid; place-items: center; flex: none; width: 29px; height: 29px; border-radius: 8px; color: #fff; }
+.guide-symbol svg { width: 19px; height: 19px; }
+.guide-symbol.lock { background: #5476a9; }
+.guide-symbol.bolt { background: #7158b0; }
+.guide-row-label { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 51px; padding: 10px 15px 10px 0; }
+.guide-row + .guide-row .guide-row-label { border-top: 1px solid var(--rule); }
+.guide-row-label svg { flex: none; width: 9px; height: 14px; color: var(--chevron); }
+.guide-intro { margin: -5px 0 20px; font-size: 1rem; }
+.guide-footnote { margin: 10px 4px 0; }
+.guide-facts { padding-left: 16px; }
+.guide-facts div { padding: 13px 16px 14px 0; }
+.guide-footer { flex: none; padding: 10px var(--inset) max(14px, var(--xb-safe-bottom, 0px), env(safe-area-inset-bottom, 0px)); }
+.guide-footer .guide-primary { display: block; width: 100%; max-width: 504px; min-height: 49px; margin: auto; padding: 11px; border-radius: 26px; background: var(--primary); color: white; font-size: 1.0625rem; font-weight: 650; }
+.guide-primary:active { opacity: .8; }
+.guide-back:active::before, .guide-row:active { background: var(--pressed); }
+.guide-link:focus-visible, .usage-guide button:focus-visible { outline: 2px solid #377bee; outline-offset: -3px; }
+@media (prefers-color-scheme: dark) {
+  .usage-guide, .catalog-screen {
+    --page: #111113; --group: #212124; --label: #f5f5f7; --secondary: #b8b8c0; --rule: #37373c;
+    --accent: #a6caff; --primary: #1765c5; --pressed: #38383c; --number: #283950;
+    --preview: #203147; --nav-pill: #2b2b30; --chevron: #9b9ba4;
+  }
+}
+@media (max-width: 345px) { .usage-guide { --inset: 14px; } .guide-demo { gap: 12px; padding-inline: 13px; } }
+@media (min-width: 540px) { .guide-nav { width: 540px; align-self: center; } }
+
+.screen.catalog-screen {
+  --catalog-field: #e5e5eb; --catalog-placeholder: #63636b;
+  display: flex; flex-direction: column; overflow: hidden; background: var(--page); color: var(--label);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", Roboto, "Microsoft YaHei", sans-serif;
+  padding: var(--xb-safe-top, 0px) var(--xb-safe-right, 0px) 0 var(--xb-safe-left, 0px);
+}
+.catalog-screen[hidden], .catalog-screen [hidden] { display: none; }
+.catalog-top, .catalog-content { width: 100%; max-width: 580px; margin-inline: auto; padding-inline: var(--inset); }
+.catalog-top { flex: none; }
+.catalog-nav {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  min-height: max(54px, calc(var(--xb-capsule-top, 0px) + var(--xb-capsule-height, 0px) + 8px - var(--xb-safe-top, 0px)));
+  padding-right: max(0px, calc(var(--xb-capsule-width, 0px) + var(--xb-capsule-right, 0px) + 8px - var(--inset)));
+}
+.host ~ .catalog-screen .catalog-nav { padding-right: 46px; }
+.catalog-nav h1 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
+.catalog-nav h1 img { width: 29px; height: 29px; border-radius: 8px; }
+.catalog-nav .guide-link { gap: 5px; font-size: .8125rem; color: var(--accent); min-height: 44px; }
+.catalog-search { display: flex; align-items: center; height: 44px; padding-left: 12px; gap: 8px; border-radius: 13px; background: var(--catalog-field); }
+.catalog-search > svg { width: 18px; height: 18px; flex: none; color: var(--catalog-placeholder); }
+.catalog-search input { flex: 1; width: 0; min-width: 0; height: 100%; padding: 0 8px 0 0; border: none; outline: 0; font-size: 1rem; color: var(--label); caret-color: var(--accent); background: transparent; appearance: none; }
+.catalog-search input::-webkit-search-cancel-button { display: none; }
+.catalog-search input::placeholder { color: var(--catalog-placeholder); }
+.catalog-search:focus-within { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.catalog-clear { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--catalog-placeholder); }
+.catalog-clear svg { width: 19px; height: 19px; }
+.catalog-scopes { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-block: 4px; }
+.catalog-scopes::-webkit-scrollbar { display: none; }
+.catalog-scopes button { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--secondary); font-size: .8125rem; }
+.catalog-scopes span { display: block; min-width: 44px; padding: 6px 7px; line-height: 18px; white-space: nowrap; border-radius: 16px; background: var(--group); }
+.catalog-scopes [aria-pressed="true"] span { background: var(--primary); color: white; font-weight: 600; }
+.catalog-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.catalog-scroll, .guide-pane { scrollbar-width: none; }
+.catalog-scroll::-webkit-scrollbar, .guide-pane::-webkit-scrollbar { display: none; }
+.catalog-content { padding-bottom: max(24px, var(--xb-safe-bottom, 0px)); }
+.catalog-section + .catalog-section { margin-top: 18px; }
+.catalog-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 4px 3px 8px; }
+.catalog-heading h2 { margin: 0; font-size: 1rem; font-weight: 650; }
+.catalog-heading span { font-size: .75rem; color: var(--secondary); }
+.catalog-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px 2px; padding: 12px 6px; background: var(--group); border-radius: 15px; }
+.app-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; min-height: 44px; padding: 4px 1px; border: 0; border-radius: 11px; background: transparent; color: var(--label); font-size: .8125rem; }
+.app-tile .icon { width: min(50px, 100%); height: auto; aspect-ratio: 1; border-radius: 12px; display: block; }
+.app-tile .app-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.45; }
+.app-tile:active, .catalog-clear:active { background: var(--pressed); }
+.catalog-screen button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.catalog-empty { padding: 38px 14px; background: var(--group); border-radius: 15px; text-align: center; }
+.catalog-empty strong { font-size: 1rem; }.catalog-empty p { margin: 6px 0 0; font-size: .875rem; color: var(--secondary); }
+@media (min-width: 520px) { .catalog-grid { grid-template-columns: repeat(6,minmax(0,1fr)); } }
+@media (prefers-color-scheme: dark) { .screen.catalog-screen { --catalog-field: #29292d; --catalog-placeholder: #b1b1ba; } }
+</style>
+</head><body><main class="stage"><aside class="intro"><div class="eyebrow">XIAOBAN · CONCEPT 01</div><h1>秒开</h1><p>把常用应用的快捷入口，<br>轻轻放到手机桌面。</p><div class="legend">小伴手机小程序 / Android<br>可交互设计稿 · 演示数据<br>选择应用 → 测试 → 添加到桌面</div></aside><section class="phone"><div class="status"><span>9:41</span><span>◒ ▮▮  100%</span></div><button class="host" aria-label="宿主菜单" onclick="showToast('宿主菜单示意')">⋮</button><section class="screen catalog-screen" id="catalogScreen" aria-labelledby="catalogTitle">
+  <div class="catalog-top">
+    <header class="catalog-nav">
+      <h1 id="catalogTitle"><img src="app-plaza-assets/plaza/quick-launch.webp" alt="" width="29" height="29">秒开</h1>
+      <button type="button" class="guide-link" onclick="openGuide()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 5.5c3.5-1 6-.5 9 1.5 3-2 5.5-2.5 9-1.5V19c-3.5-1-6-.5-9 1-3-1.5-5.5-2-9-1zM12 7v13"/></svg>使用指南</button>
+    </header>
+    <form role="search" class="catalog-search">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg>
+      <input type="search" id="search" aria-label="搜索应用" enterkeyhint="search" autocomplete="off">
+      <button type="button" class="catalog-clear" aria-label="清除搜索" hidden><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="currentColor"/><path d="m7 7 6 6m0-6-6 6" stroke="var(--catalog-field)" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </form>
+    <div class="catalog-scopes" role="group" aria-label="应用分类"></div>
+  </div>
+  <div class="catalog-scroll"><div class="catalog-content" id="list"></div></div>
+</section>
+<div class="screen" id="screen" hidden></div>
+<section class="screen usage-guide" id="usageGuide" aria-label="秒开使用指南" hidden>
+  <nav class="guide-nav" aria-label="使用指南导航">
+    <button type="button" class="guide-back" onclick="history.back()" aria-label="返回秒开首页">
+      <svg aria-hidden="true" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 3-7 7 7 7"/></svg><span>秒开</span>
+    </button>
+    <span class="guide-nav-title" aria-hidden="true"></span>
+  </nav>
+  <section class="guide-pane" data-topic="start" aria-labelledby="guideTitle">
+    <div class="guide-body">
+      <h1 id="guideTitle" tabindex="-1">使用指南</h1>
+      <figure class="guide-demo">
+        <div class="guide-sample" aria-hidden="true"><img src="quick-launch-icons/wechat.webp" alt="" width="60" height="60"><span class="guide-bolt"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2 5 14h6l-1 8 9-13h-6z" fill="white" stroke="#8e5b00" stroke-linejoin="round"/></svg></span></div>
+        <figcaption><strong>从桌面打开常用应用</strong><p>这是微信的快捷方式。认准右下角的闪电，轻点就能打开微信。</p></figcaption>
+      </figure>
+      <h2>添加快捷方式</h2>
+      <ol class="guide-group guide-steps" role="list">
+          <li><span class="guide-ordinal" aria-hidden="true">1</span><div class="guide-step"><strong>选择应用</strong><p>在秒开首页搜索已安装的应用，或按分类挑选。</p></div></li>
+          <li><span class="guide-ordinal" aria-hidden="true">2</span><div class="guide-step"><strong>测试打开效果</strong><p>轻点「测试打开首页」，看看会进入哪个页面。</p></div></li>
+          <li><span class="guide-ordinal" aria-hidden="true">3</span><div class="guide-step"><strong>添加到桌面</strong><p>轻点「添加到桌面」。如果系统询问，选「添加」或「允许」。</p></div></li>
+        </ol>
+      <h2>权限与原理</h2>
+      <div class="guide-group">
+        <button type="button" class="guide-row" data-open-topic="permission"><span class="guide-symbol lock"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg></span><span class="guide-row-label">快捷方式权限<svg aria-hidden="true" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 6 6-6 6"/></svg></span></button>
+        <button type="button" class="guide-row" data-open-topic="principle"><span class="guide-symbol bolt"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m13.5 2.5-8 11H11L10.5 21l8-12H13z"/></svg></span><span class="guide-row-label">工作原理<svg aria-hidden="true" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 6 6-6 6"/></svg></span></button>
+      </div>
+    </div>
+  </section>
+  <section class="guide-pane" data-topic="permission" aria-labelledby="guidePermissionTitle" hidden>
+    <div class="guide-body">
+      <h1 id="guidePermissionTitle" tabindex="-1">快捷方式权限</h1>
+      <p class="guide-intro">如果桌面弹出添加确认框，确认即可。桌面上没出现图标时，再检查小伴的权限。</p>
+      <h2>在 Android 设置中开启</h2>
+      <ol class="guide-group guide-steps" role="list">
+          <li><span class="guide-ordinal" aria-hidden="true">1</span><div class="guide-step"><strong>打开小伴的应用信息</strong><p>长按桌面的「小伴」图标，轻点「应用信息」。</p></div></li>
+          <li><span class="guide-ordinal" aria-hidden="true">2</span><div class="guide-step"><strong>允许创建快捷方式</strong><p>在「权限管理」或「其他权限」中找到「桌面快捷方式」或「创建桌面快捷方式」，选择「允许」。</p></div></li>
+          <li><span class="guide-ordinal" aria-hidden="true">3</span><div class="guide-step"><strong>回到秒开重试</strong><p>选择目标应用，再轻点「添加到桌面」。</p></div></li>
+        </ol>
+      <h2>找不到权限开关？</h2>
+      <dl class="guide-group guide-facts">
+        <div><dt>在系统设置里搜索</dt><dd>搜索「快捷方式」，找到小伴并允许创建。部分桌面只在添加时询问。</dd></div>
+        <div><dt>小米手机</dt><dd>若小伴提示「尚未添加到桌面」，轻点「去设置」即可前往检查权限。</dd></div>
+      </dl>
+    </div>
+  </section>
+  <section class="guide-pane" data-topic="principle" aria-labelledby="guidePrincipleTitle" hidden>
+    <div class="guide-body">
+      <h1 id="guidePrincipleTitle" tabindex="-1">工作原理</h1>
+      <p class="guide-intro">开屏广告通常出现在应用启动时。如果目标应用直接进入首页，或 Android 恢复了后台页面，这一次就可能看不到开屏广告。</p>
+      <h2>秒开怎样打开应用？</h2>
+      <dl class="guide-group guide-facts">
+        <div><dt>优先打开首页链接</dt><dd>例如哔哩哔哩的首页、小红书的发现页、高德的地图主图。若应用处理链接时直接显示内容，这次启动就可能绕过欢迎页。秒开也会尝试部分应用的官方网页首页，前提是手机上的目标应用能接收这个地址。</dd></div>
+        <div><dt>没有可用链接时</dt><dd>没有收录首页链接、当前版本无法接收或打开失败时，秒开会使用普通启动入口。Android 可能恢复后台页面。需要从头启动时，目标应用仍可能展示开屏广告。</dd></div>
+      </dl>
+      <h2>怎样判断这台手机上的效果？</h2>
+      <p class="guide-footnote">在应用详情里点「测试打开首页」。秒开只选择启动入口，无法控制目标应用的广告策略。一次没看到广告，也可能只是应用还在后台。</p>
+    </div>
+  </section>
+  <footer class="guide-footer"><button type="button" class="guide-primary" id="guideChooseApp">选择应用</button></footer>
+</section>
+<div class="overlay hidden" id="overlay"></div><div class="toast hidden" id="toast"></div></section></main><script>
+const apps=[{name:'微信',mark:'微',color:'#52bd6b',scheme:'weixin://',type:'社交'},{name:'支付宝',mark:'支',color:'#318df2',scheme:'alipay://',type:'生活'},{name:'淘宝',mark:'淘',color:'#fa7042',scheme:'taobao://',type:'购物'},{name:'京东',mark:'京',color:'#eb5b58',scheme:'openapp.jdmobile://',type:'购物'},{name:'拼多多',mark:'拼',color:'#ed6660',scheme:'pinduoduo://',type:'购物'},{name:'美团',mark:'美',color:'#e9b932',scheme:'imeituan://',type:'生活'},{name:'哔哩哔哩',mark:'哔',color:'#e481a3',scheme:'bilibili://',type:'影音'},{name:'微博',mark:'博',color:'#e77366',scheme:'sinaweibo://',type:'社交'},{"name":"抖音","mark":"抖","color":"#888","scheme":"snssdk1128://","type":"影音"},{"name":"小红书","mark":"小","color":"#888","scheme":"xhsdiscover://","type":"社交"},{"name":"QQ","mark":"Q","color":"#888","scheme":"mqq://","type":"社交"},{"name":"高德地图","mark":"高","color":"#888","scheme":"iosamap://","type":"出行"},{"name":"淘宝闪购","mark":"饿","color":"#888","scheme":"eleme://","type":"生活"},{"name":"网易云音乐","mark":"网","color":"#888","scheme":"orpheus://","type":"影音"},{"name":"知乎","mark":"知","color":"#888","scheme":"zhihu://","type":"社交"},{"name":"快手","mark":"快","color":"#888","scheme":"kwai://","type":"影音"},{"name":"百度网盘","mark":"百","color":"#888","scheme":"baiduyun://","type":"工具"},{"name":"钉钉","mark":"钉","color":"#888","scheme":"dingtalk://","type":"工具"},{"name":"百度地图","mark":"百","color":"#888","scheme":"baidumap://","type":"出行"},{"name":"滴滴出行","mark":"滴","color":"#888","scheme":"diditaxi://","type":"出行"},{"name":"携程旅行","mark":"携","color":"#888","scheme":"ctrip://","type":"出行"},{"name":"闲鱼","mark":"闲","color":"#888","scheme":"fleamarket://","type":"购物"},{"name":"飞书","mark":"飞","color":"#888","scheme":"feishu://","type":"工具"},{"name":"红果短剧","mark":"红","color":"#888","scheme":"","type":"影音"},{"name":"红果漫剧","mark":"红","color":"#888","scheme":"","type":"影音"},{"name":"国家网络身份认证","mark":"国","color":"#888","scheme":"","type":"工具"},{"name":"千问","mark":"千","color":"#888","scheme":"","type":"工具"},{"name":"豆包","mark":"豆","color":"#888","scheme":"","type":"工具"},{"name":"汽水音乐","mark":"汽","color":"#888","scheme":"","type":"影音"},{"name":"云闪付","mark":"云","color":"#888","scheme":"","type":"工具"},{"name":"WorkBuddy","mark":"W","color":"#888","scheme":"","type":"工具"},{"name":"芒果TV","mark":"芒","color":"#888","scheme":"","type":"影音"},{"name":"抖省省","mark":"抖","color":"#888","scheme":"","type":"购物"},{"name":"剪映","mark":"剪","color":"#888","scheme":"","type":"影音"},{"name":"中国移动（手机营业厅）","mark":"中","color":"#888","scheme":"","type":"工具"},{"name":"电子税务局","mark":"电","color":"#888","scheme":"","type":"工具"},{"name":"得物","mark":"得","color":"#888","scheme":"","type":"工具"},{"name":"夸克","mark":"夸","color":"#888","scheme":"","type":"工具"},{"name":"交管12123","mark":"交","color":"#888","scheme":"","type":"生活"},{"name":"迅雷","mark":"迅","color":"#888","scheme":"","type":"工具"},{"name":"UC浏览器","mark":"U","color":"#888","scheme":"","type":"工具"},{"name":"铁路12306","mark":"铁","color":"#888","scheme":"","type":"出行"},{"name":"转转","mark":"转","color":"#888","scheme":"","type":"购物"},{"name":"阿里巴巴(1688)","mark":"阿","color":"#888","scheme":"","type":"购物"},{"name":"腾讯会议","mark":"腾","color":"#888","scheme":"","type":"工具"},{"name":"今日水印相机","mark":"今","color":"#888","scheme":"","type":"影音"},{"name":"醒图","mark":"醒","color":"#888","scheme":"","type":"影音"},{"name":"中国农业银行","mark":"中","color":"#888","scheme":"","type":"工具"},{"name":"WPS Office","mark":"W","color":"#888","scheme":"","type":"工具"},{"name":"扫描全能王","mark":"扫","color":"#888","scheme":"","type":"工具"},{"name":"企业微信","mark":"企","color":"#888","scheme":"","type":"工具"},{"name":"多闪","mark":"多","color":"#888","scheme":"","type":"社交"},{"name":"大众点评","mark":"大","color":"#888","scheme":"","type":"生活"},{"name":"BOSS直聘","mark":"B","color":"#888","scheme":"","type":"工具"},{"name":"中国工商银行","mark":"中","color":"#888","scheme":"","type":"工具"},{"name":"优酷视频","mark":"优","color":"#888","scheme":"","type":"影音"},{"name":"滴滴","mark":"滴","color":"#888","scheme":"","type":"出行"},{"name":"腾讯视频","mark":"腾","color":"#888","scheme":"","type":"影音"},{"name":"中国电信","mark":"中","color":"#888","scheme":"","type":"工具"},{"name":"国家医保服务平台","mark":"国","color":"#888","scheme":"","type":"工具"},{"name":"中国联通","mark":"中","color":"#888","scheme":"","type":"工具"},{"name":"DJI Mimo","mark":"D","color":"#888","scheme":"","type":"影音"},{"name":"中国建设银行","mark":"中","color":"#888","scheme":"","type":"工具"},{"name":"系统电池分析","mark":"系","color":"#888","scheme":"","type":"工具"},{"name":"个人所得税","mark":"个","color":"#888","scheme":"","type":"工具"},{"name":"微店","mark":"微","color":"#888","scheme":"","type":"购物"},{"name":"学信网","mark":"学","color":"#888","scheme":"","type":"工具"},{"name":"DeepSeek","mark":"D","color":"#888","scheme":"","type":"工具"},{"name":"夸克网盘","mark":"夸","color":"#888","scheme":"","type":"工具"},{"name":"番茄小说","mark":"番","color":"#888","scheme":"","type":"影音"},{"name":"米家","mark":"米","color":"#888","scheme":"","type":"生活"},{"name":"大麦","mark":"大","color":"#888","scheme":"","type":"影音"},{"name":"58同城","mark":"5","color":"#888","scheme":"","type":"生活"},{"name":"美图秀秀","mark":"美","color":"#888","scheme":"","type":"影音"},{"name":"唯品会","mark":"唯","color":"#888","scheme":"","type":"购物"},{"name":"中国银行","mark":"中","color":"#888","scheme":"","type":"工具"},{"name":"多邻国Duolingo英语日语法语","mark":"多","color":"#888","scheme":"","type":"工具"},{"name":"山姆会员商店","mark":"山","color":"#888","scheme":"","type":"购物"},{"name":"美颜相机","mark":"美","color":"#888","scheme":"","type":"影音"},{"name":"蚂蚁阿福","mark":"蚂","color":"#888","scheme":"","type":"工具"},{"name":"爱奇艺","mark":"爱","color":"#888","scheme":"","type":"影音"},{"name":"盒马","mark":"盒","color":"#888","scheme":"","type":"生活"},{"name":"Apple Developer","mark":"A","color":"#888","scheme":"","type":"工具"},{"name":"百度","mark":"百","color":"#888","scheme":"","type":"工具"},{"name":"X（前身为Twitter）","mark":"X","color":"#888","scheme":"","type":"工具"},{"name":"倒数日 · Days Matter","mark":"倒","color":"#888","scheme":"","type":"工具"},{"name":"同程旅行","mark":"同","color":"#888","scheme":"","type":"出行"},{"name":"小象超市","mark":"小","color":"#888","scheme":"","type":"生活"},{"name":"飓风相机","mark":"飓","color":"#888","scheme":"","type":"影音"},{"name":"天猫","mark":"天","color":"#888","scheme":"","type":"购物"},{"name":"即梦AI","mark":"即","color":"#888","scheme":"","type":"影音"},{"name":"招商银行","mark":"招","color":"#888","scheme":"","type":"工具"},{"name":"麦当劳McDonald's","mark":"麦","color":"#888","scheme":"","type":"生活"},{"name":"小米运动健康","mark":"小","color":"#888","scheme":"","type":"生活"},{"name":"邮储银行","mark":"邮","color":"#888","scheme":"","type":"工具"},{"name":"灵光","mark":"灵","color":"#888","scheme":"","type":"工具"},{"name":"我的桌面 · iScreen","mark":"我","color":"#888","scheme":"","type":"工具"},{"name":"Apple 支持","mark":"A","color":"#888","scheme":"","type":"工具"},{"name":"抖音商城","mark":"抖","color":"#888","scheme":"","type":"购物"},{"name":"快手极速版","mark":"快","color":"#888","scheme":"","type":"工具"},{"name":"QQ邮箱","mark":"Q","color":"#888","scheme":"","type":"工具"},{"name":"京东金融","mark":"京","color":"#888","scheme":"","type":"工具"},{"name":"QQ浏览器","mark":"Q","color":"#888","scheme":"","type":"工具"},{"name":"QQ音乐","mark":"Q","color":"#888","scheme":"","type":"影音"}];let category='全部',current=null,tested=false,added=[];const screen=document.querySelector('#screen'),overlay=document.querySelector('#overlay');const iconFiles={"微信": "wechat", "支付宝": "alipay", "淘宝": "taobao", "京东": "jd", "拼多多": "pdd", "美团": "meituan", "哔哩哔哩": "bilibili", "微博": "weibo"};Object.assign(iconFiles,{"抖音": "douyin", "小红书": "xiaohongshu", "QQ": "qq", "高德地图": "amap", "淘宝闪购": "eleme", "网易云音乐": "netease", "知乎": "zhihu", "快手": "kuaishou", "百度网盘": "baidunetdisk", "钉钉": "dingtalk", "淘宝闪购": "shan_gou"});Object.assign(iconFiles,{"百度地图": "baidumap", "滴滴出行": "didi", "携程旅行": "ctrip", "闲鱼": "xianyu", "飞书": "feishu"});Object.assign(iconFiles,{"红果短剧": "appstore-6451407032", "红果漫剧": "appstore-6745890963", "国家网络身份认证": "appstore-1588080869", "千问": "appstore-6466733523", "豆包": "appstore-6459478672", "汽水音乐": "appstore-1605585211", "云闪付": "appstore-600273928", "WorkBuddy": "appstore-6761374913", "芒果TV": "appstore-629774477", "抖省省": "appstore-6756863766", "剪映": "appstore-1458072671", "中国移动（手机营业厅）": "appstore-583700738", "电子税务局": "appstore-6468941332", "得物": "appstore-1012871328", "夸克": "appstore-1160172628", "交管12123": "appstore-1039727169", "迅雷": "appstore-1503466530", "UC浏览器": "appstore-586871187", "铁路12306": "appstore-564818797", "转转": "appstore-1002355194", "阿里巴巴(1688)": "appstore-507097717", "腾讯会议": "appstore-1484048379", "今日水印相机": "appstore-1319071502", "醒图": "appstore-1500526240", "中国农业银行": "appstore-515651240", "WPS Office": "appstore-599852710", "扫描全能王": "appstore-388627783", "企业微信": "appstore-1087897068", "多闪": "appstore-1435602536", "大众点评": "appstore-351091731", "BOSS直聘": "appstore-887314963", "中国工商银行": "appstore-423514795", "优酷视频": "appstore-336141475", "滴滴": "appstore-554499054", "腾讯视频": "appstore-458318329", "中国电信": "appstore-513836029", "国家医保服务平台": "appstore-1490383593", "中国联通": "appstore-416457422", "DJI Mimo": "appstore-1431720653", "中国建设银行": "appstore-391965015", "系统电池分析": "appstore-6752317272", "个人所得税": "appstore-1436002627", "微店": "appstore-860384719", "学信网": "appstore-1488854568", "DeepSeek": "appstore-6737597349", "夸克网盘": "appstore-6755949705", "番茄小说": "appstore-1468454200", "米家": "appstore-957323480", "大麦": "appstore-513829338", "58同城": "appstore-480079300", "美图秀秀": "appstore-416048305", "唯品会": "appstore-417200582", "中国银行": "appstore-399608199", "多邻国Duolingo英语日语法语": "appstore-570060128", "山姆会员商店": "appstore-818237113", "美颜相机": "appstore-592331499", "蚂蚁阿福": "appstore-6743828427", "爱奇艺": "appstore-393765873", "盒马": "appstore-1063183999", "Apple Developer": "appstore-640199958", "百度": "appstore-382201985", "X（前身为Twitter）": "appstore-333903271", "倒数日 · Days Matter": "appstore-406170251", "同程旅行": "appstore-475966832", "小象超市": "appstore-1444411068", "飓风相机": "appstore-6749835845", "天猫": "appstore-518966501", "即梦AI": "appstore-6503676563", "招商银行": "appstore-392899425", "麦当劳McDonald's": "appstore-1054598922", "小米运动健康": "appstore-1493500777", "邮储银行": "appstore-493489515", "灵光": "appstore-6751496092", "我的桌面 · iScreen": "appstore-1534704608", "Apple 支持": "appstore-1130498044"});Object.assign(iconFiles,{"抖音商城": "appstore-1485191072", "快手极速版": "appstore-1472502819", "QQ邮箱": "appstore-473225145", "京东金融": "appstore-895682747", "QQ浏览器": "appstore-370139302", "QQ音乐": "appstore-414603431", "麦当劳McDonald's": "appstore-1054598922"});function icon(a){return `<img class="icon" src="quick-launch-icons/${iconFiles[a.name]}.webp" alt="" />`}
+const catalogScreen = document.getElementById('catalogScreen');
+const catalogSearch = document.getElementById('search');
+const categoryBar = catalogScreen.querySelector('.catalog-scopes');
+const clearSearch = catalogScreen.querySelector('.catalog-clear');
+const catalogList = document.getElementById('list');
+const categories = ['全部', '社交', '购物', '生活', '影音', '出行', '工具'];
+
+function home() {
+  const wasInDetail = !screen.hidden;
+  screen.hidden = true;
+  screen.replaceChildren();
+  catalogScreen.hidden = false;
+  if (wasInDetail && current) {
+    document.getElementById('catalog-app-' + apps.indexOf(current))?.focus({preventScroll: true});
+  }
+  current = null;
+}
+function drawList() {
+  const query = catalogSearch.value.trim().toLowerCase();
+  const sections = new Map();
+  for (const [index, app] of apps.entries()) {
+    if (category !== '全部' && app.type !== category) continue;
+    if (!app.name.toLowerCase().includes(query)) continue;
+    const title = query ? '搜索结果' : app.type;
+    if (!sections.has(title)) sections.set(title, []);
+    sections.get(title).push(`<button type="button" class="app-tile" id="catalog-app-${index}" data-index="${index}">${icon(app)}<span class="app-name">${app.name}</span></button>`);
+  }
+  const headings = query ? ['搜索结果'] : categories.slice(1);
+  catalogList.innerHTML = headings.filter(title => sections.has(title)).map(title => {
+    const tiles = sections.get(title);
+    return `<section class="catalog-section"><div class="catalog-heading"><h2>${title}</h2><span>${tiles.length} 个应用</span></div><div class="catalog-grid">${tiles.join('')}</div></section>`;
+  }).join('') || '<div class="catalog-empty"><strong>没有找到匹配的应用</strong><p>试试其他名称，或切换分类。</p></div>';
+  clearSearch.hidden = !catalogSearch.value;
+  catalogSearch.placeholder = category === '全部' ? `搜索 ${apps.length} 个应用` : `搜索${category}应用`;
+  catalogList.parentElement.scrollTop = 0;
+}
+categoryBar.innerHTML = categories.map(name => `<button type="button" data-category="${name}" aria-pressed="${name === category}"><span>${name}</span></button>`).join('');
+categoryBar.addEventListener('click', event => {
+  const selected = event.target.closest('button');
+  if (!selected) return;
+  category = selected.dataset.category;
+  for (const button of categoryBar.children) button.setAttribute('aria-pressed', String(button === selected));
+  drawList();
+});
+catalogList.addEventListener('click', event => {
+  const tile = event.target.closest('.app-tile');
+  if (tile) detailByIndex(Number(tile.dataset.index));
+});
+catalogSearch.addEventListener('input', drawList);
+catalogSearch.form.addEventListener('submit', event => { event.preventDefault(); catalogSearch.blur(); });
+clearSearch.addEventListener('click', () => {
+  catalogSearch.value = '';
+  drawList();
+  catalogSearch.focus();
+});
+drawList();
+function detailByIndex(index){history.pushState({app:index}, "", "#app-"+index);detail(apps[index].name)}function detail(name){current=apps.find(a=>a.name===name);tested=false;renderDetail()}function renderDetail(){catalogScreen.hidden=true;screen.hidden=false;let a=current;screen.scrollTop=0;screen.innerHTML=`<div class="topline"><button class="back" aria-label="返回" onclick="history.back()">‹</button></div><div class="detail-head">${icon(a)}<h2>${a.name}</h2></div><button class="btn secondary" onclick="testApp()">测试打开</button><button class="btn" onclick="confirmAdd()">添加到桌面</button>`}function testApp(){tested=true;renderDetail();showToast('演示操作：未实际打开应用')}function confirmAdd(){let a=current;overlay.innerHTML=`<div class="sheet"><div class="handle"></div><h3>添加桌面快捷方式</h3><p>即将向手机桌面发送添加请求，请在系统提示中确认。</p><div class="preview"><div class="shortcut-icon">${icon(a)}<span class="bolt-badge"><svg viewBox="0 0 24 24" aria-label="闪电角标"><path d="M13.4 2.7 5.7 13h5l-1 8.3L18.4 10h-5.1z" fill="#fff" stroke="#8e5b00" stroke-width="1.3" stroke-linejoin="round"/></svg></span></div><div><b>${a.name}</b><small>首页快捷入口 · 小伴</small></div></div><button class="btn" onclick="finishAdd()">继续添加</button><button class="btn light" onclick="closeSheet()">取消</button><p style="text-align:center">此处为原型演示，不会实际创建快捷方式</p></div>`;overlay.classList.remove('hidden')}function closeSheet(){overlay.classList.add('hidden')}function finishAdd(){if(!added.includes(current.name))added.push(current.name);closeSheet();showToast('演示：系统确认后才会添加到桌面')}let timer;function showToast(s){let t=document.querySelector('#toast');t.textContent=s;t.classList.remove('hidden');clearTimeout(timer);timer=setTimeout(()=>t.classList.add('hidden'),2600)}
+const usageGuide = document.getElementById('usageGuide');
+const guideNav = usageGuide.querySelector('.guide-nav');
+const guideBack = guideNav.querySelector('button');
+const guidePages = Array.from(usageGuide.querySelectorAll('[data-topic]'));
+let activeGuidePage = null;
+let choosingApp = false;
+
+function updateCompactTitle() {
+  if (!activeGuidePage) return;
+  const heading = activeGuidePage.querySelector('h1');
+  guideNav.dataset.compact = String(heading.getBoundingClientRect().bottom <= activeGuidePage.getBoundingClientRect().top);
+}
+function showGuide(topic = 'start') {
+  const next = guidePages.find(page => page.dataset.topic === topic) || guidePages[0];
+  const previous = activeGuidePage;
+  activeGuidePage = next;
+  catalogScreen.hidden = true;
+  screen.hidden = true;
+  usageGuide.hidden = false;
+  for (const page of guidePages) page.hidden = page !== next;
+  const isStart = next === guidePages[0];
+  const backTitle = isStart ? '秒开' : '使用指南';
+  guideBack.querySelector('span').textContent = backTitle;
+  guideBack.setAttribute('aria-label', isStart ? '返回秒开首页' : '返回使用指南');
+  const heading = next.querySelector('h1');
+  guideNav.querySelector('.guide-nav-title').textContent = heading.textContent;
+  usageGuide.querySelector('.guide-footer').hidden = !isStart;
+  if (isStart && previous && previous !== next) {
+    next.querySelector('[data-open-topic="' + previous.dataset.topic + '"]').focus({preventScroll: true});
+  } else {
+    next.scrollTop = 0;
+    heading.focus({preventScroll: true});
+  }
+  updateCompactTitle();
+}
+function openGuide(topic = 'start') {
+  history.pushState({view: 'guide', topic}, '', topic === 'start' ? '#guide' : '#guide/' + topic);
+  showGuide(topic);
+}
+for (const page of guidePages) page.addEventListener('scroll', updateCompactTitle, {passive: true});
+for (const row of usageGuide.querySelectorAll('[data-open-topic]')) {
+  row.addEventListener('click', () => openGuide(row.dataset.openTopic));
+}
+document.getElementById('guideChooseApp').addEventListener('click', () => {
+  choosingApp = true;
+  history.back();
+});
+function restorePage() {
+  if (history.state?.view === 'guide') {
+    showGuide(history.state.topic);
+    return;
+  }
+  const wasInGuide = !usageGuide.hidden;
+  usageGuide.hidden = true;
+  activeGuidePage = null;
+  const index = history.state?.app;
+  if (Number.isInteger(index) && apps[index]) {
+    detail(apps[index].name);
+  } else {
+    home();
+    if (wasInGuide) {
+      const target = choosingApp ? catalogList.querySelector('.app-tile') || catalogSearch : catalogScreen.querySelector('.guide-link');
+      target.focus({preventScroll: true});
+    }
+  }
+  choosingApp = false;
+}
+window.addEventListener('popstate', restorePage);
+restorePage();
 </script></body></html>

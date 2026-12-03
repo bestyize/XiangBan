@@ -757,7 +757,7 @@
   const PLAZA_TOOLS = [
     { id: 'mbti', title: 'MBTI 性格测评', genre: '测评', icon: './assets/app-mbti.webp' },
     { id: 'remote-control', title: '遥控器', genre: '工具', icon: './assets/app-remote-control.webp' },
-    { id: 'quick-launch', title: '轻启', genre: '效率', icon: './assets/app-quick-launch.webp' },
+    { id: 'quick-launch', title: '秒开', genre: '效率', icon: './assets/app-quick-launch.webp' },
     { id: 'live-wallpapers', title: '动态壁纸', genre: '桌面', icon: './assets/app-live-wallpapers.webp' },
     { id: 'wancisou', title: '万磁搜', genre: '检索', icon: './assets/app-wancisou.webp' }
   ];
