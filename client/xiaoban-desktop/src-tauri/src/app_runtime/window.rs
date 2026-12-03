@@ -69,16 +69,14 @@ pub async fn open_app(
     orientation: Option<&str>,
     entry: Option<&str>,
 ) -> Result<WebviewWindow, String> {
-    let (window, pending_entry) = show_app_window(app, app_id, title, orientation, entry)?;
-    if let Some(entry_url) = pending_entry {
+    let (window, needs_install) = show_app_window(app, app_id, title, orientation, entry)?;
+    if needs_install {
         let result = async {
             let directory = crate::builtin_games::ensure_async(app, app_id).await?;
-            let entry_url = if app_id == crate::games::FEATURED_WHALE_GIRL {
-                let bytes = std::fs::read(directory.join("manifest.json")).map_err(|e| e.to_string())?;
-                let manifest = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
-                let [entry, _, _] = super::pack::check_manifest(&manifest)?;
-                app_url(app_id, &entry)?
-            } else { entry_url };
+            let bytes = std::fs::read(directory.join("manifest.json")).map_err(|e| e.to_string())?;
+            let manifest = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+            let [entry, _, _] = super::pack::check_manifest(&manifest)?;
+            let entry_url = app_url(app_id, &entry)?;
             window.navigate(entry_url).map_err(|e| e.to_string())
         }.await;
         if let Err(error) = result {
@@ -102,7 +100,7 @@ fn show_app_window(
     title: &str,
     orientation: Option<&str>,
     entry: Option<&str>,
-) -> Result<(WebviewWindow, Option<url::Url>), String> {
+) -> Result<(WebviewWindow, bool), String> {
     if !super::storage::valid_app_id(app_id) {
         return Err("非法应用编号".into());
     }
@@ -117,7 +115,7 @@ fn show_app_window(
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
-        return Ok((window, None));
+        return Ok((window, false));
     }
 
     let builtin = crate::game_packs::is_builtin(app_id);
@@ -203,7 +201,7 @@ fn show_app_window(
     }
     let _ = window.set_focus();
 
-    Ok((window, builtin.then_some(entry_url)))
+    Ok((window, builtin))
 }
 
 pub fn close_app(app: &AppHandle, app_id: &str) -> Result<(), String> {

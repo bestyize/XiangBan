@@ -36,11 +36,12 @@ class XiaobanApplication : Application() {
             speech.downloads(client).prefetchSilently()
         }
         downloadScope.launch {
-            var pending = AndroidBuiltinGames.ids(this@XiaobanApplication)
+            AndroidBuiltinDistribution.refresh(filesDir.resolve("builtin-games"))
+            var pending = AndroidBuiltinDistribution.ids
             for (wait in listOf(0L, 20_000L, 60_000L, 300_000L)) {
                 if (wait > 0) delay(wait)
                 pending = pending.filter { id ->
-                    val failed = runCatching { AndroidBuiltinGames.ensure(this@XiaobanApplication, id) }.isFailure
+                    val failed = runCatching { AndroidBuiltinGames.ensure(this@XiaobanApplication, id, allowFallback = false) }.isFailure
                     currentCoroutineContext().ensureActive()
                     failed
                 }

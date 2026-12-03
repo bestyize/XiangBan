@@ -38,7 +38,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Content-hashed Vite assets: cache-first for instant load
-  if (url.pathname.includes('/assets/')) {
+  if (url.pathname.startsWith('/assets/')) {
     event.respondWith(
       caches.match(req).then((cached) => {
         if (cached) return cached;
