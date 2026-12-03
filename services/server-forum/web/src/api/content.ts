@@ -1,7 +1,9 @@
 // 社区内容层接口：内容包、方案、项目、周刊、分享信息。
 import { request } from './forum'
 import { appRuntimeBase } from '@/lib/appRuntime'
-import type { Page } from './types'
+import type { Page, TopicItem } from './types'
+import type { CommunityScheme } from './schemes'
+import type { FeaturedIdea } from '@/lib/ideaCatalog'
 
 export const runtimeBase = appRuntimeBase(import.meta.env?.VITE_APP_RUNTIME_BASE, import.meta.env?.DEV === true)
 export const gameSandboxUrl = import.meta.env?.VITE_GAME_SANDBOX_URL as string | undefined
@@ -36,6 +38,17 @@ export interface PackItem {
   pure_data: boolean
   created_at: string
   updated_at: string
+}
+
+export type DiscoveryEntry =
+  | { type: 'topic'; topic: TopicItem }
+  | { type: 'pack'; pack: PackItem }
+  | { type: 'scheme'; scheme: Pick<CommunityScheme, 'id' | 'title' | 'summary' | 'created_at' | 'author'> }
+  | { type: 'featured'; item: FeaturedIdea }
+
+interface DiscoveryPage {
+  entries: DiscoveryEntry[]
+  has_more: boolean
 }
 
 export interface PackVersion {
@@ -145,6 +158,8 @@ export interface PublishInput {
 }
 
 export const contentApi = {
+  discoveryFeed: (page: number, tag: string, following: boolean) =>
+    request<DiscoveryPage>('GET', `/discover/feed${qs({ page, tag, following: following ? 'true' : undefined })}`, undefined, true, runtimeHeaders),
   uploadTicket: (kind: string, size: number, sha256: string, signal?: AbortSignal) =>
     request<UploadTicket>('POST', '/packs/upload-ticket', { kind, size, sha256 }, true, undefined, signal),
   publish: (input: PublishInput, signal?: AbortSignal) => request<{ id: number; slug: string }>('POST', '/packs', input, true, undefined, signal),

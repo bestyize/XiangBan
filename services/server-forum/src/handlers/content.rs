@@ -24,8 +24,11 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use uuid::Uuid;
 
+mod discovery_feed;
+
 pub fn routes() -> Router<AppState> {
     Router::new()
+        .route("/discover/feed", get(discovery_feed::list))
         .route("/packs", get(list_packs).post(create_pack))
         .route("/packs/upload-ticket", post(upload_ticket))
         .route("/packs/upload-status", get(upload_status))
@@ -205,6 +208,12 @@ fn runtime_protocols(headers: &HeaderMap) -> Vec<i16> {
     if parsed.is_empty() { vec![1] } else { parsed }
 }
 
+const PUBLIC_PACK_FILTER: &str = "p.status = 'published'
+    AND NOT EXISTS(SELECT 1 FROM users a WHERE a.uid=p.author_uid AND a.status='banned')
+    AND (p.topic_id IS NULL OR EXISTS(SELECT 1 FROM topics t WHERE t.id=p.topic_id AND t.status='normal' AND t.min_read_level=0))";
+
+const PUBLIC_SCHEME_FILTER: &str = "s.status='published' AND u.status<>'banned'";
+
 async fn list_packs(
     State(state): State<AppState>,
     MaybeUser(user): MaybeUser,
@@ -226,9 +235,7 @@ async fn list_packs(
     let order = if featured {
         "p.featured_at DESC, p.id DESC"
     } else if q.sort.as_deref() == Some("hot") { "p.apply_count DESC, p.id DESC" } else { "p.updated_at DESC, p.id DESC" };
-    let filter = "p.status = 'published'
-        AND NOT EXISTS(SELECT 1 FROM users a WHERE a.uid=p.author_uid AND a.status='banned')
-        AND (p.topic_id IS NULL OR EXISTS(SELECT 1 FROM topics t WHERE t.id=p.topic_id AND t.status='normal' AND t.min_read_level=0))
+    let filter = format!("{PUBLIC_PACK_FILTER}
         AND ($1::text IS NULL OR p.kind = $1)
         AND ($2::text IS NULL OR p.title ILIKE $2 OR p.summary ILIKE $2)
         AND ($3::text IS NULL OR $3 = ANY(p.tags))
@@ -238,7 +245,7 @@ async fn list_packs(
         AND ($6::bigint IS NULL OR p.remix_of_pack_id = $6)
         AND ($6::bigint IS NOT NULL OR (p.remix_of_pack_id IS NULL AND p.remix_of_author_uid IS NULL))
         AND COALESCE((SELECT v.runtime_protocol FROM pack_versions v WHERE v.pack_id=p.id AND v.version=p.current_version),1) = ANY($7::smallint[])
-        AND (NOT $8::bool OR p.featured_at IS NOT NULL)";
+        AND (NOT $8::bool OR p.featured_at IS NOT NULL)");
     let (total,): (i64,) = sqlx::query_as(&format!("SELECT count(*) FROM packs p WHERE {filter}"))
         .bind(&q.kind)
         .bind(&pattern)
@@ -948,9 +955,9 @@ async fn list_schemes(State(state): State<AppState>, MaybeUser(user): MaybeUser,
         Some(user.as_ref().ok_or_else(|| AppError::Unauthorized("请先登录".into()))?.uid)
     } else { None };
     let (page, size) = paging(q.page, q.page_size);
-    let filter = "s.status='published' AND u.status<>'banned'
+    let filter = format!("{PUBLIC_SCHEME_FILTER}
         AND ($1::uuid IS NULL OR (EXISTS(SELECT 1 FROM user_follows f WHERE f.follower_uid=$1 AND f.followed_uid=s.author_uid)
-            AND NOT EXISTS(SELECT 1 FROM user_blocks b WHERE b.blocker=$1 AND b.blocked=s.author_uid)))";
+            AND NOT EXISTS(SELECT 1 FROM user_blocks b WHERE b.blocker=$1 AND b.blocked=s.author_uid)))");
     let (total,): (i64,) = sqlx::query_as(&format!("SELECT count(*) FROM schemes s JOIN users u ON u.uid=s.author_uid WHERE {filter}"))
         .bind(follower)
         .fetch_one(&state.pool)

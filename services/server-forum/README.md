@@ -36,11 +36,11 @@ cargo test --manifest-path services/server-forum/Cargo.toml
 
 「龙鱼」展品播放朱红龙鱼，沿用 `/gallery-exhibits/fish/arowana/preview.html`。水族箱默认展示朱红龙鱼和砂石水草，设置中可切换蓝色龙鱼及孔雀鱼组合。播放时点按水面可投喂，网页版和手机离线包均支持。两张展品封面位于 `web/assets/gallery/`。
 
-首页「创意」的作品卡片使用 3:2 封面。首张卡通往微观展厅。碎花垂耳兔、《星夜骑士》《小王子》、Saltline 和 Oil Paint 的卡片先打开 `/ideas/works/:slug`。详情顶部通栏展示作品图片，多图时可横滑或点分页圆点切换。图片下方展示介绍、作者、来源和体验入口。体验按钮打开 `/create/run/ideas/:slug` 或作品官网。从详情打开站内作品时，关闭后回到该详情。从展厅打开的展品关闭后回到展厅。
+首页「发现」的作品卡片支持 3:4 至 3:2 的封面。微观展厅卡片通往展厅。碎花垂耳兔、《星夜骑士》《小王子》、Saltline 和 Oil Paint 的卡片先打开 `/ideas/works/:slug`。详情顶部通栏展示作品图片，多图时可横滑或点分页圆点切换。图片下方展示介绍、作者、来源和体验入口。体验按钮打开 `/create/run/ideas/:slug` 或作品官网。从详情打开站内作品时，关闭后回到该详情。从展厅打开的展品关闭后回到展厅。
 
 精选作品评论使用 `/api/ideas/:slug/comments`，接受公开目录中的 `work` 和 `exhibit`。网页复用全站评论组件，手机读写同一接口。留言、回复、点赞、图片和删除沿用日报评论的处理逻辑，各作品和日报按独立存储键隔离。
 
-网页和手机版实时读取同一份公开精选目录 [`web/public/ideas-catalog.json`](web/public/ideas-catalog.json)，随网页产物部署到 `https://res.xiangban.xyz/forum-web/ideas-catalog.json`，原 `/ideas-catalog.json` 地址会跳转到资源机。目录顺序就是创意首页的精选顺序。`cover` 用作列表封面和详情首图，可按显示顺序在 `images` 补充作品图。更新精选时只需发布新版网页产物，手机无需重新打包。作品包、方案和帖子仍从现有论坛接口读取。
+网页和手机版实时读取同一份公开精选目录 [`web/public/ideas-catalog.json`](web/public/ideas-catalog.json)，随网页产物部署到 `https://res.xiangban.xyz/forum-web/ideas-catalog.json`，原 `/ideas-catalog.json` 地址会跳转到资源机。发现页通过 `/api/discover/feed` 统一按发布时间倒序展示精选、作品包、方案和帖子，排序后再分页。精选使用目录日期，作品包、方案和帖子使用各自的首次创建时间。`cover` 用作列表封面和详情首图，可按显示顺序在 `images` 补充作品图。更新精选时只需发布新版网页产物，手机无需重新打包。作品包、方案和帖子仍从现有论坛接口读取。
 
 目录中的 `player` 标记站内可运行的精选。Android 从 `https://res.xiangban.xyz/idea-players/v1/packages/{id}.json` 读取版本、大小、SHA-256 和资源机 URL，下载 `files/{md5}.zip` 并验证 SHA-256 后进入 V2 小程序容器；在非计费网络启动时后台预缓存。水族箱从微观展厅进入同一运行容器。将下文产出的五个通用 V2 ZIP 暂存：
 

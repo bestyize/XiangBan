@@ -147,6 +147,63 @@ impl Harness {
 }
 
 #[tokio::test]
+async fn discovery_feed_sorts_all_sources_by_publication_before_paging() -> Result<(), Box<dyn std::error::Error>> {
+    let Some(h) = harness().await? else { return Ok(()) };
+    let author = Uuid::new_v4();
+    sqlx::query("INSERT INTO users(uid,nickname) VALUES($1,'作者')").bind(author).execute(&h.pool).await?;
+    let category: i32 = sqlx::query_scalar("INSERT INTO categories(slug,name,section) VALUES('feed-fixture','测试','ideas') RETURNING id")
+        .fetch_one(&h.pool).await?;
+    sqlx::query("INSERT INTO topics(category_id,author_uid,title,body_md,body_html,created_at,pinned,pin_scope,min_read_level)
+        SELECT $1,$2,title,'正文','<p>正文</p>',published::timestamptz,pinned,scope,level
+        FROM (VALUES ('新帖子','2026-12-05 00:00Z',false,'none',0),
+                     ('已关联帖子','2026-12-06 00:00Z',false,'none',0),
+                     ('受限帖子','2026-12-07 00:00Z',false,'none',2),
+                     ('旧置顶帖','2026-12-01 00:00Z',true,'site',0)) AS fixtures(title,published,pinned,scope,level)")
+        .bind(category).bind(author).execute(&h.pool).await?;
+    let linked: i64 = sqlx::query_scalar("SELECT id FROM topics WHERE title='已关联帖子'").fetch_one(&h.pool).await?;
+    sqlx::query("INSERT INTO packs(kind,slug,title,author_uid,topic_id,created_at,updated_at) VALUES
+        ('game','feed-new','新作品包',$1,$2,'2026-12-04 00:00Z','2026-12-04 00:00Z'),
+        ('game','feed-old','旧作品包',$1,NULL,'2026-11-30 00:00Z','2026-12-09 00:00Z'),
+        ('game','feed-featured','重复的精选作品包',$1,NULL,'2026-12-06 00:00Z','2026-12-06 00:00Z')")
+        .bind(author).bind(linked).execute(&h.pool).await?;
+    sqlx::query("INSERT INTO schemes(author_uid,title,created_at) VALUES($1,'桌面方案','2026-12-02 00:00Z')")
+        .bind(author).execute(&h.pool).await?;
+
+    let web_dir = std::env::temp_dir().join(&h.schema);
+    tokio::fs::create_dir(&web_dir).await?;
+    tokio::fs::write(web_dir.join("ideas-catalog.json"), r#"{"items":[{"id":"feed-fixture","title":"精选作品","date":"2026-12-03","pack_slug":"feed-featured"}]}"#).await?;
+    let mut state = h.state.clone();
+    Arc::make_mut(&mut state.config).web_dir = web_dir.clone();
+    let app = crate::build_router(state);
+    let mut pages = Vec::new();
+    for page in 1..=3 {
+        pages.push(call(&app, "GET", &format!("/api/discover/feed?page_size=2&page={page}"), None, Value::Null).await);
+    }
+    let filtered = call(&app, "GET", "/api/discover/feed?tag=absent", None, Value::Null).await;
+    tokio::fs::remove_file(web_dir.join("ideas-catalog.json")).await?;
+    tokio::fs::remove_dir(web_dir).await?;
+    h.finish().await?;
+
+    let expected = [
+        [("topic", "topic", "新帖子"), ("pack", "pack", "新作品包")],
+        [("featured", "item", "精选作品"), ("scheme", "scheme", "桌面方案")],
+        [("topic", "topic", "旧置顶帖"), ("pack", "pack", "旧作品包")],
+    ];
+    for (index, ((status, page), cards)) in pages.into_iter().zip(expected).enumerate() {
+        assert_eq!(status, StatusCode::OK, "{page}");
+        assert_eq!(page["has_more"], index < 2);
+        let entries = page["entries"].as_array().unwrap();
+        assert_eq!(entries.len(), cards.len(), "{page}");
+        for (entry, (kind, field, title)) in entries.iter().zip(cards) {
+            assert_eq!(entry["type"], kind);
+            assert_eq!(entry[field]["title"], title);
+        }
+    }
+    assert_eq!(filtered, (StatusCode::OK, json!({"entries":[],"has_more":false})));
+    Ok(())
+}
+
+#[tokio::test]
 async fn reset_monitor_only_reads_validated_published_snapshots() -> Result<(), Box<dyn std::error::Error>> {
     let Some(h) = harness().await? else { return Ok(()) };
     let public = "/api/discover/reset-monitor";

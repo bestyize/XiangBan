@@ -45,49 +45,37 @@ data class IdeaRuntimeDownload(
     val url: String,
 )
 
+@Serializable
 sealed interface IdeaFeedEntry {
     val key: String
-    val date: String
 
+    @Serializable
+    @SerialName("featured")
     data class Featured(val item: FeaturedIdea) : IdeaFeedEntry {
         override val key get() = "featured:${item.id}"
-        override val date get() = item.date
     }
 
+    @Serializable
+    @SerialName("pack")
     data class Work(val pack: Pack) : IdeaFeedEntry {
         override val key get() = "pack:${pack.id}"
-        override val date get() = pack.updatedAt
     }
 
-    data class Plan(val scheme: Scheme) : IdeaFeedEntry {
+    @Serializable
+    @SerialName("scheme")
+    data class Plan(val scheme: IdeaFeedPlan) : IdeaFeedEntry {
         override val key get() = "scheme:${scheme.id}"
-        override val date get() = scheme.createdAt
     }
 
+    @Serializable
+    @SerialName("topic")
     data class Post(val topic: Topic) : IdeaFeedEntry {
         override val key get() = "topic:${topic.id}"
-        override val date get() = topic.createdAt
     }
 }
 
-data class IdeaFeedPage(val entries: List<IdeaFeedEntry>, val hasMore: Boolean)
+@Serializable
+data class IdeaFeedPlan(val id: Long, val title: String, val author: PackAuthor, @SerialName("created_at") val createdAt: String)
 
-/** 与网页一样，精选按目录顺序在前，同页社区内容按时间混排。 */
-fun mergeIdeaFeedPage(
-    featured: List<FeaturedIdea>,
-    packs: Page<Pack>?,
-    schemes: Page<Scheme>?,
-    topics: Page<Topic>?,
-): IdeaFeedPage {
-    val packTopics = packs?.items.orEmpty().mapNotNull(Pack::topicId).toSet()
-    val featuredPacks = featured.mapNotNull(FeaturedIdea::packSlug).toSet()
-    val community = buildList<IdeaFeedEntry> {
-        topics?.items.orEmpty().filterNot { it.id in packTopics }.forEach { add(IdeaFeedEntry.Post(it)) }
-        packs?.items.orEmpty().filterNot { it.slug in featuredPacks }.forEach { add(IdeaFeedEntry.Work(it)) }
-        schemes?.items.orEmpty().forEach { add(IdeaFeedEntry.Plan(it)) }
-    }.sortedByDescending { parseIsoMillis(it.date) ?: 0L }
-    return IdeaFeedPage(
-        entries = featured.map { IdeaFeedEntry.Featured(it) } + community,
-        hasMore = listOfNotNull(packs, schemes, topics).any { it.hasMore },
-    )
-}
+@Serializable
+data class IdeaFeedPage(val entries: List<IdeaFeedEntry>, @SerialName("has_more") val hasMore: Boolean)

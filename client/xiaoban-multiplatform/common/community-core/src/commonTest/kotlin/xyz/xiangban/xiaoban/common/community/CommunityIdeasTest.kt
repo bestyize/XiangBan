@@ -52,22 +52,22 @@ class CommunityIdeasTest {
     }
 
     @Test
-    fun mixedPageKeepsEditorialOrderDeduplicatesAndUsesAllSourcesForPagination() {
-        val gallery = FeaturedIdea("gallery", "gallery", "展厅", "", "/a.webp", author = "A", date = "2026-11-15", href = "/ideas")
-        val curated = gallery.copy(id = "curated", kind = "work", date = "2026-11-17", packSlug = "curated")
-        val category = CategoryRef(1, "ideas-uncategorized", "默认")
-        val author = PublicUser("uid", "作者")
-        val post = Topic(7, "帖子", category = category, author = author, createdAt = "2026-11-15T00:00:00Z")
-        val pack = Pack(7, "game", title = "作品包", topicId = 6, updatedAt = "2026-11-15T10:00:00+08:00")
-        val scheme = Scheme(7, PackAuthor(author.uid, author.nickname), "方案", items = emptyList(), createdAt = "2026-11-15T03:00:00Z")
-        val postPage = Page(items = listOf(post.copy(id = 6), post.copy(id = 5), post))
-        val packPage = Page(items = listOf(pack, pack.copy(id = 8, slug = "curated", topicId = 5)))
-        val schemePage = Page(items = listOf(scheme), pageSize = 1, total = 2)
+    fun discoveryFeedPreservesTheServerOrderAndPagination() = runTest {
+        val server = FakeServer()
+        server.on("/api/discover/feed", body = """
+            {"entries":[
+              {"type":"pack","pack":{"id":7,"kind":"game","title":"作品包","created_at":"2026-12-04T08:00:00Z"}},
+              {"type":"featured","item":{"id":"gallery","kind":"gallery","title":"展厅","description":"预览","cover":"/gallery.webp","author":"A","date":"2026-12-03","href":"/ideas?tab=gallery"}},
+              {"type":"scheme","scheme":{"id":2,"title":"桌面方案","author":{"uid":"author","nickname":"作者"},"created_at":"2026-12-02T08:00:00Z"}},
+              {"type":"topic","topic":{"id":3,"title":"帖子","category":{"id":1,"slug":"create-game","name":"游戏"},"author":{"uid":"author","nickname":"作者"}}}
+            ],"has_more":true}
+        """.trimIndent())
+        val api = ForumApi(server.client, CommunityConfig()) { null }
+        val feed = api.discoveryFeed(2)
 
-        val feed = mergeIdeaFeedPage(listOf(gallery, curated), packPage, schemePage, postPage)
-
-        assertEquals(listOf("featured:gallery", "featured:curated", "scheme:7", "pack:7", "topic:7"), feed.entries.map { it.key })
+        assertEquals("2", server.requests.single().url.parameters["page"])
+        assertEquals(listOf("pack:7", "featured:gallery", "scheme:2", "topic:3"), feed.entries.map { it.key })
+        assertEquals("2026-12-04T08:00:00Z", (feed.entries.first() as IdeaFeedEntry.Work).pack.createdAt)
         assertTrue(feed.hasMore)
-        assertEquals(setOf("pack:7", "pack:8", "topic:7"), mergeIdeaFeedPage(emptyList(), packPage, null, postPage).entries.map { it.key }.toSet())
     }
 }

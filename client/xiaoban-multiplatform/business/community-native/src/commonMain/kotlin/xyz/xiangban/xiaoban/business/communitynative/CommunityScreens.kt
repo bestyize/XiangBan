@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import xyz.xiangban.xiaoban.common.community.ForumCategories
 import xyz.xiangban.xiaoban.common.community.ForumDiscussionTabs
 import xyz.xiangban.xiaoban.common.community.ForumSection
 import xyz.xiangban.xiaoban.common.community.Load
@@ -78,8 +77,6 @@ fun CommunityScreen(
         resourceSub in setOf("directory:software", "open", "resource-open") -> SoftwareResourceTab
         else -> ResourceTabs.firstOrNull { it.first == resourceSub }?.first ?: WishBoardSlug
     }
-    val loader = rememberLoader(env, "forum-categories") { ForumCategories(env.forum.categories()) }
-    val categoryState by loader.state.collectAsState()
     val session by env.session.state.collectAsState()
     val notificationRevision by env.social.notificationRevision.collectAsState()
     val unread = if (session.loggedIn) {
@@ -120,7 +117,7 @@ fun CommunityScreen(
         if (current != CommunitySection.Discuss) Hairline()
         Box(Modifier.weight(1f).fillMaxWidth()) {
             RetainedTabPage(selected = current == CommunitySection.Discover) {
-                IdeasFeed(env, categoryState, loader::reload, open)
+                IdeasFeed(env, open)
             }
             IntelTab.entries.forEach { page ->
                 key(page.key) {

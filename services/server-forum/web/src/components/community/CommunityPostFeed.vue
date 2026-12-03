@@ -1,17 +1,13 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { api } from '@/api/forum'
-import { contentApi, type PackItem } from '@/api/content'
-import type { TopicItem } from '@/api/types'
-import type { CommunityScheme } from '@/api/schemes'
-import { useMeta } from '@/stores/meta'
+import { contentApi, type DiscoveryEntry } from '@/api/content'
 import { useSession } from '@/stores/session'
 import { useTopicComposer } from '@/stores/topicComposer'
 import { galleryTab } from '@/lib/microGallery'
-import { sectionScope, categoryLabel } from '@/lib/communityStructure'
+import { categoryLabel } from '@/lib/communityStructure'
 import type { IdeaCardItem } from '@/lib/ideaCards'
-import { ideaCoverFallback, loadFeaturedIdeas } from '@/lib/ideaCatalog'
+import { ideaCoverFallback } from '@/lib/ideaCatalog'
 import { kindLabel } from '@/lib/content'
 import IdeaCard from '@/components/community/IdeaCard.vue'
 import DiscoverMasonry from '@/components/community/DiscoverMasonry.vue'
@@ -20,64 +16,16 @@ import RequestState from '@/components/community/RequestState.vue'
 import { useCommunityResource } from '@/components/community/resource'
 
 const route = useRoute(), router = useRouter(), session = useSession()
-const meta = useMeta()
 const composer = useTopicComposer()
 const query = (key:string) => typeof route.query[key] === 'string' ? route.query[key] : ''
 const showGallery = computed(() => query('tab') === galleryTab.key)
 const tag = computed(() => query('tag'))
 const following = computed(() => query('mode') === 'following' || query('sort') === 'following' || query('tab') === 'following')
 const page = computed(() => Math.min(1000, Math.max(1, Math.floor(Number(query('page')) || 1))))
-const scope = computed(() => ({ category: sectionScope(meta.categories, 'ideas'), tag: tag.value || undefined, active_only: true }))
-
-type Entry = {kind:'topic'; value:TopicItem & { images?: string[] }} | {kind:'pack'; value:PackItem} | {kind:'scheme'; value:CommunityScheme}
-function date(entry:Entry) {
-  return Date.parse(entry.kind === 'pack' ? entry.value.updated_at : entry.value.created_at) || 0
-}
 const { data, loading, error, load, refresh } = useCommunityResource(async () => {
-  const current = page.value
-  if (showGallery.value || (following.value && !session.loggedIn) || !meta.categories.length) return null
-  const [topics, packs, schemes] = await Promise.all([
-    following.value ? api.followingTopics(current, scope.value) : api.topics({...scope.value, sort:'new', page:current}),
-    contentApi.packs({ tag:tag.value || undefined, sort:'new', page:current, following:following.value}),
-    !tag.value ? contentApi.schemes(current, following.value) : null,
-  ])
-  const packTopics = new Set(packs?.items.map(item => item.topic_id))
-  const entries:Entry[] = [
-    ...(topics?.items.filter(item => !packTopics.has(item.id)).map(value => ({kind:'topic' as const,value})) ?? []),
-    ...(packs?.items.map(value => ({kind:'pack' as const,value})) ?? []),
-    ...(schemes?.items.map(value => ({kind:'scheme' as const,value})) ?? []),
-  ]
-  return { entries:entries.sort((a,b) => date(b)-date(a)), hasMore:[topics,packs,schemes].some(result => result && result.page * result.page_size < result.total) }
+  if (showGallery.value || (following.value && !session.loggedIn)) return null
+  return contentApi.discoveryFeed(page.value, tag.value, following.value)
 })
-const showFeaturedIdeas = computed(() => !showGallery.value && !tag.value && !following.value && page.value === 1)
-const featuredCatalog = useCommunityResource(loadFeaturedIdeas)
-watch(showFeaturedIdeas, show => { if (show) void featuredCatalog.refresh() }, { immediate: true })
-const featuredIdeas = computed(() => showFeaturedIdeas.value ? featuredCatalog.data.value ?? [] : [])
-
-function communityIdeaCard(entry: Entry): IdeaCardItem {
-  if (entry.kind === 'topic') {
-    const topic = entry.value
-    return {
-      id: 'topic-' + topic.id, to: { name: 'topic', params: { id: topic.id } },
-      title: topic.title, description: topic.excerpt, cover: topic.images?.[0],
-      label: categoryLabel(topic.category), author: topic.author.nickname, avatar: topic.author.avatar_url, date: topic.created_at, topic,
-    }
-  }
-  if (entry.kind === 'pack') {
-    const pack = entry.value
-    return {
-      id: 'pack-' + pack.id, to: { name: 'pack', params: { id: pack.id } },
-      title: pack.title, description: pack.summary, cover: pack.cover_url,
-      label: kindLabel(pack.kind), author: pack.author?.nickname, date: pack.created_at,
-    }
-  }
-  const scheme = entry.value
-  return {
-    id: 'scheme-' + scheme.id, to: { name: 'scheme', params: { id: scheme.id } },
-    title: scheme.title, description: scheme.summary, label: '桌面方案',
-    author: scheme.author.nickname, date: scheme.created_at,
-  }
-}
 
 const featuredCardPresentation = new Map<string, Pick<IdeaCardItem, 'avatarColor'> & { title?: string; label?: string }>([
   ['jiangshan-map', { avatarColor: '#A8640C' }],
@@ -89,32 +37,43 @@ const featuredCardPresentation = new Map<string, Pick<IdeaCardItem, 'avatarColor
   ['oil-paint', { avatarColor: '#D93A44', title: 'Oil Paint · 实时油画漫步' }],
   ['whale-girl', { avatarColor: '#2F6FDB' }],
 ])
-const featuredCards = computed<IdeaCardItem[]>(() => {
-  const catalog = new Map(featuredIdeas.value.map(item => [item.id, item]))
-  const order = new Set([...featuredCardPresentation.keys(), ...catalog.keys()])
-  return [...order].flatMap(id => {
-    const item = catalog.get(id)
-    if (!item) return []
-    const bundledCover = ideaCoverFallback(id)
-    return [{
-      ...item,
-      ...featuredCardPresentation.get(id),
-      cover: bundledCover ?? item.cover,
-      fallbackCover: bundledCover ? item.cover : undefined,
-      to: item.kind === 'gallery' ? item.href : { name: 'idea-work', params: { slug: id } },
-    }]
-  })
-})
-const ideaCards = computed(() => {
-  if (showGallery.value) return []
-  const featuredPacks = new Set(featuredIdeas.value.flatMap(item => item.pack_slug ? [item.pack_slug] : []))
-  const entries = data.value?.entries ?? []
-  const community = entries
-    .filter(entry => entry.kind !== 'pack' || !featuredPacks.has(entry.value.slug))
-    .map(communityIdeaCard)
-  return [...featuredCards.value, ...community]
-})
-watch([() => meta.categories,showGallery,tag,following,page,() => session.user?.uid,() => session.loggedIn],load,{immediate:true})
+function discoveryCard(entry: DiscoveryEntry): IdeaCardItem {
+  if (entry.type === 'topic') {
+    const topic = entry.topic
+    return {
+      id: 'topic-' + topic.id, to: { name: 'topic', params: { id: topic.id } },
+      title: topic.title, description: topic.excerpt, cover: topic.images?.[0],
+      label: categoryLabel(topic.category), author: topic.author.nickname, avatar: topic.author.avatar_url, date: topic.created_at, topic,
+    }
+  }
+  if (entry.type === 'pack') {
+    const pack = entry.pack
+    return {
+      id: 'pack-' + pack.id, to: { name: 'pack', params: { id: pack.id } },
+      title: pack.title, description: pack.summary, cover: pack.cover_url,
+      label: kindLabel(pack.kind), author: pack.author?.nickname, date: pack.created_at,
+    }
+  }
+  if (entry.type === 'scheme') {
+    const scheme = entry.scheme
+    return {
+      id: 'scheme-' + scheme.id, to: { name: 'scheme', params: { id: scheme.id } },
+      title: scheme.title, description: scheme.summary, label: '桌面方案',
+      author: scheme.author.nickname, date: scheme.created_at,
+    }
+  }
+  const item = entry.item
+  const bundledCover = ideaCoverFallback(item.id)
+  return {
+    ...item,
+    ...featuredCardPresentation.get(item.id),
+    cover: bundledCover ?? item.cover,
+    fallbackCover: bundledCover ? item.cover : undefined,
+    to: item.kind === 'gallery' ? item.href : { name: 'idea-work', params: { slug: item.id } },
+  }
+}
+const ideaCards = computed(() => showGallery.value ? [] : (data.value?.entries ?? []).map(discoveryCard))
+watch([showGallery, tag, following, page, () => session.user?.uid, () => session.loggedIn], load, { immediate: true })
 watch(() => composer.saved, saved => { if (saved && !showGallery.value) void refresh() })
 
 function navigate(values:Record<string,string|undefined>) {
@@ -129,24 +88,20 @@ function go(value:number) { navigate({page:String(value)}) }
 <template>
   <div class="community-post-feed">
     <button v-if="!showGallery && tag" class="active-topic" type="button" @click="navigate({tag:undefined,page:undefined})"># {{ tag }} ×</button>
-    <RequestState v-if="showFeaturedIdeas" :loading="featuredCatalog.loading.value" :error="featuredCatalog.error.value"
-      @retry="featuredCatalog.refresh" />
     <DiscoverMasonry v-if="ideaCards.length">
       <IdeaCard v-for="card in ideaCards" :key="card.id" :card="card" />
     </DiscoverMasonry>
     <MicroGallery v-if="showGallery" />
-    <RequestState v-else-if="!meta.categories.length && (meta.categoriesLoading || meta.categoriesError)"
-      :loading="meta.categoriesLoading" :error="meta.categoriesError" @retry="meta.load()" />
     <div v-else-if="following && !session.loggedIn" class="login-prompt">
       <p>登录后查看关注动态。</p><button class="community-button" @click="session.requireLogin()">登录</button>
     </div>
     <template v-else>
       <RequestState :loading="loading" :error="error" @retry="load" />
-      <RequestState v-if="data && !data.entries.length && !ideaCards.length && (!showFeaturedIdeas || (!featuredCatalog.loading.value && !featuredCatalog.error.value))" empty />
-      <div v-if="data && (page > 1 || data.hasMore)" class="discussion-pager">
+      <RequestState v-if="data && !ideaCards.length" empty />
+      <div v-if="data && (page > 1 || data.has_more)" class="discussion-pager">
         <button class="community-button" :disabled="page <= 1" @click="go(page - 1)">上一页</button>
         <span>第 {{ page }} 页</span>
-        <button class="community-button" :disabled="!data.hasMore || page >= 1000" @click="go(page + 1)">下一页</button>
+        <button class="community-button" :disabled="!data.has_more || page >= 1000" @click="go(page + 1)">下一页</button>
       </div>
     </template>
   </div>

@@ -3,7 +3,7 @@
 use crate::{error::{AppError, AppResult}, users::{ForumUser, PublicUser}};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use sqlx::{PgPool, Postgres, QueryBuilder};
+use sqlx::{PgConnection, PgPool, Postgres, QueryBuilder};
 use std::collections::HashMap;
 use uuid::Uuid;
 
@@ -125,7 +125,7 @@ pub struct TopicItem {
 }
 
 #[derive(sqlx::FromRow)]
-struct TopicRow {
+pub(crate) struct TopicRow {
     id: i64,
     title: String,
     excerpt: String,
@@ -274,7 +274,7 @@ pub(crate) fn push_category_filter(qb: &mut QueryBuilder<'_, Postgres>, slug: &s
         .push(")))");
 }
 
-fn push_filters(qb: &mut QueryBuilder<'_, Postgres>, f: &ListFilter) {
+pub(crate) fn push_filters(qb: &mut QueryBuilder<'_, Postgres>, f: &ListFilter) {
     qb.push(" WHERE t.status = 'normal'");
     qb.push(" AND NOT EXISTS(SELECT 1 FROM content_discussions d WHERE d.topic_id=t.id AND d.managed)");
     // 阅读权限：公开的、等级够的，以及读者自己发的。
@@ -386,7 +386,14 @@ pub async fn get_topic(pool: &PgPool, id: i64) -> Result<Option<TopicItem>, AppE
     })
 }
 
-async fn attach_tags(pool: &PgPool, rows: Vec<TopicRow>, viewer: Option<Uuid>) -> Result<Vec<TopicItem>, AppError> {
+pub(crate) async fn topic_rows_by_ids(conn: &mut PgConnection, ids: &[i64]) -> AppResult<Vec<TopicRow>> {
+    Ok(sqlx::query_as(&format!("{SELECT} WHERE t.id = ANY($1)"))
+        .bind(ids)
+        .fetch_all(conn)
+        .await?)
+}
+
+pub(crate) async fn attach_tags(pool: &PgPool, rows: Vec<TopicRow>, viewer: Option<Uuid>) -> Result<Vec<TopicItem>, AppError> {
     let ids: Vec<i64> = rows.iter().map(|r| r.id).collect();
     let pairs: Vec<(i64, String)> = if ids.is_empty() {
         vec![]

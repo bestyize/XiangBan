@@ -52,6 +52,9 @@ class ForumApi(private val client: HttpClient, private val config: CommunityConf
     private suspend fun featuredTools(source: JsonHttp): List<Pack> =
         source.send(HttpMethod.Get, "/api/packs?kind=app&page=1&featured=true", serializer<Page<Pack>>()).items
 
+    suspend fun discoveryFeed(page: Int): IdeaFeedPage =
+        getPack("/api/discover/feed${query("page" to page)}")
+
     /** 与网页创意页共用公开目录，读取不依赖账号恢复。 */
     suspend fun featuredIdeas(): List<FeaturedIdea> =
         http.send(HttpMethod.Get, "/ideas-catalog.json", serializer<FeaturedIdeaCatalog>()).items

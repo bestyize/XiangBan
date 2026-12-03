@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
@@ -29,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -37,84 +34,38 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import xyz.xiangban.xiaoban.common.community.CapabilityPackKinds
 import coil3.compose.AsyncImage
-import xyz.xiangban.xiaoban.common.community.FeaturedIdea
-import xyz.xiangban.xiaoban.common.community.ForumCategories
-import xyz.xiangban.xiaoban.common.community.ForumSection
 import xyz.xiangban.xiaoban.common.community.IdeaFeedEntry
 import xyz.xiangban.xiaoban.common.community.Load
-import xyz.xiangban.xiaoban.common.community.Page
 import xyz.xiangban.xiaoban.common.community.Topic
 import xyz.xiangban.xiaoban.common.community.cardTitle
 import xyz.xiangban.xiaoban.common.community.kindLabel
-import xyz.xiangban.xiaoban.common.community.mergeIdeaFeedPage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun IdeasFeed(
     env: CommunityEnv,
-    categoryState: Load<ForumCategories>,
-    reloadCategories: () -> Unit,
     open: (Route) -> Unit,
 ) {
     var selectedPage by rememberSaveable { mutableIntStateOf(1) }
     val page = selectedPage
     val listState = rememberLazyStaggeredGridState()
     val session by env.session.state.collectAsState()
-    val catalog = rememberLoader(env, "ideas-catalog") { env.forum.featuredIdeas() }
-    val packs = rememberLoader(env, Triple("ideas-packs", page, session.accountId)) {
-        env.forum.packs(sort = "new", page = page)
-    }
-    val schemes = rememberLoader(env, Triple("ideas-schemes", page, session.accountId)) { env.content.schemes(page) }
-    val category = (categoryState as? Load.Ready)?.value?.boardsIn(ForumSection.Ideas)?.joinToString(",") { it.slug }
-    val topics = if (category != null) {
-        rememberLoader(env, listOf("ideas-topics", page, session.accountId, category)) {
-            if (category.isEmpty()) Page<Topic>()
-            else env.forum.topics(sort = "new", category = category, page = page, home = false, activeOnly = true)
-        }
-    } else null
+    val loader = rememberLoader(env, Triple("discovery-feed", page, session.accountId)) { env.forum.discoveryFeed(page) }
+    val state by loader.state.collectAsState()
+    val feed = (state as? Load.Ready)?.value
+    val loading = state is Load.Loading
 
-    val catalogState by catalog.state.collectAsState()
-    val packState by packs.state.collectAsState()
-    val schemeState by schemes.state.collectAsState()
-    val topicState = topics?.state?.collectAsState()?.value ?: (categoryState as? Load.Failed ?: Load.Loading)
-    val showFeatured = page == 1
-    val featured = remember(showFeatured, catalogState) {
-        if (!showFeatured) emptyList()
-        else (catalogState as? Load.Ready)?.value.orEmpty()
-            .sortedBy { featuredCardColors.keys.indexOf(it.id).takeIf { index -> index >= 0 } ?: Int.MAX_VALUE }
-    }
-    val feed = remember(featured, packState, schemeState, topicState) {
-        mergeIdeaFeedPage(
-            featured, (packState as? Load.Ready)?.value, (schemeState as? Load.Ready)?.value,
-            (topicState as? Load.Ready)?.value,
-        )
-    }
-    val communityStates = listOf(packState, schemeState, topicState)
-    val loading = (showFeatured && catalogState is Load.Loading) || communityStates.any { it is Load.Loading }
-    val failure = when {
-        communityStates.any { it is Load.Failed } -> "部分创意内容加载失败"
-        showFeatured && catalogState is Load.Failed -> "精选作品加载失败"
-        else -> null
-    }
-
-    fun refresh() {
-        if (showFeatured) catalog.reload()
-        packs.reload()
-        schemes.reload()
-        if (topics == null) reloadCategories() else topics.reload()
-    }
-
-    PullToRefreshBox(isRefreshing = loading, onRefresh = ::refresh, modifier = Modifier.fillMaxSize()) {
+    PullToRefreshBox(isRefreshing = loading, onRefresh = loader::reload, modifier = Modifier.fillMaxSize()) {
         LazyVerticalStaggeredGrid(
             columns = StaggeredGridCells.Fixed(2), modifier = Modifier.fillMaxSize(), state = listState,
             contentPadding = CommunityFeedPadding, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalItemSpacing = 8.dp,
         ) {
-            if (!loading) {
-                if (failure != null) item(key = "error", span = StaggeredGridItemSpan.FullLine) {
-                    Banner(failure, warn = true, actionText = "重试", onAction = ::refresh)
-                }
+            if (state is Load.Failed) item(key = "error", span = StaggeredGridItemSpan.FullLine) {
+                Banner("发现内容加载失败", warn = true, actionText = "重试", onAction = loader::reload)
+            }
+            if (feed != null) {
                 items(feed.entries, key = { it.key }) { entry -> IdeaFeedCard(entry, env, open, Modifier) }
-                if (feed.entries.isEmpty() && failure == null) item(span = StaggeredGridItemSpan.FullLine) {
+                if (feed.entries.isEmpty()) item(span = StaggeredGridItemSpan.FullLine) {
                     CenterMessage("暂时没有创意内容", modifier = Modifier.fillMaxWidth().height(150.dp))
                 }
                 if (page > 1 || feed.hasMore) item(span = StaggeredGridItemSpan.FullLine) {
@@ -156,7 +107,7 @@ private fun IdeaFeedCard(entry: IdeaFeedEntry, env: CommunityEnv, open: (Route) 
             }
         }
         is IdeaFeedEntry.Work -> with(entry.pack) {
-            CommunityWorkCard(title, coverUrl?.let(env.forum::imageUrl), kindLabel(kind), author?.nickname, updatedAt, modifier) {
+            CommunityWorkCard(title, coverUrl?.let(env.forum::imageUrl), kindLabel(kind), author?.nickname, createdAt, modifier) {
                 open(if (kind in CapabilityPackKinds) Route.Ability(id) else Route.Pack(id))
             }
         }
@@ -198,7 +149,7 @@ internal fun CommunityWorkCard(
                 contentScale = ContentScale.Crop, alignment = Alignment.Center, onSuccess = {
                     val image = it.result.image
                     if (image.width > 0 && image.height > 0) {
-                        val value = (image.width.toFloat() / image.height).coerceIn(.75f, 4f / 3f)
+                        val value = (image.width.toFloat() / image.height).coerceIn(.75f, 1.5f)
                         coverRatios[cover] = value; ratio = value
                     }
                 })
