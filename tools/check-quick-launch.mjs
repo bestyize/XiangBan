@@ -29,14 +29,21 @@ const homeTargets = new Map([...native.matchAll(/^ *Target\("([^"]+)".*homepage 
   .map(match => [match[1], match[2]]));
 const documented = [...inventory.matchAll(/^\| ([^|]+) \| [^|]+ \| `([^`]+)` \|/gm)];
 assert.equal(homeTargets.size, documented.length, 'keep the home link inventory in sync');
+assert.equal(new Set(documented.map(match => match[1])).size, documented.length, 'duplicate documented home target');
 for (const [, name, address] of documented) {
   assert.equal(homeTargets.get(name), address, 'undocumented or mismatched home link for ' + name);
-  assert.ok(new URL(address).hostname, 'home link must have a destination: ' + name);
+  if (address.startsWith('intent:')) {
+    assert.match(address, /^intent:#Intent;action=[\w.]+;(?:[^;]+;)*end$/, 'invalid Android home intent: ' + name);
+  } else {
+    assert.ok(new URL(address).hostname, 'home link must have a destination: ' + name);
+  }
   const target = native.split('\n').find(line => line.includes('Target("' + name + '",'));
   assert.ok(target.includes('packages = listOf("'), 'home link must be bound to a package: ' + name);
 }
 assert.equal(homeTargets.get('哔哩哔哩'), 'bilibili://home');
 assert.equal(homeTargets.get('小红书'), 'xhsdiscover://home/explore');
+assert.equal(homeTargets.get('快手极速版'), 'ksnebula://home');
+assert.equal(homeTargets.get('百度'), 'intent:#Intent;action=com.baidu.searchbox.action.HOME;category=android.intent.category.DEFAULT;B.key_switch_to_home=true;end');
 assert.match(native, /setPackage\(packageName\)/, 'home intents must be restricted to the installed target');
 assert.match(native, /activity\.startActivity\(fallback\)/, 'unsupported home links must use the normal launcher');
 assert.match(native, /queryIntentActivities/, 'unknown packages must resolve installed launchers');

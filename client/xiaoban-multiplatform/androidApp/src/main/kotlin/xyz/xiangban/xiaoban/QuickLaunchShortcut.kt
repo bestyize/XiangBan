@@ -11,7 +11,6 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.drawable.Icon
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
@@ -32,7 +31,7 @@ internal object QuickLaunchShortcut {
     val targets: Map<String, Target> = listOf(
         Target("微信", "wechat.webp", packages = listOf("com.tencent.mm")),
         Target("支付宝", "alipay.webp", packages = listOf("com.eg.android.AlipayGphone")),
-        Target("淘宝", "taobao.webp", packages = listOf("com.taobao.taobao")),
+        Target("淘宝", "taobao.webp", packages = listOf("com.taobao.taobao"), homepage = "https://m.taobao.com/index.htm"),
         Target("京东", "jd.webp", packages = listOf("com.jingdong.app.mall"), homepage = "openapp.jdmobile://virtual?params=%7B%22category%22%3A%22jump%22%2C%22des%22%3A%22HomePage%22%7D"),
         Target("拼多多", "pdd.webp", packages = listOf("com.xunmeng.pinduoduo"), homepage = "https://mobile.yangkeduo.com/"),
         Target("美团", "meituan.webp", packages = listOf("com.sankuai.meituan"), homepage = "https://i.meituan.com/"),
@@ -53,7 +52,7 @@ internal object QuickLaunchShortcut {
         Target("携程旅行", "ctrip.webp", packages = listOf("ctrip.android.view")),
         Target("闲鱼", "xianyu.webp", packages = listOf("com.taobao.idlefish")),
         Target("飞书", "feishu.webp", packages = listOf("com.ss.android.lark")),
-        Target("红果短剧", "appstore-6451407032.webp", labels = listOf("红果免费短剧")),
+        Target("红果短剧", "appstore-6451407032.webp", packages = listOf("com.phoenix.read"), labels = listOf("红果免费短剧"), homepage = "dragon8662://main?tabName=bookmall"),
         Target("红果漫剧", "appstore-6745890963.webp"),
         Target("国家网络身份认证", "appstore-1588080869.webp", labels = listOf("国家网络身份认证APP")),
         Target("千问", "appstore-6466733523.webp", packages = listOf("com.aliyun.tongyi"), labels = listOf("通义千问", "通义"), homepage = "https://www.qianwen.com/"),
@@ -85,7 +84,7 @@ internal object QuickLaunchShortcut {
         Target("大众点评", "appstore-351091731.webp", packages = listOf("com.dianping.v1"), homepage = "dianping://home"),
         Target("BOSS直聘", "appstore-887314963.webp", packages = listOf("com.hpbr.bosszhipin"), homepage = "bosszp://bosszhipin.app/openwith?type=openmain&tab=0&subtab=0&tag=1&encryptSubId=abcdefg&stuTab=0"),
         Target("中国工商银行", "appstore-423514795.webp"),
-        Target("优酷视频", "appstore-336141475.webp", packages = listOf("com.youku.phone")),
+        Target("优酷视频", "appstore-336141475.webp", packages = listOf("com.youku.phone"), homepage = "youku://root"),
         Target("滴滴", "appstore-554499054.webp", packages = listOf("com.sdu.didi.psnger")),
         Target("腾讯视频", "appstore-458318329.webp", packages = listOf("com.tencent.qqlive")),
         Target("中国电信", "appstore-513836029.webp"),
@@ -108,12 +107,12 @@ internal object QuickLaunchShortcut {
         Target("中国银行", "appstore-399608199.webp"),
         Target("多邻国Duolingo英语日语法语", "appstore-570060128.webp", packages = listOf("com.duolingo"), labels = listOf("多邻国", "Duolingo"), homepage = "https://www.duolingo.com/learn"),
         Target("山姆会员商店", "appstore-818237113.webp", labels = listOf("山姆会员商店", "山姆会员商店App")),
-        Target("美颜相机", "appstore-592331499.webp"),
+        Target("美颜相机", "appstore-592331499.webp", packages = listOf("com.meitu.meiyancamera"), homepage = "myxjpush://home"),
         Target("蚂蚁阿福", "appstore-6743828427.webp"),
         Target("爱奇艺", "appstore-393765873.webp", packages = listOf("com.qiyi.video"), homepage = "http://m.iqiyi.com/"),
         Target("盒马", "appstore-1063183999.webp"),
         Target("Apple Developer", "appstore-640199958.webp"),
-        Target("百度", "appstore-382201985.webp", packages = listOf("com.baidu.searchbox")),
+        Target("百度", "appstore-382201985.webp", packages = listOf("com.baidu.searchbox"), homepage = "intent:#Intent;action=com.baidu.searchbox.action.HOME;category=android.intent.category.DEFAULT;B.key_switch_to_home=true;end"),
         Target("X（前身为Twitter）", "appstore-333903271.webp", packages = listOf("com.twitter.android"), labels = listOf("X", "Twitter"), homepage = "https://x.com/home"),
         Target("倒数日 · Days Matter", "appstore-406170251.webp", labels = listOf("倒数日", "Days Matter")),
         Target("同程旅行", "appstore-475966832.webp", packages = listOf("com.tongcheng.android"), homepage = "tctclient://homepage/homePage"),
@@ -129,7 +128,7 @@ internal object QuickLaunchShortcut {
         Target("我的桌面 · iScreen", "appstore-1534704608.webp", labels = listOf("iScreen")),
         Target("Apple 支持", "appstore-1130498044.webp"),
         Target("抖音商城", "appstore-1485191072.webp"),
-        Target("快手极速版", "appstore-1472502819.webp"),
+        Target("快手极速版", "appstore-1472502819.webp", packages = listOf("com.kuaishou.nebula"), homepage = "ksnebula://home"),
         Target("QQ邮箱", "appstore-473225145.webp", packages = listOf("com.tencent.androidqqmail"), homepage = "https://mail.qq.com/"),
         Target("京东金融", "appstore-895682747.webp", labels = listOf("京东金融", "京东金融App")),
         Target("QQ浏览器", "appstore-370139302.webp", packages = listOf("com.tencent.mtt")),
@@ -193,11 +192,12 @@ internal object QuickLaunchShortcut {
         val homepage = target.homepage
         val packageName = fallback.component?.packageName ?: fallback.`package`
         if (homepage != null && packageName != null && packageName in target.packages) {
-            val uri = Uri.parse(homepage)
-            val home = Intent(Intent.ACTION_VIEW, uri).setPackage(packageName)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            if (uri.scheme == "https" || uri.scheme == "http") home.addCategory(Intent.CATEGORY_BROWSABLE)
             val opened = runCatching {
+                // Ordinary URIs become ACTION_VIEW. The Baidu entry also carries an action and a boolean extra.
+                val home = Intent.parseUri(homepage, Intent.URI_INTENT_SCHEME)
+                    .setPackage(packageName)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                if (home.scheme == "https" || home.scheme == "http") home.addCategory(Intent.CATEGORY_BROWSABLE)
                 val handler = home.resolveActivity(activity.packageManager)
                 if (handler?.packageName != packageName) false
                 else {

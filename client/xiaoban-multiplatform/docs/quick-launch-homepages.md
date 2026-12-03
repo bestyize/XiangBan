@@ -20,10 +20,14 @@
 | 58同城 | 58 同城主界面 | `wbmain://jump/core/main?pid=7653&params=%7B%7D` | 保留官方默认唤起地址的来源参数和空参数对象。[58 同城启动脚本](https://j1.58cdn.com.cn/git/wuxianfe/diaoqi/middle.cf96d7db.min.js) · [Android 包名](https://app.mi.com/details?id=com.wuba) |
 | 淘宝闪购 | 淘宝闪购首页 | `eleme://home` | 官方小组件接口使用原饿了么协议，Android 目标包为 `me.ele`。[淘宝开放平台](https://developer.alibaba.com/docs/api.htm?apiId=65159) · [小米应用商店](https://app.mi.com/details?id=me.ele) |
 | 大众点评 | 大众点评首页 | `dianping://home` | 点评架构分享将此地址标作首页。小米示例显式指定 Activity，秒开通过目标包解析入口。[点评团队分享](https://www.slideshare.net/slideshow/app-13839889/13839889) · [小米 Android 样例](https://github.com/XiaoMi/MobileBench/blob/4360ca869bfdd9470b97e1c5a75943c0fd5b9a19/app_list_MIUI.json#L525-L527) |
+| 红果短剧 | 剧场主标签 | `dragon8662://main?tabName=bookmall` | Android 首页按钮指定 `main` 和 `bookmall`。仅省去来源及启动日志参数。[红果官网脚本](https://lf-fe.fqnovelstatic.com/obj/novel-fanqie-fe/growth/incentive-h5-monorepo/apps/hongguo/static/js/async/home-common.85396c6a3b.js) · [Android 包名](https://r.app.xiaomi.com/details?id=com.phoenix.read) |
+| 优酷视频 | 优酷主页 | `youku://root` | 官方 Android 客户端 11.2.25 将这个 scheme 和 host 一起注册到对外开放的 `MainPageNavActivity`，接受 `ACTION_VIEW`。[优酷官方客户端](https://mobile.youku.com/) |
+| 美颜相机 | 美颜相机主页 | `myxjpush://home` | 官网唤起配置指定 `home`，官方 Android 客户端 12.2.40 对外开放的 `PushSchemeActivity` 接受 `myxjpush`。具体页面由客户端分发。[官网唤起脚本](https://www.meiyan.com/_next/static/chunks/pages/index-2ffa3feb90b49b6a.js) · [官方客户端](https://www.meiyan.com/) |
+| 快手极速版 | 极速版首页 | `ksnebula://home` | 快手为极速版单独配置了这个默认地址，开放平台列出的 Android 包名为 `com.kuaishou.nebula`。[快手官方唤起脚本](https://s1-11570.kwimgs.com/kos/nlav11570/sem/assets/index-d4d9e557.js) · [快手 Android 文档](https://open.kuaishou.com/platformDocs/develop/mobile-app/android) |
 
 ## 官方网页入口
 
-爱奇艺在移动首页的 Android App Indexing 标签中指定了包名和路径。其余站点的 Digital Asset Links 声明了对应 Android 包名。域名关联只证明两者的关系，具体路径能否进入原生首页取决于已安装版本。小伴只把链接发给目标包能响应的 Activity，无法解析或启动失败时回退到系统启动入口。
+爱奇艺在移动首页的 Android App Indexing 标签中指定了包名和路径。淘宝在 Android 应用清单中直接注册了对应网址。表内其余站点的 Digital Asset Links 声明了对应 Android 包名。域名关联只证明两者的关系，具体路径能否进入原生首页取决于已安装版本。小伴只把链接发给目标包能响应的 Activity，无法解析或启动失败时回退到系统启动入口。
 
 | 应用 | 目标页 | 拟打开的 URI | 依据 |
 | --- | --- | --- | --- |
@@ -41,25 +45,29 @@
 | 大麦 | 大麦首页 | `https://m.damai.cn/damai/home/index.html` | [站点包名关联](https://m.damai.cn/.well-known/assetlinks.json) |
 | 唯品会 | 商城首页 | `https://m.vip.com/v3/index.html` | [站点包名关联](https://m.vip.com/.well-known/assetlinks.json) |
 | 阿里巴巴(1688) | 1688 首页 | `https://m.1688.com/` | [站点包名关联](https://m.1688.com/.well-known/assetlinks.json) |
+| 淘宝 | 淘宝触屏首页 | `https://m.taobao.com/index.htm` | 官方 Android 客户端 10.69.20 在 `Welcome` 的 `ACTION_VIEW` 过滤器中明确注册了这个域名和路径。[淘宝触屏首页](https://m.taobao.com/index.htm) · [淘宝官方 Android 安装包](https://download.alicdn.com/wireless/taobao4android/latest/702757.apk) |
+
+## Android 首页 Intent
+
+| 应用 | 目标页 | Intent URI | 依据 |
+| --- | --- | --- | --- |
+| 百度 | 百度 App 首页 | `intent:#Intent;action=com.baidu.searchbox.action.HOME;category=android.intent.category.DEFAULT;B.key_switch_to_home=true;end` | 官网对外唤起首页的 Android 分支指定 `HOME` 并传入布尔值 `true`。官方 Android 客户端 15.86.0.10 的 `MainActivity` 对外注册了这个 action。[百度官方启动脚本](https://b.bdstatic.com/searchbox/icms/searchbox/js/main-201802071814.js) · [百度官方客户端](https://mo.baidu.com/) |
 
 ## 其余目录项
 
-以下 74 项目前使用 Android 普通启动入口。尚未收录可明确对应首页的地址。单独的协议名或扫码、支付、登录、商品详情链接不足以标识首页。
+以下 68 项目前使用 Android 普通启动入口。尚未收录可明确对应首页的地址。单独的协议名或扫码、支付、登录、商品详情链接不足以标识首页。
 
-微信、支付宝、淘宝、QQ、网易云音乐、百度网盘、钉钉、滴滴出行、携程旅行、闲鱼、飞书、红果短剧、红果漫剧、国家网络身份认证、汽水音乐、云闪付、WorkBuddy、抖省省、剪映、中国移动（手机营业厅）、电子税务局、得物、夸克、交管12123、迅雷、UC浏览器、铁路12306、转转、腾讯会议、今日水印相机、醒图、中国农业银行、WPS Office、扫描全能王、企业微信、多闪、中国工商银行、优酷视频、滴滴、腾讯视频、中国电信、国家医保服务平台、中国联通、DJI Mimo、中国建设银行、系统电池分析、个人所得税、微店、学信网、夸克网盘、米家、美图秀秀、中国银行、山姆会员商店、美颜相机、蚂蚁阿福、盒马、百度、倒数日 · Days Matter、小象超市、飓风相机、天猫、即梦AI、招商银行、麦当劳McDonald's、小米运动健康、邮储银行、灵光、我的桌面 · iScreen、抖音商城、快手极速版、京东金融、QQ浏览器、QQ音乐。
+微信、支付宝、QQ、网易云音乐、百度网盘、钉钉、滴滴出行、携程旅行、闲鱼、飞书、红果漫剧、国家网络身份认证、汽水音乐、云闪付、WorkBuddy、抖省省、剪映、中国移动（手机营业厅）、电子税务局、得物、夸克、交管12123、迅雷、UC浏览器、铁路12306、转转、腾讯会议、今日水印相机、醒图、中国农业银行、WPS Office、扫描全能王、企业微信、多闪、中国工商银行、滴滴、腾讯视频、中国电信、国家医保服务平台、中国联通、DJI Mimo、中国建设银行、系统电池分析、个人所得税、微店、学信网、夸克网盘、米家、美图秀秀、中国银行、山姆会员商店、蚂蚁阿福、盒马、倒数日 · Days Matter、小象超市、飓风相机、天猫、即梦AI、招商银行、麦当劳McDonald's、小米运动健康、邮储银行、灵光、我的桌面 · iScreen、抖音商城、京东金融、QQ浏览器、QQ音乐。
 
 Apple Developer 和 Apple 支持按现有目录标记为仅 Apple 平台。
 
 ### 下一批待验证入口
 
-下列应用目前仍走普通启动。厂商网页可以说明按钮的目标，Android 安装包的清单可以核对哪些入口对其他应用开放。实际落点和开屏表现仍需分别冷启动验证。
+下列应用有公开入口，但现有资料还不能确认会进入应用首页。
 
-- **红果短剧**（`com.phoenix.read`）。官网按钮在 Android 分支调用 `dragon8662://main` 并指定 `tabName=bookmall`。可测试 `dragon8662://main?tabName=bookmall`。这个精简地址省略了官网使用的来源和日志参数。该证据只覆盖红果短剧。[官网首页启动代码](https://lf-fe.fqnovelstatic.com/obj/novel-fanqie-fe/growth/incentive-h5-monorepo/apps/hongguo/static/js/async/home-common.85396c6a3b.js) · [Android 包名](https://r.app.xiaomi.com/details?id=com.phoenix.read)
-- **优酷视频**（`com.youku.phone`）。官网提供的 Android 客户端 11.2.25 的安装包在应用清单中将 `youku://root` 注册到对外开放的 `MainPageNavActivity`，支持 `ACTION_VIEW` 和 `DEFAULT`。同一组件也接受 `homepage://homepageentry`。优先验证前者能否在无额外参数时落到推荐首页。[优酷官方客户端](https://mobile.youku.com/)
-- **美颜相机**（`com.meitu.meiyancamera`）。官网使用 `myxjpush://home`，官方 Android 客户端 12.2.40 的安装包中的 `PushSchemeActivity` 对外接受 `myxjpush` 协议。该过滤器未限定 host，`home` 的实际落点由应用内部处理。[官网首页脚本](https://www.meiyan.com/_next/static/chunks/pages/index-2ffa3feb90b49b6a.js) · [官方获取客户端](https://www.meiyan.com/)
-- **淘宝**（`com.taobao.taobao`）。Android 客户端 10.69.20 的安装包明确将 `https://m.taobao.com/index.htm` 注册到 `Welcome`。该地址对应淘宝触屏版，需验证经此入口启动是否仍会出现常规开屏。[触屏版入口](https://m.taobao.com/index.htm) · [淘宝官方 Android 安装包](https://download.alicdn.com/wireless/taobao4android/latest/702757.apk)
-- **百度**（`com.baidu.searchbox`）。官网的 Android 首页分支使用原生 action `com.baidu.searchbox.action.HOME`，并传递布尔参数 `key_switch_to_home=true`。官方 Android 客户端 15.86.0.10 的安装包的 `MainActivity` 对外注册了该 action 和 `DEFAULT`。接入时需要宿主支持指定 action 与类型明确的参数。[百度启动脚本](https://b.bdstatic.com/searchbox/icms/searchbox/js/main-201802071814.js) · [官方获取客户端](https://mo.baidu.com/)
 - **网易云音乐**（`com.netease.cloudmusic`）。官方 Android 客户端 9.6.40 的安装包的 `MainActivity` 对外注册了原生 action `android.intent.action.MUSIC_PLAYER` 和 `DEFAULT`。可验证它在冷启动时进入哪个标签页，以及热启动时会不会恢复上次页面。[官方 Android 安装包](https://music.163.com/api/android/download/latest2)
+- **携程旅行**。移动站脚本使用 `ctrip://wireless?popup=close&from=insearch` 唤起客户端，未指定首页标签。[携程移动站启动脚本](https://webresource.c-ctrip.com/ResH5SearchOnline/h5globalsearch.js?20150617)
+- **美图秀秀**。官网公开了拼图模板、美化和人像编辑的入口，暂未找到主界面地址。美颜相机的首页协议只用于美颜相机。[美图秀秀官网](https://www.meituxiuxiu.com/)
 
 ## 验证范围
 
