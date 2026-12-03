@@ -45,6 +45,12 @@ const sites: {
     host: "tools.xiangban.xyz",
     metric: "工具启动",
   },
+  {
+    id: "vote",
+    name: "每日一议",
+    host: "toupiao.xiaban.xyz",
+    metric: "投票数",
+  },
 ];
 
 const siteIcons: Record<AnalyticsSite, string> = {
@@ -55,6 +61,7 @@ const siteIcons: Record<AnalyticsSite, string> = {
     "M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5z",
   toolbox:
     "M14.7 6.3a4 4 0 0 0-5.6 5.6l-5.3 5.3a1.5 1.5 0 0 0 2.1 2.1l5.3-5.3a4 4 0 0 0 5.6-5.6z",
+  vote: "M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11",
 };
 const names: Record<string, string> = {
   direct: "直接访问 / 书签",
@@ -253,6 +260,18 @@ const kpis = computed(() => {
         k("独立 IP 数", n(x.unique_ips)),
         k("导流至下载页点击", n(x.desktop_cta_clicks)),
       ];
+    case "vote":
+      return [
+        k(
+          "投票站访客 UV",
+          n(x.uv),
+          `登录 ${n(x.login_uv)} · 匿名 ${n(x.anon_uv)}`,
+        ),
+        k("投票总次数", n(x.votes_cast), `独立 IP ${n(x.unique_ips)}`),
+        k("讨论发言数", n(x.comments_posted)),
+        k("发起议题 / 投稿", n(x.polls_created), `分享 ${n(x.shares)}`),
+        k("有效平均停留", duration(x.avg_active_sec)),
+      ];
     default:
       return [
         k("工具箱访客 UV", n(x.uv)),
@@ -293,6 +312,14 @@ const labels: Record<string, string> = {
   medium: "标准",
   image: "静图",
   video: "动态视频",
+  vote_cast: "完成投票",
+  comment_post: "发布讨论",
+  poll_create: "发起 / 投稿",
+  share_click: "分享投票",
+  single: "单选",
+  pk: "二元 PK",
+  multi: "多选",
+  rating: "评分",
 };
 const label = (v?: string) => names[v || ""] || labels[v || ""] || v || "—";
 const title = computed(
@@ -304,6 +331,7 @@ const title = computed(
       game: "每日开局次数与玩家 UV",
       wallpaper: "每日访客与壁纸下载趋势",
       toolbox: "每日工具启动次数与访客 UV",
+      vote: "每日访客与投票次数趋势",
     })[tab.value],
 );
 const rows = computed(() =>
@@ -326,7 +354,8 @@ const empty = computed(
 const barKey = computed(() =>
   (tab.value === "overview" && chartMode.value === "traffic") ||
   tab.value === "people" ||
-  tab.value === "wallpaper"
+  tab.value === "wallpaper" ||
+  tab.value === "vote"
     ? "uv"
     : tab.value === "overview"
       ? "downloads_total"
@@ -337,7 +366,9 @@ const lineKey = computed(() =>
     ? "unique_ips"
     : tab.value === "download"
       ? "unique_ips"
-      : tab.value === "people" || tab.value === "wallpaper"
+      : tab.value === "people" ||
+          tab.value === "wallpaper" ||
+          tab.value === "vote"
         ? "primary_metric_value"
         : "uv",
 );
@@ -513,7 +544,7 @@ const count = (x: Summary) => x.primary_metric_value || 0;
           <template v-if="tab === 'overview' && overview">
             <section class="sec-block">
               <div class="sec-head">
-                <h2 class="sec-title">五大站点运营概览</h2>
+                <h2 class="sec-title">六大站点运营概览</h2>
               </div>
               <div class="surface-box" style="padding: 10px 14px">
                 <div class="tbl-wrap">
@@ -722,7 +753,9 @@ const count = (x: Summary) => x.primary_metric_value || 0;
                         ? "下载页转化漏斗"
                         : tab === "people"
                           ? "拉新与裂变漏斗"
-                          : "浏览与下载漏斗"
+                          : tab === "vote"
+                            ? "浏览与投票参与漏斗"
+                            : "浏览与下载漏斗"
                     }}
                   </h2>
                 </div>
@@ -751,7 +784,7 @@ const count = (x: Summary) => x.primary_metric_value || 0;
                 </div>
               </section>
               <section
-                v-if="tab === 'toolbox' || tab === 'wallpaper'"
+                v-if="tab === 'toolbox' || tab === 'wallpaper' || tab === 'vote'"
                 class="sec-block"
               >
                 <div class="sec-head">
@@ -759,7 +792,9 @@ const count = (x: Summary) => x.primary_metric_value || 0;
                     {{
                       tab === "toolbox"
                         ? "6 款开源工具启动排行"
-                        : "下载规格与热门分类"
+                        : tab === "vote"
+                          ? "四类题型投票分布"
+                          : "下载规格与热门分类"
                     }}
                   </h2>
                 </div>
@@ -778,7 +813,9 @@ const count = (x: Summary) => x.primary_metric_value || 0;
                               r.count ?? r.launches,
                               tab === "toolbox"
                                 ? s.tool_launches
-                                : s.wp_downloads,
+                                : tab === "vote"
+                                  ? s.votes_cast
+                                  : s.wp_downloads,
                             )
                           }}%)</span
                         >
@@ -793,7 +830,9 @@ const count = (x: Summary) => x.primary_metric_value || 0;
                                   r.count ?? r.launches,
                                   tab === 'toolbox'
                                     ? s.tool_launches
-                                    : s.wp_downloads,
+                                    : tab === 'vote'
+                                      ? s.votes_cast
+                                      : s.wp_downloads,
                                 ),
                               ) + '%',
                           }"

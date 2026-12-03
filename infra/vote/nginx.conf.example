@@ -1,0 +1,76 @@
+# 香港云服务器宿主机 Nginx 配置：toupiao.xiaban.xyz（每日一议）
+# 部署路径：/etc/nginx/conf.d/toupiao.xiaban.xyz.conf
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name toupiao.xiaban.xyz;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name toupiao.xiaban.xyz;
+
+    ssl_certificate     /etc/letsencrypt/live/toupiao.xiaban.xyz/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/toupiao.xiaban.xyz/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_ciphers         HIGH:!aNULL:!MD5;
+    ssl_session_cache   shared:SSL:10m;
+    ssl_session_timeout 10m;
+
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    # 同源代理全站数据监控采集接口（manager.xiangban.xyz）
+    location = /api/v1/metrics/collect {
+        proxy_pass https://manager.xiangban.xyz/api/v1/metrics/collect;
+        proxy_ssl_server_name on;
+        proxy_ssl_verify on;
+        proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+        proxy_set_header Host manager.xiangban.xyz;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 10s;
+    }
+
+    # 相伴统一账号中心同源代理（避免跨子域 CORS 预检）
+    location ^~ /account-api/auth/ {
+        proxy_pass https://account.xiangban.xyz/api/auth/;
+        proxy_ssl_server_name on;
+        proxy_ssl_verify on;
+        proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+        proxy_set_header Host account.xiangban.xyz;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_pass_header Retry-After;
+        proxy_connect_timeout 10s;
+        proxy_read_timeout 20s;
+    }
+
+    # 后端 API 与 SPA 前端静态托管（含 /poll/:id 回退）
+    location / {
+        proxy_pass http://127.0.0.1:55028;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}

@@ -15,7 +15,7 @@ use std::{
     sync::atomic::{AtomicI64, Ordering},
 };
 
-const SITES: &[&str] = &["download", "people", "game", "wallpaper", "toolbox"];
+const SITES: &[&str] = &["download", "people", "game", "wallpaper", "toolbox", "vote"];
 const TARGETS: &[&str] = &[
     "windows-x86_64",
     "darwin-aarch64",
@@ -100,6 +100,10 @@ fn valid_event(site: &str, event: &str, dim: &str, sub: &str) -> bool {
                 && ["desktop", "dock", "spotlight", "folder"].contains(&sub)
         }
         ("toolbox", "folder_create" | "spotlight_open") => plain && dim == "-",
+        ("vote", "page_view") => plain && ["feed", "detail"].contains(&dim),
+        ("vote", "vote_cast") => plain && ["single", "pk", "multi", "rating"].contains(&dim),
+        ("vote", "poll_create") => plain && ["community", "proposal"].contains(&dim),
+        ("vote", "comment_post" | "share_click") => plain && dim == "detail",
         _ => false,
     }
 }
@@ -629,6 +633,7 @@ pub async fn overview(
         ("game", "开局次数"),
         ("wallpaper", "下载壁纸"),
         ("toolbox", "工具启动"),
+        ("vote", "投票数"),
     ] {
         let data = site_data(&pool, site, days, &audience, true).await?;
         let mut item = data["summary"].clone();
@@ -717,6 +722,7 @@ async fn site_data(
         "people" => total(&["quiz_complete"]),
         "game" => total(&["game_start"]),
         "wallpaper" => total(&["wp_download"]),
+        "vote" => total(&["vote_cast"]),
         _ => total(&["tool_launch"]),
     };
     let mut summary = json!({
@@ -753,6 +759,14 @@ async fn site_data(
             let count = total(&["wp_download"]);
             json!({"wp_downloads":count, "wp_favorites":total(&["wp_favorite"]),
                 "desktop_cta_clicks":total(&["desktop_cta_click"]), "video_ratio_pct":if count > 0 {100.0 * video as f64 / count as f64} else {0.0}})
+        }
+        "vote" => {
+            json!({
+                "votes_cast": total(&["vote_cast"]),
+                "polls_created": total(&["poll_create"]),
+                "comments_posted": total(&["comment_post"]),
+                "shares": total(&["share_click"])
+            })
         }
         _ => {
             json!({"tool_launches":total(&["tool_launch"]), "folder_creates":total(&["folder_create"]), "spotlight_opens":total(&["spotlight_open"])})
@@ -869,6 +883,11 @@ async fn site_data(
                 }
             }
         }
+        "vote" => {
+            for dim in ["single", "pk", "multi", "rating"] {
+                rankings.push(json!({"type": "poll_type", "dim": dim, "count": sums(dim, &["vote_cast"])}));
+            }
+        }
         _ => {
             for (field, values) in [
                 ("sub_dim", &["original", "large", "medium"][..]),
@@ -929,6 +948,13 @@ async fn site_data(
             ("wp_favorite", &["wp_favorite"]),
             ("desktop_cta_click", &["desktop_cta_click"]),
         ],
+        "vote" => &[
+            ("page_view", &["page_view"]),
+            ("vote_cast", &["vote_cast"]),
+            ("comment_post", &["comment_post"]),
+            ("poll_create", &["poll_create"]),
+            ("share_click", &["share_click"]),
+        ],
         _ => &[
             ("page_view", &["page_view"]),
             ("tool_launch", &["tool_launch"]),
@@ -974,7 +1000,7 @@ async fn site_data(
            ) ORDER BY d.day), '[]')
            FROM generate_series((now() AT TIME ZONE 'Asia/Shanghai')::date-$2+1,
                                 (now() AT TIME ZONE 'Asia/Shanghai')::date, '1 day') d(day)"#,
-    ).bind(site).bind(days).bind(audience).bind(match site { "people" => "quiz_complete", "game" => "game_start", "wallpaper" => "wp_download", "toolbox" => "tool_launch", _ => "dl_click" }).fetch_one(pool).await?;
+    ).bind(site).bind(days).bind(audience).bind(match site { "people" => "quiz_complete", "game" => "game_start", "wallpaper" => "wp_download", "toolbox" => "tool_launch", "vote" => "vote_cast", _ => "dl_click" }).fetch_one(pool).await?;
     Ok(
         json!({"summary":summary,"daily":daily,"funnel":funnel,"rankings":rankings,"entry_breakdown":entry_breakdown}),
     )
@@ -1124,6 +1150,11 @@ mod tests {
             ("people", "quiz_start", "c1", "-"),
             ("wallpaper", "wp_download", "image", "large"),
             ("toolbox", "tool_launch", "drawio", "dock"),
+            ("vote", "page_view", "feed", "-"),
+            ("vote", "vote_cast", "pk", "-"),
+            ("vote", "poll_create", "community", "-"),
+            ("vote", "comment_post", "detail", "-"),
+            ("vote", "share_click", "detail", "-"),
         ] {
             assert!(valid_event(site, event, dim, sub));
         }
@@ -1134,6 +1165,8 @@ mod tests {
             ("toolbox", "tool_launch", "drawio", "unknown"),
             ("download", "dl_wechat_block", "windows-x86_64", "-"),
             ("game", "page_view", "hall", "extra"),
+            ("vote", "vote_cast", "unknown", "-"),
+            ("vote", "page_view", "feed", "extra"),
         ] {
             assert!(!valid_event(site, event, dim, sub));
         }
