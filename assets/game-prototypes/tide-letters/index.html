@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f3e9"><title>潮汐来信 · 月牙湾</title>
+<style>
+:root{color-scheme:light;--paper:#f7f3e9;--card:#fffcf4;--ink:#263d39;--muted:#566c62;--line:#c7cabc;--green:#244f44;--mint:#dce8d6;--rust:#a34936;--sea:#79b3ac;font:15px/1.6 "PingFang SC","Microsoft Yahei",system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 2%,#fff9e9,transparent 58%),var(--paper);color:var(--ink)}main{width:min(1240px,94%);margin:auto;padding:25px 0 22px}header,.top,.legend,.nav,.tide,.tray,.tabs,.metarow{display:flex;align-items:center}header{gap:14px;margin:0 0 22px;padding-bottom:16px;border-bottom:1px solid var(--line)}.mark{width:49px;height:49px;flex:none;border-radius:14px;background:#2a5146;display:grid;place-items:center}.mark canvas{width:40px;height:40px;image-rendering:pixelated}h1,h2,h3,p{margin:0}h1,h2,h3,.quote{font-family:"Songti SC",STSong,"Noto Serif CJK SC",serif}h1{font-size:clamp(25px,3.2vw,40px);line-height:1.15;letter-spacing:.075em}.headnote{margin-left:auto;font-size:13px;color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1.82fr) minmax(280px,.84fr);gap:20px;align-items:start}.card{background:var(--card);border:1px solid var(--line);border-radius:19px;overflow:hidden;box-shadow:0 3px 0 #3b51320a}.top{padding:15px 19px;justify-content:space-between;gap:8px}.top h2{font-size:22px;letter-spacing:.08em}.tide{gap:7px;font-size:13px;color:var(--muted);background:#e8efe3;padding:4px 11px;border-radius:30px}.dot{display:inline-block;width:8px;height:8px;background:#508a72;border-radius:50%}.map{position:relative;aspect-ratio:412/260;background:var(--sea);isolation:isolate;overflow:hidden}.map>canvas{display:block;width:100%;height:100%;image-rendering:pixelated}.spots{position:absolute;inset:0;pointer-events:none}.pin{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);background:transparent;border:0;width:clamp(34px,4.2vw,61px);height:clamp(34px,4.2vw,61px);cursor:pointer;border-radius:50%}.pin:after{content:attr(data-name);pointer-events:none;position:absolute;bottom:90%;left:50%;transform:translateX(-50%);padding:1px 8px;border-radius:8px;line-height:1.5;background:#253d36f0;color:white;white-space:nowrap;font-size:12px;opacity:0}.pin:hover:after,.pin:focus-visible:after{opacity:1}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,summary:focus-visible{outline:3px solid #ad5a39;outline-offset:3px}.nav{padding:13px 17px;gap:8px;flex-wrap:wrap}.pill,.advance{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 10px;font-size:13px;font-weight:600}.pill:hover,.choice:hover,.tab:hover{background:#edf0df;border-color:#839883}.advance{margin-left:auto;background:var(--green);border-color:var(--green);color:white}.advance:hover{background:#386556}.pill[aria-pressed=true]{background:#d6e6c9;border-color:#668657}.legend{padding:0 17px 14px;gap:6px;color:var(--muted);font-size:13px;min-height:35px}.journal{padding:19px 20px 18px}.journal h2{font-size:24px;letter-spacing:.04em}.tabs{margin:13px 0 18px;gap:7px}.tab{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;padding:5px 8px;border:1px solid var(--line);background:transparent;border-radius:10px;font-size:14px}.tab[aria-pressed=true]{border-color:var(--green);background:#e5eddf;font-weight:700}.portrait{width:30px;height:30px;image-rendering:pixelated}.metarow{justify-content:space-between;gap:8px;color:var(--muted);font-size:12px}.chapter{color:var(--rust);font-weight:650}.journal h3{font-size:21px;line-height:1.45;margin:4px 0 9px}.quote{font-size:17px;line-height:1.72;margin-bottom:13px;min-height:4.9em}.choices{display:grid;gap:7px}.choice{text-align:left;border:1px solid #b9c6ad;background:#f5f6eb;border-radius:9px;font-size:14px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}.choice:after{content:'›';color:#55715c;font-size:17px}.sub{font-size:13px;color:var(--muted);line-height:1.6}.memory{margin-top:13px;padding:10px 13px;background:#f2ecdd;border-left:3px solid #ab9068;border-radius:5px}.memory b{font-size:12px;color:#796242;display:block}.memory p{font-size:14px}.notes{margin-top:17px;border-top:1px solid var(--line);padding-top:11px}.notes summary{cursor:pointer;font-size:13px;font-weight:600}.notes ol{margin:9px 0 0;padding-left:18px;font-size:13px}.notes li{padding-bottom:3px}.foot{margin:14px 3px 0;display:flex;gap:15px;justify-content:space-between;flex-wrap:wrap;font-size:12px;color:var(--muted)}.foot .save{font-size:12px}.sr{position:absolute;left:-9999px}.pin[hidden],[hidden]{display:none!important}@media(max-width:780px){main{width:min(96%,620px);padding-top:13px}.layout{grid-template-columns:1fr;gap:12px}header{padding:0 3px 12px;margin-bottom:12px}.journal{padding:14px 16px}.top{padding:10px 15px}.tabs{margin:9px 0 13px}.quote{min-height:0}.legend{padding-bottom:10px}.nav{padding:9px 11px}.mark{width:39px;height:39px;border-radius:11px}.mark canvas{width:32px;height:32px}.headnote{font-size:12px}.foot{margin:12px 7px}.pin:after{display:none}}@media(prefers-color-scheme:dark){body{--paper:#232f2b;--card:#2d3931;--ink:#f5f1d9;--muted:#c0cbb8;--line:#58675a;--green:#375e4d;--rust:#f4ad86;background:var(--paper)}.tide,.tab[aria-pressed=true],.pill[aria-pressed=true],.choice,.memory{background:#394a3c;color:var(--ink)}.memory b{color:#eac5a2}.pill:hover,.choice:hover,.tab:hover{background:#465843}.advance{border-color:#748d79}.choice:after{color:#c2d5ba}}
+
+.map{aspect-ratio:344/216;touch-action:manipulation}.map canvas{outline-offset:-4px}.top h2{display:flex;align-items:baseline;gap:10px}.place{font:500 14px/1.4 system-ui,sans-serif;letter-spacing:0;color:var(--muted)}.chart-open{position:absolute;right:10px;top:10px;background:#fffae9f2;border:1px solid #7e9582;border-radius:9px;color:#334e43;font-size:13px;font-weight:650;padding:6px 10px;box-shadow:0 2px 0 #53645227}.chart-open:hover{background:#fff8df}.mapdialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px;width:min(550px,95vw);max-height:92dvh;overflow:auto}.mapdialog::backdrop{background:#1b3532a8}.mapdialog .top{padding:0 0 10px}.chartbody{position:relative;aspect-ratio:1120/688;border-radius:10px;overflow:hidden;background:#7db6b1}.chartbody canvas{width:100%;height:100%;display:block}.route-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.route-grid button{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 2px;font-size:13px}.route-grid button:hover{background:var(--mint);color:#24382d}.atlas-pin{position:absolute;background:#fff7e6ed;color:#344f44;border:1px solid #7c8774;border-radius:5px;padding:1px 5px;font-size:12px;transform:translate(-50%,-110%);font-weight:600;white-space:nowrap}.mapdialog .sub{margin-top:8px}.pin{width:clamp(29px,3.1vw,44px);height:clamp(29px,3.1vw,44px)}.foot span:first-child{max-width:70%}.map:focus-within{outline:1px solid #8a9d85}@media(max-width:480px){.chart-open{top:6px;right:6px;padding:4px 7px;font-size:12px}.place{font-size:12px}.foot span:first-child{max-width:100%}}
+
+.journal-head,.roomhead,.roomtools{display:flex;align-items:center;justify-content:space-between;gap:10px}.go-village{background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--green);padding:2px 0;font-size:13px;font-weight:650}.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:12px 0 16px}.tab{min-width:0;padding:5px 1px;gap:3px;font-size:13px}.portrait{width:23px;height:23px}.workline{font-size:13px;color:var(--muted);margin:0 0 9px}.room-dialog{width:min(550px,94vw);max-height:91dvh;overflow:auto;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}.room-dialog::backdrop{background:#203a32b8}.roomhead h2{font-size:24px}.room-dialog canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:9px;margin:10px 0}.roomtools{justify-content:flex-start;margin:0 0 11px}.roomtools:has(button[hidden]){display:none}.room-dialog .quote{min-height:0}.inspection{margin:0 0 12px;padding:8px 11px;border-left:3px solid #b69b71;background:var(--paper);font-size:14px}.knock{width:14%;height:21%;border-radius:4px}@media(prefers-color-scheme:dark){.go-village{color:var(--ink)}}@media(max-width:820px) and (min-width:781px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.voices{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-100%);max-width:min(270px,70%);width:max-content;background:#fff8e9f7;color:#30443a;border:1px solid #867c62;box-shadow:0 2px 0 #394c3826;border-radius:10px;padding:7px 11px;font-size:14px;line-height:1.48}.voices::after{content:"";position:absolute;bottom:-4px;left:50%;background:#fff8e9;width:6px;height:6px;border-right:1px solid #867c62;border-bottom:1px solid #867c62;transform:rotate(45deg)}.room-voices{margin:0 0 10px;padding:8px 11px;background:var(--paper);border-left:3px solid #bc9c65;color:var(--ink);font-size:14px}.roomtools:has(button[hidden]){display:flex}.roomtools:has(button[hidden]):not(:has(button:not([hidden]))){display:none}.chart-open{z-index:3}@media(max-width:500px){.voices{font-size:12px;padding:4px 8px;max-width:70%}}
+</style></head><body><main>
+<header><div class="mark"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas></div><h1>潮汐来信</h1><div class="headnote" id="calendar">第一天 · 清早</div></header>
+<div class="layout"><section class="card"><div class="top"><h2>月牙湾 <span class="place" id="place"></span></h2><div class="tide"><i class="dot"></i><span id="tide"></span></div></div>
+<div class="map" id="map"><canvas id="world" width="344" height="216" tabindex="0" role="img" aria-label="月牙湾像素地图。岛上有灯塔、码头、阿芦的木屋、青禾守着的芦苇洲和白帆渔村的五户邻居。"></canvas><div class="spots" id="spots"></div><div id="voices" class="voices" role="status" aria-live="polite" hidden></div><button type="button" id="chartOpen" class="chart-open">⌖　海湾地图</button></div>
+<div class="nav"><button id="plant" class="pill"></button><span id="bag" class="sub"></span><button class="advance" id="next"></button></div><div class="legend" id="hint" role="status"></div></section>
+<aside class="card journal"><div class="journal-head"><h2>岛上的人</h2><button class="go-village" id="goVillage">去白帆渔村 →</button></div><div class="tabs" id="neighbors" aria-label="邻居名册"></div><div id="talkHome"><div id="conversation">
+<div class="metarow"><span class="chapter" id="chapter"></span><span id="who"></span></div><h3 id="title"></h3><p class="workline" id="what" hidden></p><p class="quote" id="speech" aria-live="polite"></p><div class="choices" id="choices"></div><div class="memory" id="memory" hidden><b>他记住了</b><p id="remember"></p></div>
+</div></div><details class="notes"><summary>翻开潮汐手记 <span id="note-count"></span></summary><ol id="entries"></ol></details></aside></div>
+<div class="foot"><span>点地面行走，或用方向键 / WASD。打开海湾地图可以选目的地。</span><span class="save" id="save"></span></div>
+<dialog id="chart" class="mapdialog"><div class="top"><h2>月牙湾地图</h2><button id="chartClose" class="pill" aria-label="关闭地图">关闭</button></div><div class="chartbody" id="chartBody"><canvas width="560" height="344" id="chartImage" aria-label="月牙湾全图，红点标记你的位置"></canvas></div><div class="sub">红点是你。选择地名，沿路步行前往。</div></dialog>
+<dialog id="houseDialog" class="room-dialog" aria-labelledby="roomTitle"><div class="roomhead"><h2 id="roomTitle"></h2><button id="roomExit" class="pill">回到村里</button></div><canvas width="280" height="120" id="roomView" role="img"></canvas><div id="roomVoices" class="room-voices" role="status" hidden></div><div class="roomtools"><button id="roomGuest" class="pill" hidden></button><button id="roomInspect" class="pill"></button></div><p class="inspection" id="roomFinding" role="status" hidden></p><div id="roomTalk"></div></dialog>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const W=344,H=216, WW=1120,WH=688, C=$('world').getContext('2d');
+const KEY='tideletters.story.v1';
+const initial={day:1,dusk:false,person:'a',met:{a:'',q:''},decision:'',decidedDay:0,reply:{a:'',q:''},end:'',endDay:0,shells:0,seeds:1,picked:[],flowers:[],gifts:{a:false,q:false},notes:[],finds:[],talked:[],villagers:{},villageNews:[],villageObjects:[],overheard:[],life:null,position:null};
+let state=structuredClone(initial), persistent=true;
+try{const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old&&old.met&&Array.isArray(old.notes)&&Array.isArray(old.flowers))state=Object.assign(state,old)}catch{persistent=false}
+let planting=false,dialogue=null,notice='';
+const zones=[
+ {id:'dock',name:'修船码头',x:302,y:492},
+ {id:'beach',name:'拾贝滩',x:138,y:438},
+ {id:'village',name:'白帆渔村',x:362,y:296},
+ {id:'forest',name:'风铃松林',x:577,y:184},
+ {id:'cape',name:'灯塔岬',x:902,y:184},
+ {id:'marsh',name:'芦苇洲',x:804,y:414}
+];
+const people={a:{x:282,y:487,name:'阿芦',role:'码头的修船匠'},q:{x:817,y:409,name:'青禾',role:'芦苇洲的守夜人'}};
+const houses=[
+ [255,448,1.22,''],[348,431,1.05,'sage'],[327,269,1.17,'','baker'],[386,261,1.30,'blue','sail'],
+ [426,298,1.02,'sage','post'],[326,327,.95,'blue','fox'],[458,243,.91,'','clock'],[771,391,.9,'sage']
+];
+const villagers={
+ baker:{
+  doorNote:'篮子里的面包盖了布，别替我揭开，热气会跑。',routine:'“逢单日我在集市出摊，双日送面包到码头。黄昏就回来守这只老炉。”',ready:'“先洗手，今天这炉专等你来掰第一块。”',
+  name:'麦穗',species:'刺猬',role:'烤面包的刺猬',house:'盐风面包房',accent:'#c68553',paper:'#edd4a8',
+  shifts:[{x:401,y:294,where:'集市的条纹摊棚',doing:'把第一炉面包翻个面，让另一边也沾上热气。'},{x:341,y:478,where:'修船码头的工具架',doing:'提着一篮面包，等修船的人腾出手来。'}],
+  evening:'从炉膛里扒出余火，把明早的面团盖好。',object:'缺了一角的面包模',inspection:'铜模边上缺了个小角，烤出来的小鱼永远像被谁咬过一口。麦穗舍不得修，那是她小时候第一次帮厨留下的牙印。',
+  title:'第一炉留给谁',intro:'“出炉喽！给蓝靛那份，我试了两种。她补帆一坐就是半天，吃东西永远腾不出第二只手。你说，哪种带着方便？”',
+  tomorrow:'“面团得睡一夜。明天再来，我让你先掰一个尝尝。”',follow:'尝尝新出炉的面包',daily:'“听见这一声脆响没有？边儿烤得正好。你站这儿，我给你接着掉下来的渣。”',to:'sail',topic:'麦穗送来的面包',
+  ways:[
+   {label:'卷成一只单手能拿的小海螺',ack:'麦穗拿面绳绕着自己的爪子转了一圈。“我懂了，拇指从这里穿过去。”',memory:'你教她把面包卷成了海螺。',next:'炉门一开，一盘小海螺排排坐。麦穗套了一只在爪上，另一只爪子还能朝你挥手。',keepsake:'一篮海螺面包',echo:'“瞧，我现在能边穿针边吃早饭。那小面包的洞刚好套在拇指上。”'},
+   {label:'烤成能掰开分食的两只小鱼',ack:'“两条尾巴连着，掰开就能分。”她拿缺角的旧铜模，认真压了两回。',memory:'你替她选了可以分着吃的双鱼面包。',next:'两只小鱼在鱼尾处烤到了一起。麦穗掰下一只递给你，两只都带着那道熟悉的小牙印。',keepsake:'一盘双鱼面包',echo:'“麦穗送了两条连尾的小鱼。我掰了一条给送信的燕迟，连盘子都省啦。”'}
+  ]
+ },
+ sail:{
+  doorNote:'风要是把门口的布吹起来，你让它飞一会儿。',routine:'“单日我在门口补帆，双日去木桥试看风。黄昏来家里，椅子永远多一把。”',ready:'“线头总算藏好了。替我拉一下这个角，看看牢不牢？”',
+  name:'蓝靛',species:'灰兔',role:'补帆的灰兔',house:'蓝顶帆作坊',accent:'#698a92',paper:'#cbdcda',
+  shifts:[{home:true,where:'自家门前的针线篮',doing:'用脚踩住帆角，一寸一寸把针脚收紧。'},{x:558,y:343,where:'村东木桥',doing:'把碎帆布伸出桥栏，试今天的风往哪边吹。'}],
+  evening:'把线轴按深浅排成一排，明早一摸就找得到。',object:'窗边的旧帆',inspection:'旧帆边缘布满不同颜色的针脚。蓝靛每补好一条船，就从剩下的线上剪一小段，缝在窗边。',
+  title:'最后一块旧帆',intro:'“这块布陪我出过海，边角已经不能兜风了。折川说他用得上。我想拆了重缝，又舍不得把这些旧针脚剪掉。”',
+  tomorrow:'“今晚我慢慢拆线。你明天来，替我看看旧针脚还认不认得出来。”',follow:'看看那块帆布',daily:'“手给我，比一下袖长。嗯，我是看你今天穿得合不合风，不收钱。”',to:'fox',topic:'蓝靛留下的旧针脚',
+  ways:[
+   {label:'沿针脚折一只海图袋',ack:'“那就让旧线在外头。”她把两片布对好，留了一截线头给你看。',memory:'你想把旧帆的针脚留在图袋外面。',next:'图袋内侧多出一个恰好放铅笔的窄口。蓝靛把袋口倒过来抖了抖，什么都没掉。',keepsake:'露着旧线的海图袋',echo:'“我把图塞进去了。手一摸到那道旧缝，就知道哪面是北。”'},
+   {label:'把最结实的一角改成风向旗',ack:'蓝靛捏着三角帆布试了试。“哎，它还认风！这个角得留下。”',memory:'你看出旧帆的一角还能认风。',next:'小旗一抖，窗台上的线头跟着倒向同一边。蓝靛笑了好一会儿，才舍得把旗子摘下来。',keepsake:'旧帆做的三角风旗',echo:'“今天我连指头都不用沾湿。抬眼看蓝靛的小旗，风往哪边走就一清二楚。”'}
+  ]
+ },
+ post:{
+  doorNote:'借过一阵好风，送完最后一封就回来。',routine:'“单日我在旧邮筒分信，双日捎信去灯塔。太阳一低，我和邮袋就一道回家。”',ready:'“投到啦！快让我把她开门那一刻学给你看。”',
+  name:'燕迟',species:'雨燕',role:'背邮包的雨燕',house:'绿檐邮舍',accent:'#a66b54',paper:'#ded5c2',
+  shifts:[{x:370,y:286,where:'村口的旧邮筒',doing:'侧着脑袋读信封，把同一条街的信排好。'},{x:885,y:190,where:'灯塔岬的路标旁',doing:'给守灯簿捎信，顺便蹭一点墨水。'}],
+  evening:'倒过邮袋，检查缝里有没有被忘掉的小纸条。',object:'系红绳的邮袋',inspection:'邮袋里缝着一个比拇指还小的口袋，专装从信上脱落的邮票。燕迟说，有些画只值半句话，他也想送到。',
+  title:'收信人只写了一个声音',intro:'“这封信真难投。没写门牌，只画了一只发条钟。是给阿响的，多半是她以前的徒弟。我怎么敲门，才能让她知道有信来？”',
+  tomorrow:'“你说的那样，我想练一遍再去。明天碰头，我讲给你听。”',follow:'问问那封信送到了吗',daily:'“等会儿。你肩上落了片树叶，我差点看成一张没盖戳的邮票。”',to:'clock',topic:'那封画着钟的信',
+  ways:[
+   {label:'照钟声敲两短一长',ack:'燕迟在邮袋扣上轻敲了三下。“咦，她教徒弟时就是这么报开门的。”',memory:'你替他试了两短一长的敲门声。',next:'“第三下还没落，她就把门拉开啦！”燕迟敲了敲自己的喙，补完了昨天没舍得敲下的最后一下。',keepsake:'画着三次叩门的邮戳',echo:'“两下短，一下长。那一瞬间我还以为，门外站的是刚学徒的那个小不点。”'},
+   {label:'把钟画在一枚能挂窗边的信签上',ack:'“嗯，她做事时总朝窗边看。”燕迟翻出硬纸，用喙压出了挂绳的小孔。',memory:'你教他把信签挂在窗边。',next:'“她隔着玻璃看见那枚钟，就把眼镜摘下来擦。我没催，在窗外多绕了两圈。”',keepsake:'一枚钟形信签',echo:'“窗边那枚小钟我舍不得摘。太阳一斜，它的影子就走到我的修表凳上了。”'}
+  ]
+ },
+ fox:{
+  doorNote:'图纸已压好。要是门前多了一颗鹅卵石，是我快回来了。',routine:'“单日趁退潮去潮池描线，双日到集市铺图。黄昏光短，就回家整理。”',ready:'“等你半天了。别急着看北边，先找找你上回说的记号。”',
+  name:'折川',species:'赤狐',role:'画海图的赤狐',house:'潮线图室',accent:'#aa774e',paper:'#e5d7b5',
+  shifts:[{x:171,y:411,where:'拾贝滩的潮池东边',doing:'蹲在潮线边，把水面反光的位置描到纸上。'},{x:388,y:310,where:'渔村集市的长桌',doing:'把昨天的潮线和今天的摊在一起比对。'}],
+  evening:'用四枚不同颜色的石头压住刚画好的图。',object:'被橡皮磨薄的海图',inspection:'靠岸那一角的纸几乎透明。折川在那里写过七个地名，又擦掉七次，最后只留下一个小小的问号。',
+  title:'一处没有名字的拐弯',intro:'“我能画准每块礁石。可燕迟第一次送信，拿着我的图在同一个弯转了三圈。你走过的路上，有什么是一眼就能认出来的？”',
+  tomorrow:'“今晚把那笔添上。你明天再拿图看，咱们试试还会不会迷路。”',follow:'摊开修订过的海图',daily:'“你鞋底沾的是湿沙。让我猜，你今天走的是靠海的那条路？”',to:'post',topic:'折川添在图上的标记',
+  ways:[
+   {label:'标出桥边斜着生长的松树',ack:'折川把尺收进袖子里，第一次在海图上徒手画了一棵歪树。',memory:'你指给他看桥边那棵歪松。',next:'图上的松树歪得很精神。他特意让你把图倒过来，那个拐弯依然认得出来。',keepsake:'有一棵歪松的海图',echo:'“歪松！我真的看见它了。折川新画的地图头一回没让我飞冤枉路。”'},
+   {label:'在进村的方向画上面包炉的烟',ack:'“地图上能画香味么？”他想了想，添了一缕卷起来的炊烟。',memory:'你让他把面包房的炉烟画进海图。',next:'折川在烟的尽头画了一扇小红窗。“早上看得见烟，晚上看得见窗。这样两趟都不会走错。”',keepsake:'画着炉烟和小窗的海图',echo:'“折川那缕烟画得太好，我一路顺着飞，准时送到信，还赶上一块热面包。”'}
+  ]
+ },
+ clock:{
+  doorNote:'门铃是好的。我出门了，你敲三遍也是一样。',routine:'“单日我在邮舍旁修表，双日去松林听铃。天晚了，就回来给自己这一屋子钟上弦。”',ready:'“来，耳朵和眼睛都借我一下。发条这就走到底啦。”',
+  name:'阿响',species:'狸花猫',role:'修钟的老狸花猫',house:'红瓦钟屋',accent:'#847d74',paper:'#d8d2c5',
+  shifts:[{x:460,y:306,where:'绿檐邮舍旁的长凳',doing:'把怀表贴在长凳上，听木板传来的轻响。'},{x:580,y:180,where:'风铃松林的小径',doing:'给两枚贝铃校音，等树梢那只鸟叫第三声。'}],
+  evening:'绕屋走一圈，把快慢不一的钟挨个拨好。',object:'一只没有指针的小钟',inspection:'钟壳上刻着一个背书包的小猫。阿响学修钟时不舍得买指针，就先让空钟壳挂着。如今一屋子钟，这只挂在最中间。',
+  title:'开炉以前的那一声',intro:'“麦穗一个人揉面，背对炉子，老错过开炉的头一刻。我有只旧钟，想给她添个她忙起来也能看见或听见的记号。”',
+  tomorrow:'“零件小，白天眼睛要歇歇。明天来试钟，带上一双沾面粉的爪子也行。”',follow:'替面包房试一回钟',daily:'“进门随便坐。有的钟快，有的钟慢，所以来我这儿，谁都不算迟到。”',to:'baker',topic:'阿响做的开炉钟',
+  ways:[
+   {label:'让木槌敲两下小铜碟',ack:'她没有碰铃铛，挑了只旧茶碟。“这个声儿软，少吓掉一地面粉。”',memory:'你替她挑了温和的两声铜响。',next:'叮、叮。那声音小得像有人拿勺子碰了两下杯沿。阿响端起并不存在的杯子，敬了你一下。',keepsake:'带小铜碟的开炉钟',echo:'“叮、叮。我真的能背着身就知道面包好了！阿响连我揉面时有多吵都算进去了。”'},
+   {label:'让钟顶升起一面红色小旗',ack:'阿响用胡须尖顶了顶弹簧。“看见了。就是忙得满屋说话，也看得见。”',memory:'你想让一面红旗替钟报时。',next:'发条走到底，一面红旗慢悠悠探出头。阿响的两只耳朵也跟着立起来，自己倒先笑了。',keepsake:'顶着报时红旗的小钟',echo:'“炉上那面红旗一冒头，我隔着满屋面粉都瞧见啦。今天的第一炉，一丁点都没烤焦。”'}
+  ]
+ }
+};
+for(const building of houses){
+ const id=building[4];
+ if(!id)continue;
+ const v=villagers[id];v.id=id;v.door={x:building[0]+4,y:building[1]+8};people[id]=v;
+}
+if(!state.villagers||typeof state.villagers!=='object')state.villagers={};
+// Every leg starts at the previous stop. Joint scenes share one clock and wait for both walkers.
+const localSpots={
+ quay:{x:282,y:487,where:'修船码头',doing:'弯腰查看船身上新补的桐油。'},
+ mooring:{x:310,y:517,where:'泊船的木桩旁',doing:'把松掉的缆绳绕回桩上。'},
+ reeds:{x:817,y:409,where:'芦苇洲',doing:'侧着身子听幼鸟在草里走动。'},
+ shallows:{x:783,y:398,where:'芦苇洲西边的小径',doing:'拾起被风刮倒的细芦苇。'},
+ square:{x:378,y:300,where:'白帆渔村的集市',doing:'绕过摊车，向摆摊的人点点头。'},
+ bridge:{x:556,y:339,where:'村东木桥',doing:'停在桥栏边看河水。'},
+ pine:{x:577,y:186,where:'风铃松林',doing:'停下来等林间的下一声风铃。'},
+ postbox:{x:367,y:281,where:'村口邮筒',doing:'把信封按门牌分好。'},
+ shore:{x:168,y:421,where:'拾贝滩的潮线边',doing:'低头辨认湿沙上的细纹。'},
+ slip:{x:329,y:477,where:'修船木架旁',doing:'仔细看看搁在架上的小船。'}
+};
+const islandIds=Object.keys(people);
+for(const id of islandIds)people[id].id=id;
+const pace={a:25,q:29,baker:26,sail:30,post:36,fox:31,clock:23};
+const homeTasks={baker:'照看刚出炉的面包。',sail:'把帆角压好，给针穿线。',post:'按门牌分拣手里的信件。',fox:'用小石头压好图纸的四角。',clock:'给工作台上的小钟上弦。'};
+const homeOf=id=>({...villagers[id].door,where:villagers[id].house,doing:state.dusk?villagers[id].evening:homeTasks[id],host:id});
+function baseOf(id){
+ if(id==='a')return localSpots.quay;if(id==='q')return localSpots.reeds;
+ const v=villagers[id],shift=state.dusk?{home:true}:v.shifts[(state.day-1)%2];
+ return shift.home?{...homeOf(id),...shift}:shift
+}
+const lifeScenes={
+ breakfast:{title:'面包房的第一炉',pair:['baker','sail'],host:'baker',lines:[
+  ['sail','麦穗！今天第一炉出了吗？我还得回去赶一面帆。'],
+  ['baker','刚出炉。手伸过来，我给你包住烫的那一头。'],
+  ['sail','那我带走啦！明早这块包面包的布，就多一圈蓝边。'],
+  ['baker','留一角别绣，我还要拿它捏烤盘呢。']
+ ]},
+ clockmail:{title:'钟屋来了封信',pair:['clock','post'],host:'clock',inside:true,lines:[
+  ['post','阿响，今儿的信我亲自送进来。猜猜谁画的信封？'],
+  ['clock','这个钟摆画反了。一看就知道，是我那个左撇子徒弟。'],
+  ['post','那我就放心了。我在窗边坐一会儿，等你回信。']
+ ]},
+ quaymap:{title:'木架边的铅笔印',pair:['a','fox'],spot:'slip',lines:[
+  ['fox','阿芦，你把船头挪了？图上怎么忽然多出一道弯？'],
+  ['a','船没挪，是我站在这里，把你的图拿反啦。'],
+  ['fox','好，这页上得画个船头。省得下一位也站反。']
+ ]},
+ basket:{title:'蓝边面包布',pair:['baker','sail'],host:'baker',lines:[
+  ['sail','麦穗，我把布洗好了。你瞧，蓝边只绣了三圈半。'],
+  ['baker','剩下那一角，果真给我捏烤盘了。快坐，炉子还暖着。'],
+  ['sail','我把针收起来。今天两只手都空着。']
+ ]},
+ morningBell:{title:'邮舍旁的试钟人',pair:['post','clock'],host:'post',inside:true,lines:[
+  ['clock','我在你邮舍里听见三声响。你也藏了只钟？'],
+  ['post','是三枚邮戳，敲一下才肯出墨。你要试试吗？'],
+  ['clock','这个节奏我喜欢。明天借我配一次钟声。']
+ ]},
+ delivery:{title:'码头上的半块面包',pair:['a','baker'],spot:'quay',lines:[
+  ['baker','阿芦，把锤子放下。午饭总得腾一只爪子吧。'],
+  ['a','你帮我留半个。等阿汀上岸，她准先问今天烤了什么。'],
+  ['baker','那我就亲手再包一份，省得你把两半都给她。']
+ ]},
+ directions:{title:'桥栏上的小地图',pair:['fox','post'],spot:'bridge',lines:[
+  ['post','这里，顺着桥影走，还是要背着桥影飞？'],
+  ['fox','把信封朝北，你看，那个弯就和脚下的一样了。'],
+  ['post','明白！这回我能赶在收信人吃晚饭前到了。']
+ ]},
+ reedsong:{title:'芦苇里的第三拍',pair:['q','clock'],spot:'shallows',lines:[
+  ['q','先别拨发条。等第三声，你会听到谁在跟着唱。'],
+  ['clock','咦，这只小家伙比我的钟还准。'],
+  ['q','它可不乐意整点上工。你看，又睡过去了。']
+ ]},
+ patch:{title:'图袋的开口',pair:['fox','sail'],host:'fox',inside:true,lines:[
+  ['sail','我来看看你的图袋。铅笔是不是又从角上漏出去了？'],
+  ['fox','抓住它了！就在我说话这一会儿，它又溜到桌子底下。'],
+  ['sail','好。补最后一针，今晚这支笔就不用出门了。']
+ ]},
+ eveningPier:{title:'收工前的一根线',pair:['a','sail'],spot:'mooring',lines:[
+  ['a','这根缆绳中间磨白了。你摸得出是哪一边吃了劲吗？'],
+  ['sail','朝水的那一边。把我的线借你，趁还看得清补两针。'],
+  ['a','正好，等我把灯往近处挪一点。']
+ ]}
+};
+function breakfastLine(index,fallback){
+ const r=state.villagers.baker;if(!r?.finished)return fallback;
+ if(index===1)return r.pick===0?'海螺面包，还是你喜欢的那种。拇指穿过去就拿稳了。':'今天也是连着尾巴的小鱼。想分给谁，你自己掰。';
+ if(index===2)return r.pick===0?'正合手！另一只手还能穿针。替我谢谢出主意的人。':'那我掰一条给燕迟。邮包那么沉，她肯定又顾不上吃。';
+ return fallback
+}
+function makeLifePlan(origins,intro){
+ const tracks={};const events=[];let longest=0;
+ for(const id of islandIds){
+  const start=origins[id];tracks[id]={parts:[],end:0,at:{...start}}
+ }
+ function wait(id,until,site=null,event=null){
+  const track=tracks[id];if(until<=track.end)return;
+  track.parts.push({start:track.end,end:until,site:site||track.at,event});
+  track.end=until
+ }
+ function go(id,target){
+  const track=tracks[id],origin=track.at;
+  if(Math.hypot(target.x-origin.x,target.y-origin.y)<6){track.at={...target,x:origin.x,y:origin.y};return}
+  const path=route(target.x,target.y,origin);if(!path.length)throw new Error('无法到达'+target.where);
+  let x=origin.x,y=origin.y,length=0;const legs=[];
+  for(const point of path){const dist=Math.hypot(point.x-x,point.y-y);if(dist){legs.push({x,y,dx:point.x-x,dy:point.y-y,dist,offset:length});length+=dist}x=point.x;y=point.y}
+  const site={...target,x,y};
+  if(length){const end=track.end+length/pace[id];track.parts.push({start:track.end,end,legs,site,walking:true});track.end=end}
+  track.at=site
+ }
+ function linger(id,seconds){wait(id,tracks[id].end+seconds)}
+ function meet(key,earliest=0){
+  const scene=lifeScenes[key],site=scene.host?homeOf(scene.host):localSpots[scene.spot];
+  const [host,guest]=scene.pair;
+  go(host,site);go(guest,{...site,x:site.x+15,y:site.y+4});
+  const start=Math.max(earliest,tracks[host].end,tracks[guest].end);
+  const end=start+scene.lines.length*3.9;
+  for(const id of scene.pair){wait(id,start);wait(id,end,tracks[id].at,key)}
+  events.push({key,start,end});
+ }
+ function detour(id,site,pause=4){go(id,site);linger(id,pause)}
+ if(intro){
+  if(!state.dusk){
+   linger('baker',.6);linger('sail',4.5);meet('breakfast',7);
+   detour('post',localSpots.postbox,4);detour('clock',homeOf('clock'),4);meet('clockmail',15);
+   detour('fox',localSpots.square,2);meet('quaymap',9);
+   detour('q',localSpots.shallows,5);go('q',localSpots.reeds)
+  }else{
+   meet('basket',4);detour('baker',localSpots.square,5);detour('post',localSpots.postbox,4);meet('morningBell',12);
+   detour('q',localSpots.shallows,3);meet('quaymap',9)
+  }
+ }else{
+  meet('directions',4);meet('reedsong',7);
+  if(state.dusk){meet('eveningPier',6);detour('baker',localSpots.square)}
+  else{meet('delivery',4);meet('patch',28)}
+ }
+ for(const id of islandIds){go(id,baseOf(id));linger(id,3);longest=Math.max(longest,tracks[id].end)}
+ // Shorter rounds leave time for another errand before everyone resumes their usual work.
+ const errands={a:localSpots.mooring,q:localSpots.shallows,baker:homeOf('baker'),sail:localSpots.square,post:localSpots.postbox,fox:homeOf('fox'),clock:homeOf('clock')};
+ for(const id of islandIds){
+  if(longest-tracks[id].end>12&&Math.hypot(tracks[id].at.x-errands[id].x,tracks[id].at.y-errands[id].y)<110){detour(id,errands[id],3);go(id,baseOf(id))}
+ }
+ const duration=Math.max(...islandIds.map(id=>tracks[id].end))+2;
+ for(const id of islandIds)wait(id,duration);
+ return {tracks,events,duration}
+}
+let neighborhood=null;
+function resetNeighborhood(resume=false){
+ const phase=state.day+(state.dusk?'-sunset':'-day');
+ const stored=state.life,restore=resume&&stored?.phase===phase&&islandIds.every(id=>Number.isFinite(stored.origins?.[id]?.x)&&Number.isFinite(stored.origins[id].y));
+ const origins={};
+ for(const id of islandIds){
+  const p=people[id],base=baseOf(id),spawn=restore?stored.origins[id]:neighborhood?p:villagers[id]?homeOf(id):base;
+  const start=center(nearest(spawn.x,spawn.y));origins[id]={...base,...start};
+  if(villagers[id]&&Math.hypot(start.x-p.door.x,start.y-p.door.y)<12)Object.assign(origins[id],homeOf(id),start);
+  else if(origins[id].host)delete origins[id].host
+ }
+ if(!restore)state.life={phase,cursor:0,origins:Object.fromEntries(islandIds.map(id=>[id,{x:origins[id].x,y:origins[id].y}]))};
+ const opening=makeLifePlan(origins,true);
+ const cycleOrigins=Object.fromEntries(islandIds.map(id=>[id,opening.tracks[id].at]));
+ const cycle=makeLifePlan(cycleOrigins,false);
+ neighborhood={opening,cycle,actors:{},events:[],time:0,watch:null};
+ sampleLife(Number.isFinite(state.life.cursor)?state.life.cursor:0)
+}
+function sampleLife(cursor){
+ const {opening,cycle}=neighborhood;
+ const plan=cursor<opening.duration?opening:cycle,time=plan===opening?cursor:(cursor-opening.duration)%cycle.duration;
+ neighborhood.time=time;neighborhood.events=plan.events.filter(e=>time>=e.start&&time<e.end);
+ for(const id of islandIds){
+  const parts=plan.tracks[id].parts;
+  const part=parts.find(p=>time<p.end)||parts[parts.length-1],p=people[id];
+  if(part.walking){
+   const distance=(time-part.start)*pace[id],leg=part.legs.find(l=>distance<l.offset+l.dist)||part.legs[part.legs.length-1];
+   if(leg.dx)p.facing=Math.sign(leg.dx);
+   const f=clamp((distance-leg.offset)/leg.dist,0,1);p.x=leg.x+leg.dx*f;p.y=leg.y+leg.dy*f
+  }else{p.x=part.site.x;p.y=part.site.y}
+  const spec=lifeScenes[part.event];
+  neighborhood.actors[id]={part,room:spec?.inside?spec.host:null};
+ }
+}
+function shiftFor(v){
+ const id=v.id,activity=neighborhood?.actors[id];if(!activity)return baseOf(id);
+ const part=activity.part,site=part.site;
+ if(part.walking)return {where:'去'+site.where+'的路上',doing:'正沿小路往'+site.where+'走。',home:false};
+ const scene=lifeScenes[part.event];
+ if(scene){const other=scene.pair.find(k=>k!==id);return {where:site.where,doing:'正在和'+people[other].name+'说话。',home:site.host===id}}
+ return {...site,home:site.host===id}
+}
+function lineAt(event){
+ const s=lifeScenes[event.key],index=clamp(Math.floor((neighborhood.time-event.start)/3.9),0,s.lines.length-1);
+ const [id,raw]=s.lines[index];const text=event.key==='breakfast'?breakfastLine(index,raw):raw;
+ return {id,text,index,scene:s,key:event.key}
+}
+function sceneInRange(){
+ if($('chart').open)return null;
+ let best=null,min=Infinity;
+ for(const event of neighborhood.events){
+  const s=lifeScenes[event.key],p=people[s.pair[0]],dist=Math.hypot(player.x-p.x,player.y-p.y);
+  if(visiting){if(s.host!==visiting)continue}
+  else if(dist>(s.inside?48:100))continue;
+  if(dist<min){min=dist;best=event}
+ }
+ return best?lineAt(best):null
+}
+function showLocalVoices(){
+ const line=sceneInRange(),label=line?(line.scene.inside&&!visiting?'屋里 · ':'')+people[line.id].name+' · '+line.text:'';
+ const box=visiting?$('roomVoices'):$('voices'),unused=visiting?$('voices'):$('roomVoices');
+ unused.hidden=true;box.hidden=!line;
+ if(!line){neighborhood.watch=null;return}
+ if(box.textContent!==label)box.textContent=label;
+ if(!visiting){
+  const p=people[line.id],left=(p.x-camera.x)/W,top=(p.y-camera.y-27)/H;
+  const layer=$('map'),width=layer.clientWidth;
+  const half=box.offsetWidth/2,cx=clamp(left*width,half+5,width-half-5);
+  box.style.left=cx+'px';box.style.top=clamp(top*layer.clientHeight,box.offsetHeight+5,layer.clientHeight-5)+'px'
+ }
+ const previous=neighborhood.watch;
+ if(previous?.key===line.key&&previous.index!==line.index&&!state.overheard.includes(line.key)){
+  state.overheard.push(line.key);note('路过时听见了「'+line.scene.title+'」。');refreshNotes();save()
+ }
+ neighborhood.watch={key:line.key,index:line.index}
+}
+
+const spots=[{x:244,y:530},{x:149,y:467},{x:843,y:455},{x:122,y:431},{x:372,y:539},{x:971,y:415}];
+const plots=[{x:307,y:485},{x:252,y:472},{x:380,y:318},{x:789,y:419},{x:890,y:197},{x:582,y:193}];
+const finds=[
+ {id:'tally',x:305,y:519,label:'看旧水尺',title:'桩上的两道刻痕',line:'高的那道写着「阿芦」，矮的写着「阿汀」。往上隔了一掌，还有一道新刻的，两个名字一样高。'},
+ {id:'pool',x:142,y:425,label:'观察潮池',title:'藏在潮池里的船',line:'海玻璃躺在潮池底下，磨得像一只小船。水纹一晃，它就在两块礁石之间启航。'},
+ {id:'card',x:359,y:277,label:'看旧邮筒',title:'一张寄给哥哥的明信片',line:'邮筒边夹着张褪色的明信片。正面是异乡的港口，背面只有一行字：「哥，我认得回家的灯。阿汀。」'},
+ {id:'chimes',x:574,y:171,label:'听林间风铃',title:'松林里的第三声',line:'两枚贝铃撞出一高一低的声音。第三声从树梢传来，是一只一直在模仿它们的小鸟。'},
+ {id:'log',x:910,y:168,label:'翻守灯簿',title:'守灯人的笔记',line:'纸页上有一张旧海图。有人用铅笔记下：起雾时，船上往往先看见水面的反光。'},
+ {id:'nest',x:850,y:412,label:'观察芦苇窝',title:'芦苇里的三趾脚印',line:'三行细细的脚印绕着窝转，最短的那一行总落后半步。有根芦苇被折低了，恰好搭成一道小坡。'}
+];
+const locationText={pier:'给码头挂一盏高灯',reed:'在芦苇小径种一排矮灯花'};
+const responseText={a:{boat:'你想等谁回来？',bell:'你刚刚在数什么？'},q:{birds:'我可以坐在这里听吗？',shade:'你在替谁挡光？'}};
+function note(s){state.notes.push({day:state.day,s});}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{persistent=false}$('save').textContent=persistent?'进度已保存在此浏览器':'本次游玩期间保留进度'}
+function setPerson(id){
+ if(visiting)leaveHouse();
+ state.person=id;dialogue=null;planting=false;cancelWalk();
+ following=id;nextRepath=0;followPerson();update()
+}
+function followPerson(){
+ const id=following;if(!id)return;
+ const p=people[id],dist=Math.hypot(player.x-p.x,player.y-p.y);
+ if(dist<16){
+  trail=[];arrival=null;
+  const room=neighborhood.actors[id].room;
+  if(room){following=null;visitHouse(room,id);return}
+  if(!greeted){greeted=true;notice='你走到了'+p.name+'身旁。';$('hint').textContent=notice;story()}
+  return
+ }
+ if(greeted&&dist<25)return;
+ const goal=trail[trail.length-1];if(goal&&Math.hypot(goal.x-p.x,goal.y-p.y)<13)return;
+ trail=route(p.x,p.y);
+ if(!greeted){notice='去找'+p.name+'，点别处可以改道。';$('hint').textContent=notice}
+}
+function speak(body,buttons=[],title=''){dialogue={body,buttons,title}}
+function clearDialogue(){dialogue=null;update()}
+function first(id,kind){state.met[id]=kind;const a=id==='a';let words=a?(kind==='boat'?'“我妹阿汀。她总嫌我在岸上瞎操心。可雾大的时候，天和海都是一张灰纸，我总得替她在纸上点个点吧。”':'“我在数两波浪之间的空当。小时候我妹和我赌，第七下浪才会把船送进港。我们都大了，我还总数错。”'):(kind==='birds'?'“坐这块石头。……听见那声短的了吗？不是青蛙，是一只刚学会藏起脚的小夜鹭。”':'“你看芦苇在动，风却停了。那底下有三个小脑袋。昨天我把灯照过去，它们一齐睁眼，盯得我好难为情。”');note(a?(kind==='boat'?'阿芦在码头等妹妹阿汀归航。':'阿芦还记得和妹妹数浪的赌约。'):(kind==='birds'?'青禾教我认出了幼鸟的叫声。':'青禾守着芦苇里的三只幼鸟。'));speak(words,[['再待一会儿',clearDialogue]]);update()}
+function decide(kind){state.decision=kind;state.decidedDay=state.day;note(kind==='pier'?'我们把旧灯挂上了码头的高桩。':'我们在芦苇边种下了一排矮灯花。');planting=false;dialogue=null;notice=kind==='pier'?'码头的旧灯亮起来了。':'芦苇小径亮起了三点微光。';update()}
+function reply(id,kind){state.reply[id]=kind;const a=id==='a';const body=a?(kind==='listen'?'“那我把这里写下来。以后她说我多心，我就给她看：那晚有人跟我一起等过。”':'“给，绳头你拿着。一个人打这个结总少一只手。好，现在它有咱俩的指印了。”'):(kind==='listen'?'“嘘，等它叫完。……好了。我要把这一声的日期记在窗框上，你来画那颗点吧。”':'“把长的那根留着，雏鸟会拿去垫窝。短的归咱俩，折起来像不像两只小船？”');note(a?(kind==='listen'?'我陪阿芦把等船的晚上写了下来。':'我和阿芦一起打了一个双人的绳结。'):(kind==='listen'?'我和青禾在窗框上记下了第一声鸟鸣。':'我和青禾折了两只芦苇船。'));speak(body,[['收好这段回忆',clearDialogue]]);update()}
+function finish(kind){state.end=kind;state.endDay=state.day;note(kind==='letter'?'我给下一位晚归的人留了一封信。':'我给下一次归航留了一枚贝壳风铃。');speak(kind==='letter'?'阿芦把纸折成小船，青禾用芦苇压住一角。纸上只写了一句：「看见灯就到家了。」':'阿芦钻了小孔，青禾挑了根轻芦苇。风铃响起来很轻，恰好能让岸边的人听见。',[['留在岛上',clearDialogue]],'给下一次归航');update()}
+function give(){const id=state.person;if(!state.shells||state.gifts[id])return;state.shells--;state.seeds++;state.gifts[id]=true;const line=id==='a'?'阿芦把贝壳贴到耳边，说它听起来像船肚子里的浪。':'青禾把贝壳翻过来，接住一滴水，给芦苇里的幼鸟喝。';note(line);speak(line+' 临走时，你收到了一粒灯花种子。',[['收下种子',clearDialogue]],'一枚花纹贝');update()}
+let visiting=null;
+function showConversation(chapter,title,who,body,buttons,memory='',activity=''){
+ $('chapter').textContent=chapter;$('title').textContent=title;$('who').textContent=who;$('speech').textContent=body;
+ $('what').hidden=!activity;$('what').textContent=activity;
+ $('choices').replaceChildren(...buttons.map(([label,fn])=>{
+  const b=document.createElement('button');b.className='choice';b.textContent=label;b.setAttribute('aria-label',label);b.onclick=fn;return b
+ }));
+ $('memory').hidden=!memory;$('memory').querySelector('b').textContent=people[state.person].name+'记得';$('remember').textContent=memory
+}
+function chooseWay(id,i){
+ if(state.villagers[id])return;
+ const v=villagers[id],way=v.ways[i];state.villagers[id]={pick:i,day:state.day,finished:false};
+ note(v.name+'记得：'+way.memory);speak(way.ack,[['再坐一会儿',clearDialogue]]);update()
+}
+function finishVisit(id){
+ const v=villagers[id],r=state.villagers[id];if(!r||r.finished||r.day>=state.day)return;
+ const way=v.ways[r.pick];r.finished=true;note(v.house+'里多了'+way.keepsake+'。');
+ speak(way.next,[['记住今天',clearDialogue]]);update();if(visiting===id)showHouseScene()
+}
+function hearNews(source){
+ const v=villagers[source],r=state.villagers[source];if(!r?.finished||state.villageNews.includes(source))return;
+ const way=v.ways[r.pick];state.villageNews.push(source);const line=people[v.to].name+'说起了'+way.keepsake+'。';note(line);
+ speak(way.echo,[['听完这件事',clearDialogue]]);update()
+}
+function villageStory(id){
+ const v=villagers[id],shift=shiftFor(v),r=state.villagers[id],way=r?v.ways[r.pick]:null;
+ if(visiting===id&&!shift.home){
+  showConversation('门上的字条',v.house,v.name+'家',(neighborhood.actors[id].part.walking?'我正往'+neighborhood.actors[id].part.site.where+'去。':'我在'+shift.where+'。')+v.doorNote,[['去找'+v.name,()=>setPerson(id)]]);return
+ }
+ if(!inEarshot(id)){
+  showConversation('海湾散步','去见'+v.name,v.role,v.name+'这会儿在'+shift.where+'。',[['步行去找'+v.name,()=>setPerson(id)],['去'+v.house+'敲门',()=>visitHouse(id)]]);return
+ }
+ let body=v.intro,title=v.title,buttons=[];
+ if(!r){buttons=v.ways.map((w,i)=>[w.label,()=>chooseWay(id,i)])}
+ else if(!r.finished&&state.day===r.day){body=v.tomorrow}
+ else if(!r.finished){body=v.ready;buttons.push([v.follow,()=>finishVisit(id)])}
+ else{body=v.daily;title=shift.home?'家里的闲话':'路上遇见'}
+ for(const [source,neighbor] of Object.entries(villagers)){
+  if(neighbor.to===id&&state.villagers[source]?.finished&&!state.villageNews.includes(source)){
+   buttons.push(['聊聊'+neighbor.topic,()=>hearNews(source)])
+  }
+ }
+ if(r&&!r.finished&&state.day===r.day&&!visiting){buttons.push(['问问平时在哪里能找到你',()=>{speak(v.routine,[['改天再来',clearDialogue]]);update() }])}
+ if(shift.home&&!visiting)buttons.push(['进'+v.house+'坐坐',()=>visitHouse(id)]);
+ if(dialogue){body=dialogue.body;buttons=dialogue.buttons;title=dialogue.title||title}
+ showConversation(visiting?'在'+people[visiting].name+'家':'白帆渔村',title,v.role,body,buttons,way?.memory||'',v.name+'在'+shift.where+'，'+shift.doing)
+}
+function visitHouse(id,preferred=id){
+ const v=villagers[id];if(visiting)leaveHouse();
+ planting=false;dialogue=null;
+ walkTo(v.door.x,v.door.y,'去'+v.house+'敲门',()=>{
+  keys.clear();state.person=preferred!==id&&neighborhood.actors[preferred]?.room===id?preferred:id;visiting=id;dialogue=null;
+  $('roomTalk').append($('conversation'));$('roomTitle').textContent=v.house;
+  $('roomInspect').hidden=!shiftFor(v).home;$('roomInspect').textContent='看看'+v.object;
+  $('roomFinding').hidden=true;$('roomFinding').textContent='';
+  $('houseDialog').showModal();syncRoom();notice='到了'+v.house+'。';update()
+ })
+}
+function leaveHouse(){if($('houseDialog').open)$('houseDialog').close();restoreTalk()}
+function syncRoom(){
+ const host=villagers[visiting],present=shiftFor(host).home,guest=islandIds.find(id=>id!==visiting&&neighborhood.actors[id].room===visiting);
+ if(state.person!==visiting&&state.person!==guest){state.person=visiting;dialogue=null}
+ $('roomInspect').hidden=!present;if(!present)$('roomFinding').hidden=true;
+ const other=state.person===visiting?guest:visiting;
+ $('roomGuest').hidden=!other;if(other){$('roomGuest').textContent='和'+people[other].name+'说句话';$('roomGuest').onclick=()=>{state.person=other;dialogue=null;syncRoom();update()}}
+ showHouseScene()
+}
+function restoreTalk(){
+ if(!visiting)return;visiting=null;dialogue=null;
+ $('talkHome').append($('conversation'));update()
+}
+$('houseDialog').addEventListener('cancel',event=>{event.preventDefault();leaveHouse()});
+$('houseDialog').addEventListener('close',()=>{if(!$('houseDialog').open)restoreTalk()});
+$('roomExit').onclick=leaveHouse;
+$('roomInspect').onclick=()=>{
+ const v=villagers[visiting],r=state.villagers[visiting];if(!shiftFor(v).home)return;
+ $('roomFinding').textContent=v.inspection+(r?.finished?' 桌边还摆着你们一起定下的'+v.ways[r.pick].keepsake+'。':'');
+ $('roomFinding').hidden=false;
+ if(!state.villageObjects.includes(visiting)){state.villageObjects.push(visiting);note(v.name+'让我看了'+v.object+'。');update()}
+};
+
+function story(){
+ if(villagers[state.person]){villageStory(state.person);return}
+ const id=state.person,a=id==='a',here=people[id],both=state.met.a&&state.met.q,after=state.decision&&state.day>state.decidedDay;
+ let chapter=after?'第二封信':'第一封信',title='灯该亮在哪里',body='',buttons=[];
+ if(!state.met[id]){
+ body=a?'“你来得好。钩子、生了锈的灯，还有我，两样半能用。等潮水上来，我想让晚归的船看清岸。”':'“先把脚步放轻一点。你听，芦苇里有三个小家伙，连打呵欠都是轮着来的。”';
+ buttons=Object.entries(responseText[id]).map(([k,t])=>[t,()=>first(id,k)]);
+ }else if(!state.decision){
+ body=a?'“高桩我修好了。可灯到底挂多高，我拿不准。芦苇那边有个眼睛特别尖的邻居，你见过了吗？”':'“灯能接人回家，我知道。把花种在贴地的地方也好，光会顺着路走。阿芦看见的海，和我看见的不太一样。”';
+ if(!both){const other=a?'q':'a';buttons.push(['去找'+people[other].name,()=>setPerson(other)])}else if(!state.dusk){buttons.push(['一起等到黄昏',advance])}else{body='天色暗下来。阿芦拎着修好的旧灯，青禾捧着三株灯花。他们把岸边的位置留给你选。';buttons=Object.entries(locationText).map(([k,t])=>[t,()=>decide(k)])}
+ }else if(!after){
+ body=state.decision==='pier'?(a?'“亮了！……别笑，我就是想再看一会儿。明天我告诉你，她有没有看见。”':'“我把最靠岸的那簇芦苇拢了拢。今晚我守着，明天来听听小家伙们睡得怎么样吧。”'):(a?'“原来灯也能长这么矮。今晚我就蹲在这儿，看看能不能从水面认出这条路。”':'“一、二、三。花亮了，鸟也睡了。明早来吧，我想和你一起看看沙上的脚印。”');buttons.push(['留到明天再听',advance]);
+ }else if(!state.reply[id]){
+ title='昨夜留下了什么';body=state.decision==='pier'?(a?'“阿汀回来了！她在海上先看见那盏高灯，又看见举灯下那个傻哥哥。她说这次认得特别早。”':'“灯亮了一夜。有只小鸟醒了，我把翅膀支成一扇小窗帘。你看，今早它抢到了第一口小鱼。”'):(a?'“阿汀笑我呢。她说先看见水里三粒星，再看见我蹲在岸边。回来的路，她数着星就认全了。”':'“你看这三行小脚印。昨夜靠岸的船没惊醒它们，天刚亮它们倒先去看你的花了。”');
+ const recall=a?(state.met.a==='bell'?'“你上回发现我在数浪，对吧？这次我数清了，是第七下。”':'“上回你问我在等谁。喏，阿汀捎回的糖，给你留了一颗。”'):(state.met.q==='birds'?'“你上回听见的那只，今天的叫声长一点了。”':'“你那天问我替谁挡光。瞧，最小的那只今早敢走到我脚边了。”');body+=' '+recall;
+ buttons=a?[['坐下来听他讲昨晚的事',()=>reply(id,'listen')],['帮他系好归船的缆绳',()=>reply(id,'help')]]:[['和她听一会儿鸟鸣',()=>reply(id,'listen')],['帮她收拾岸边的芦苇',()=>reply(id,'help')]];
+ }else if(!state.end){
+ title='给下一次归航';if(!state.reply[a?'q':'a']){body=a?'“你也去听听青禾怎么说吧。昨晚，我看海，她看岸，咱们合起来才知道整件事。”':'“阿芦一定有好多话吧。他紧张的时候就一直摸口袋。你替我去瞧瞧。”';buttons=[['去找'+people[a?'q':'a'].name,()=>setPerson(a?'q':'a')]]}else{body='船会再出海，潮也会再涨。两位邻居想把这两天留下一点，你想留下什么？';buttons=[['写一封给晚归者的信',()=>finish('letter')],['做一枚轻声的贝壳风铃',()=>finish('chime')]]}
+ }else{
+ chapter='岛上日常';title=state.end==='letter'?'码头的纸船信':'风经过码头';body=a?(state.end==='letter'?'“昨天有人读了信，又把它叠回小船。边角压得比我齐，我猜是我妹。”':'“你听。风先碰一下贝壳，再碰一下船舷。以后不用张望，我也知道风从哪边来。”'):(state.end==='letter'?'“我换了根芦苇压住信。别走得太急，今天的水面正适合看倒影。”':'“铃响了。小家伙们只是抬了抬头，又睡着了。我觉得这个声音，它们已经认得。”');
+ }
+ if(state.end&&state.day===state.endDay){body=state.end==='letter'?(a?'“先让纸船在这里停一夜。说不定明早，会有人翻过它，再给我们回一句。”':'“压好了。我记得每一根芦苇朝哪边弯，要是有人来读信，我肯定能认出来。”'):(a?'“听到了吗？第一声。刚才那阵风那么小，它也响给我们听。”':'“比雏鸟的声音还轻呢。”青禾把眼睛闭上，“让我再听它响一下。”')}
+ const topic=a?'card':'nest';
+ if(state.finds.includes(topic)&&!state.talked.includes(topic))buttons.push([a?'问问阿汀寄来的明信片':'说起窝边那行小脚印',()=>{state.talked.push(topic);const words=a?'“她每到一个新港都寄一张。我怕邮差跑空，给那小盒子补了三回漆。”阿芦用手背蹭了蹭鼻尖。':'“最后那行是小满的脚印。它胆子最小，我给它折了根芦苇做扶手。你竟然也看见了。”';note(a?'阿芦说起了为妹妹补过三回漆的邮筒。':'青禾告诉我，走在最后的幼鸟叫小满。');speak(words,[['把这件事记下来',clearDialogue]]);update()}]);
+ if(state.met[id]&&state.shells>0&&!state.gifts[id])buttons.push(['把一枚花纹贝送给'+here.name,give]);
+ if(dialogue){body=dialogue.body;buttons=dialogue.buttons;if(dialogue.title)title=dialogue.title}
+ if(!inEarshot(id)){chapter='海湾散步';title='去见'+here.name;body=here.name+'这会儿在'+shiftFor(here).where+'。';buttons=[['步行去找'+here.name,()=>setPerson(id)]]}
+ let m='';if(state.met[id])m=a?(state.met.a==='boat'?'你第一次就问起了他的妹妹。':'你留意到了他数浪的小习惯。'):(state.met.q==='birds'?'你愿意陪她坐着听一声鸟鸣。':'你关心那片被她护住的芦苇。');if(state.reply[id])m+=' '+(a?(state.reply.a==='listen'?'你陪他写下了等船的夜晚。':'码头上有你们合打的绳结。'):(state.reply.q==='listen'?'窗框上有你画的点。':'她留着你折的芦苇船。'));showConversation(chapter,title,here.role,body,buttons,m);
+}
+function advance(){cancelWalk();dialogue=null;planting=false;notice='';if(!state.dusk){state.dusk=true;notice='潮水涨起来了。新栽的灯花也舒展开了。';state.flowers.forEach(f=>f.bloom=true)}else{state.dusk=false;state.day++;state.picked=[];notice='潮水退去，沙滩上又留下了花纹贝。'}resetNeighborhood();keepOnLand();update()}
+function pick(i){if(state.dusk||state.picked.includes(i))return;state.picked.push(i);state.shells++;notice='捡到一枚花纹贝。聊天时可以把它送给邻居。';update()}
+function plant(i){if(!planting||!state.seeds||state.flowers.some(f=>f.i===i))return;state.seeds--;state.flowers.push({i,bloom:false});note('我在岛上种下了一朵灯花。');planting=false;notice='种好了。下一次涨潮时，它就会开花。';update()}
+function refreshNotes(){
+ $('note-count').textContent=state.notes.length?'· '+state.notes.length:'';const notes=state.notes.length?state.notes:[{day:1,s:'初到月牙湾，岛上还没有属于我的回忆。'}];$('entries').replaceChildren(...notes.map(n=>{const l=document.createElement('li');l.textContent='第 '+n.day+' 天　'+n.s;return l}));
+}
+function update(){
+ showTime();$('tide').textContent=state.dusk?'涨潮':'退潮';$('next').textContent=state.dusk?'过夜 · 去明天 →':'等到黄昏 →';$('bag').textContent='花纹贝 × '+state.shells;$('plant').textContent=planting?'取消种植':'种灯花 × '+state.seeds;$('plant').setAttribute('aria-pressed',planting);$('hint').textContent=notice||(planting?'点岛上任意一个带加号的种植点。':state.dusk?'潮水漫过了沙滩。可以和邻居一起等一盏灯。':'清早可以去白帆渔村，蓝靛每天都去面包房拿早饭。');
+ Object.keys(people).forEach(k=>$('tab-'+k).setAttribute('aria-pressed',state.person===k));refreshNotes();story();pins();state.position={x:player.x,y:player.y};save();draw(performance.now());
+}
+$('plant').onclick=()=>{if(!state.seeds){notice='把一枚花纹贝送给邻居，可以收到灯花种子。';update();return}planting=!planting;notice='';update()};$('next').onclick=advance;
+const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+let ctx=C;const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
+function ell(x,y,rx,ry,c){for(let i=-ry;i<=ry;i++){const d=Math.round(rx*Math.sqrt(Math.max(0,1-i*i/(ry*ry))));R(x-d,y+i,2*d+1,1,c)}}
+function line(x1,y1,x2,y2,c,w=1){let dx=x2-x1,dy=y2-y1,n=Math.max(Math.abs(dx),Math.abs(dy),1);for(let i=0;i<=n;i++)R(x1+dx*i/n,y1+dy*i/n,w,w,c)}
+function poly(points,c){let ys=points.map(p=>p[1]);for(let y=Math.floor(Math.min(...ys));y<=Math.max(...ys);y++){const cuts=[];for(let i=0;i<points.length;i++){const [x1,y1]=points[i],[x2,y2]=points[(i+1)%points.length];if((y1<=y&&y2>y)||(y2<=y&&y1>y))cuts.push(x1+(y-y1)*(x2-x1)/(y2-y1))}cuts.sort((a,b)=>a-b);for(let i=0;i+1<cuts.length;i+=2)R(Math.ceil(cuts[i]),y,Math.floor(cuts[i+1])-Math.ceil(cuts[i])+1,1,c)}}
+function noise(x,y){let n=Math.imul(x+137,374761393)+Math.imul(y+211,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967296}
+function rng(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
+const light={water:['#78b9b5','#79bab7','#7cbcb8','#80bdb8'],seaedge:'#94cdc0',shallow:'#a9d7c4',foam:'#e2ebce',wet:'#cfcca0',sand:'#ead5a1',sandhi:'#f4e1b2',bank:'#bbbd86',soil:'#aaac79',grass:'#a9bf7e',grasshi:'#bdd08d',grasslo:'#9cb67a',path:'#d4bf8b',pathhi:'#e0cb99'};
+const evening={water:['#608e9c','#63939c','#64939e','#6a969f'],seaedge:'#80a8a8',shallow:'#9fb6a5',foam:'#cfcdad',wet:'#bfab87',sand:'#cfb58c',sandhi:'#e1c297',bank:'#999b76',soil:'#8e946f',grass:'#95a378',grasshi:'#aeb384',grasslo:'#849a77',path:'#baaa83',pathhi:'#c6b58d'};
+function foliage(x,y,r,base,shadow,lightC){ell(x,y, r,Math.round(r*.74),shadow);ell(x-2,y-3,r-1,Math.round(r*.69),base);ell(x-5,y-5,Math.max(2,r-5),Math.max(2,Math.round(r*.35)),lightC)}
+function tree(x,y,v,dusk){
+ const hues=dusk?['#415e56','#58725e','#778a67','#9d9f76']:['#476c58','#5f865e','#80a169','#a6b87a'];ell(x+4,y,11,3,dusk?'#869674':'#94ad75');R(x-2,y-16,5,17,'#755b45');R(x+1,y-13,2,13,'#947351');line(x,y-9,x-6,y-17,'#745c47',2);
+ if(v%3===0){for(let i=0;i<3;i++){let yy=y-3-i*6,r=11-i*2;poly([[x,yy-16],[x-r,yy],[x-4,yy-1],[x,yy+2],[x+r,yy-1]],hues[Math.min(2,i)]);line(x-1,yy-12,x-r+3,yy-2,hues[i+1],1)}return}
+ foliage(x+2,y-22,13,hues[1],hues[0],hues[2]);foliage(x-6,y-19,8,hues[2],hues[1],hues[3]);foliage(x+7,y-17,8,hues[1],hues[0],hues[2]);const rand=rng(x*y);for(let i=0;i<12;i++){let xx=x-9+rand()*18, yy=y-27+rand()*8;R(xx,yy,2,1,hues[2])}}
+function bush(x,y,d){foliage(x,y-3,7,d?'#829574':'#94ac69',d?'#637e67':'#708f61',d?'#a3a67b':'#b6bf7c')}
+function rock(x,y,s,d=false){poly([[x-s,y-1],[x-s+2,y-s/2],[x-1,y-s],[x+s-3,y-s+1],[x+s,y-1],[x+s-3,y+1],[x-s+2,y+1]],d?'#637b7b':'#788d85');poly([[x-s+2,y-2],[x-1,y-s],[x+s-3,y-s+1],[x+1,y-2]],d?'#a1a498':'#b3b6a2');R(x+1,y-s+1,3,1,d?'#cec4a6':'#d6d1b3')}
+function dock(x,y,d){const b=d?'#866850':'#a27c53',hi=d?'#c09465':'#d4a875';for(let i=0;i<7;i++){let yy=y+i*5;R(x-8,yy,16,4,b);R(x-8,yy,16,1,hi);R(x-4+i%5,yy+2,5,1,'#94724f')}for(let i of [0,3,6])for(let side of [-1,1]){let xx=x+side*9,yy=y+i*5;R(xx-1,yy-3,3,8,'#745f4b');R(xx-1,yy-3,3,2,hi)}}
+function boat(x,y,d){ell(x,y+3,10,3,d?'#628d93':'#73a8a0');poly([[x-11,y-2],[x-7,y+3],[x+6,y+4],[x+12,y-1],[x+6,y-4]],'#865f48');poly([[x-8,y-2],[x-4,y+1],[x+5,y+1],[x+8,y-1]],'#d7ae74');line(x-2,y-6,x+3,y+4,'#654f43');R(x-3,y-7,2,3,'#ddc493')}
+function house(x,y,d,roof){const hues=roof==='blue'?['#526f76','#709399','#8baba8']:roof==='sage'?['#657755','#85935f','#a6ad76']:[d?'#ad6b56':'#c9785b',d?'#bf7d61':'#df906b','#e3a375'];let sh=d?'#8b9775':'#95ac76';ell(x+5,y+1,24,4,sh);R(x-17,y-23,33,24,'#846d54');R(x-16,y-21,30,21,d?'#d4b58a':'#ecd3a2');R(x+10,y-21,5,21,d?'#baa17f':'#d5b68b');for(let i=0;i<4;i++)R(x-15,y-4-i*4,27,1,d?'#c1a47f':'#d7bc92');R(x-16,y,31,2,'#917d61');
+ poly([[x-22,y-23],[x-8,y-38],[x+16,y-36],[x+23,y-21],[x+5,y-19]],'#73574a');poly([[x-22,y-25],[x-8,y-40],[x+15,y-38],[x+22,y-24],[x+6,y-22]],hues[0]);line(x-21,y-25,x-8,y-39,hues[2],2);for(let i=0;i<5;i++){let yy=y-34+i*2;line(x-8-i*2,yy,x+14+i,yy+1,hues[1])}R(x+8,y-45,5,9,'#9d8070');R(x+7,y-46,7,2,'#705d53');
+ R(x-13,y-16,9,11,'#795e4a');R(x-12,y-15,7,8,d?'#edba6d':'#9ac9bd');R(x-9,y-15,1,8,'#a48160');R(x-13,y-11,9,1,'#a48160');R(x-14,y-5,11,2,'#9d6549');R(x+1,y-15,8,15,'#7a654e');R(x+2,y-14,6,14,'#82927d');R(x+6,y-8,1,1,'#f3ce7e');R(x-1,y+1,12,2,'#ad9877');R(x-2,y+3,14,2,'#c5b289');}
+function lighthouse(x,y,d){ell(x+4,y,12,3,d?'#8b9879':'#94a877');poly([[x-6,y-26],[x+5,y-26],[x+9,y],[x-9,y]],'#e9dcaf');poly([[x+3,y-26],[x+5,y-26],[x+9,y],[x+4,y]],'#c1baa0');R(x-7,y-14,14,6,d?'#ae715f':'#c77d67');R(x-8,y-2,16,3,'#9c8d77');R(x-2,y-8,4,7,'#606f66');R(x-7,y-29,14,4,'#52665f');R(x-5,y-36,10,7,d?'#ffcf76':'#d1dbbb');R(x-5,y-35,1,7,'#5f7367');R(x,y-35,1,7,'#5f7367');R(x+4,y-35,1,7,'#5f7367');poly([[x-8,y-36],[x,y-43],[x+8,y-36]],'#af725d');R(x,y-45,1,4,'#6a7163');}
+function reeds(x,y,d){const col=d?'#778b68':'#81965e';for(let i=-5;i<=5;i+=2){const h=5+Math.round(noise(x+i,y)*5);line(x+i,y,x+i+(i>0?2:-2),y-h,col);R(x+i+(i>0?2:-2),y-h-2,1,3,d?'#c3ab77':'#c2a56b')}}
+const terrain=[], navigation=[];
+const land=new Path2D('M115 400 Q75 365 105 321 Q113 290 153 277 Q131 237 166 211 Q199 184 242 202 Q247 139 304 145 Q343 87 407 106 Q445 84 489 104 Q554 65 605 91 Q671 52 719 92 Q761 78 793 111 Q846 94 876 98 Q923 74 950 103 Q995 104 990 151 Q1025 177 994 204 Q961 215 936 243 Q931 279 957 293 Q986 303 1008 347 Q1033 380 995 398 Q986 422 952 425 Q932 456 890 444 Q843 472 788 439 Q747 454 703 432 Q667 451 646 414 Q621 399 613 384 Q590 403 554 397 Q532 406 515 438 Q502 478 472 487 Q448 521 409 516 Q373 551 332 525 Q301 552 268 526 Q228 533 198 509 Q161 504 155 480 Q116 486 110 453 Q91 429 115 400 Z');
+const river=new Path2D('M553 251 C529 271 554 293 551 311 S521 350 541 365 S564 387 549 415');
+const pond=new Path2D('M513 233 Q507 218 524 208 Q534 195 549 204 Q574 197 584 213 Q601 226 583 239 Q572 257 543 255 Q517 253 513 233 Z');
+const pools=new Path2D();pools.ellipse(139,427,16,7,-.15,0,Math.PI*2);pools.ellipse(116,450,8,5,.2,0,Math.PI*2);
+const gridStep=8,cols=WW/gridStep,rows=WH/gridStep;
+const terrainRoads=[
+ [[151,436],[190,429],[225,446],[265,467],[298,481],[307,518]],
+ [[300,484],[333,461],[343,421],[327,388],[343,355],[362,300]],
+ [[362,301],[390,274],[425,260],[453,220],[483,202],[529,185],[578,185],[634,179],[686,192],[732,169],[782,156],[831,159],[864,176],[900,184]],
+ [[362,299],[405,316],[458,320],[504,332],[548,334],[590,335],[642,326],[688,350],[739,365],[776,392],[806,413],[845,417]],
+ [[888,185],[880,225],[854,250],[834,287],[849,323],[827,353],[807,413]],
+ [[214,430],[189,405],[163,391],[145,424]]
+];
+
+function strokePath(g,path,color,width){g.lineCap='round';g.lineJoin='round';g.strokeStyle=color;g.lineWidth=width;g.stroke(path)}
+function fillPath(g,path,color){g.fillStyle=color;g.fill(path)}
+function strokePoints(g,points,color,width){
+ const p=new Path2D();points.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));strokePath(g,p,color,width)
+}
+function bridge(x,y){R(x-26,y-7,54,15,'#7a6753');for(let i=-26;i<=26;i+=4){R(x+i,y-6,3,13,'#bd976c');R(x+i,y-6,3,2,'#d9b57e')}for(let j of [-7,7]){line(x-27,y+j-3,x+27,y+j-3,'#9e7957',2);for(let k=-26;k<=26;k+=13){R(x+k,y+j-5,2,7,'#765e4a');R(x+k,y+j-6,2,2,'#deb67f')}}}
+function sign(x,y){R(x-1,y-9,3,10,'#8a674d');R(x-6,y-13,13,5,'#987955');R(x-5,y-12,11,2,'#d1b383');R(x+5,y-11,3,2,'#d1b383')}
+function crate(x,y){R(x-4,y-6,10,7,'#8f6b4e');R(x-3,y-5,8,5,'#be976b');line(x-3,y-5,x+3,y-1,'#95724e');R(x-4,y-6,10,1,'#e0b884')}
+function barrel(x,y){R(x-3,y-6,7,7,'#95744f');R(x-4,y-5,9,5,'#ad8962');R(x-4,y-4,9,1,'#6f705e');R(x-4,y-1,9,1,'#6f705e');R(x-3,y-7,7,1,'#d3b383')}
+function workbench(x,y){R(x-9,y-9,18,4,'#ba9568');R(x-8,y-5,3,6,'#84664e');R(x+5,y-5,3,6,'#84664e');R(x-6,y-11,6,2,'#627d79');R(x+1,y-11,5,2,'#82654e')}
+function rail(x,y,n){for(let j=0;j<n;j++){R(x+j*8,y-6,2,7,'#9c805e');R(x+j*8,y-5,8,1,'#c4a778');R(x+j*8,y-3,8,1,'#bc9c71')}}
+function bunting(x,y,w){R(x,y-21,2,22,'#907758');R(x+w,y-21,2,22,'#907758');for(let i=0;i<=w;i++){const yy=y-20+Math.round(Math.sin(i/w*Math.PI)*4);R(x+i,yy,1,1,'#7d7d65');if(i%7===2){const col=['#bc715d','#e0be78','#65958a'][Math.floor(i/7)%3];poly([[x+i,yy+1],[x+i+5,yy+1],[x+i+2,yy+7]],col)}}}
+function market(x,y){R(x-12,y-17,2,18,'#957a59');R(x+10,y-17,2,18,'#957a59');R(x-13,y-6,26,4,'#997652');R(x-10,y-3,3,4,'#82654f');R(x+8,y-3,3,4,'#82654f');for(let i=0;i<6;i++){let col=i%2?'#ebd7a4':'#69928c';R(x-15+i*5,y-22,5,7,col);R(x-15+i*5,y-16,5,3,col)}ell(x-6,y-8,3,2,'#c88c65');ell(x+2,y-8,3,2,'#c9ad6a');R(x+7,y-9,4,3,'#889769')}
+function mail(x,y){R(x-1,y-9,3,10,'#846f55');R(x-6,y-15,13,8,'#aa6a56');R(x-5,y-16,11,2,'#cb8768');R(x-4,y-12,7,1,'#5e6153');R(x+4,y-19,1,8,'#775b49');R(x+4,y-19,4,3,'#e4b570')}
+function nets(x,y){R(x-12,y-17,2,18,'#8a7255');R(x+11,y-16,2,17,'#8a7255');for(let i=0;i<9;i++){line(x-11+i*2,y-14,x-6+i*2,y-5,'#849785');line(x-6+i*2,y-13,x-11+i*2,y-5,'#8e9d88')}line(x-11,y-15,x+11,y-14,'#ae936b',2)}
+function drawKeel(x,y){ell(x,y+2,16,4,'#9eaa7e');poly([[x-18,y-9],[x+17,y-7],[x+11,y],[x-10,y+1]],'#9c7253');line(x-17,y-9,x+16,y-7,'#d7ad75',2);for(let i=-11;i<13;i+=6)line(x+i,y-12,x+i+2,y-2,'#7d664e',2);R(x-8,y,3,4,'#785f48');R(x+7,y-1,3,4,'#785f48')}
+function logbook(x,y){R(x-5,y-7,10,8,'#927856');R(x-7,y-9,14,5,'#b89566');R(x-5,y-10,5,4,'#e8dab3');R(x+1,y-10,5,4,'#eadfbe');R(x,y-10,1,4,'#ab997a')}
+function makeWalkMap(d,trunks){
+ const m=canvas(WW,WH),g=m.getContext('2d',{willReadFrequently:true});g.fillStyle='black';g.fillRect(0,0,WW,WH);
+ fillPath(g,land,'white');strokePath(g,land,'white',d?22:57);strokePath(g,river,'black',24);fillPath(g,pond,'black');fillPath(g,pools,'black');
+ g.fillStyle='white';g.fillRect(508,327,72,16);g.fillRect(296,513,20,60);
+ for(const [x,y] of trunks){g.fillStyle='black';g.fillRect(x-4,y-4,8,7)}
+ g.fillStyle='black';for(const [x,y,s] of houses)g.fillRect(x-17*s,y-14*s,34*s,14*s);g.fillRect(889,153,21,12);
+ const data=g.getImageData(0,0,WW,WH).data, grid=new Uint8Array(cols*rows);
+ g.fillStyle='black';g.fillRect(0,0,WW,WH);
+ terrainRoads.forEach(points=>strokePoints(g,points,'white',14));
+ const roads=g.getImageData(0,0,WW,WH).data;
+ for(let i=0;i<grid.length;i++){
+  const offset=((Math.floor(i/cols)*gridStep+4)*WW+(i%cols)*gridStep+4)*4;
+  if(data[offset]>170)grid[i]=roads[offset]>90?2:1;
+ }
+ return grid;
+}
+function terrainMap(d){
+ const img=canvas(WW,WH);ctx=img.getContext('2d');const g=ctx,p=d?evening:light,rand=rng(27839);
+ g.fillStyle=p.water[1];g.fillRect(0,0,WW,WH);
+ for(let i=0;i<7900;i++){const x=rand()*WW,y=rand()*WH;R(x,y,2+Math.floor(rand()*15),1,p.water[i%4]);if(i%16===0)R(x,y,5,1,d?'#84a4a8':'#a6d1c7')}
+ const width=d?24:58;
+ strokePath(g,land,p.seaedge,width+39);strokePath(g,land,p.shallow,width+21);strokePath(g,land,p.foam,width+6);strokePath(g,land,p.wet,width);strokePath(g,land,p.sand,width-5);fillPath(g,land,p.grass);
+ g.save();g.clip(land);strokePath(g,land,p.soil,10);strokePath(g,land,p.bank,5);
+ for(let i=0;i<22000;i++){const x=rand()*WW|0,y=rand()*WH|0;R(x,y,1+Math.round(rand()*3),1,i%4===0?p.grasslo:p.grasshi);if(i%7===0)R(x+2,y-1,1,1,p.grasslo)}
+ // The meadow, pine understory and reed beds use different ground cover.
+ for(const [cx,cy,rx,ry,c] of [[566,160,169,53,'#718b65'],[817,406,114,42,'#8a9f70'],[367,292,84,60,'#d0bc83']]){
+  g.save();g.globalAlpha=.23;g.fillStyle=c;g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);g.fill();g.restore()
+ }
+ g.restore();strokePath(g,river,p.bank,35);strokePath(g,river,p.shallow,27);strokePath(g,river,p.water[0],19);fillPath(g,pond,p.shallow);strokePath(g,pond,p.bank,4);fillPath(g,pools,p.water[0]);strokePath(g,pools,p.shallow,3);
+ terrainRoads.forEach(points=>{strokePoints(g,points,p.path,11);strokePoints(g,points,p.pathhi,6)});
+ for(let i=0;i<55;i++){const a=rand()*Math.PI*2,r=rand();R(138+Math.cos(a)*32*r,428+Math.sin(a)*16*r,2,1,p.sandhi)}
+ bridge(540,334);dock(306,512,d);dock(306,541,d);boat(326,565,d);boat(290,555,d);
+ const props=[],trunks=[];const put=(y,fn)=>props.push({y,fn});
+ // Trees cluster into groves and leave the walking paths and landmarks visible.
+ const groves=[[187,308,73,48,32],[239,218,55,30,18],[360,184,75,37,26],[529,144,86,31,43],[635,138,68,32,37],[676,231,63,25,22],[745,245,56,44,20],[876,282,34,24,12],[209,394,38,14,10],[393,420,42,22,13],[453,368,36,23,10],[712,398,33,15,8],[952,347,30,28,8]];
+ const nearRoad=(x,y)=>terrainRoads.some(pts=>pts.slice(1).some(([bx,by],i)=>{const [ax,ay]=pts[i],dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));return Math.hypot(x-ax-dx*t,y-ay-dy*t)<12}));
+ for(const [cx,cy,rx,ry,count] of groves){for(let j=0;j<count;j++){let a=rand()*6.28,r=Math.sqrt(rand()),x=Math.round(cx+Math.cos(a)*rx*r),y=Math.round(cy+Math.sin(a)*ry*r);if(!g.isPointInPath(land,x,y)||nearRoad(x,y))continue;const variant=cy<190?0:j;trunks.push([x,y]);put(y,()=>tree(x,y,variant,d))}}
+ for(let i=0;i<230;i++){let x=rand()*WW|0,y=rand()*WH|0;if(!g.isPointInPath(land,x,y)||nearRoad(x,y)||g.isPointInPath(pond,x,y))continue;if(i%7===0)put(y,()=>bush(x,y,d));else put(y,()=>{R(x,y-2,1,3,'#7d946b');R(x-1,y-3,3,2,i%2?'#eccc90':'#e4ad88')})}
+ for(let i=0;i<85;i++){const x=740+rand()*188|0,y=384+rand()*57|0;if(nearRoad(x,y)||!g.isPointInPath(land,x,y))continue;put(y,()=>reeds(x,y,d))}
+ const houseSprites=new Map();g.imageSmoothingEnabled=false;
+ for(const [x,y,scale,color] of houses){
+  if(!houseSprites.has(color)){const sprite=canvas(61,55);ctx=sprite.getContext('2d');house(27,48,d,color);ctx=g;houseSprites.set(color,sprite)}
+  put(y,()=>g.drawImage(houseSprites.get(color),Math.round(x-27*scale),Math.round(y-48*scale),Math.round(61*scale),Math.round(55*scale)))
+ }
+ for(let i=0;i<16;i++){const x=870+rand()*83|0,y=112+rand()*42|0;put(y,()=>rock(x,y,4+i%6,d))}
+ [[109,433,8],[124,417,5],[153,422,4],[124,451,5],[158,448,4],[83,465,7],[233,553,6],[370,567,6],[925,464,7],[1015,412,5]].forEach(([x,y,s])=>put(y,()=>rock(x,y,s,d)));
+ put(166,()=>{g.save();g.translate(900,165);g.scale(1.65,1.65);lighthouse(0,0,d);g.restore()});put(170,()=>logbook(910,168));
+ put(481,()=>drawKeel(323,479));put(462,()=>workbench(266,462));put(464,()=>nets(237,461));put(456,()=>barrel(273,456));put(463,()=>crate(338,463));put(469,()=>crate(344,469));put(486,()=>rail(245,484,3));put(511,()=>rail(329,509,3));put(456,()=>bunting(288,456,39));put(492,()=>sign(365,489));
+ put(521,()=>{R(304,499,3,23,'#8e7357');for(let j=0;j<5;j++)R(304,503+j*3,2,1,'#ead69e')});put(281,()=>mail(359,277));put(287,()=>market(401,284));put(290,()=>bunting(330,287,24));put(310,()=>workbench(393,308));put(304,()=>{R(448,298,19,3,'#a37e58');R(449,296,17,2,'#c29c67');R(450,301,2,4,'#806649');R(463,301,2,4,'#806649')});put(393,()=>sign(772,392));
+ put(172,()=>{tree(571,170,0,d);R(575,149,1,14,'#8e8265');R(574,162,3,2,'#edcf98');R(579,151,1,9,'#8e8265');R(578,160,3,2,'#deb58b')});
+ put(411,()=>{ell(850,411,5,2,'#b19566');R(847,409,2,2,'#e9d4ac');R(850,408,2,2,'#eee1b6');reeds(855,409,d)});
+ props.sort((a,b)=>a.y-b.y).forEach(o=>o.fn());terrain[d?1:0]=img;navigation[d?1:0]=makeWalkMap(d,trunks);ctx=C;
+}
+
+function shell(x,y){poly([[x-4,y],[x-5,y-3],[x-3,y-5],[x+1,y-6],[x+4,y-5],[x+5,y-2],[x+2,y+1]],'#a27160');poly([[x-4,y-2],[x-3,y-4],[x+1,y-5],[x+4,y-4],[x+3,y-1],[x,y]],'#f2c5a0');line(x-1,y-4,x+1,y-1,'#d29176');R(x+2,y-5,1,3,'#fff0c3')}
+function bloom(x,y,open=true){R(x,y-4,1,5,'#4c775c');R(x-2,y-2,2,1,'#66975d');R(x+1,y-3,2,1,'#689461');if(open){R(x-2,y-7,4,3,'#ffdd80');R(x-1,y-8,2,5,'#f8cc70');R(x-1,y-6,2,2,'#fff4b4')}else{R(x-1,y-5,2,2,'#c1cc79')}}
+function drawActor(x,y,id,front=false){const shapes={
+ a:['    oo  oo    ','   obboobbo   ','   obbbbbbo   ','  obbbbbbbo   ','  obebbbebo   ','  obttnttbo   ','   ottttto    ','    occco     ','  occycycco   ','  bocycycob   ','    oyyyo     ','    obobo     ','   obb obb    '],
+ q:['      hh     ','    hhhhw    ','    hwwwwww  ','   hwewyyyyy ','    www  yy  ','     ww      ','     wwh     ','   hhwahh    ','  hhhaahhh   ','  hdhaaaah   ','   ddwwwh    ','     y y     ','    yy yy    '],
+ p:['    bbbbb    ','   bbbbbbb   ','  yyyyyyyyy  ','    ttttt    ','    tete     ','     ttt     ','   oorrroo   ','   troutot   ','    rrrr     ','    oooo     ','    obbo     ','    bb bb    ']};
+ const colors={o:'#4e5244',b:id==='a'?'#ab7859':'#755944',t:'#f0c99c',n:'#4d4940',e:'#403f37',c:'#eec879',y:id==='q'?'#cb9c68':'#dca65c',h:'#526c70',w:'#d9e0c8',d:'#6b8486',a:'#94adb0',r:'#b96853',u:'#f2d2a3'};
+ const rows=shapes[id];for(let j=0;j<rows.length;j++)for(let i=0;i<rows[j].length;i++){let k=rows[j][i];if(colors[k])R(x+i-6,y+j-rows.length,1,1,colors[k])}
+}
+function halo(x,y,r,color){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'#f7d78a00');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)}
+const villagerArt={
+ baker:{fur:'#845846',pale:'#e7ba88',coat:'#eddbaf',trim:'#b27152',shape:['   wwwww    ','  wwpppww   ','  fpfffpff  ',' ffffffffp  ',' fftpptppp  ',' fpetppepn  ','  pptttpp   ','  accccca   ',' faccccacf  ','  caaacca   ','  ccacccc   ','  fft tff   ']},
+ sail:{fur:'#89979d',pale:'#eccbbc',coat:'#698a9f',trim:'#e4b474',shape:['   ff  ff   ','   fp  pf   ','   fp  pf   ','   ffffff   ','  ffppppff  ','  fpepp ep  ','   pptnpp   ','   acccca   ','  pccacccp  ','   caaccc   ','   ccccca   ','   ff  ff   ']},
+ post:{fur:'#425a68',pale:'#e1e0c4',coat:'#678b81',trim:'#bf8057',shape:['    cccca   ','   ccccccaa ','   ffffff   ','   fpepp aa ','   ffpppa   ','    pppp    ','  ffccacf   ',' ffccacccf  ',' ffcacaaaf  ','  fccaaac   ','   fffff    ','    a  a    ']},
+ fox:{fur:'#cb7953',pale:'#f3d4ab',coat:'#74948b',trim:'#e0b86b',shape:['  f      f  ','  fp    pf  ','  fffffff f ','  fffpffff  ','  ppeppepp  ','   ppnnpp   ','    pppp  p ','  fccaccc pf','  pccaacpff ','   cccccff  ','   aaacc    ','   ff ff    ']},
+ clock:{fur:'#927869',pale:'#ead1ac',coat:'#967687',trim:'#e1bd7e',shape:['  ff    ff  ','  fpf  fpf  ','  fffpffff  ','  ffpffpff  ','  paea aeap ','   ppnnpp   ','   tppppt   ','  ccccacca  ','  pccaaccp  ','   ccccca f ','   cccccff  ','   ff ff    ']}
+};
+function drawVillager(x,y,id){
+ const a=villagerArt[id],palette={f:a.fur,p:a.pale,c:a.coat,a:a.trim,e:'#354743',n:'#5b4b45',t:'#c49183',w:'#f9ecd4'};
+ for(let j=0;j<a.shape.length;j++)for(let i=0;i<a.shape[j].length;i++){
+  const color=palette[a.shape[j][i]];if(color)R(x+i-6,y+j-a.shape.length,1,1,color)
+ }
+}
+function emblem(id,x,y){
+ if(id==='baker'){ell(x,y,5,3,'#b87749');ell(x-1,y-1,4,2,'#e2b874');R(x-2,y-2,1,2,'#f6d599');R(x+1,y-2,1,2,'#f6d599')}
+ if(id==='sail'){poly([[x-4,y+3],[x+4,y+3],[x-2,y-5]],'#a4c4bd');line(x-3,y-5,x-3,y+4,'#6c7767')}
+ if(id==='post'){R(x-5,y-3,10,7,'#ecdfad');line(x-4,y-2,x,y+1,'#aa805d');line(x,y+1,x+4,y-2,'#aa805d');R(x+2,y-3,2,2,'#b86853')}
+ if(id==='fox'){R(x-5,y-4,10,8,'#e0c594');line(x-4,y+2,x+1,y-2,'#73988a');R(x+2,y-3,2,2,'#a77051')}
+ if(id==='clock'){ell(x,y,4,4,'#a9875e');ell(x,y,3,3,'#ecddb4');line(x,y-2,x,y,'#695d58');R(x,y,2,1,'#695d58')}
+}
+function residenceSigns(t){
+ for(const [id,v] of Object.entries(villagers)){
+  const x=v.door.x+13,y=v.door.y-20;
+  if(x<camera.x-14||x>camera.x+W+14||y<camera.y-20||y>camera.y+H+22)continue;
+  R(x-2,y-10,9,1,'#715d4e');R(x+5,y-10,1,3,'#715d4e');
+  R(x-3,y-7,14,11,'#765f4f');R(x-2,y-6,12,9,'#eee0bb');emblem(id,x+4,y-2);
+  if(id==='baker'){for(let i=0;i<3;i++){const phase=(t*.32+i/3)%1;ctx.save();ctx.globalAlpha=(1-phase)*.43;ell(Math.round(v.door.x+9+phase*8),Math.round(v.door.y-60-phase*14),2+Math.floor(phase*2),2,'#f4ead4');ctx.restore()}}
+ }
+}
+function keepsake(id,pick,x,y){
+ if(id==='baker'){for(let i=0;i<3;i++){if(!pick){ell(x+i*5-6,y,3,2,'#cf945b');R(x+i*5-6,y-1,1,1,'#fcdf95')}else{ell(x+i*5-6,y,2,2,'#dfac62');R(x+i*5-4,y-1,2,3,'#b47a48')}}}
+ if(id==='sail'){if(!pick){R(x-5,y-5,10,7,'#638b90');line(x-3,y-7,x+3,y-7,'#bba77b');R(x-4,y-3,8,1,'#d1b976')}else{line(x-3,y-9,x-3,y+2,'#826b53');poly([[x-2,y-9],[x+7,y-7],[x-2,y-3]],'#8db2b4')}}
+ if(id==='post'){emblem('post',x,y);if(!pick){for(let k=0;k<3;k++)R(x-3+k*2,y-1,1,k===2?3:1,'#8e6454')}else emblem('clock',x+3,y-1)}
+ if(id==='fox'){emblem('fox',x,y);if(!pick){line(x,y+1,x+2,y-4,'#547d64');R(x-1,y-4,5,2,'#75955d')}else{R(x-2,y-2,4,3,'#ab6b52');R(x,y-5,1,3,'#e8dbbd')}}
+ if(id==='clock'){emblem('clock',x,y);if(!pick){R(x+5,y,5,2,'#c3965a');R(x+6,y-2,2,2,'#806b5a')}else{R(x+1,y-10,1,7,'#957957');R(x+2,y-10,5,3,'#c2765d')}}
+}
+function showHouseScene(){
+ const id=visiting;if(!id)return;
+ const v=villagers[id],shift=shiftFor(v),g=$('roomView').getContext('2d');const previous=ctx;ctx=g;g.imageSmoothingEnabled=false;
+ const w=280,h=120;
+ if(!shift.home){
+  g.drawImage(terrain[state.dusk?1:0],v.door.x-53,v.door.y-45,106,45,0,0,w,h);
+  R(170,39,35,26,'#866f54');R(172,40,31,23,'#f4dfae');R(185,38,4,3,'#966c4e');
+  for(let j=0;j<3;j++)R(177,47+j*4,18-j*3,1,'#9c876c');
+  $('roomView').setAttribute('aria-label',v.house+'门上挂着一张写了去向的纸条');
+ }else{
+  fillRoom(id,v,g);const r=state.villagers[id];if(r?.finished)keepsake(id,r.pick,206,73);
+  g.drawImage(actorSprites[id],138,58,36,36);g.drawImage(actorSprites.p,92,74,32,32);
+  const guest=islandIds.find(k=>k!==id&&neighborhood.actors[k].room===id);
+  if(guest)g.drawImage(actorSprites[guest],170,66,34,34);
+  $('roomView').setAttribute('aria-label',v.house+'的房间，'+v.name+'在屋里');
+ }
+ ctx=previous
+}
+function fillRoom(id,v,g){
+ const shade='#775f51',wood='#ae8764',edge='#80644f',lightWood='#c6a17a';
+ R(0,0,280,120,'#596c61');R(10,6,260,108,shade);R(14,9,252,56,v.paper);R(14,62,252,46,lightWood);
+ for(let x=16;x<266;x+=22)R(x,9,1,52,'#bcae92');R(14,58,252,5,wood);
+ for(let y=68;y<109;y+=8){R(14,y,252,1,wood);for(let x=22+(y%3)*12;x<264;x+=47)R(x,y-6,1,6,wood)}
+ R(0,108,280,12,'#58685b');R(11,109,258,4,edge);
+ R(25,17,49,33,edge);R(28,20,43,27,state.dusk?'#859da0':'#9dc5c0');
+ if(state.dusk){ell(57,27,4,4,'#f7d995');R(34,24,1,1,'#fff1c7')}else{R(31,30,13,2,'#e2eada');R(54,25,10,2,'#edf0d8')}
+ R(48,20,2,28,'#efe1bb');R(28,34,43,2,'#efe1bb');R(23,48,53,3,wood);
+ R(50,84,90,17,v.accent);R(54,86,82,1,'#e9d7aa');R(54,98,82,1,'#e9d7aa');
+ for(let x=51;x<139;x+=5){R(x,82,2,3,'#e9d7aa');R(x,100,2,3,'#e9d7aa')}
+ R(178,75,68,5,shade);R(181,80,4,13,edge);R(238,80,4,13,edge);R(176,72,72,4,lightWood);
+ R(179,27,65,3,wood);R(184,30,3,4,edge);R(234,30,3,4,edge);
+ for(let i=0;i<4;i++){R(185+i*7,17+i%2,4,10-i%2,[v.accent,'#9c7960','#94a389','#c49468'][i])}
+ // Each workroom is arranged around the resident's own trade.
+ if(id==='baker'){
+  R(81,28,48,41,'#b27b61');for(let j=0;j<5;j++)for(let i=0;i<4;i++)R(82+i*11+(j%2)*3,30+j*6,8,1,'#dcac83');
+  ell(105,55,13,12,'#7a594b');R(92,54,27,13,'#775447');ell(104,60,6,5,'#d68653');ell(104,62,3,3,'#f4be6c');R(80,67,51,4,wood);
+  for(let i=0;i<3;i++)emblem('baker',185+i*8,70-i%2);R(225,65,13,6,'#b98b60')
+ }else if(id==='sail'){
+  R(83,18,40,3,edge);for(let i=0;i<4;i++)R(84+i*9,21,8,25+i%3*4,['#9ebfc1','#7193a2','#d4bd8d','#a7af96'][i]);
+  R(186,62,20,10,'#9cbabd');R(186,63,17,1,'#dac99e');for(let i=0;i<3;i++){R(225+i*5,65,3,7,['#ba8a66','#718b97','#c6ac76'][i]);R(224+i*5,64,5,1,edge)}
+ }else if(id==='post'){
+  R(85,16,47,46,wood);for(let y=20;y<58;y+=10)for(let x=89;x<130;x+=13){R(x,y,10,7,edge);R(x+1,y+3,7,3,'#edddad')}
+  for(let i=0;i<3;i++)emblem('post',187+i*6,69-i%2*3);R(225,61,14,11,'#a67555');R(227,59,10,2,'#8a664d')
+ }else if(id==='fox'){
+  R(81,15,59,35,wood);R(83,17,55,31,'#e5d3a3');poly([[85,18],[111,18],[105,26],[112,31],[105,36],[94,34],[86,42]],'#99b6a5');line(95,41,122,21,'#a48360');R(121,20,4,2,'#a4654f');
+  R(181,66,19,7,'#e5d3a3');line(182,71,195,67,'#8aa799');R(225,68,15,2,edge);ell(237,65,3,3,'#aeb4a8')
+ }else{
+  for(const [x,y,r] of [[98,30,12],[126,37,7],[85,48,5]]){ell(x,y,r,r,wood);ell(x,y,r-2,r-2,'#ede1bd');line(x,y,x+2,y-5,shade);line(x,y,x-3,y,shade)}
+  R(196,59,1,11,edge);R(190,59,14,1,edge);emblem('clock',229,68);ell(186,69,4,2,'#c7a46c')
+ }
+}
+
+const actorSprites={};
+for(const id of [...Object.keys(people),'p']){const tile=canvas(16,16);ctx=tile.getContext('2d');if(villagers[id])drawVillager(7,14,id);else drawActor(7,14,id);actorSprites[id]=tile}ctx=C;
+terrainMap(false);terrainMap(true);
+const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+const home={x:297,y:492};
+const saved=state.position;
+const player=saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)?{x:saved.x,y:saved.y}:{...home};
+const camera={x:0,y:0};let trail=[],arrival=null,pinList=[],lastArea='',closeEnough=false,feet=0;
+const keys=new Set();
+function cell(x,y){return clamp(Math.floor(y/gridStep),0,rows-1)*cols+clamp(Math.floor(x/gridStep),0,cols-1)}
+function center(i){return {x:(i%cols+.5)*gridStep,y:(Math.floor(i/cols)+.5)*gridStep}}
+function grid(){return navigation[state.dusk?1:0]}
+function nearest(x,y){
+ const start=cell(x,y),g=grid();if(g[start])return start;
+ let best=-1,dist=Infinity;for(let i=0;i<g.length;i++){if(!g[i])continue;const p=center(i),ds=(p.x-x)**2+(p.y-y)**2;if(ds<dist){best=i;dist=ds}}return best
+}
+let following=null,greeted=false,nextRepath=0;
+function cancelWalk(){trail=[];arrival=null;following=null;greeted=false}
+function keepOnLand(){if(!grid()[cell(player.x,player.y)])Object.assign(player,center(nearest(player.x,player.y)))}
+function inEarshot(id){const room=neighborhood?.actors[id]?.room;if(room&&room!==visiting)return false;const p=people[id];return Math.hypot(p.x-player.x,p.y-player.y)<48}
+function currentZone(){let chosen=zones[0],dist=Infinity;for(const z of zones){const n=Math.hypot(z.x-player.x,z.y-player.y);if(n<dist){dist=n;chosen=z}}return chosen}
+const steps=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+function route(x,y,origin=player){
+ const g=grid(),from=nearest(origin.x,origin.y),to=nearest(x,y);
+ if(from===to)return [center(to)];
+ const parents=new Int32Array(g.length);parents.fill(-1);parents[from]=from;
+ const cost=new Int32Array(g.length);cost.fill(2147483647);cost[from]=0;
+ const buckets=[[from]];let budget=0;
+ while(budget<buckets.length){
+  const bucket=buckets[budget];
+  if(!bucket||!bucket.length){budget++;continue}
+  const i=bucket.pop();if(cost[i]!==budget)continue;if(i===to)break;
+  const cx=i%cols,cy=(i/cols)|0;
+  for(const [dx,dy] of steps){
+   const xx=cx+dx,yy=cy+dy;if(xx<0||yy<0||xx>=cols||yy>=rows)continue;const j=yy*cols+xx;
+   if(!g[j]||(dx&&dy&&(!g[i+dx]||!g[i+dy*cols])))continue;
+   const step=g[j]===2?(dx&&dy?3:2):(dx&&dy?8:6);
+   const next=budget+step;if(next>=cost[j])continue;
+   parents[j]=i;cost[j]=next;(buckets[next]??=[]).push(j)
+  }
+ }
+ if(parents[to]===-1)return [];
+ const points=[];for(let i=to;i!==from;i=parents[i])points.push(center(i));
+ return points.reverse()
+}
+function walkTo(x,y,label='',done=null){
+ keys.clear();cancelWalk();if(done&&Math.hypot(player.x-x,player.y-y)<11){done();return}
+ trail=route(x,y);if(!trail.length){notice='这条路暂时走不通，试试从木桥绕行。';$('hint').textContent=notice;return}
+ arrival=done;notice=label?label+'，点别处或按方向键可以改道。':'';$('hint').textContent=notice||'正向那里走去。'
+}
+function followCamera(){camera.x=Math.round(clamp(player.x-W*.5,0,WW-W));camera.y=Math.round(clamp(player.y-H*.52,0,WH-H))}
+function interactFind(f){
+ const firstVisit=!state.finds.includes(f.id);if(firstVisit){state.finds.push(f.id);note(f.title+'。'+f.line)}
+ notice=f.title+'　'+f.line;update();
+}
+function drawOverview(){
+ const g=$('chartImage').getContext('2d');g.drawImage(terrain[state.dusk?1:0],0,0,560,344);g.strokeStyle='#fffae4';g.lineWidth=1.5;
+ g.strokeRect(camera.x/2,camera.y/2,W/2,H/2);g.beginPath();g.fillStyle='#ad4836';g.arc(player.x/2,player.y/2,5,0,2*Math.PI);g.fill();g.stroke()
+}
+function toZone(z){
+ if($('chart').open)$('chart').close();$('world').focus({preventScroll:true});planting=false;walkTo(z.x,z.y,'步行前往'+z.name,()=>{
+  if(!inEarshot(state.person)){
+   const locals=Object.entries(people).filter(([id])=>inEarshot(id));
+   locals.sort(([,a],[,b])=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y));
+   if(locals.length){state.person=locals[0][0];dialogue=null}
+  }
+  notice=z.id==='village'?'靠近能听见邻居说话，点屋檐下的招牌可以敲门。':'到了'+z.name+'。';update()
+ });update()
+}
+$('goVillage').onclick=()=>toZone(zones.find(z=>z.id==='village'));
+for(const z of zones){const b=document.createElement('button');b.className='atlas-pin';b.textContent=z.name;b.style.left=z.x/WW*100+'%';b.style.top=z.y/WH*100+'%';b.onclick=()=>toZone(z);$('chartBody').append(b)}
+$('chartOpen').onclick=()=>{keys.clear();drawOverview();$('chart').showModal()};$('chartClose').onclick=()=>$('chart').close();
+function showRoutes(){for(let i=5;i<trail.length;i+=5){const p=trail[i];if(p.x<camera.x||p.y<camera.y||p.x>camera.x+W||p.y>camera.y+H)continue;R(p.x-1,p.y,3,1,'#f9eac1');R(p.x,p.y-1,1,3,'#f9eac1')}}
+function draw(now){
+ followCamera();ctx=C;const d=state.dusk,t=now/1000;
+ C.drawImage(terrain[d?1:0],camera.x,camera.y,W,H,0,0,W,H);
+ C.save();C.translate(-camera.x,-camera.y);
+ if(d){halo(900,111,24,'#ffd38655');for(const [x,y] of houses)halo(x-6,y-12,9,'#ffc77b44')}
+ if(state.decision==='pier'){R(298,516,2,18,'#695b4a');R(298,515,8,2,'#755b4d');R(304,517,1,3,'#735a48');if(d)halo(304,522,16,'#ffd47992');R(302,519,6,6,'#96684a');R(303,520,4,4,d?'#ffe59b':'#d9b777')}
+ if(state.decision==='reed')[[794,415],[803,421],[815,424]].forEach(([x,y])=>{if(d)halo(x,y-6,10,'#ffe08b88');bloom(x,y)});
+ for(const f of state.flowers){const p=plots[f.i];if(!p)continue;if(d&&f.bloom)halo(p.x,p.y-6,9,'#ffe4a166');bloom(p.x,p.y,f.bloom)}
+ if(planting)plots.forEach(({x,y},i)=>{if(state.flowers.some(f=>f.i===i))return;ell(x,y-2,5,3,'#658770');R(x-2,y-2,5,1,'#fff3ce');R(x,y-4,1,5,'#fff3ce')});
+ if(!d)spots.forEach(({x,y},i)=>{if(state.picked.includes(i))return;shell(x,y);let h=Math.sin(t*2+i)>.5?2:1;R(x+6,y-8-h,1,h*2+1,'#fffbe1');R(x+6-h,y-8,h*2+1,1,'#fffbe1')});
+ for(const f of finds){if(state.finds.includes(f.id))continue;const x=f.x+6,y=f.y-17+Math.round(Math.sin(t*2)*1);R(x,y-2,1,5,'#745a40');R(x-2,y,5,1,'#745a40');R(x,y-1,1,3,'#fff2a6');R(x-1,y,3,1,'#fff2a6')}
+ if(state.end==='letter'){poly([[301,545],[310,545],[306,548]],'#f6e4ba');poly([[304,545],[307,541],[308,545]],'#ffeed4')}
+ if(state.end==='chime'){R(313,541,1,9,'#896d56');R(311,548,3,2,'#edc498');R(314,550,2,2,'#ddad8d')}
+ residenceSigns(t);showRoutes();
+ const actors=Object.entries(people).filter(([id])=>!neighborhood.actors[id].room).map(([id,p])=>({x:p.x,y:p.y,id}));actors.push({x:player.x,y:player.y,id:'p'});actors.sort((a,b)=>a.y-b.y);
+ for(const {x,y,id} of actors){ell(Math.round(x),Math.round(y),6,2,d?'#778b72':'#829775');const moving=id!=='p'&&neighborhood.actors[id].part.walking;const lift=id==='p'?Math.round(Math.abs(Math.sin(feet))):moving?Math.round(Math.abs(Math.sin(t*8))):0;
+  C.imageSmoothingEnabled=false;
+  const entry=neighborhood.actors[id],scene=lifeScenes[entry?.part.event];
+  const facing=scene?Math.sign(people[scene.pair.find(k=>k!==id)].x-x):people[id]?.facing;
+  C.save();C.translate(Math.round(x),Math.round(y)-lift);if(facing<0)C.scale(-1,1);C.drawImage(actorSprites[id],-10,-19,21,21);C.restore();
+  if(villagers[id]){
+   const breakfast=neighborhood.opening.events.find(e=>e.key==='breakfast');
+   const carried=id==='sail'&&breakfast&&state.life.cursor>=breakfast.start+7.8&&state.life.cursor<breakfast.end+12;
+   if(carried)emblem('baker',x+8,y-5);else if(!state.dusk&&!moving)emblem(id,x+8,y-5);continue
+  }
+  if(id!=='p'){const yy=y-27;R(x-5,yy,11,6,'#fbefd4');R(x-3,yy+6,3,2,'#fbefd4');for(let j=-2;j<=2;j+=2)R(x+j,yy+2,1,1,'#677661')}
+ }
+ for(const event of neighborhood.events){
+  const scene=lifeScenes[event.key];
+  if(scene.inside){const door=villagers[scene.host].door;R(door.x-2,door.y-20,4,6,'#ffe0a2');R(door.x+2,door.y-17,1,3,'#9f8065')}
+  const handed=(neighborhood.time-event.start-6.9)/.9;
+  if(event.key==='breakfast'&&handed>=0&&handed<1){const a=people.baker,b=people.sail;
+   emblem('baker',a.x+(b.x-a.x)*handed,a.y-7+(b.y-a.y)*handed-Math.sin(handed*Math.PI)*4)}
+ }
+ for(let i=0;i<7;i++){
+  const x=80+((t*11+i*133)%953),y=62+(i*67)%422+Math.sin(t+i)*3;
+  if(x<camera.x-10||x>camera.x+W+10||y<camera.y-10||y>camera.y+H+10)continue;
+  const flap=Math.sin(t*4+i)>.1?-2:0;line(x-3,y+flap,x,y,'#fcf1d6');line(x,y,x+3,y+flap,'#fcf1d6')
+ }
+ C.restore();positionPins();const area=currentZone();if(area.id!==lastArea){$('place').textContent=area.name;lastArea=area.id}
+}
+function pins(){
+ const layer=$('spots');layer.replaceChildren();pinList=[];
+ function add(x,y,label,act,kind='',actor=null){const b=document.createElement('button');b.className='pin '+kind;b.dataset.name=label;b.setAttribute('aria-label',label);b.onclick=act;layer.append(b);pinList.push({x,y,b,actor})}
+ if(planting){plots.forEach((p,i)=>{if(!state.flowers.some(f=>f.i===i))add(p.x,p.y-3,'在此种灯花 '+(i+1),()=>walkTo(p.x,p.y,'去种灯花',()=>plant(i)))})}
+ else{
+  for(const [id,v] of Object.entries(villagers))add(v.door.x+8,v.door.y-34,'敲门：'+v.house+'（'+v.name+'家）',()=>visitHouse(id),'knock');
+  for(const [id,p] of Object.entries(people))add(p.x,p.y-12,'拜访'+p.name,()=>villagers[id]&&shiftFor(p).home?visitHouse(id):setPerson(id),'',id);
+  if(!state.dusk)spots.forEach((p,i)=>{if(!state.picked.includes(i))add(p.x,p.y-3,'拾取花纹贝 '+(i+1),()=>walkTo(p.x,p.y,'去拾贝',()=>pick(i)))});
+  for(const f of finds)add(f.x,f.y-8,f.label,()=>walkTo(f.x,f.y+7,f.label,()=>interactFind(f)))
+ }
+ positionPins()
+}
+function positionPins(){for(const {x,y,b,actor} of pinList){const xx=(actor?people[actor].x:x)-camera.x,yy=(actor?people[actor].y-12:y)-camera.y;b.hidden=Boolean(actor&&neighborhood.actors[actor].room)||xx<4||yy<4||xx>W-4||yy>H-4;if(!b.hidden){b.style.left=xx/W*100+'%';b.style.top=yy/H*100+'%'}}}
+$('world').onclick=e=>{
+ const b=e.target.getBoundingClientRect(),x=camera.x+(e.clientX-b.left)*W/b.width,y=camera.y+(e.clientY-b.top)*H/b.height;
+ if(!grid()[cell(x,y)]){notice='这里不能落脚，点沙岸、草地或木桥就能走过去。';$('hint').textContent=notice;return}
+ walkTo(x,y);$('world').focus({preventScroll:true})
+};
+const keyDir={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
+window.addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(!keyDir[key]||$('houseDialog').open||$('chart').open||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();cancelWalk();keys.add(key)});
+window.addEventListener('keyup',e=>{if(keys.delete(e.key.toLowerCase())&&!keys.size)saveLocation()});
+window.addEventListener('blur',()=>keys.clear());window.addEventListener('pagehide',saveLocation);
+function saveLocation(){state.position={x:player.x,y:player.y};save()}
+function move(dt){
+ if(keys.size){let dx=0,dy=0;for(const k of keys){dx+=keyDir[k][0];dy+=keyDir[k][1]}const len=Math.hypot(dx,dy);if(!len)return;const sx=dx*dt*90/len,sy=dy*dt*90/len;
+  const slices=Math.ceil(Math.max(Math.abs(sx),Math.abs(sy))/3);for(let i=0;i<slices;i++){if(grid()[cell(player.x+sx/slices,player.y)])player.x+=sx/slices;if(grid()[cell(player.x,player.y+sy/slices)])player.y+=sy/slices}feet+=dt*9;return
+ }
+ if(!trail.length)return;
+ let budget=dt*111;while(trail.length&&budget>0){const p=trail[0],dx=p.x-player.x,dy=p.y-player.y,len=Math.hypot(dx,dy);
+  if(len<=budget){player.x=p.x;player.y=p.y;budget-=len;trail.shift()}else{player.x+=dx/len*budget;player.y+=dy/len*budget;budget=0}}
+ feet+=dt*9;if(!trail.length){const fn=arrival;arrival=null;if(fn)fn();else if(!following)saveLocation()}
+}
+resetNeighborhood(true);keepOnLand();followCamera();
+
+for(const [id,person] of Object.entries(people)){
+ const b=document.createElement('button');b.className='tab';b.id='tab-'+id;
+ const species=person.species||(id==='a'?'水獭':'夜鹭');b.setAttribute('aria-label',species+person.name);b.title=person.role+' · '+person.name;
+ const icon=canvas(24,24),g=icon.getContext('2d');g.fillStyle=person.paper||(id==='a'?'#e6d6af':'#c9d9d0');g.fillRect(0,0,24,24);g.imageSmoothingEnabled=false;g.drawImage(actorSprites[id],0,-1,26,26);
+ icon.className='portrait';icon.setAttribute('aria-hidden','true');b.append(icon,person.name);b.onclick=()=>setPerson(id);$('neighbors').append(b)
+}
+
+ctx=$('logo').getContext('2d');R(3,8,18,11,'#f4dfb0');line(3,8,12,14,'#bf8b64');line(12,14,20,8,'#bf8b64');R(16,4,4,5,'#e1a36f');R(17,3,2,2,'#eec68c');ctx=C;
+closeEnough=inEarshot(state.person);update();let last=performance.now();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function showTime(){
+ const time=state.dusk?'黄昏':state.life.cursor<neighborhood.opening.duration?'清早':'午后';
+ const stamp='第 '+state.day+' 天 · '+time;if($('calendar').textContent!==stamp)$('calendar').textContent=stamp
+}
+let lastPart=null,lastRoomStamp='',lastSave=Math.floor(state.life.cursor/10);
+function animate(now){
+ const dt=Math.min(.12,(now-last)/1000);
+ if(dt>=.031){
+  last=now;state.life.cursor+=dt;sampleLife(state.life.cursor);showTime();
+  if(!$('chart').open&&!visiting){
+   nextRepath-=dt;if(following&&nextRepath<=0){followPerson();nextRepath=.38}
+   move(dt);draw(reduce?0:now)
+  }
+  if(visiting){
+   const guest=islandIds.find(k=>k!==visiting&&neighborhood.actors[k].room===visiting);
+   const stamp=visiting+'/'+shiftFor(villagers[visiting]).home+'/'+(guest||'');
+   if(stamp!==lastRoomStamp){syncRoom();lastRoomStamp=stamp;story()}
+  }else lastRoomStamp='';
+  const id=state.person,part=neighborhood.actors[id].part,near=inEarshot(id);
+  if(near!==closeEnough||part!==lastPart){
+   if(!near)dialogue=null;closeEnough=near;lastPart=part;story()
+  }
+  showLocalVoices();
+  const bucket=Math.floor(state.life.cursor/10);
+  if(bucket!==lastSave){lastSave=bucket;saveLocation()}
+ }
+ requestAnimationFrame(animate)
+}
+requestAnimationFrame(animate);
+</script></body></html>
