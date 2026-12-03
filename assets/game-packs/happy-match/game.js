@@ -253,26 +253,18 @@ const SPECIAL_OVERLAY_SVG = {
   'stripe-h': `
     <span class="fx-aura"></span>
     <svg class="fx-svg fx-svg-stripe-h" viewBox="0 0 100 100" aria-hidden="true">
-      <g class="fx-bands">
-        <rect x="8" y="25" width="84" height="11" rx="5.5" class="fx-band-glow"/>
-        <rect x="10" y="27.5" width="80" height="6" rx="3" class="fx-band-core"/>
-        <rect x="8" y="64" width="84" height="11" rx="5.5" class="fx-band-glow"/>
-        <rect x="10" y="66.5" width="80" height="6" rx="3" class="fx-band-core"/>
-      </g>
-      <path class="fx-arrow fx-arrow-l" d="M22 36L4 50L22 64L17 50Z"/>
-      <path class="fx-arrow fx-arrow-r" d="M78 36L96 50L78 64L83 50Z"/>
+      <path class="fx-arc fx-arc-l" d="M23 22A38 38 0 0 0 23 78"/>
+      <path class="fx-arc fx-arc-r" d="M77 22A38 38 0 0 1 77 78"/>
+      <path class="fx-arrow fx-arrow-l" d="M21 35L2 50L21 65L16 50Z"/>
+      <path class="fx-arrow fx-arrow-r" d="M79 35L98 50L79 65L84 50Z"/>
     </svg>`,
   'stripe-v': `
     <span class="fx-aura"></span>
     <svg class="fx-svg fx-svg-stripe-v" viewBox="0 0 100 100" aria-hidden="true">
-      <g class="fx-bands">
-        <rect x="25" y="8" width="11" height="84" rx="5.5" class="fx-band-glow"/>
-        <rect x="27.5" y="10" width="6" height="80" rx="3" class="fx-band-core"/>
-        <rect x="64" y="8" width="11" height="84" rx="5.5" class="fx-band-glow"/>
-        <rect x="66.5" y="10" width="6" height="80" rx="3" class="fx-band-core"/>
-      </g>
-      <path class="fx-arrow fx-arrow-t" d="M36 22L50 4L64 22L50 17Z"/>
-      <path class="fx-arrow fx-arrow-b" d="M36 78L50 96L64 78L50 83Z"/>
+      <path class="fx-arc fx-arc-t" d="M22 23A38 38 0 0 1 78 23"/>
+      <path class="fx-arc fx-arc-b" d="M22 77A38 38 0 0 0 78 77"/>
+      <path class="fx-arrow fx-arrow-t" d="M35 21L50 2L65 21L50 16Z"/>
+      <path class="fx-arrow fx-arrow-b" d="M35 79L50 98L65 79L50 84Z"/>
     </svg>`,
   bomb: `
     <span class="fx-aura"></span>

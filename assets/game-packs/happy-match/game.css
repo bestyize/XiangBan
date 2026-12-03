@@ -370,7 +370,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .tile-fx .fx-aura { position: absolute; inset: -4%; z-index: 0; border-radius: 50%; pointer-events: none; }
 .tile-fx .fx-svg { position: absolute; inset: -6%; width: 112%; height: 112%; overflow: visible; pointer-events: none; }
 
-/* 1) 直线特效（横 / 竖）：亮白发光条纹 + 方向脉冲双箭头 + 宠物同色辉光 */
+/* 1) 直线特效（横 / 竖）：外缘能量光弧 + 方向脉冲双箭头 + 宠物同色辉光（不遮挡萌宠脸部） */
 .tile.fx-stripe-h > img, .tile.fx-stripe-v > img {
   width: 82%; height: 82%;
   filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px var(--pet-glow)) drop-shadow(0 3px 2px rgba(60, 28, 4, .28));
@@ -381,21 +381,30 @@ h1, h2, h3, h4, p { margin: 0; }
 @keyframes stripe-v-pet { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(.95, 1.07); } }
 
 .tile.fx-stripe-h .fx-aura {
-  inset: 10% -6%; border-radius: 999px;
-  background: radial-gradient(ellipse at center, rgba(255, 255, 255, .92) 10%, var(--pet-glow) 52%, transparent 74%);
+  inset: 12% -10%; border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, .94) 12%, var(--pet-glow) 54%, transparent 76%);
   animation: aura-pulse 1.35s ease-in-out infinite;
 }
 .tile.fx-stripe-v .fx-aura {
-  inset: -6% 10%; border-radius: 999px;
-  background: radial-gradient(ellipse at center, rgba(255, 255, 255, .92) 10%, var(--pet-glow) 52%, transparent 74%);
+  inset: -10% 12%; border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, .94) 12%, var(--pet-glow) 54%, transparent 76%);
   animation: aura-pulse 1.35s ease-in-out infinite;
 }
 @keyframes aura-pulse { 0%, 100% { opacity: .82; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.06); } }
 
 .fx-svg-stripe-h, .fx-svg-stripe-v { z-index: 2; }
-.fx-band-glow { fill: var(--pet-c); opacity: .72; filter: blur(1.4px); }
-.fx-band-core { fill: #ffffff; opacity: .94; animation: band-glint 1.35s ease-in-out infinite; }
-@keyframes band-glint { 0%, 100% { opacity: .76; } 50% { opacity: 1; } }
+.fx-arc {
+  fill: none; stroke: #ffffff; stroke-width: 4.5; stroke-linecap: round; opacity: .92;
+  filter: drop-shadow(0 0 3px var(--pet-c)) drop-shadow(0 0 6px var(--pet-glow));
+}
+.fx-arc-l { animation: arc-l 1.15s ease-in-out infinite; }
+.fx-arc-r { animation: arc-r 1.15s ease-in-out infinite; }
+.fx-arc-t { animation: arc-t 1.15s ease-in-out infinite; }
+.fx-arc-b { animation: arc-b 1.15s ease-in-out infinite; }
+@keyframes arc-l { 0%, 100% { transform: translateX(0); opacity: .72; } 50% { transform: translateX(-3px); opacity: 1; } }
+@keyframes arc-r { 0%, 100% { transform: translateX(0); opacity: .72; } 50% { transform: translateX(3px); opacity: 1; } }
+@keyframes arc-t { 0%, 100% { transform: translateY(0); opacity: .72; } 50% { transform: translateY(-3px); opacity: 1; } }
+@keyframes arc-b { 0%, 100% { transform: translateY(0); opacity: .72; } 50% { transform: translateY(3px); opacity: 1; } }
 
 .fx-arrow {
   fill: #ffffff; stroke: var(--pet-edge); stroke-width: 3.4; stroke-linejoin: round;
