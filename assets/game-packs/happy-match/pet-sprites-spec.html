@@ -1,0 +1,251 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#faf8f4"><title>快乐大消除 · 角色动效与高能特效设计稿</title>
+<style>
+:root{color-scheme:light;--ink:#322d29;--muted:#776f66;--line:#e6dfd5;--paper:#faf8f4;--accent:#9c512b;font-family:"DM Sans",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}body{margin:0}button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:3px solid #ba7749;outline-offset:3px}main,header>div{width:min(1160px,calc(100% - 64px));margin:auto}header{border-bottom:1px solid var(--line)}header>div{height:64px;display:flex;align-items:center;justify-content:space-between}.brand,.quiet,.segment button,.all{display:inline-flex;align-items:center;justify-content:center;gap:8px}.brand{font-weight:750;font-size:16px;letter-spacing:.045em}.brand svg{width:34px;height:32px}.quiet{background:none;border:0;font-size:13px;padding:9px;color:#655d54}.icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:37px 0 24px}h1{font-size:clamp(30px,3.3vw,44px);line-height:1.24;letter-spacing:-.055em;margin:0;font-weight:780}.intro p{margin:10px 0 0;font-size:14px;color:var(--muted);line-height:1.6}.segment{display:flex;padding:4px;border:1px solid var(--line);background:#f0ece5;border-radius:16px;gap:2px;flex-shrink:0}.segment button{font-size:13px;font-weight:650;border:0;background:none;padding:8px 14px;border-radius:11px;color:#70665b}.segment button[aria-pressed=true]{color:#874322;background:white;box-shadow:0 1px 4px #4025051c}.sheet{position:relative;border:1px solid var(--line);border-radius:26px;background:#fff;isolation:isolate;padding:18px 22px 20px;overflow:hidden}.sheet canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}.grid{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));row-gap:6px;z-index:1}.pet{grid-column:span 2;background:none;border:0;display:flex;align-items:center;flex-direction:column;justify-content:end;position:relative;padding:0 4px 9px;border-radius:18px;touch-action:manipulation}.pet:nth-child(5){grid-column:2/span 2}.slot{height:clamp(139px,15vw,206px);width:100%;display:block}.label{display:inline-flex;align-items:center;gap:7px;padding:4px 9px;font-weight:700;font-size:15px;line-height:1.45;border-radius:20px;transition:background .18s}.pet:hover .label,.pet:focus-visible .label{background:var(--tint)}.dot{width:8px;height:8px;background:var(--dot);border-radius:50%}.caption{font-size:12px;line-height:1.65;color:#827a71;letter-spacing:.02em}.legend .dot{background:conic-gradient(from 20deg,#a5ddff,#e7b5ff,#ffcfc2,#ffdf9e,#a0eed8,#a5ddff)}.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 1px 30px}.status{min-height:20px;color:var(--muted);font-size:13px}.all{background:#39332e;color:white;border:0;font-size:13px;padding:11px 17px;border-radius:14px;font-weight:650}.all:hover{background:#59473a}.quiet:hover{color:var(--accent)}button:disabled{cursor:wait;opacity:.62}.loading{position:absolute;inset:24% 0 auto;text-align:center;font-size:14px;color:var(--muted);pointer-events:none}.loading[hidden]{display:none}
+@media(max-width:720px){main,header>div{width:calc(100% - 32px)}header>div{height:54px}.intro{margin:23px 0 16px;align-items:start;flex-direction:column;gap:15px}.sheet{padding:12px 7px;border-radius:20px}.grid{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:2px}.pet:nth-child(5){grid-column:span 2}.pet:nth-child(7){grid-column:3/span 2}.slot{height:clamp(90px,22vw,146px)}.label{font-size:14px}.caption{font-size:11px}.segment{border-radius:13px}.segment button{padding:7px 13px}.foot{padding-top:13px}}
+@media(max-width:400px){.slot{height:83px}.intro p,.quiet{font-size:12px}.label{font-size:13px;gap:4px}.pet{padding-inline:0}.caption{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+[hidden]{display:none!important}header>div{gap:24px}header .brand{white-space:nowrap}.viewNav{display:flex;margin-left:18px;align-self:stretch;gap:19px}.viewNav button{position:relative;border:0;background:none;padding:0 3px;font-size:14px;color:#756c63}.viewNav button[aria-pressed=true]{color:#773e26;font-weight:720}.viewNav button[aria-pressed=true]:after{content:"";position:absolute;bottom:0;height:3px;left:3px;right:3px;background:#b4683a;border-radius:4px 4px 0 0}#pause{margin-left:auto}
+#powersView{max-width:1020px;margin:0 auto 30px}#powersView .intro{margin:26px 0 18px}#powersView h1{font-size:clamp(28px,3vw,40px)}.lab{display:grid;grid-template-columns:minmax(340px,1.25fr) minmax(260px,.83fr);align-items:start;gap:clamp(20px,3vw,40px)}.arenaCard,.panel{border:1px solid #dfd7cb;background:#fffdfa;border-radius:24px}.arenaCard{padding:14px clamp(12px,1.6vw,22px) 12px}.arenaTop,.arenaBottom{display:flex;align-items:center;gap:8px}.arenaTop{justify-content:space-between;padding:0 2px 12px}.arenaTop span{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}.arenaTop .icon{color:#a3734a}.arenaTop output{font-size:12px;color:#776653;font-variant-numeric:tabular-nums}.arenaBottom{min-height:34px;padding:9px 2px 0;font-size:12px;color:#715f50;line-height:1.5}.activityDot{width:7px;height:7px;flex:0 0 auto;background:#c9874a;border-radius:50%}
+.boardFrame{border:1px solid #b78c67;padding:clamp(5px,.61vw,9px);border-radius:18px;background:linear-gradient(145deg,#f1d5ab,#d7ae83 46%,#cfa17d);box-shadow:inset 0 2px 0 #fae7ca,inset 0 -2px 0 #be8d64}.boardFrame #arena{position:relative;aspect-ratio:1;overflow:hidden;border:1px solid #bc9b7b;border-radius:11px;background:#f3e2c9;isolation:isolate}.tiles,.hitGrid,#boardCanvas{position:absolute;inset:0;width:100%;height:100%}.tiles,.hitGrid{display:grid;grid-template:repeat(7,minmax(0,1fr))/repeat(7,minmax(0,1fr))}.tile{position:relative;background:#fbecd6;box-shadow:inset 0 0 0 .5px #d0b39366}.tile:nth-child(even){background:#f3dec1}.tile.was-hit{background-color:#eee7db;box-shadow:inset 0 0 0 .5px #d3c6b4}.tile.was-hit:after{content:"";position:absolute;width:5px;height:5px;left:calc(50% - 2.5px);top:calc(50% - 2.5px);border-radius:50%;background:#d3c6b3}#boardCanvas{pointer-events:none}.hitGrid button{background:transparent;border:0;min-width:0;min-height:0;padding:0;border-radius:6px}.hitGrid button:focus-visible{outline-offset:-3px}.hitGrid button:disabled{opacity:1;cursor:default}.hitGrid button:not(:disabled):not([data-powered]):hover{box-shadow:inset 0 0 0 2px #ba824caa}
+.panel{padding:clamp(18px,2.1vw,28px)}.panel h2{font-size:19px;margin:0 0 15px}.powerOptions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.powerOptions button{display:flex;align-items:center;gap:9px;text-align:left;background:white;border:1px solid #e7dfd3;color:#43372f;padding:12px 9px;border-radius:14px}.powerOptions button:hover{border-color:#c4a88f}.powerOptions button[aria-pressed=true]{border-color:#bd8253;box-shadow:inset 0 0 0 1px #bd8253;background:#fff5e7}.powerOptions span{font-size:15px;font-weight:720}.powerOptions small{display:block;margin-top:2px;color:#796e64;font-size:11px;font-weight:450}.swatch{display:grid;place-items:center;flex:0 0 auto;width:33px;height:33px;border-radius:11px;border:1px solid #00000009}.swatch svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.swH{background:#ffdfa5;color:#98591e}.swV{background:#c1eaf4;color:#237b96}.swA{background:#ffd1dd;color:#ac4c67}.swM{background:linear-gradient(130deg,#d1eeff,#ebcdff,#ffe7c0);color:#775d9f}
+.actionArea{border-top:1px solid #e9e0d5;margin-top:22px;padding-top:21px}.actionArea h3{font-size:22px;line-height:1.25;margin:0 0 9px}.actionArea p{margin:0 0 20px;color:#77695d;font-size:14px;line-height:1.7;max-width:32em}.actionRow{display:flex;gap:9px}.actionRow button{height:44px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:13px;font-size:14px;font-weight:650}#launch{border:1px solid #4a382c;background:#4a382c;color:white;flex:1}#launch:hover{background:#624735}.reset{background:#fff;border:1px solid #dfd4c7;width:44px;color:#765e4b}.magicModes{display:flex;align-items:center;padding:3px;background:#f2eae1;border-radius:11px;margin-bottom:16px}.magicModes button{border:0;border-radius:9px;background:none;color:#71665a;flex:1;font-size:12px;padding:7px 4px}.magicModes button[aria-pressed=true]{background:white;color:#735075;box-shadow:0 1px 4px #47312216;font-weight:700}
+@media(min-width:960px){#powersView{max-width:min(1020px,calc(52vh + 540px))}.arenaCard{width:100%}.lab{grid-template-columns:minmax(0,min(56%,calc(100vh - 237px))) minmax(310px,1fr)}}
+@media(max-width:720px){header>div{gap:10px}.viewNav{gap:9px;margin-left:auto}.viewNav button{font-size:12px}.brand{font-size:13px;gap:4px}.brand svg{width:25px}#pause{margin-left:0}.quiet{gap:4px;padding:7px 0;font-size:12px}#powersView .intro{margin:17px 0 14px}.lab{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;grid-template-areas:"options" "arena" "actions"}.panel{display:contents}.panel h2{display:none}.powerOptions{grid-area:options;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.powerOptions button{justify-content:center;padding:7px 2px;gap:4px;border-radius:11px}.powerOptions span{font-size:13px}.powerOptions small{display:none}.swatch{width:22px;height:22px;border-radius:7px}.swatch svg{width:16px;height:16px}.arenaCard{grid-area:arena;padding:9px;border-radius:17px}.arenaTop{padding:1px 2px 7px}.arenaBottom{min-height:26px;padding-top:7px}.actionArea{grid-area:actions;margin:0;padding:12px 14px;background:#fffdfa;border:1px solid #dfd7cb;border-radius:16px}.actionArea h3{font-size:18px}.actionArea p{font-size:12px;line-height:1.6;margin-bottom:12px}.magicModes{margin-bottom:10px}.boardFrame{border-radius:14px}.intro p{margin:5px 0 0}}
+.boardFrame{background:linear-gradient(155deg,#9e88cd,#7866a8 36%,#473c71 75%,#736492);border-color:#65537e;box-shadow:inset 0 2px 0 #d3c2eb,inset 0 -3px 0 #4c416b,0 3px 5px #4f386229;padding:clamp(5px,.55vw,8px);will-change:transform}
+.boardFrame #arena{border-color:#4e416b;background:linear-gradient(140deg,#6b5993,#554780 50%,#444674)}.tile{background:#fce9ff0d;box-shadow:inset 0 0 0 .7px #322d5260,inset 0 2px 0 #ffffff0d}.tile:nth-child(even){background:#302f5b2c}
+
+.tile.picked[data-charge=""],.tile.neighbor[data-charge=""]{box-shadow:inset 0 0 0 2px #ffefbe;background-color:#d9c3ff49}.tile.picked[data-charge=""]{box-shadow:inset 0 0 0 3px #fff1bd}.hitGrid{touch-action:none;user-select:none;-webkit-user-select:none}.hitGrid button:not(:disabled):not([data-powered]):hover{box-shadow:inset 0 0 0 1px #fff1ca80}.hitGrid button:focus-visible{outline-color:#ffe39a}
+.rewardLayer{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}.boardPop{position:absolute;white-space:nowrap;line-height:1.15;font:900 clamp(20px,3.3vw,40px)/1.16 "Arial Rounded MT Bold","PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:-.035em;paint-order:stroke fill;color:#fff4b9;-webkit-text-stroke:clamp(2px,.39vw,4.5px) #824121;text-shadow:0 3px 0 #743a22,0 5px 8px #19102576}.boardPop.combo{color:#fff9ec;-webkit-text-stroke-color:#a54667;text-shadow:0 3px 0 #8d3557,0 6px 8px #28153e70}.boardPop.reward{font-size:clamp(17px,2.6vw,30px);color:#ffec8e}
+.arenaTop .scoreGroup{display:inline-flex;align-items:baseline;gap:7px;color:#786b69;font-size:12px}.arenaTop .scoreGroup output{display:inline-block;color:#593c57;font-size:20px;line-height:1;font-weight:800;letter-spacing:-.035em}#soundSwitch{border:1px solid #e3d9d0;background:#fff9f1;color:#624e41;border-radius:20px;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;font-size:12px}#soundSwitch .icon{width:15px;height:15px}#soundSwitch[aria-pressed=false]{color:#8d837b;background:#f2eee8}
+#launch{background:linear-gradient(#cf7341,#b35330);border-color:#9f4b2c;box-shadow:inset 0 1px 0 #edab79,0 2px 0 #914426}#launch:hover{background:linear-gradient(#db8250,#bc5a34)}#launch:active{transform:translateY(1px)}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="m8 4 11 8-11 8z"/></symbol>
+<symbol id="i-touch" viewBox="0 0 24 24"><path d="m7 3 12 9-6 .9-2.8 6.2z"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2q1.4 8.6 10 10-8.6 1.4-10 10Q10.6 13.4 2 12q8.6-1.4 10-10Z"/></symbol>
+<symbol id="i-repeat" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-.9 7M20 4v6h-6"/></symbol><symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 10h18M11 3v18"/></symbol><symbol id="i-horizontal" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M3 12h18"/></symbol><symbol id="i-vertical" viewBox="0 0 24 24"><path d="m7 7 5-5 5 5M7 17l5 5 5-5M12 3v18"/></symbol><symbol id="i-area" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6m3-9q5 6 0 12"/></symbol></defs></svg>
+<header><div><span class="brand"><svg viewBox="0 0 37 32" aria-hidden="true"><g stroke-width="1.15"><rect x="13" y="2" width="14" height="14" rx="5" transform="rotate(10 20 9)" fill="#ffc66e" stroke="#e6a64e"/><rect x="3" y="13" width="14" height="14" rx="5" transform="rotate(-13 10 20)" fill="#f68e71" stroke="#dd775b"/><rect x="20" y="16" width="13" height="13" rx="4.8" transform="rotate(9 26 22)" fill="#9dcfb1" stroke="#7eb595"/></g></svg>萌宠消消乐</span><nav class="viewNav" aria-label="预览页面"><button data-view="powers" aria-pressed="true">特效棋盘</button><button data-view="gallery" aria-pressed="false">角色图鉴</button><a href="./design-spec.html" class="quiet" style="text-decoration:none;align-self:center">返回主设计稿</a></nav><button type="button" class="quiet" id="pause" aria-pressed="false"><svg class="icon"><use href="#i-pause"/></svg><span>暂停动画</span></button></div></header>
+<main><section id="powersView" aria-labelledby="powerHeading">
+  <div class="intro"><div><h1 id="powerHeading">高能连消</h1><p>点一下发光棋子，或滑动相邻萌宠凑成三消。</p></div></div>
+  <div class="lab">
+    <div class="arenaCard">
+      <div class="arenaTop"><span><svg class="icon"><use href="#i-board"/></svg>特效棋盘</span><div class="scoreGroup">得分 <output id="boardCount">0</output></div><button id="soundSwitch" disabled aria-pressed="true"><svg class="icon"><use href="#i-sound"/></svg><span>声音开</span></button></div>
+      <div class="boardFrame"><div id="arena"><div class="tiles" aria-hidden="true"></div><canvas id="boardCanvas" aria-hidden="true"></canvas><div class="hitGrid" role="group" aria-label="棋盘上的萌宠"></div><div class="rewardLayer" aria-hidden="true"></div></div></div>
+      <div class="arenaBottom"><span class="activityDot"></span><span id="boardStatus" role="status" aria-live="polite">正在准备棋盘…</span></div>
+    </div>
+    <aside class="panel">
+      <h2>选择起手特效</h2>
+      <div class="powerOptions" role="group" aria-label="选择高能待机状态">
+        <button data-power="horizontal" aria-pressed="true"><i class="swatch swH"><svg><use href="#i-horizontal"/></svg></i><span>横向<small>一整行</small></span></button>
+        <button data-power="vertical" aria-pressed="false"><i class="swatch swV"><svg><use href="#i-vertical"/></svg></i><span>竖向<small>一整列</small></span></button>
+        <button data-power="area" aria-pressed="false"><i class="swatch swA"><svg><use href="#i-area"/></svg></i><span>范围<small>周围九格</small></span></button>
+        <button data-power="magic" aria-pressed="false"><i class="swatch swM"><svg><use href="#i-star"/></svg></i><span>魔力<small>同色或全盘</small></span></button>
+      </div>
+      <div class="actionArea">
+        <div class="magicModes" role="group" aria-label="魔力鸟的交换对象" hidden>
+          <button data-partner="color" aria-pressed="true">交换普通棋子</button><button data-partner="all" aria-pressed="false">交换魔力鸟</button>
+        </div>
+        <h3 id="releaseTitle">整行消除</h3>
+        <p id="releaseHint">小狐狸左右蓄摆，两侧的金色箭头指向即将扫过的整行。</p>
+        <div class="actionRow"><button id="launch" disabled><svg class="icon"><use href="#i-play"/></svg><span>释放整行消除</span></button><button id="resetBoard" class="reset" aria-label="复位棋盘" title="复位棋盘"><svg class="icon"><use href="#i-repeat"/></svg></button></div>
+      </div>
+    </aside>
+  </div>
+</section>
+<div id="galleryView" hidden><section class="intro"><div><h1>萌宠动作图鉴</h1><p>选一个动作，再轻点你喜欢的角色。</p></div><div class="segment" role="group" aria-label="点按角色时播放的动作"><button type="button" data-mode="tap" aria-pressed="true"><svg class="icon"><use href="#i-touch"/></svg>轻触互动</button><button type="button" data-mode="clear" aria-pressed="false"><svg class="icon"><use href="#i-star"/></svg>消除特效</button></div></section>
+<section class="sheet" aria-label="七款可互动的角色"><canvas aria-hidden="true"></canvas><div class="grid"></div><p class="loading" role="status">正在绘制角色…</p></section>
+<div class="foot"><span class="status" role="status" aria-live="polite"></span><button type="button" class="all" disabled><svg class="icon"><use href="#i-repeat"/></svg>全体演示</button></div></div></main>
+<script src="./pet-sprites.js"></script>
+<script>
+const previewPlayback={
+  stages:new Set(),paused:false,
+  attach(stage){this.stages.add(stage);stage.setPaused(this.paused);},
+  set(value){
+    this.paused=value;for(const stage of this.stages)stage.setPaused(value);
+    const b=document.querySelector('#pause');b.setAttribute('aria-pressed',String(value));
+    b.querySelector('use').setAttribute('href',value?'#i-play':'#i-pause');
+    b.querySelector('span').textContent=value?'继续动画':'暂停动画';
+  }
+};
+document.querySelector('#pause').onclick=()=>previewPlayback.set(!previewPlayback.paused);
+for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{
+  const gallery=b.dataset.view==='gallery';
+  document.querySelector('#powersView').hidden=gallery;document.querySelector('#galleryView').hidden=!gallery;
+  for(const tab of document.querySelectorAll('[data-view]'))tab.setAttribute('aria-pressed',String(tab===b));
+  if(gallery)window.dispatchEvent(new Event('gallery-open'));
+};
+(async()=>{
+  const info=[
+    ['fox','小狐狸','歪头抖耳','#f88b48','#fff1e5'],['frog','小青蛙','张嘴蹦高','#94c74f','#f0f8e4'],
+    ['chick','小黄鸡','拍翅轻跳','#f3b633','#fff5d8'],['hippo','小河马','鼓鼓鼻吻','#79a9e7','#ebf3ff'],
+    ['owl','猫头鹰','歪头张望','#b085d2','#f5ecfc'],['sheep','小绵羊','垂耳轻摆','#e4a5b7','#fff0f3'],
+    ['rainbow','魔力彩虹鸟','振翅闪耀','#a3d8e0','#f2edff']];
+  const grid=document.querySelector('.grid'),canvas=document.querySelector('.sheet canvas'),status=document.querySelector('.status');
+  const all=document.querySelector('.all'),pause=document.querySelector('#pause'),loading=document.querySelector('.loading');
+  const actors=[],slots=[],buttons=[];let stage,mode='tap';
+  for(const [id,name,action,dot,tint] of info){
+    const button=document.createElement('button');button.className='pet'+(id==='rainbow'?' legend':'');button.type='button';button.disabled=true;
+    button.style.setProperty('--dot',dot);button.style.setProperty('--tint',tint);button.setAttribute('aria-label',name+'，'+action);
+    button.innerHTML='<span class="slot"></span><span class="label"><i class="dot"></i>'+name+'</span><span class="caption">'+action+'</span>';
+    grid.append(button);slots.push(button.firstElementChild);buttons.push(button);
+  }
+  function layout(){
+    if(!canvas.clientWidth)return;
+    const rect=canvas.getBoundingClientRect();
+    for(let i=0;i<slots.length;i++){
+      const r=slots[i].getBoundingClientRect();
+      actors[i].move(r.left-rect.left+r.width/2,r.top-rect.top+r.height*.55,Math.min(r.width*.83,r.height*.81));
+    }
+  }
+  try {
+    if(document.querySelector('#galleryView').hidden)await new Promise(resolve=>window.addEventListener('gallery-open',resolve,{once:true}));
+    stage=await PetSprites.create(canvas);previewPlayback.attach(stage);
+    for(const [id] of info)actors.push(stage.add(id));
+    layout();const ro=new ResizeObserver(layout);ro.observe(grid);
+    loading.hidden=true;all.disabled=false;buttons.forEach(b=>b.disabled=false);
+    async function act(i,action){
+      const pet=actors[i];if(!pet.visible)return;
+      if(await pet.play(action) && action==='clear')await pet.play('spawn');
+    }
+    for(let i=0;i<buttons.length;i++)buttons[i].onclick=()=>{
+      if(previewPlayback.paused)previewPlayback.set(false);status.textContent=info[i][1]+' · '+(mode==='tap'?info[i][2]:'消除与回场');act(i,mode);
+    };
+
+    all.onclick=async()=>{
+      if(previewPlayback.paused)previewPlayback.set(false);all.disabled=true;
+      status.textContent=mode==='tap'?'全体萌宠 · 轻触互动':'全体萌宠 · 消除与回场';
+      const action=mode;
+      await Promise.all(actors.map(async(_,i)=>{await new Promise(r=>setTimeout(r,i*70));await act(i,action);}));
+      all.disabled=false;
+    };
+  }catch(err){loading.textContent='角色加载失败，请将预览页和 pet-sprites.js 放在同一目录后刷新。';console.error(err);}
+  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+    mode=b.dataset.mode;status.textContent='';
+    document.querySelectorAll('[data-mode]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
+  });
+})();
+(async()=>{
+  const root=document.querySelector('#powersView'),canvas=root.querySelector('#boardCanvas'),arena=root.querySelector('#arena');
+  const status=root.querySelector('#boardStatus'),score=root.querySelector('#boardCount'),launch=root.querySelector('#launch');
+  const reset=root.querySelector('#resetBoard'),sound=root.querySelector('#soundSwitch'),floatLayer=root.querySelector('.rewardLayer');
+  const name={fox:'狐狸',frog:'青蛙',chick:'小鸡',hippo:'河马',owl:'猫头鹰',sheep:'绵羊',rainbow:'魔力鸟'};
+  const effects={horizontal:'横扫',vertical:'纵扫',area:'震爆',color:'虹光连击',all:'双鸟清屏',match:'三消'};
+  const copy={
+    horizontal:['横向连锁','中央狐狸会扫中右侧的蓄能河马，两道光束将交叉穿过棋盘。'],
+    vertical:['竖向连锁','蓝色箭头上下蓄摆。引爆中央青蛙，看看纵扫经过另一枚特效棋子时会发生什么。'],
+    area:['范围震爆','中央河马蓄力鼓起，命中周围九格，也会引爆波及范围内的特效。'],
+    color:['虹光连击','点魔力鸟，再点紧邻的萌宠。虹光会追踪全盘同色棋子。'],
+    all:['双鸟清屏','交换两只相邻的魔力鸟。从交汇点扫开的虹彩波纹会清掉全盘。']
+  };
+  let mode='horizontal',pair='color',game,stage,selected=-1,lastText='',firstHand=true,scoreAnim=null,rumble=null;
+  const tiles=[],buttons=[];let gesture=null,suppressClick=false;
+  const modeKey=()=>mode==='magic'?pair:mode;
+  function prompt(){return mode==='magic'?(pair==='all'?'交换中央的两只魔力鸟，或点下方引爆。':'先点中央魔力鸟，再选一个相邻颜色。'):'点中央蓄能棋子试试，也可以滑动交换萌宠。';}
+  function showText(label,x,y,style){
+    if(!label)return;
+    const el=document.createElement('span');el.className='boardPop '+style;el.textContent=label;
+    el.style.left=Math.max(17,Math.min(83,x))+'%';el.style.top=Math.max(14,Math.min(85,y))+'%';floatLayer.append(el);
+    const reduced=stage.reduced;
+    const frames=reduced?[{opacity:1},{opacity:0}]:[
+      {transform:'translate(-50%,-40%) scale(.54) rotate(-6deg)',opacity:0},
+      {transform:'translate(-50%,-64%) scale(1.14) rotate(-4deg)',opacity:1,offset:.17},
+      {transform:'translate(-50%,-78%) scale(1) rotate(-3deg)',opacity:1,offset:.65},
+      {transform:'translate(-50%,-145%) scale(.94) rotate(-2deg)',opacity:0}];
+    const anim=el.animate(frames,{duration:style==='reward'?540:680,easing:'ease-out',fill:'forwards'});
+    anim.onfinish=()=>el.remove();anim.oncancel=()=>el.remove();
+  }
+  function recoil(effect,secondary){
+    if(stage.reduced||effect==='match'&&!secondary)return;
+    const power=effect==='all'?6:secondary||effect==='area'?4.5:2.8;
+    const x=effect==='vertical'?.22:1,y=effect==='horizontal'?.2:1;
+    const motion=[[0,0,1],[-1,-.5,1.008],[.65,.78,1.006],[-.35,-.43,1.003],[.14,.21,1.001],[0,0,1]];
+    rumble?.cancel();rumble=root.querySelector('.boardFrame').animate(motion.map(([a,b,s])=>({transform:'translate('+a*x*power+'px,'+b*y*power+'px) scale('+s+')'})),{duration:effect==='all'?215:144,easing:'ease-out'});
+  }
+  function setSelection(i){
+    selected=i;tiles.forEach((t,k)=>{t.classList.toggle('picked',k===i);t.classList.toggle('neighbor',!!game?.pieces[i]?.power&&game.pieces[i].power==='magic'&&game.adjacent(k,i));});
+  }
+  function redraw(){
+    if(!game)return;
+    const key=modeKey();
+    root.querySelector('#releaseTitle').textContent=copy[key][0];
+    root.querySelector('#releaseHint').textContent=firstHand?copy[key][1]:'棋盘已补满。继续交换萌宠，或再引爆一次所选特效。';
+    root.querySelector('.magicModes').hidden=mode!=='magic';
+    root.querySelectorAll('[data-power]').forEach(b=>{b.disabled=game.busy;b.setAttribute('aria-pressed',String(mode===b.dataset.power));});
+    root.querySelectorAll('[data-partner]').forEach(b=>{b.disabled=game.busy;b.setAttribute('aria-pressed',String(pair===b.dataset.partner));});
+    launch.disabled=reset.disabled=game.busy;launch.querySelector('span').textContent=game.busy?'连消结算中…':'引爆'+copy[key][0];
+    for(let i=0;i<49;i++){
+      const p=game.pieces[i];buttons[i].disabled=game.busy||!p;
+      buttons[i].setAttribute('aria-label','第'+(Math.floor(i/7)+1)+'行第'+(i%7+1)+'列，'+(p?name[p.kind]:'空格')+(p?.power?'，已蓄能':''));
+      buttons[i].toggleAttribute('data-powered',!!p?.power);
+      tiles[i].dataset.charge=p?.power||'';
+    }
+    score.textContent=game.score.toLocaleString('zh-CN');
+  }
+  function signal(e){
+    if(!game)return;
+    if(e.type==='start'){setSelection(-1);lastText='';status.textContent='交换中';redraw();}
+    if(e.type==='ready'){setSelection(-1);status.textContent=prompt();redraw();}
+    if(e.type==='strike'){
+      recoil(e.effect,e.secondary);status.textContent=e.secondary?'连锁引爆 · '+effects[e.effect]:effects[e.effect];
+      if(e.secondary||e.effect==='all'){
+        const x=e.source.x/stage.width*100,y=e.source.y/stage.height*100;
+        showText(e.secondary?'连锁！':'双鸟合击！',x,y-10,'combo');
+      }
+    }
+    if(e.type==='combo'){showText(e.depth+' 连消',50,33,'combo');status.textContent='第 '+e.depth+' 波连消';}
+    if(e.type==='points'){
+      showText('+'+e.gain,(e.column+.5)/7*100,(e.row+.5)/7*100-5,'reward');
+      score.textContent=e.score.toLocaleString('zh-CN');
+      if(!stage.reduced){scoreAnim?.cancel();scoreAnim=score.animate([{transform:'scale(1.16)'},{transform:'scale(1)'}],{duration:220});}
+    }
+    if(e.type==='end'){firstHand=false;lastText='这一手消除 '+e.total+' 枚'+(e.depth>1?' · '+e.depth+' 连消':'')+' · +'+e.gain+' 分';}
+    if(e.type==='invalid')lastText='这次交换没有形成三消，棋子已回到原位。';
+    if(e.type==='idle'){redraw();status.textContent=lastText||'棋盘就绪';}
+  }
+  function unlock(){if(previewPlayback.paused)previewPlayback.set(false);game.sound.unlock();}
+  function safely(p){p.catch(e=>{console.error(e);status.textContent='请复位棋盘后重试。';redraw();});}
+  function clickCell(i){
+    if(!game||game.busy)return;unlock();
+    if(selected!==-1&&game.adjacent(selected,i)){safely(game.swap(selected,i));return;}
+    if(game.pieces[i]?.power==='magic'){
+      setSelection(selected===i?-1:i);status.textContent=selected<0?prompt():'选择紧邻魔力鸟的一枚棋子';return;
+    }
+    if(game.pieces[i]?.power){safely(game.trigger(i));return;}
+    setSelection(selected===i?-1:i);status.textContent=selected<0?prompt():'再点一枚相邻萌宠完成交换';
+  }
+  for(let i=0;i<49;i++){
+    const tile=document.createElement('div');tile.className='tile';root.querySelector('.tiles').append(tile);tiles.push(tile);
+    const b=document.createElement('button');b.type='button';b.disabled=true;b.dataset.cell=i;
+    b.onclick=ev=>{if(ev.detail&&suppressClick){suppressClick=false;return;}clickCell(i);};
+    root.querySelector('.hitGrid').append(b);buttons.push(b);
+  }
+  const grid=root.querySelector('.hitGrid');
+  grid.addEventListener('pointerdown',e=>{
+    const b=e.target.closest('[data-cell]');if(!b||!game||game.busy||e.button!==0)return;
+    suppressClick=false;gesture={i:Number(b.dataset.cell),id:e.pointerId,x:e.clientX,y:e.clientY};
+    b.setPointerCapture(e.pointerId);unlock();
+  });
+  grid.addEventListener('pointercancel',()=>{gesture=null;});
+  grid.addEventListener('pointerup',e=>{
+    const g=gesture;gesture=null;if(!g||e.pointerId!==g.id||game.busy)return;
+    const dx=e.clientX-g.x,dy=e.clientY-g.y;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<canvas.clientWidth/7*.24)return;
+    suppressClick=true;const j=g.i+(Math.abs(dx)>Math.abs(dy)?Math.sign(dx):Math.sign(dy)*7);
+    if(game.adjacent(g.i,j)){setSelection(-1);safely(game.swap(g.i,j));}
+  });
+  function preset(){firstHand=true;floatLayer.replaceChildren();if(game)game.fillPreset(mode,pair);}
+  root.querySelectorAll('[data-power]').forEach(b=>b.onclick=()=>{mode=b.dataset.power;preset();});
+  root.querySelectorAll('[data-partner]').forEach(b=>b.onclick=()=>{pair=b.dataset.partner;preset();});
+  launch.onclick=()=>{if(!game||game.busy)return;unlock();const [i,j]=game.prime(mode,pair);safely(game.trigger(i,j));};
+  reset.onclick=()=>{if(!game?.busy)preset();};
+  function soundLabel(){sound.setAttribute('aria-pressed',String(game.sound.enabled));sound.querySelector('span').textContent=game.sound.enabled?'声音开':'声音关';}
+  sound.onclick=()=>{if(!game)return;game.sound.set(!game.sound.enabled);try{localStorage.setItem('pet-board-sound',game.sound.enabled?'on':'off');}catch{}soundLabel();};
+  try{
+    stage=await PetSprites.create(canvas);previewPlayback.attach(stage);game=PetBoard.create(stage,{onEvent:signal});
+    try{if(localStorage.getItem('pet-board-sound')==='off')game.sound.set(false);}catch{}
+    sound.disabled=false;soundLabel();preset();
+  }catch(e){console.error(e);status.textContent='棋盘加载失败，请刷新预览。';}
+})();
+</script></body></html>

@@ -1,16 +1,17 @@
 // 《快乐大消除》视觉特效：光束、爆炸、闪电、粒子、分数、连击、飞向目标、彩带。
 
-export const PET_SRC = { fox:'./assets/pet-fox.png', frog:'./assets/pet-frog.svg', chick:'./assets/pet-chick.svg', hippo:'./assets/pet-hippo.png', owl:'./assets/pet-owl.svg', bird:'./assets/pet-bird.svg' };
+export const PET_SRC = { fox:'./assets/pet-fox.png', frog:'./assets/pet-frog.png', chick:'./assets/pet-chick.png', hippo:'./assets/pet-hippo.png', owl:'./assets/pet-owl.png', sheep:'./assets/pet-sheep.png', bird:'./assets/pet-bird.png' };
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const JELLY_COLORS = ['#ff6b8b', '#ffb84d', '#ffe35c', '#6ee08a', '#5cc8ff', '#b784ff'];
 const PET_COLORS = {
-  fox: '#ff7a45',
-  frog: '#45d468',
-  chick: '#ffd43b',
-  hippo: '#4cb5ff',
-  owl: '#b37aff',
-  bird: '#ff7ee2',
+  fox: '#ff8d47',
+  frog: '#91c83e',
+  chick: '#ffc234',
+  hippo: '#66a6f8',
+  owl: '#b485e0',
+  sheep: '#eea5bd',
+  bird: '#88dcd5',
 };
 const ICE_COLORS = ['#e8fbff', '#9be7ff', '#5cc8ff', '#ffffff'];
 const FX_LIFETIME = 550;

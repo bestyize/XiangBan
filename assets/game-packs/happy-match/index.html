@@ -7,6 +7,7 @@
 <title>快乐大消除</title>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./game.css">
+<script src="./pet-sprites.js"></script>
 <script type="module" src="./game.js"></script>
 </head>
 <body>
@@ -61,11 +62,12 @@
         </div>
 
         <div class="pet-parade" aria-hidden="true">
-          <img class="pet p1" src="./assets/pet-owl.svg" alt="">
-          <img class="pet p2" src="./assets/pet-frog.svg" alt="">
+          <img class="pet p1" src="./assets/pet-owl.png" alt="">
+          <img class="pet p2" src="./assets/pet-frog.png" alt="">
           <img class="pet p3" src="./assets/pet-fox.png" alt="">
-          <img class="pet p4" src="./assets/pet-hippo.png" alt="">
-          <img class="pet p5" src="./assets/pet-chick.svg" alt="">
+          <img class="pet p4" src="./assets/pet-sheep.png" alt="">
+          <img class="pet p5" src="./assets/pet-hippo.png" alt="">
+          <img class="pet p6" src="./assets/pet-chick.png" alt="">
         </div>
 
         <div class="level-card">
@@ -78,7 +80,7 @@
           <div class="goal-chips">
             <span class="goal-chip"><svg class="ic-chip"><use href="#i-ice"/></svg>清冰 ×18</span>
             <span class="goal-chip"><img src="./assets/pet-fox.png" alt="">×14</span>
-            <span class="goal-chip"><img src="./assets/pet-chick.svg" alt="">×14</span>
+            <span class="goal-chip"><img src="./assets/pet-chick.png" alt="">×14</span>
           </div>
           <div class="best-row">最高分 <b id="homeBestScore" class="num">0</b></div>
         </div>
@@ -196,12 +198,12 @@
         <svg class="route-line" preserveAspectRatio="none" viewBox="0 0 10 100" aria-hidden="true"><path d="M5 2V98" stroke="#fff" stroke-width="1.2" stroke-dasharray="2.6 3" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke"/></svg>
 
         <article class="island-card locked i4">
-          <img src="./assets/pet-bird.svg" alt="">
+          <img src="./assets/pet-bird.png" alt="">
           <div class="island-info"><span class="island-no">第 4 岛</span><b>星光云端塔</b><span class="island-sub">敬请期待</span></div>
           <svg class="ic-lock"><use href="#i-lock"/></svg>
         </article>
         <article class="island-card locked i3">
-          <img src="./assets/pet-chick.svg" alt="">
+          <img src="./assets/pet-chick.png" alt="">
           <div class="island-info"><span class="island-no">第 3 岛</span><b>蜂蜜风车镇</b><span class="island-sub">敬请期待</span></div>
           <svg class="ic-lock"><use href="#i-lock"/></svg>
         </article>
@@ -249,6 +251,7 @@
           <div class="board-inner">
             <div id="boardWrap" class="board-wrap">
               <div id="boardCells" class="board-cells"></div>
+              <canvas id="boardCanvas" class="board-canvas" aria-hidden="true"></canvas>
               <div id="boardTiles" class="board-tiles"></div>
               <div id="boardFx" class="board-fx"><div id="comboCallout" class="combo-callout" hidden></div></div>
             </div>
@@ -346,12 +349,12 @@
         <li><b>清冰</b>消除冰上或相邻的方块,击碎全部冰块。</li>
         <li><b>收集</b>消除目标小伙伴,在步数内完成全部目标。</li>
       </ul>
-      <h4 class="help-sub">特殊组合</h4>
+      <h4 class="help-sub">高能特效</h4>
       <ul class="help-list">
-        <li><b>四连 · 直线特效</b>外缘能量光弧 + 方向发光箭头，横/竖清除整行或整列。</li>
-        <li><b>L / T 形 · 爆炸特效</b>星芒能量罩包裹，炸裂清除 3×3 区域。</li>
-        <li><b>五连 · 彩虹鸟</b>炫彩星环加持，清除全盘同色小伙伴。</li>
-        <li><b>特效相交</b>两个特效交换，威力大幅叠加。</li>
+        <li><b>四连 · 横/竖高能</b>白光描边配金色/蓝色箭头，扫出整行或整列光束。</li>
+        <li><b>L / T 形 · 范围震爆</b>白光呼吸光环蓄能，引爆周围 3×3 九格。</li>
+        <li><b>五连 · 魔力彩虹鸟</b>金光星轨环绕，交换清除全盘同色；双鸟合击全盘清屏。</li>
+        <li><b>特效相交</b>两个高能特效交换，连锁叠加威力倍增。</li>
       </ul>
       <button id="btnHelpClose" class="cta cta-green" type="button">知道了</button>
     </div>

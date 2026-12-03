@@ -5,7 +5,7 @@ const BONUS_PER_MOVE = 600;
 let uidSeq = 1;
 
 const rnd = (n) => Math.floor(Math.random() * n);
-const randPet = () => PET_TYPES[rnd(PET_TYPES.length)];
+const randPet = (pool = PET_TYPES) => pool[rnd(pool.length)];
 const newTile = (pet, special = null) => ({ uid: uidSeq++, pet, special });
 const key = (r, c) => r * N + c;
 const unkey = (k) => [Math.floor(k / N), k % N];
@@ -28,10 +28,12 @@ export function createLevelState(levelId) {
       if (!mask[r][c]) ice[r][c] = 0;
     }
   }
+  const petTypes = (config.pets && config.pets.length) ? [...config.pets] : PET_TYPES.slice(0, 5);
   const s = {
     levelId,
     config,
     shape: config.shape || 'classic',
+    petTypes,
     rows: N,
     cols: N,
     mask,
@@ -54,6 +56,7 @@ export function createLevelState(levelId) {
 }
 
 function buildGrid(s) {
+  const pool = s.petTypes || PET_TYPES;
   s.grid = Array.from({ length: s.rows }, () => Array(s.cols).fill(null));
   for (let r = 0; r < s.rows; r++) {
     for (let c = 0; c < s.cols; c++) {
@@ -62,7 +65,7 @@ function buildGrid(s) {
       const g = s.grid;
       if (g[r][c - 1]?.pet && g[r][c - 1].pet === g[r][c - 2]?.pet) bad.add(g[r][c - 1].pet);
       if (r >= 2 && g[r - 1][c]?.pet && g[r - 1][c].pet === g[r - 2][c]?.pet) bad.add(g[r - 1][c].pet);
-      const options = PET_TYPES.filter((p) => !bad.has(p));
+      const options = pool.filter((p) => !bad.has(p));
       g[r][c] = newTile(options[rnd(options.length)]);
     }
   }
@@ -198,7 +201,7 @@ function gravity(s) {
     for (let k = 0; k < missing; k++) {
       const to = valid[missing - 1 - k];
       const fromR = -(k + 1);
-      const tile = newTile(randPet());
+      const tile = newTile(randPet(s.petTypes));
       s.grid[to][c] = tile;
       spawns.push({ r: to, c, tile, uid: tile.uid, pet: tile.pet, special: tile.special, fromR, toR: to });
     }

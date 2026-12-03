@@ -7,7 +7,7 @@ import { PET_SRC, playFxEvents, spawnClearParticles, showScorePop, showComboBann
 const N = GRID_SIZE;
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const PET_NAME = { fox: '狐狸', frog: '青蛙', chick: '小鸡', hippo: '河马', owl: '猫头鹰', bird: '彩虹鸟' };
+const PET_NAME = { fox: '狐狸', frog: '青蛙', chick: '小鸡', hippo: '河马', owl: '猫头鹰', sheep: '小羊', bird: '彩虹鸟' };
 const MAX_PLAYABLE = LEVELS.length;
 const OVERLAYS = ['sheetPrep', 'modalPause', 'modalHelp', 'modalVictory', 'modalDefeat'];
 const HISTORY_OVERLAYS = ['sheetPrep', 'modalPause', 'modalHelp'];
@@ -27,8 +27,14 @@ let toastTimer = 0;
 let drag = null;
 let shown = { score: 0, goals: [] };
 const tileMap = new Map();
+const spriteMap = new Map();
+const petPos = new Map();
+let spriteStage = null;
+let spriteStagePromise = null;
+let boardResizeObs = null;
 
 const views = { home: $('viewHome'), island: $('viewIsland'), atlas: $('viewAtlas'), play: $('viewPlay') };
+const boardCanvas = $('boardCanvas');
 const boardTiles = $('boardTiles');
 const boardCells = $('boardCells');
 const boardFx = $('boardFx');
@@ -100,7 +106,11 @@ function leavePlay() {
   state = null;
   activeBooster = null;
   clearHint();
+  setSelected(null);
+  setKbd(null);
   clearTimeout(hintTimer);
+  clearSprites();
+  spriteStage?.setPaused(true);
 }
 
 window.addEventListener('popstate', (e) => {
@@ -245,86 +255,131 @@ function openPrep() {
   openOverlay('sheetPrep');
 }
 
-/* ---------- 棋盘渲染 ---------- */
+/* ---------- 棋盘渲染（PetSprites WebGL/Canvas 网格动效 + DOM 降级兜底） ---------- */
 const posOf = (el, r, c) => { el.style.transform = `translate3d(${c * 100}%, ${r * 100}%, 0)`; };
 const FX_CLASSES = ['fx-stripe-h', 'fx-stripe-v', 'fx-bomb', 'fx-bird'];
+const POWER_MAP = { 'stripe-h': 'horizontal', 'stripe-v': 'vertical', bomb: 'area', bird: 'magic' };
+const toKind = (tile) => (tile?.special === 'bird' || tile?.pet === 'bird') ? 'rainbow' : (tile?.pet || 'fox');
+const toPower = (special) => POWER_MAP[special] || null;
 
-const SPECIAL_OVERLAY_SVG = {
-  'stripe-h': `
-    <span class="fx-aura"></span>
-    <svg class="fx-svg fx-svg-stripe-h" viewBox="0 0 100 100" aria-hidden="true">
-      <path class="fx-arc fx-arc-l" d="M23 22A38 38 0 0 0 23 78"/>
-      <path class="fx-arc fx-arc-r" d="M77 22A38 38 0 0 1 77 78"/>
-      <path class="fx-arrow fx-arrow-l" d="M21 35L2 50L21 65L16 50Z"/>
-      <path class="fx-arrow fx-arrow-r" d="M79 35L98 50L79 65L84 50Z"/>
-    </svg>`,
-  'stripe-v': `
-    <span class="fx-aura"></span>
-    <svg class="fx-svg fx-svg-stripe-v" viewBox="0 0 100 100" aria-hidden="true">
-      <path class="fx-arc fx-arc-t" d="M22 23A38 38 0 0 1 78 23"/>
-      <path class="fx-arc fx-arc-b" d="M22 77A38 38 0 0 0 78 77"/>
-      <path class="fx-arrow fx-arrow-t" d="M35 21L50 2L65 21L50 16Z"/>
-      <path class="fx-arrow fx-arrow-b" d="M35 79L50 98L65 79L50 84Z"/>
-    </svg>`,
-  bomb: `
-    <span class="fx-aura"></span>
-    <svg class="fx-svg fx-svg-bomb-back" viewBox="0 0 100 100" aria-hidden="true">
-      <polygon class="fx-burst-star" points="50,2 58,19 76,8 73,27 92,26 81,42 98,50 81,58 92,74 73,73 76,92 58,81 50,98 42,81 24,92 27,73 8,74 19,58 2,50 19,42 8,26 27,27 24,8 42,19"/>
-    </svg>
-    <svg class="fx-svg fx-svg-bomb-front" viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="50" r="42" class="fx-bubble-ring"/>
-      <path d="M22 36 A32 32 0 0 1 44 16" class="fx-bubble-gloss"/>
-      <path class="fx-spark sp1" d="M18 10L20.5 16L26.5 18.5L20.5 21L18 27L15.5 21L9.5 18.5L15.5 16Z"/>
-      <path class="fx-spark sp2" d="M84 14L86 19L91 21L86 23L84 28L82 23L77 21L82 19Z"/>
-      <path class="fx-spark sp3" d="M82 74L84.5 80L90.5 82.5L84.5 85L82 91L79.5 85L73.5 82.5L79.5 80Z"/>
-      <path class="fx-spark sp4" d="M16 74L18 79L23 81L18 83L16 88L14 83L9 81L14 79Z"/>
-    </svg>`,
-  bird: `
-    <span class="fx-aura"></span>
-    <svg class="fx-svg fx-svg-bird" viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="50" r="45" class="fx-orbit-ring"/>
-      <path class="fx-spark sp1" d="M50 1L52.5 7.5L59 10L52.5 12.5L50 19L47.5 12.5L41 10L47.5 7.5Z"/>
-      <path class="fx-spark sp2" d="M90 42L92 47.5L97.5 49.5L92 51.5L90 57L88 51.5L82.5 49.5L88 47.5Z"/>
-      <path class="fx-spark sp3" d="M10 44L12 49L17 51L12 53L10 58L8 53L3 51L8 49Z"/>
-      <path class="fx-spark sp4" d="M50 83L52 88.5L57.5 90.5L52 92.5L50 98L48 92.5L42.5 90.5L48 88.5Z"/>
-    </svg>`,
-};
+function boardMetrics() {
+  const wrap = $('boardWrap');
+  const w = boardCanvas?.clientWidth || wrap?.clientWidth || 320;
+  const h = boardCanvas?.clientHeight || wrap?.clientHeight || w;
+  const cw = w / N;
+  const ch = h / N;
+  return { w, h, cw, ch, size: Math.min(cw, ch) * 0.90 };
+}
 
+function cellCenter(r, c) {
+  const { cw, ch, size } = boardMetrics();
+  return { x: (c + 0.5) * cw, y: (r + 0.5) * ch, size };
+}
+
+function relayoutSprites() {
+  if (!spriteStage || !spriteMap.size) return;
+  spriteStage.resize();
+  for (const [uid, pet] of spriteMap) {
+    const pos = petPos.get(uid);
+    if (!pos) continue;
+    const { x, y, size } = cellCenter(pos.r, pos.c);
+    pet.move(x, y, size);
+  }
+}
+
+async function ensureStage() {
+  if (spriteStage) return spriteStage;
+  if (!window.PetSprites || !boardCanvas) return null;
+  if (!spriteStagePromise) {
+    spriteStagePromise = window.PetSprites.create(boardCanvas)
+      .then((st) => {
+        spriteStage = st;
+        if (!boardResizeObs && typeof ResizeObserver === 'function') {
+          boardResizeObs = new ResizeObserver(() => relayoutSprites());
+          boardResizeObs.observe($('boardWrap'));
+        }
+        return st;
+      })
+      .catch((err) => {
+        console.warn('[happy-match] PetSprites unavailable, falling back to DOM tiles:', err);
+        spriteStagePromise = null;
+        return null;
+      });
+  }
+  return spriteStagePromise;
+}
+
+function clearSprites() {
+  for (const pet of spriteMap.values()) pet.remove();
+  spriteMap.clear();
+  petPos.clear();
+}
+
+function addSprite(tile, r, c) {
+  if (!spriteStage) return null;
+  const { x, y, size } = cellCenter(r, c);
+  const pet = spriteStage.add(toKind(tile), { x, y, size });
+  pet.setPower(toPower(tile.special));
+  spriteMap.set(tile.uid, pet);
+  petPos.set(tile.uid, { r, c });
+  return pet;
+}
+
+function buildPetGrid(clearedList = []) {
+  const grid = Array.from({ length: N }, () => Array(N).fill(null));
+  const placed = new Set();
+  for (const t of clearedList) {
+    const pet = spriteMap.get(t.uid);
+    if (pet && !pet.removed && t.r >= 0 && t.r < N && t.c >= 0 && t.c < N) {
+      pet.visible = true;
+      grid[t.r][t.c] = pet;
+      placed.add(t.uid);
+    }
+  }
+  for (const [uid, pet] of spriteMap) {
+    if (placed.has(uid) || pet.removed || !pet.visible) continue;
+    const pos = petPos.get(uid);
+    if (pos && pos.r >= 0 && pos.r < N && pos.c >= 0 && pos.c < N && !grid[pos.r][pos.c]) {
+      grid[pos.r][pos.c] = pet;
+    }
+  }
+  return grid;
+}
+
+function recoilBoard(effect, secondary = false) {
+  if (!boardFrame?.animate || spriteStage?.reduced) return;
+  const power = effect === 'all' ? 6 : (secondary || effect === 'area' ? 4.5 : 2.8);
+  const x = effect === 'vertical' ? 0.22 : 1;
+  const y = effect === 'horizontal' ? 0.2 : 1;
+  const motion = [[0, 0, 1], [-1, -0.5, 1.008], [0.65, 0.78, 1.006], [-0.35, -0.43, 1.003], [0.14, 0.21, 1.001], [0, 0, 1]];
+  boardFrame.animate(
+    motion.map(([a, b, s]) => ({ transform: `translate(${a * x * power}px, ${b * y * power}px) scale(${s})` })),
+    { duration: effect === 'all' ? 215 : 144, easing: 'ease-out' }
+  );
+}
+
+/* DOM 降级渲染（仅在 PetSprites 不可用时启用） */
 function applyTileLook(el, tile) {
   el.classList.remove(...FX_CLASSES);
   el.classList.toggle('is-special', !!tile.special);
   const key = (tile.special === 'bird' || tile.pet === 'bird') ? 'bird' : (tile.pet || 'fox');
   el.dataset.pet = key;
   if (tile.special) el.classList.add(`fx-${tile.special}`);
-  const img = el.querySelector('img');
   const src = PET_SRC[key] || PET_SRC.fox;
-  if (img && img.getAttribute('src') !== src) img.src = src;
-
-  const prevSpecial = el.dataset.special || '';
-  const nextSpecial = tile.special || '';
-  if (prevSpecial !== nextSpecial) {
-    el.dataset.special = nextSpecial;
-    let fxEl = el.querySelector('.tile-fx');
-    if (nextSpecial && SPECIAL_OVERLAY_SVG[nextSpecial]) {
-      if (!fxEl) {
-        fxEl = document.createElement('span');
-        fxEl.className = 'tile-fx';
-        fxEl.setAttribute('aria-hidden', 'true');
-        el.appendChild(fxEl);
-      }
-      fxEl.innerHTML = SPECIAL_OVERLAY_SVG[nextSpecial];
-    } else if (fxEl) {
-      fxEl.remove();
-    }
+  let img = el.querySelector(':scope > img');
+  if (!img) {
+    img = document.createElement('img');
+    img.className = 'sprite';
+    img.alt = '';
+    el.prepend(img);
   }
+  if (img.getAttribute('src') !== src) img.src = src;
 }
 
 function makeTile(tile, r, c) {
   const el = document.createElement('div');
   el.className = 'tile';
   el.dataset.uid = tile.uid;
-  const key = (tile.special === 'bird' || tile.pet === 'bird') ? 'bird' : (tile.pet || 'fox');
-  el.innerHTML = `<img src="${PET_SRC[key] || PET_SRC.fox}" alt="">`;
   applyTileLook(el, tile);
   posOf(el, r, c);
   boardTiles.appendChild(el);
@@ -368,6 +423,7 @@ function cellEl(r, c) { return boardCells.children[r * N + c]; }
 
 function setIceClass(r, c, v) {
   const el = cellEl(r, c);
+  if (!el) return;
   el.classList.toggle('ice-1', v === 1);
   el.classList.toggle('ice-2', v >= 2);
 }
@@ -375,9 +431,45 @@ function syncIce() {
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) setIceClass(r, c, state.mask[r][c] ? state.ice[r][c] : 0);
 }
 
-/** 让 DOM 与引擎网格完全一致。 */
+/** 让 PetSprites 舞台（或降级 DOM）与引擎网格完全一致。 */
 function syncTiles() {
   const live = new Set();
+  if (spriteStage) {
+    boardTiles.innerHTML = '';
+    tileMap.clear();
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const t = state.grid[r][c];
+        if (!t) continue;
+        live.add(t.uid);
+        const wantKind = toKind(t);
+        let pet = spriteMap.get(t.uid);
+        if (pet && (pet.removed || pet.kind !== wantKind)) {
+          pet.remove();
+          spriteMap.delete(t.uid);
+          pet = null;
+        }
+        const { x, y, size } = cellCenter(r, c);
+        if (!pet) {
+          pet = spriteStage.add(wantKind, { x, y, size });
+          spriteMap.set(t.uid, pet);
+        } else {
+          pet.visible = true;
+          pet.move(x, y, size);
+        }
+        pet.setPower(toPower(t.special));
+        petPos.set(t.uid, { r, c });
+      }
+    }
+    for (const [uid, pet] of [...spriteMap]) {
+      if (!live.has(uid)) {
+        pet.remove();
+        spriteMap.delete(uid);
+        petPos.delete(uid);
+      }
+    }
+    return;
+  }
   for (let r = 0; r < N; r++) {
     for (let c = 0; c < N; c++) {
       const t = state.grid[r][c];
@@ -396,32 +488,39 @@ function syncTiles() {
   }
 }
 
-function startLevel(lv) {
+async function startLevel(lv) {
   selectedLevel = lv;
   const wasPlay = currentView === 'play';
   hideAllOverlays();
-  session++;
+  const sess = ++session;
   state = createLevelState(lv);
   busy = false;
   activeBooster = null;
   selected = null;
   kbd = null;
   kbdLocked = false;
+  clearSprites();
   tileMap.clear();
   boardTiles.innerHTML = '';
   boardTiles.style.setProperty('--cols', N);
   renderCells();
-  syncTiles();
   shown = { score: 0, goals: state.goals.map(() => 0), pending: state.goals.map(() => 0) };
   renderHud();
   renderBoosters();
   showView('play');
   if (!wasPlay) pushNav('play');
+  await ensureStage();
+  if (sess !== session || !state) return;
+  if (spriteStage) {
+    spriteStage.setPaused(false);
+    spriteStage.resize();
+  }
+  syncTiles();
   host.gameStart();
   audio.resetMatchVoiceGuards();
   audio.setScene('battle');
   audio.setBattleMood('normal');
-  setTimeout(() => { if (currentView === 'play' && state?.status === 'playing') audio.playVoice('voice-start'); }, 600);
+  setTimeout(() => { if (sess === session && currentView === 'play' && state?.status === 'playing') audio.playVoice('voice-start'); }, 600);
   resetHint();
 }
 
@@ -466,7 +565,10 @@ function renderBoosters() {
 }
 
 /* ---------- 提示 ---------- */
-function clearHint() { boardTiles.querySelectorAll('.tile.hint').forEach((e) => e.classList.remove('hint')); }
+function clearHint() {
+  boardCells.querySelectorAll('.cell.hint-cell').forEach((e) => e.classList.remove('hint-cell'));
+  boardTiles.querySelectorAll('.tile.hint').forEach((e) => e.classList.remove('hint'));
+}
 function resetHint() {
   clearTimeout(hintTimer);
   clearHint();
@@ -476,27 +578,37 @@ function resetHint() {
     const h = findBestHint(state);
     if (!h) return;
     for (const { r, c } of h) {
+      cellEl(r, c)?.classList.add('hint-cell');
       const t = state.grid[r][c];
-      if (t) tileMap.get(t.uid)?.classList.add('hint');
+      if (!t) continue;
+      if (spriteStage) spriteMap.get(t.uid)?.play('tap');
+      else tileMap.get(t.uid)?.classList.add('hint');
     }
   }, 4000);
 }
 
 /* ---------- 选择 ---------- */
 function setSelected(cell) {
+  boardCells.querySelectorAll('.cell.picked').forEach((e) => e.classList.remove('picked'));
   boardTiles.querySelectorAll('.tile.selected').forEach((e) => e.classList.remove('selected'));
   selected = cell;
   if (cell) {
+    cellEl(cell.r, cell.c)?.classList.add('picked');
     const t = state.grid[cell.r][cell.c];
-    if (t) tileMap.get(t.uid)?.classList.add('selected');
+    if (t) {
+      if (spriteStage) spriteMap.get(t.uid)?.play('tap');
+      else tileMap.get(t.uid)?.classList.add('selected');
+    }
   }
 }
 function setKbd(cell) {
+  boardCells.querySelectorAll('.cell.kbd-focus').forEach((e) => e.classList.remove('kbd-focus'));
   boardTiles.querySelectorAll('.tile.kbd-focus').forEach((e) => e.classList.remove('kbd-focus'));
   kbd = cell;
   if (cell) {
+    cellEl(cell.r, cell.c)?.classList.add('kbd-focus');
     const t = state.grid[cell.r][cell.c];
-    if (t) tileMap.get(t.uid)?.classList.add('kbd-focus');
+    if (t && !spriteStage) tileMap.get(t.uid)?.classList.add('kbd-focus');
   }
 }
 
@@ -520,6 +632,176 @@ function flyGoal(i, kind, pet, fromRect, alive) {
   });
 }
 
+function findAdjacentPet(grid, r, c, pred) {
+  for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+    const p = grid[r + dr]?.[c + dc];
+    if (p && !p.removed && p.visible && pred(p)) return p;
+  }
+  return null;
+}
+
+async function animateSpritesStep(step, alive) {
+  const clearedUids = new Set(step.cleared.map((t) => t.uid));
+  const petGrid = buildPetGrid(step.cleared);
+  const fxList = step.fxEvents || [];
+
+  // 飞向目标 + 冰层破损 + 分数
+  const goals = state.goals;
+  for (const t of step.cleared) {
+    const rect = cellEl(t.r, t.c)?.getBoundingClientRect();
+    const gi = goals.findIndex((g, i) => g.kind === 'pet' && goalRoom(i) > 0 && (g.pet === t.pet || (g.pet === 'bird' && t.special === 'bird')));
+    if (gi >= 0 && rect) flyGoal(gi, 'pet', goals[gi].pet, rect, alive);
+  }
+  for (const d of step.iceDamaged || []) {
+    if (d.after !== 0) continue;
+    const gi = goals.findIndex((g, i) => g.kind === 'ice' && goalRoom(i) > 0);
+    const rect = cellEl(d.r, d.c)?.getBoundingClientRect();
+    if (gi >= 0 && rect) flyGoal(gi, 'ice', null, rect, alive);
+  }
+  for (const d of step.iceDamaged || []) {
+    setIceClass(d.r, d.c, d.after);
+    const el = cellEl(d.r, d.c);
+    if (el) {
+      el.classList.remove('ice-crack');
+      void el.offsetWidth;
+      el.classList.add('ice-crack');
+    }
+  }
+  if (step.iceDamaged?.length) spawnClearParticles(boardFx, [], step.iceDamaged, N);
+  renderScore(shown.score + (step.scoreDelta || 0));
+  host.gameProgress(shown.score);
+
+  // 寻找可交由 PetSprites 原生高能释放的主特效
+  let released = false;
+  let releasedPets = new Set();
+  const extraFx = [];
+  let mainRelease = null;
+
+  for (const ev of fxList) {
+    const src = petGrid[ev.r]?.[ev.c];
+    if (!mainRelease && src && !src.removed) {
+      if (ev.type === 'rainbow-all') {
+        const partner = findAdjacentPet(petGrid, ev.r, ev.c, (p) => p.kind === 'rainbow' || p.power === 'magic');
+        if (partner) {
+          src.setPower('magic');
+          partner.setPower('magic');
+          mainRelease = { src, opts: { partner, chain: true }, effect: 'all' };
+          continue;
+        }
+      } else if (ev.type === 'lightning' || ev.type === 'transform') {
+        const partner = findAdjacentPet(petGrid, ev.r, ev.c, (p) => !ev.pet || p.kind === ev.pet);
+        if (partner) {
+          src.setPower('magic');
+          mainRelease = { src, opts: { partner, chain: true }, effect: 'color' };
+          if (ev.type === 'transform') extraFx.push(ev);
+          continue;
+        }
+      } else if (ev.type === 'stripe-h' || ev.type === 'stripe-v' || ev.type === 'bomb' || ev.type === 'bomb-bomb' || ev.type === 'cross' || ev.type === 'stripe-bomb') {
+        const pwr = ev.type === 'stripe-v' ? 'vertical' : (ev.type === 'bomb' || ev.type === 'bomb-bomb' ? 'area' : 'horizontal');
+        src.setPower(pwr);
+        mainRelease = { src, opts: { chain: true, radius: ev.type === 'bomb-bomb' ? 2 : 1 }, effect: pwr };
+        if (ev.type === 'cross' || ev.type === 'stripe-bomb') extraFx.push(ev);
+        continue;
+      }
+    }
+    extraFx.push(ev);
+  }
+
+  if (extraFx.length) playFxEvents(boardFx, boardFrame, extraFx, N);
+
+  if (mainRelease) {
+    recoilBoard(mainRelease.effect, step.combo >= 2 || extraFx.length > 0);
+    try {
+      const res = await spriteStage.release(mainRelease.src, petGrid, mainRelease.opts);
+      released = true;
+      for (const cell of res.cells || []) releasedPets.add(cell.pet);
+    } catch { /* 下面走统一兜底消除 */ }
+    if (!alive()) return;
+  }
+
+  // 清理普通匹配或高能波及之外的剩余命中格
+  const leftover = step.cleared.filter((t) => {
+    const p = spriteMap.get(t.uid);
+    return p && !p.removed && p.visible && !releasedPets.has(p);
+  });
+  if (leftover.length) {
+    if (!released) {
+      const cells = leftover.map((t) => ({ row: t.r, column: t.c })).filter(({ row, column }) => petGrid[row]?.[column]);
+      if (cells.length) {
+        try {
+          await spriteStage.popMatches(petGrid, cells, step.combo);
+        } catch {
+          await Promise.all(leftover.map((t) => spriteMap.get(t.uid)?.play('clear')));
+        }
+      } else {
+        await Promise.all(leftover.map((t) => spriteMap.get(t.uid)?.play('clear')));
+      }
+    } else {
+      await Promise.all(leftover.map((t) => spriteMap.get(t.uid)?.play('clear')));
+    }
+    if (!alive()) return;
+  } else if (!released) {
+    await sleep(160);
+    if (!alive()) return;
+  }
+
+  for (const t of step.cleared) {
+    const p = spriteMap.get(t.uid);
+    if (p) { p.remove(); spriteMap.delete(t.uid); petPos.delete(t.uid); }
+  }
+
+  // 新合成高能棋子登场
+  for (const s of step.spawnedSpecials || []) {
+    if (clearedUids.has(s.uid)) continue;
+    const old = spriteMap.get(s.uid);
+    if (old) old.remove();
+    const pet = addSprite(s, s.r, s.c);
+    pet?.play('spawn');
+  }
+
+  // 重力下落与新萌宠补位
+  const movers = [];
+  let longest = 0;
+  for (const f of step.falls || []) {
+    const pet = spriteMap.get(f.uid);
+    if (!pet || pet.removed) continue;
+    const dur = 0.14 + Math.max(1, f.toR - f.fromR) * 0.048;
+    longest = Math.max(longest, dur);
+    movers.push({ uid: f.uid, pet, fromR: f.fromR, toR: f.toR, c: f.c, dur });
+  }
+  for (const s of step.spawns || []) {
+    if (spriteMap.has(s.uid)) continue;
+    const pet = addSprite(s, s.fromR, s.c);
+    if (!pet) continue;
+    const dur = 0.16 + Math.max(1, s.toR - s.fromR) * 0.048;
+    longest = Math.max(longest, dur);
+    movers.push({ uid: s.uid, pet, fromR: s.fromR, toR: s.toR, c: s.c, dur });
+  }
+
+  if (movers.length) {
+    const { cw, ch, size } = boardMetrics();
+    await spriteStage.animate(longest, (u) => {
+      const tNow = u * longest;
+      for (const m of movers) {
+        if (m.pet.removed) continue;
+        const p = Math.min(1, tNow / m.dur);
+        const ease = p * p;
+        const r = m.fromR + (m.toR - m.fromR) * ease;
+        m.pet.move((m.c + 0.5) * cw, (r + 0.5) * ch, size);
+      }
+    });
+    if (!alive()) return;
+    for (const m of movers) {
+      if (m.pet.removed) continue;
+      const { x, y, size: sz } = cellCenter(m.toR, m.c);
+      m.pet.move(x, y, sz);
+      m.pet.landing = spriteStage.time;
+      petPos.set(m.uid, { r: m.toR, c: m.c });
+    }
+    await sleep(45);
+  }
+}
+
 async function animateStep(step, alive) {
   const clearedUids = new Set(step.cleared.map((t) => t.uid));
   const fxTypes = (step.fxEvents || []).map((e) => e.type || '');
@@ -530,10 +812,16 @@ async function animateStep(step, alive) {
   if (step.iceDamaged?.length) audio.playIceCrack(step.iceDamaged.some((d) => d.after === 0));
   host.haptic(step.combo >= 2 ? 'heavy' : 'medium');
 
-  playFxEvents(boardFx, boardFrame, step.fxEvents, N);
-  spawnClearParticles(boardFx, step.cleared, step.iceDamaged, N);
   showComboBanner($('comboCallout'), boardFrame, step.combo);
   if (step.cleared[0] && step.scoreDelta) showScorePop(boardFx, step.cleared[0].r, step.cleared[0].c, step.scoreDelta, N);
+
+  if (spriteStage) {
+    await animateSpritesStep(step, alive);
+    return;
+  }
+
+  playFxEvents(boardFx, boardFrame, step.fxEvents, N);
+  spawnClearParticles(boardFx, step.cleared, step.iceDamaged, N);
 
   // 飞向目标
   const goals = state.goals;
@@ -673,6 +961,16 @@ async function afterTurn(res, alive, iceBefore = 0) {
   else { busy = false; resetHint(); }
 }
 
+async function animateSwapSprites(pa, pb, r1, c1, r2, c2) {
+  const fromA = cellCenter(r1, c1);
+  const fromB = cellCenter(r2, c2);
+  await spriteStage.animate(0.14, (u) => {
+    const e = u < 0.5 ? 2 * u * u : 1 - ((-2 * u + 2) ** 2) / 2;
+    pa?.move(fromA.x + (fromB.x - fromA.x) * e, fromA.y + (fromB.y - fromA.y) * e, fromA.size);
+    pb?.move(fromB.x + (fromA.x - fromB.x) * e, fromB.y + (fromA.y - fromB.y) * e, fromB.size);
+  });
+}
+
 async function handleSwap(r1, c1, r2, c2) {
   if (busy || !state || state.status !== 'playing' || !isAdjacent(r1, c1, r2, c2)) return;
   const a = state.grid[r1]?.[c1];
@@ -685,32 +983,62 @@ async function handleSwap(r1, c1, r2, c2) {
   setSelected(null);
   setKbd(null);
   kbdLocked = false;
+  const force = activeBooster === 'swap';
+
+  if (spriteStage) {
+    const pa = spriteMap.get(a.uid);
+    const pb = spriteMap.get(b.uid);
+    await animateSwapSprites(pa, pb, r1, c1, r2, c2);
+    if (!alive()) return;
+    const iceBefore = iceRemaining();
+    const res = trySwap(state, r1, c1, r2, c2, force);
+    if (!res.ok) {
+      audio.playInvalid();
+      host.haptic('light');
+      await animateSwapSprites(pa, pb, r2, c2, r1, c1);
+      if (!alive()) return;
+      busy = false;
+      resetHint();
+      return;
+    }
+    petPos.set(a.uid, { r: r2, c: c2 });
+    petPos.set(b.uid, { r: r1, c: c1 });
+    audio.playSwap();
+    if (force) activeBooster = null;
+    renderMoves(res.movesLeft);
+    renderBoosters();
+    await runSteps(res.steps, alive);
+    if (!alive()) return;
+    finishSync();
+    await afterTurn(res, alive, iceBefore);
+    return;
+  }
+
   const ea = tileMap.get(a.uid);
   const eb = tileMap.get(b.uid);
-  ea.classList.add('swapping');
-  eb.classList.add('swapping');
-  posOf(ea, r2, c2);
-  posOf(eb, r1, c1);
-  const force = activeBooster === 'swap';
+  ea?.classList.add('swapping');
+  eb?.classList.add('swapping');
+  if (ea) posOf(ea, r2, c2);
+  if (eb) posOf(eb, r1, c1);
   await sleep(140);
   if (!alive()) return;
   const iceBefore = iceRemaining();
   const res = trySwap(state, r1, c1, r2, c2, force);
   if (!res.ok) {
-    posOf(ea, r1, c1);
-    posOf(eb, r2, c2);
+    if (ea) posOf(ea, r1, c1);
+    if (eb) posOf(eb, r2, c2);
     audio.playInvalid();
     host.haptic('light');
     await sleep(160);
     if (!alive()) return;
-    ea.classList.remove('swapping');
-    eb.classList.remove('swapping');
+    ea?.classList.remove('swapping');
+    eb?.classList.remove('swapping');
     busy = false;
     resetHint();
     return;
   }
-  ea.classList.remove('swapping');
-  eb.classList.remove('swapping');
+  ea?.classList.remove('swapping');
+  eb?.classList.remove('swapping');
   audio.playSwap();
   if (force) activeBooster = null;
   renderMoves(res.movesLeft);
@@ -993,12 +1321,16 @@ function unlockAudio() {
 for (const t of ['pointerup', 'touchend', 'keydown']) window.addEventListener(t, unlockAudio, true);
 
 // 暂停弹窗开关（含 history 返回、点遮罩关闭等所有路径）
-new MutationObserver(() => audio.setPaused(!$('modalPause').hidden))
-  .observe($('modalPause'), { attributes: true, attributeFilter: ['hidden'] });
+new MutationObserver(() => {
+  const paused = !$('modalPause').hidden;
+  audio.setPaused(paused);
+  if (currentView === 'play') spriteStage?.setPaused(paused);
+}).observe($('modalPause'), { attributes: true, attributeFilter: ['hidden'] });
 
-host.on('show', () => { audio.onShow(); audio.unlock(); });
+host.on('show', () => { audio.onShow(); audio.unlock(); if (currentView === 'play' && $('modalPause').hidden) spriteStage?.setPaused(false); });
 host.on('hide', () => {
   audio.onHide();
+  spriteStage?.setPaused(true);
   if (currentView === 'play' && state?.status === 'playing' && !isOpen('modalPause') && !isOpen('modalVictory') && !isOpen('modalDefeat')) openOverlay('modalPause');
 });
 

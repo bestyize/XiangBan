@@ -1,4 +1,4 @@
-export const PET_TYPES = ['fox', 'frog', 'chick', 'hippo', 'owl'];
+export const PET_TYPES = ['fox', 'frog', 'chick', 'hippo', 'owl', 'sheep'];
 export const GRID_SIZE = 8;
 
 const N = GRID_SIZE;
@@ -136,11 +136,12 @@ export const LEVELS = [
     id: 1,
     name: '青草初遇',
     shape: 'classic',
+    pets: ['fox', 'frog', 'chick', 'hippo', 'sheep'],
     moves: 20,
     stars: [5000, 10000, 15000],
     goals: [
       { kind: 'pet', pet: 'fox', target: 12 },
-      { kind: 'pet', pet: 'frog', target: 12 },
+      { kind: 'pet', pet: 'sheep', target: 12 },
     ],
     iceMap: buildIce(),
   },
@@ -148,6 +149,7 @@ export const LEVELS = [
     id: 2,
     name: '露珠薄冰',
     shape: 'diamond',
+    pets: ['fox', 'frog', 'hippo', 'owl', 'sheep'],
     moves: 22,
     stars: [6500, 13000, 19500],
     goals: [
@@ -161,6 +163,7 @@ export const LEVELS = [
     id: 3,
     name: '阳光冰屋派对',
     shape: 'courtyard',
+    pets: ['fox', 'frog', 'chick', 'hippo', 'owl'],
     featured: true,
     moves: 25,
     stars: [8000, 16000, 24000],
@@ -183,6 +186,7 @@ export const LEVELS = [
     id: 4,
     name: '双层冰霜曲',
     shape: 'hourglass',
+    pets: ['fox', 'frog', 'chick', 'owl', 'sheep'],
     moves: 26,
     stars: [9000, 18000, 27000],
     goals: [
@@ -196,6 +200,7 @@ export const LEVELS = [
     id: 5,
     name: '云岛星光宝箱',
     shape: 'clover',
+    pets: ['fox', 'frog', 'chick', 'hippo', 'owl', 'sheep'],
     moves: 28,
     stars: [10000, 20000, 30000],
     finale: true,

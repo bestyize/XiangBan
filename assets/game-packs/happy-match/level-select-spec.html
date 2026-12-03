@@ -1266,6 +1266,7 @@
       <nav class="doc-switch" aria-label="切换设计稿">
         <a href="./design-spec.html">对局与美术稿</a>
         <a href="./level-select-spec.html" class="active">选关设计稿</a>
+        <a href="./pet-sprites-spec.html">动效与高能特效稿</a>
       </nav>
       <div class="seg" role="tablist" aria-label="视图切换">
         <button type="button" class="active" data-mode="overview">全画板总览</button>
@@ -1521,7 +1522,7 @@
                     <span>×18</span>
                   </div>
                   <div class="dock-goal-chip"><img src="./assets/pet-fox.png" alt=""><span>×14</span></div>
-                  <div class="dock-goal-chip"><img src="./assets/pet-chick.svg" alt=""><span>×14</span></div>
+                  <div class="dock-goal-chip"><img src="./assets/pet-chick.png" alt=""><span>×14</span></div>
                 </div>
                 <button type="button" class="green-cta dock-go-btn" id="dockGoBtn">立刻出发</button>
               </div>
@@ -1609,7 +1610,7 @@
                   <span>收集狐狸</span>
                 </div>
                 <div class="sheet-goal-box">
-                  <img src="./assets/pet-chick.svg" alt="小黄鸡">
+                  <img src="./assets/pet-chick.png" alt="小黄鸡">
                   <strong>×14</strong>
                   <span>收集小鸡</span>
                 </div>
@@ -1708,7 +1709,7 @@
               <!-- Island 4 (Top - Horizon Dream) -->
               <div class="island-card locked-island">
                 <div class="island-thumb" style="background:linear-gradient(145deg,#43337A,#8E69E8);">
-                  <img src="./assets/pet-bird.svg" alt="魔力鸟" style="width:46px;height:46px;opacity:0.9;">
+                  <img src="./assets/pet-bird.png" alt="魔力鸟" style="width:46px;height:46px;opacity:0.9;">
                 </div>
                 <div class="island-info">
                   <div class="island-info-head">
@@ -1725,7 +1726,7 @@
               <!-- Island 3 -->
               <div class="island-card locked-island">
                 <div class="island-thumb" style="background:linear-gradient(145deg,#FFE27A,#F59E28);">
-                  <img src="./assets/pet-chick.svg" alt="小黄鸡" style="width:46px;height:46px;opacity:0.88;">
+                  <img src="./assets/pet-chick.png" alt="小黄鸡" style="width:46px;height:46px;opacity:0.88;">
                 </div>
                 <div class="island-info">
                   <div class="island-info-head">
@@ -1817,7 +1818,7 @@
       const LEVEL_DATA = {
         1: {
           pill: '第 1 关', name: '青草初遇', moves: '限 20 步', status: 'cleared',
-          goals: [{ type: 'pet', src: './assets/pet-fox.png', count: '×12' }, { type: 'pet', src: './assets/pet-frog.svg', count: '×12' }],
+          goals: [{ type: 'pet', src: './assets/pet-fox.png', count: '×12' }, { type: 'pet', src: './assets/pet-frog.png', count: '×12' }],
           cta: '重玩冲三星'
         },
         2: {
@@ -1827,17 +1828,17 @@
         },
         3: {
           pill: '第 3 关', name: '阳光冰屋派对', moves: '限 25 步', status: 'current',
-          goals: [{ type: 'ice', count: '×18' }, { type: 'pet', src: './assets/pet-fox.png', count: '×14' }, { type: 'pet', src: './assets/pet-chick.svg', count: '×14' }],
+          goals: [{ type: 'ice', count: '×18' }, { type: 'pet', src: './assets/pet-fox.png', count: '×14' }, { type: 'pet', src: './assets/pet-chick.png', count: '×14' }],
           cta: '立刻出发'
         },
         4: {
           pill: '第 4 关', name: '双层冰霜曲', moves: '需通关第 3 关', status: 'locked',
-          goals: [{ type: 'ice', count: '×24' }, { type: 'pet', src: './assets/pet-owl.svg', count: '×16' }],
+          goals: [{ type: 'ice', count: '×24' }, { type: 'pet', src: './assets/pet-owl.png', count: '×16' }],
           cta: '先过第 3 关'
         },
         5: {
           pill: '第 5 关', name: '云岛星光宝箱', moves: '终关挑战 · 28 步', status: 'finale',
-          goals: [{ type: 'ice', count: '×28' }, { type: 'pet', src: './assets/pet-bird.svg', count: '×2' }],
+          goals: [{ type: 'ice', count: '×28' }, { type: 'pet', src: './assets/pet-bird.png', count: '×2' }],
           cta: '先过第 4 关'
         }
       };
