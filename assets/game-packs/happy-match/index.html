@@ -167,7 +167,10 @@
 
       <div class="launch-dock">
         <div class="dock-info">
-          <span id="dockLvPill" class="dock-pill">第 3 关</span>
+          <div class="dock-head">
+            <span id="dockLvPill" class="dock-pill">第 3 关</span>
+            <span id="dockShapeTag" class="shape-tag"></span>
+          </div>
           <b id="dockLvName" class="dock-name">蜂蜜冰屋</b>
           <span class="dock-meta"><span id="dockMoves" class="num">25 步</span><span id="dockGoals" class="dock-goals"></span></span>
         </div>
@@ -275,6 +278,7 @@
       <span id="prepBadge" class="prep-badge">第 3 关</span>
       <h3 id="prepTitle" class="sheet-title">蜂蜜冰屋</h3>
       <p id="prepSub" class="sheet-sub">25 步内完成目标</p>
+      <div id="prepShape" class="prep-shape"></div>
       <div id="prepGoals" class="prep-goals"></div>
       <div class="sheet-actions">
         <button id="btnPrepClose" class="cta cta-cream" type="button">返回</button>
@@ -344,10 +348,10 @@
       </ul>
       <h4 class="help-sub">特殊组合</h4>
       <ul class="help-list">
-        <li><b>四连</b>生成条纹,消除整行或整列。</li>
-        <li><b>L / T 形</b>生成炸弹,爆炸清除周围区域。</li>
-        <li><b>五连</b>生成彩虹鸟,清除同色全部小伙伴。</li>
-        <li><b>特效相交</b>两个特效交换,威力叠加。</li>
+        <li><b>四连 · 直线特效</b>双白条纹 + 方向发光箭头，横/竖清除整行或整列。</li>
+        <li><b>L / T 形 · 爆炸特效</b>星芒能量罩包裹，炸裂清除 3×3 区域。</li>
+        <li><b>五连 · 彩虹鸟</b>炫彩星环加持，清除全盘同色小伙伴。</li>
+        <li><b>特效相交</b>两个特效交换，威力大幅叠加。</li>
       </ul>
       <button id="btnHelpClose" class="cta cta-green" type="button">知道了</button>
     </div>

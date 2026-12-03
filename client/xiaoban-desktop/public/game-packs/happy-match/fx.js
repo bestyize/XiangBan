@@ -4,6 +4,14 @@ export const PET_SRC = { fox:'./assets/pet-fox.png', frog:'./assets/pet-frog.svg
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const JELLY_COLORS = ['#ff6b8b', '#ffb84d', '#ffe35c', '#6ee08a', '#5cc8ff', '#b784ff'];
+const PET_COLORS = {
+  fox: '#ff7a45',
+  frog: '#45d468',
+  chick: '#ffd43b',
+  hippo: '#4cb5ff',
+  owl: '#b37aff',
+  bird: '#ff7ee2',
+};
 const ICE_COLORS = ['#e8fbff', '#9be7ff', '#5cc8ff', '#ffffff'];
 const FX_LIFETIME = 550;
 const MAX_PARTICLES = 48;
@@ -91,7 +99,7 @@ export function playFxEvents(boardFxEl, boardFrameEl, fxEvents, cols = 8) {
       case 'stripe-h': case 'laser-h': beamH(boardFxEl, r, cols); break;
       case 'stripe-v': case 'laser-v': beamV(boardFxEl, c, cols); break;
       case 'cross': beamH(boardFxEl, r, cols); beamV(boardFxEl, c, cols); shake(boardFrameEl, 3); break;
-      case 'cross-3':
+      case 'cross-3': case 'stripe-bomb':
         for (let i = -1; i <= 1; i++) {
           if (r + i >= 0 && r + i < cols) beamH(boardFxEl, r + i, cols);
           if (c + i >= 0 && c + i < cols) beamV(boardFxEl, c + i, cols);
@@ -99,11 +107,11 @@ export function playFxEvents(boardFxEl, boardFrameEl, fxEvents, cols = 8) {
         shake(boardFrameEl, 5);
         break;
       case 'bomb': blast(boardFxEl, r, c, 38, cols); shake(boardFrameEl, 4); break;
-      case 'mega-bomb': blast(boardFxEl, r, c, 62, cols); shake(boardFrameEl, 7, 420); break;
-      case 'bird': case 'lightning': case 'bird-transform':
+      case 'mega-bomb': case 'bomb-bomb': blast(boardFxEl, r, c, 62, cols); shake(boardFrameEl, 7, 420); break;
+      case 'bird': case 'lightning': case 'bird-transform': case 'transform':
         lightning(boardFxEl, { r, c }, ev.targets || ev.cells, cols);
         break;
-      case 'rainbow': case 'bird-bird': {
+      case 'rainbow': case 'bird-bird': case 'rainbow-all': {
         const el = make(boardFxEl, 'fx-blast fx-rainbow', {
           left: '50%', top: '50%', width: '150%', height: '150%',
           background: 'radial-gradient(circle, #fff 0%, #ffe35c55 25%, #ff6b8b44 45%, #5cc8ff33 65%, transparent 72%)',
@@ -147,7 +155,7 @@ export function spawnClearParticles(boardFxEl, cleared = [], iceDamaged = [], co
     if (budget <= 0) break;
     const n = Math.min(budget, 4 + Math.floor(Math.random() * 3));
     budget -= n;
-    const color = JELLY_COLORS[(t.kind ?? t.color ?? Math.floor(Math.random() * 6)) % JELLY_COLORS.length] || JELLY_COLORS[0];
+    const color = PET_COLORS[t.pet] || JELLY_COLORS[(t.kind ?? t.color ?? Math.floor(Math.random() * 6)) % JELLY_COLORS.length] || JELLY_COLORS[0];
     burst(boardFxEl, pct(t.c + 0.5, cols), pct(t.r + 0.5, cols), color, n, 34, 7, 500);
   }
   for (const t of iceDamaged.slice(0, 8)) {

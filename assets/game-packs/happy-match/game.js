@@ -1,6 +1,6 @@
 import { host } from './host.js';
 import { audio } from './audio.js';
-import { LEVELS, GRID_SIZE, getLevelConfig } from './levels.js';
+import { LEVELS, GRID_SIZE, createMask, getBoardShape, getLevelConfig } from './levels.js';
 import { isAdjacent, createLevelState, getRemainingGoals, getStarCount, findBestHint, trySwap, useHammer, useShuffle, planBonusTime } from './engine.js';
 import { PET_SRC, playFxEvents, spawnClearParticles, showScorePop, showComboBanner, flyToGoal, launchConfetti } from './fx.js';
 
@@ -8,11 +8,11 @@ const N = GRID_SIZE;
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const PET_NAME = { fox: '狐狸', frog: '青蛙', chick: '小鸡', hippo: '河马', owl: '猫头鹰', bird: '彩虹鸟' };
-const MAX_PLAYABLE = 3;
+const MAX_PLAYABLE = LEVELS.length;
 const OVERLAYS = ['sheetPrep', 'modalPause', 'modalHelp', 'modalVictory', 'modalDefeat'];
 const HISTORY_OVERLAYS = ['sheetPrep', 'modalPause', 'modalHelp'];
 
-let save = { bestScores: {}, bestStars: {}, unlockedLevel: 3, muted: false, musicEnabled: true, sfxEnabled: true };
+let save = { bestScores: {}, bestStars: {}, unlockedLevel: MAX_PLAYABLE, muted: false, musicEnabled: true, sfxEnabled: true };
 let selectedLevel = 3;
 let currentView = 'home';
 let state = null;
@@ -39,6 +39,17 @@ const isOpen = (id) => !$(id).hidden;
 const anyOverlayOpen = () => OVERLAYS.some(isOpen);
 const starSvg = (lit) => `<svg class="ic-star${lit ? ' lit' : ''}"><use href="#i-star"/></svg>`;
 const goalIcon = (g) => (g.kind === 'ice' ? '<svg><use href="#i-ice"/></svg>' : `<img src="${PET_SRC[g.pet] || PET_SRC.fox}" alt="">`);
+
+function renderShapeMini(shapeId) {
+  const mask = createMask(shapeId);
+  let cells = '';
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      cells += `<i class="${mask[r][c] ? 'on' : 'off'}"></i>`;
+    }
+  }
+  return `<span class="shape-mini" aria-hidden="true">${cells}</span>`;
+}
 
 function toast(msg) {
   const t = $('toast');
@@ -198,7 +209,9 @@ function refreshIsland() {
   const node = document.querySelector(`.level-node[data-lv="${selectedLevel}"]`);
   if (node) { $('foxBalloon').style.left = node.style.left; $('foxBalloon').style.top = node.style.top; }
   const cfg = getLevelConfig(selectedLevel);
+  const shape = getBoardShape(cfg.shape);
   $('dockLvPill').textContent = `第 ${selectedLevel} 关`;
+  $('dockShapeTag').innerHTML = `${renderShapeMini(shape.id)}<span>${shape.name}</span>`;
   $('dockLvName').textContent = cfg.name;
   $('dockMoves').textContent = `限 ${cfg.moves} 步`;
   $('dockGoals').innerHTML = cfg.goals.map((g) => `<span class="goal-chip">${goalIcon(g)}×${g.target}</span>`).join('');
@@ -223,9 +236,11 @@ function selectNode(lv) {
 function openPrep() {
   if (selectedLevel > MAX_PLAYABLE) { toast('该关卡还在建设中，敬请期待'); return; }
   const cfg = getLevelConfig(selectedLevel);
-  $('prepBadge').textContent = String(selectedLevel);
+  const shape = getBoardShape(cfg.shape);
+  $('prepBadge').textContent = `第 ${selectedLevel} 关`;
   $('prepTitle').textContent = cfg.name;
-  $('prepSub').textContent = `${cfg.moves} 步内完成目标`;
+  $('prepSub').textContent = `${cfg.moves} 步内完成目标 · ${shape.name}棋盘`;
+  $('prepShape').innerHTML = `${renderShapeMini(shape.id)}<span>${shape.name}</span>`;
   $('prepGoals').innerHTML = cfg.goals.map((g) => `<span>${goalIcon(g)}×${g.target}</span>`).join('');
   openOverlay('sheetPrep');
 }
@@ -234,13 +249,82 @@ function openPrep() {
 const posOf = (el, r, c) => { el.style.transform = `translate3d(${c * 100}%, ${r * 100}%, 0)`; };
 const FX_CLASSES = ['fx-stripe-h', 'fx-stripe-v', 'fx-bomb', 'fx-bird'];
 
+const SPECIAL_OVERLAY_SVG = {
+  'stripe-h': `
+    <span class="fx-aura"></span>
+    <svg class="fx-svg fx-svg-stripe-h" viewBox="0 0 100 100" aria-hidden="true">
+      <g class="fx-bands">
+        <rect x="8" y="25" width="84" height="11" rx="5.5" class="fx-band-glow"/>
+        <rect x="10" y="27.5" width="80" height="6" rx="3" class="fx-band-core"/>
+        <rect x="8" y="64" width="84" height="11" rx="5.5" class="fx-band-glow"/>
+        <rect x="10" y="66.5" width="80" height="6" rx="3" class="fx-band-core"/>
+      </g>
+      <path class="fx-arrow fx-arrow-l" d="M22 36L4 50L22 64L17 50Z"/>
+      <path class="fx-arrow fx-arrow-r" d="M78 36L96 50L78 64L83 50Z"/>
+    </svg>`,
+  'stripe-v': `
+    <span class="fx-aura"></span>
+    <svg class="fx-svg fx-svg-stripe-v" viewBox="0 0 100 100" aria-hidden="true">
+      <g class="fx-bands">
+        <rect x="25" y="8" width="11" height="84" rx="5.5" class="fx-band-glow"/>
+        <rect x="27.5" y="10" width="6" height="80" rx="3" class="fx-band-core"/>
+        <rect x="64" y="8" width="11" height="84" rx="5.5" class="fx-band-glow"/>
+        <rect x="66.5" y="10" width="6" height="80" rx="3" class="fx-band-core"/>
+      </g>
+      <path class="fx-arrow fx-arrow-t" d="M36 22L50 4L64 22L50 17Z"/>
+      <path class="fx-arrow fx-arrow-b" d="M36 78L50 96L64 78L50 83Z"/>
+    </svg>`,
+  bomb: `
+    <span class="fx-aura"></span>
+    <svg class="fx-svg fx-svg-bomb-back" viewBox="0 0 100 100" aria-hidden="true">
+      <polygon class="fx-burst-star" points="50,2 58,19 76,8 73,27 92,26 81,42 98,50 81,58 92,74 73,73 76,92 58,81 50,98 42,81 24,92 27,73 8,74 19,58 2,50 19,42 8,26 27,27 24,8 42,19"/>
+    </svg>
+    <svg class="fx-svg fx-svg-bomb-front" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="42" class="fx-bubble-ring"/>
+      <path d="M22 36 A32 32 0 0 1 44 16" class="fx-bubble-gloss"/>
+      <path class="fx-spark sp1" d="M18 10L20.5 16L26.5 18.5L20.5 21L18 27L15.5 21L9.5 18.5L15.5 16Z"/>
+      <path class="fx-spark sp2" d="M84 14L86 19L91 21L86 23L84 28L82 23L77 21L82 19Z"/>
+      <path class="fx-spark sp3" d="M82 74L84.5 80L90.5 82.5L84.5 85L82 91L79.5 85L73.5 82.5L79.5 80Z"/>
+      <path class="fx-spark sp4" d="M16 74L18 79L23 81L18 83L16 88L14 83L9 81L14 79Z"/>
+    </svg>`,
+  bird: `
+    <span class="fx-aura"></span>
+    <svg class="fx-svg fx-svg-bird" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="45" class="fx-orbit-ring"/>
+      <path class="fx-spark sp1" d="M50 1L52.5 7.5L59 10L52.5 12.5L50 19L47.5 12.5L41 10L47.5 7.5Z"/>
+      <path class="fx-spark sp2" d="M90 42L92 47.5L97.5 49.5L92 51.5L90 57L88 51.5L82.5 49.5L88 47.5Z"/>
+      <path class="fx-spark sp3" d="M10 44L12 49L17 51L12 53L10 58L8 53L3 51L8 49Z"/>
+      <path class="fx-spark sp4" d="M50 83L52 88.5L57.5 90.5L52 92.5L50 98L48 92.5L42.5 90.5L48 88.5Z"/>
+    </svg>`,
+};
+
 function applyTileLook(el, tile) {
   el.classList.remove(...FX_CLASSES);
+  el.classList.toggle('is-special', !!tile.special);
+  const key = (tile.special === 'bird' || tile.pet === 'bird') ? 'bird' : (tile.pet || 'fox');
+  el.dataset.pet = key;
   if (tile.special) el.classList.add(`fx-${tile.special}`);
   const img = el.querySelector('img');
-  const key = (tile.special === 'bird' || tile.pet === 'bird') ? 'bird' : (tile.pet || 'fox');
   const src = PET_SRC[key] || PET_SRC.fox;
   if (img && img.getAttribute('src') !== src) img.src = src;
+
+  const prevSpecial = el.dataset.special || '';
+  const nextSpecial = tile.special || '';
+  if (prevSpecial !== nextSpecial) {
+    el.dataset.special = nextSpecial;
+    let fxEl = el.querySelector('.tile-fx');
+    if (nextSpecial && SPECIAL_OVERLAY_SVG[nextSpecial]) {
+      if (!fxEl) {
+        fxEl = document.createElement('span');
+        fxEl.className = 'tile-fx';
+        fxEl.setAttribute('aria-hidden', 'true');
+        el.appendChild(fxEl);
+      }
+      fxEl.innerHTML = SPECIAL_OVERLAY_SVG[nextSpecial];
+    } else if (fxEl) {
+      fxEl.remove();
+    }
+  }
 }
 
 function makeTile(tile, r, c) {
@@ -258,11 +342,30 @@ function makeTile(tile, r, c) {
 
 function renderCells() {
   boardCells.innerHTML = '';
+  $('boardWrap').dataset.shape = state.shape || 'classic';
+  const valid = (r, c) => r >= 0 && c >= 0 && r < N && c < N && !!state.mask[r][c];
   for (let r = 0; r < N; r++) {
     for (let c = 0; c < N; c++) {
       const d = document.createElement('div');
+      const isOn = valid(r, c);
       d.className = `cell ${(r + c) % 2 ? 'odd' : 'even'}`;
-      if (!state.mask[r][c]) d.classList.add('void');
+      if (!isOn) {
+        const adj = Number(valid(r - 1, c)) + Number(valid(r + 1, c)) + Number(valid(r, c - 1)) + Number(valid(r, c + 1));
+        d.classList.add('void', adj >= 2 ? 'void-inner' : 'void-outer');
+      } else {
+        const et = !valid(r - 1, c);
+        const eb = !valid(r + 1, c);
+        const el = !valid(r, c - 1);
+        const er = !valid(r, c + 1);
+        if (et) d.classList.add('edge-t');
+        if (eb) d.classList.add('edge-b');
+        if (el) d.classList.add('edge-l');
+        if (er) d.classList.add('edge-r');
+        if (et && el) d.classList.add('rad-tl');
+        if (et && er) d.classList.add('rad-tr');
+        if (eb && el) d.classList.add('rad-bl');
+        if (eb && er) d.classList.add('rad-br');
+      }
       boardCells.appendChild(d);
     }
   }
@@ -781,6 +884,20 @@ boardTiles.addEventListener('pointerup', endDrag);
 boardTiles.addEventListener('pointercancel', endDrag);
 
 /* ---------- 键盘 ---------- */
+function firstValidCell() {
+  let best = null;
+  let bestDist = Infinity;
+  const mid = (N - 1) / 2;
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      if (!state?.mask[r][c]) continue;
+      const d = Math.hypot(r - mid, c - mid);
+      if (d < bestDist) { bestDist = d; best = { r, c }; }
+    }
+  }
+  return best;
+}
+
 function moveFocus(dr, dc) {
   let { r, c } = kbd;
   for (;;) {
@@ -810,12 +927,12 @@ document.addEventListener('keydown', (e) => {
   if (dirs[e.key]) {
     e.preventDefault();
     if (busy) return;
-    if (!kbd) { setKbd({ r: 3, c: 3 }); return; }
+    if (!kbd) { setKbd(firstValidCell()); return; }
     moveFocus(...dirs[e.key]);
   } else if (e.key === 'Enter' || e.key === ' ') {
     e.preventDefault();
     if (busy) return;
-    if (!kbd) { setKbd({ r: 3, c: 3 }); return; }
+    if (!kbd) { setKbd(firstValidCell()); return; }
     if (activeBooster === 'hammer') { handleHammer(kbd.r, kbd.c); return; }
     kbdLocked = !kbdLocked;
     setSelected(kbdLocked ? kbd : null);
@@ -895,7 +1012,7 @@ host.on('hide', () => {
 
 (async function init() {
   const loaded = await host.loadState();
-  save = { bestScores: {}, bestStars: {}, unlockedLevel: 3, muted: false, ...(loaded || {}) };
+  save = { bestScores: {}, bestStars: {}, unlockedLevel: MAX_PLAYABLE, muted: false, ...(loaded || {}) };
   if (!loaded || (loaded.musicEnabled === undefined && loaded.sfxEnabled === undefined)) {
     delete save.musicEnabled;
     delete save.sfxEnabled;

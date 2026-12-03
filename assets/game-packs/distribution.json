@@ -76,10 +76,10 @@
     {
       "id": "happy-match",
       "kind": "game",
-      "url": "https://res.xiangban.xyz/files/f004f20d89b929f5540bed5f409a53e9.zip",
-      "sha256": "3592287d5efde6e2f39c8459be908650bac5b09f1297047d02b95a98204673e1",
-      "bytes": 603129,
-      "sourceSha256": "1148606bb77fb847467bf4f0667097401ce24541d6c4f18cb5e632647b18cd0c"
+      "url": "https://res.xiangban.xyz/files/090be92cc914e78b6cb9f9f8c2a6e30f.zip",
+      "sha256": "fe4a55bd10d6112546c29a6f657196e27a3ae3a17b2ba3223a2956b175ec8cd3",
+      "bytes": 607640,
+      "sourceSha256": "f3e54427eb35535ef1644d9e687c9c2c7c6055d4e6b95efd1cc9c9ae217c7e72"
     },
     {
       "id": "egg-timer",
