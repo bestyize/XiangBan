@@ -5,7 +5,7 @@ const BONUS_PER_MOVE = 600;
 let uidSeq = 1;
 
 const rnd = (n) => Math.floor(Math.random() * n);
-const randPet = (pool = PET_TYPES) => pool[rnd(pool.length)];
+const randPet = () => PET_TYPES[rnd(PET_TYPES.length)];
 const newTile = (pet, special = null) => ({ uid: uidSeq++, pet, special });
 const key = (r, c) => r * N + c;
 const unkey = (k) => [Math.floor(k / N), k % N];
@@ -20,23 +20,14 @@ export function isAdjacent(r1, c1, r2, c2) {
 export function createLevelState(levelId) {
   const config = getLevelConfig(levelId);
   if (!config) throw new Error(`Unknown level: ${levelId}`);
-  const mask = createMask(config.mask || config.shape || 'classic');
   const ice = (config.iceMap || []).map((row) => [...row]);
   while (ice.length < N) ice.push(Array(N).fill(0));
-  for (let r = 0; r < N; r++) {
-    for (let c = 0; c < N; c++) {
-      if (!mask[r][c]) ice[r][c] = 0;
-    }
-  }
-  const petTypes = (config.pets && config.pets.length) ? [...config.pets] : PET_TYPES.slice(0, 5);
   const s = {
     levelId,
     config,
-    shape: config.shape || 'classic',
-    petTypes,
     rows: N,
     cols: N,
-    mask,
+    mask: createMask(),
     grid: [],
     ice,
     initialIceCells: ice.flat().filter((v) => v > 0).length,
@@ -56,7 +47,6 @@ export function createLevelState(levelId) {
 }
 
 function buildGrid(s) {
-  const pool = s.petTypes || PET_TYPES;
   s.grid = Array.from({ length: s.rows }, () => Array(s.cols).fill(null));
   for (let r = 0; r < s.rows; r++) {
     for (let c = 0; c < s.cols; c++) {
@@ -65,7 +55,7 @@ function buildGrid(s) {
       const g = s.grid;
       if (g[r][c - 1]?.pet && g[r][c - 1].pet === g[r][c - 2]?.pet) bad.add(g[r][c - 1].pet);
       if (r >= 2 && g[r - 1][c]?.pet && g[r - 1][c].pet === g[r - 2][c]?.pet) bad.add(g[r - 1][c].pet);
-      const options = pool.filter((p) => !bad.has(p));
+      const options = PET_TYPES.filter((p) => !bad.has(p));
       g[r][c] = newTile(options[rnd(options.length)]);
     }
   }
@@ -195,15 +185,13 @@ function gravity(s) {
     tiles.forEach(({ t, from }, j) => {
       const to = valid[valid.length - 1 - j];
       s.grid[to][c] = t;
-      if (to !== from) falls.push({ uid: t.uid, from: { r: from, c }, to: { r: to, c }, fromR: from, toR: to, c });
+      if (to !== from) falls.push({ uid: t.uid, from: { r: from, c }, to: { r: to, c } });
     });
-    const missing = valid.length - tiles.length;
-    for (let k = 0; k < missing; k++) {
-      const to = valid[missing - 1 - k];
-      const fromR = -(k + 1);
-      const tile = newTile(randPet(s.petTypes));
+    for (let j = tiles.length; j < valid.length; j++) {
+      const to = valid[valid.length - 1 - j];
+      const tile = newTile(randPet());
       s.grid[to][c] = tile;
-      spawns.push({ r: to, c, tile, uid: tile.uid, pet: tile.pet, special: tile.special, fromR, toR: to });
+      spawns.push({ r: to, c, tile });
     }
   }
   return { falls, spawns };
@@ -249,9 +237,8 @@ function applyClear(s, start, combo, spawn = [], skip = new Set(), fx = []) {
       for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) add(r + dr, c + dc);
     } else if (t.special === 'bird') {
       const pet = mostCommonPet(s);
-      const targets = [];
-      for (let i = 0; i < s.rows; i++) for (let j = 0; j < s.cols; j++) if (s.grid[i][j]?.pet === pet) { add(i, j); targets.push({ r: i, c: j }); }
-      fx.push({ type: 'lightning', r, c, pet, targets });
+      fx.push({ type: 'rainbow', r, c, pet });
+      for (let i = 0; i < s.rows; i++) for (let j = 0; j < s.cols; j++) if (s.grid[i][j]?.pet === pet) add(i, j);
     }
   }
   protect.forEach((k) => set.delete(k));
@@ -267,7 +254,7 @@ function applyClear(s, start, combo, spawn = [], skip = new Set(), fx = []) {
     }
     if (s.ice[r][c] > 0) {
       s.ice[r][c]--;
-      iceDamaged.push({ r, c, layers: s.ice[r][c], after: s.ice[r][c] });
+      iceDamaged.push({ r, c, layers: s.ice[r][c] });
     }
   }
   const spawnedSpecials = spawn.map(({ r, c, pet, special }) => {
@@ -344,20 +331,17 @@ function comboSwap(s, a, b, r1, c1, r2, c2, fx) {
   } else if (sa === 'bird' || sb === 'bird') {
     const [birdAt, other] = sa === 'bird' ? [[r1, c1], b] : [[r2, c2], a];
     if (!other.special) {
-      const targets = [];
-      each((t, r, c) => { if (t.pet === other.pet) { cells.add(key(r, c)); targets.push({ r, c }); } });
-      fx.push({ type: 'lightning', r: birdAt[0], c: birdAt[1], pet: other.pet, targets });
+      fx.push({ type: 'lightning', r: birdAt[0], c: birdAt[1], pet: other.pet });
+      each((t, r, c) => t.pet === other.pet && cells.add(key(r, c)));
     } else {
-      const targets = [];
+      fx.push({ type: 'transform', r: birdAt[0], c: birdAt[1], pet: other.pet, special: other.special });
       skip.clear();
       skip.add(key(...birdAt));
       each((t, r, c) => {
         if (t.pet !== other.pet || t.special === 'bird') return;
         t.special = other.special === 'bomb' ? 'bomb' : ['stripe-h', 'stripe-v'][rnd(2)];
         cells.add(key(r, c));
-        targets.push({ r, c });
       });
-      fx.push({ type: 'transform', r: birdAt[0], c: birdAt[1], pet: other.pet, special: other.special, targets });
     }
   } else if (sa === 'bomb' && sb === 'bomb') {
     fx.push({ type: 'bomb-bomb', r: r2, c: c2 });

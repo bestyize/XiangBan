@@ -1098,19 +1098,7 @@
     }
 
     .fx-bird {
-      animation: birdSpinGlow 2.4s ease-in-out infinite;
-    }
-
-    .fx-bird::before {
-      content: "";
-      position: absolute;
-      inset: -3px;
-      border-radius: 50%;
-      background: conic-gradient(from 0deg, #FFE46B, #FF7EA5, #9A7BFF, #48D4FF, #5CF2A0, #FFE46B);
-      opacity: 0.42;
-      filter: blur(4px);
-      z-index: 1;
-      pointer-events: none;
+      /* 棱镜魔力鸟自带晶莹质感，不叠加彩色圆盘底背景 */
     }
 
     /* ===== Bottom Booster Bar ===== */
@@ -1711,7 +1699,6 @@
       <nav class="doc-switch" aria-label="切换设计稿">
         <a href="./design-spec.html" class="active">对局与美术稿</a>
         <a href="./level-select-spec.html">选关设计稿</a>
-        <a href="./pet-sprites-spec.html">动效与高能特效稿</a>
       </nav>
       <div class="seg" role="tablist" aria-label="视图切换">
         <button type="button" class="active" data-mode="overview">全画板总览</button>
@@ -1785,11 +1772,11 @@
               </div>
 
               <div class="pet-parade" aria-label="五只原创萌宠">
-                <div class="parade-pet p1"><img src="./assets/pet-owl.png" alt="紫芋猫头鹰"></div>
-                <div class="parade-pet p2"><img src="./assets/pet-frog.png" alt="呆萌小青蛙"></div>
+                <div class="parade-pet p1"><img src="./assets/pet-owl.svg" alt="紫芋猫头鹰"></div>
+                <div class="parade-pet p2"><img src="./assets/pet-frog.svg" alt="呆萌小青蛙"></div>
                 <div class="parade-pet p3"><img src="./assets/pet-fox.png" alt="元气小狐狸"></div>
-                <div class="parade-pet p4"><img src="./assets/pet-sheep.png" alt="棉花糖小羊"></div>
-                <div class="parade-pet p5"><img src="./assets/pet-chick.png" alt="软萌小黄鸡"></div>
+                <div class="parade-pet p4"><img src="./assets/pet-hippo.png" alt="蓝莓小河马"></div>
+                <div class="parade-pet p5"><img src="./assets/pet-chick.svg" alt="软萌小黄鸡"></div>
               </div>
 
               <div class="level-card">
@@ -1811,7 +1798,7 @@
                     <span>×14</span>
                   </div>
                   <div class="goal-chip">
-                    <img src="./assets/pet-chick.png" alt="小黄鸡">
+                    <img src="./assets/pet-chick.svg" alt="小黄鸡">
                     <span>×14</span>
                   </div>
                 </div>
@@ -1871,7 +1858,7 @@
                     <span class="hud-goal-count">6</span>
                   </div>
                   <div class="hud-goal-item">
-                    <div class="hud-goal-icon"><img src="./assets/pet-chick.png" alt="小黄鸡"></div>
+                    <div class="hud-goal-icon"><img src="./assets/pet-chick.svg" alt="小黄鸡"></div>
                     <span class="hud-goal-done" aria-label="已完成">
                       <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>
                     </span>
@@ -1996,7 +1983,7 @@
                     <span class="hud-goal-count">1</span>
                   </div>
                   <div class="hud-goal-item">
-                    <div class="hud-goal-icon"><img src="./assets/pet-chick.png" alt="小黄鸡"></div>
+                    <div class="hud-goal-icon"><img src="./assets/pet-chick.svg" alt="小黄鸡"></div>
                     <span class="hud-goal-done">
                       <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>
                     </span>
@@ -2163,85 +2150,79 @@
     <!-- ==================== SPEC SHEET: ASSETS, VFX & V2 COMPLIANCE ==================== -->
     <section class="spec-sheet">
       <div class="spec-head">
-        <h2>美术资产图鉴、高能特效与 V2 协议设计规范</h2>
-        <p>全套 7 只角色采用统一厚涂手绘萌宠质感 + WebGL/Canvas 连续面部网格变形动画（详见 <a href="./pet-sprites-spec.html" style="color:#9c512b;font-weight:700;">动效与高能特效交互稿</a> 与 <code>SPRITES_FX_DESIGN.md</code>）</p>
+        <h2>美术资产图鉴、特效组合与 V2 协议设计规范</h2>
+        <p>所有棋子均采用统一 3D 柔润果冻质感，色相 + 轮廓 + 表情三重区分，色弱玩家亦可无障碍畅玩</p>
       </div>
 
       <div class="spec-section">
-        <h3>7 只角色与棱镜魔力鸟资产（与 pet-sprites.js 同源）</h3>
+        <h3>角色与魔力鸟资产（实际落地同源素材）</h3>
         <div class="pet-atlas">
           <div class="pet-card">
             <div class="pet-card-stage"><img src="./assets/pet-fox.png" alt="元气小狐狸"></div>
             <div class="pet-card-name">元气小狐狸</div>
-            <div class="pet-card-swatch"><i style="background:#FF8D47;"></i>#FF8D47</div>
-            <div class="pet-card-desc">暖橘厚涂 · 轻触歪头抖耳，奶油腮毛与琥珀星眸</div>
+            <div class="pet-card-swatch"><i style="background:#FF5D47;"></i>#FF5D47</div>
+            <div class="pet-card-desc">珊瑚橘红 · 双尖耳与奶油腮毛，关卡核心收集主角之一</div>
           </div>
           <div class="pet-card">
-            <div class="pet-card-stage"><img src="./assets/pet-frog.png" alt="呆萌小青蛙"></div>
+            <div class="pet-card-stage"><img src="./assets/pet-frog.svg" alt="呆萌小青蛙"></div>
             <div class="pet-card-name">呆萌小青蛙</div>
-            <div class="pet-card-swatch"><i style="background:#91C83E;"></i>#91C83E</div>
-            <div class="pet-card-desc">嫩草翠绿 · 轻触张嘴蹦高，双圆峰突眼极高辨识度</div>
+            <div class="pet-card-swatch"><i style="background:#3CD164;"></i>#3CD164</div>
+            <div class="pet-card-desc">嫩草翠绿 · 顶部突眼双圆峰轮廓，极高辨识度</div>
           </div>
           <div class="pet-card">
-            <div class="pet-card-stage"><img src="./assets/pet-chick.png" alt="软萌小黄鸡"></div>
+            <div class="pet-card-stage"><img src="./assets/pet-chick.svg" alt="软萌小黄鸡"></div>
             <div class="pet-card-name">软萌小黄鸡</div>
-            <div class="pet-card-swatch"><i style="background:#FFC234;"></i>#FFC234</div>
-            <div class="pet-card-desc">阳光芒果 · 轻触拍翅轻跳，蓬松呆毛与挑眉甜笑</div>
+            <div class="pet-card-swatch"><i style="background:#FFD02C;"></i>#FFD02C</div>
+            <div class="pet-card-desc">向日葵黄 · 圆滚滚呆毛与小橘嘴，温暖提亮棋盘</div>
           </div>
           <div class="pet-card">
             <div class="pet-card-stage"><img src="./assets/pet-hippo.png" alt="蓝莓小河马"></div>
             <div class="pet-card-name">蓝莓小河马</div>
-            <div class="pet-card-swatch"><i style="background:#66A6F8;"></i>#66A6F8</div>
-            <div class="pet-card-desc">晴空蔚蓝 · 轻触鼻吻鼓起落地轻压扁，双门牙自带喜感</div>
+            <div class="pet-card-swatch"><i style="background:#3CA4FF;"></i>#3CA4FF</div>
+            <div class="pet-card-desc">晴空蔚蓝 · 宽圆鼻头配双小门牙，自带喜感</div>
           </div>
           <div class="pet-card">
-            <div class="pet-card-stage"><img src="./assets/pet-owl.png" alt="紫芋猫头鹰"></div>
+            <div class="pet-card-stage"><img src="./assets/pet-owl.svg" alt="紫芋猫头鹰"></div>
             <div class="pet-card-name">紫芋猫头鹰</div>
-            <div class="pet-card-swatch"><i style="background:#B485E0;"></i>#B485E0</div>
-            <div class="pet-card-desc">香芋梦幻紫 · 轻触歪头张望，细腻羽层与星光紫眸</div>
+            <div class="pet-card-swatch"><i style="background:#A86BFF;"></i>#A86BFF</div>
+            <div class="pet-card-desc">香芋浅紫 · 心形奶油眼罩与羽耳，冷暖平衡点睛</div>
           </div>
           <div class="pet-card">
-            <div class="pet-card-stage"><img src="./assets/pet-sheep.png" alt="棉花糖小羊"></div>
-            <div class="pet-card-name">棉花糖小羊</div>
-            <div class="pet-card-swatch"><i style="background:#EEA5BD;"></i>#EEA5BD</div>
-            <div class="pet-card-desc">樱花奶绒 · 轻触垂耳轻摆，蓬松云朵卷毛与焦糖弯角</div>
-          </div>
-          <div class="pet-card">
-            <div class="pet-card-stage"><img src="./assets/pet-bird.png" alt="魔力彩虹鸟"></div>
-            <div class="pet-card-name">魔力彩虹鸟（5连）</div>
-            <div class="pet-card-swatch"><i style="background:linear-gradient(135deg,#FFE46B,#FF7EA5,#48D4FF);"></i>PRISM</div>
-            <div class="pet-card-desc">多面棱镜水晶光影 · 金光星轨蓄能，虹光追踪或双鸟清屏</div>
+            <div class="pet-card-stage"><img src="./assets/pet-bird.png" alt="炫彩魔力鸟"></div>
+            <div class="pet-card-name">炫彩魔力鸟（5连）</div>
+            <div class="pet-card-swatch"><i style="background:linear-gradient(135deg,#FFE46B,#FF7EA5,#48D4FF);"></i>RAINBOW</div>
+            <div class="pet-card-desc">额头金星宝石 · 任意交换清屏同色，双特效核爆核心</div>
           </div>
         </div>
       </div>
 
       <div class="spec-section spec-two-col">
         <div>
-          <h3>高能蓄能态、释放特效与双特效组合</h3>
+          <h3>特效合成与 6 大双特效组合</h3>
           <div class="combo-list">
             <div class="combo-item">
-              <strong>4 连 → 横/竖高能蓄能（horizontal / vertical）</strong>
-              <span>贴合角色剪影的白光描边随网格变形；横向左右摇摆+金色箭头，竖向上下弹动+蓝色箭头，释放时从中心扫出整行/整列光束。</span>
+              <strong>4 连 → 横/竖直线特效</strong>
+              <span>发光能量条纹环绕，消除整行或整列并发射激光束。</span>
             </div>
             <div class="combo-item">
-              <strong>L/T 型 5 连 → 范围震爆（area）</strong>
-              <span>贴合剪影白光描边 + 径向光点与呼吸光环，释放时蓄力鼓起并按距离震爆周围 3×3 九格，触发微震盘与帧停顿。</span>
+              <strong>L/T 型 5 连 → 爆炸特效</strong>
+              <span>金红星环蓄能脉冲，引爆周围 3×3 区域并触发微震屏。</span>
             </div>
             <div class="combo-item">
-              <strong>5 连直线 → 魔力彩虹鸟（magic）</strong>
-              <span>棱镜水晶小鸟配金黄色描边与交错星轨，交换相邻普通棋子发射弯曲七彩虹光追踪全盘同色。</span>
+              <strong>直线 + 直线 → 十字激光</strong>
+              <span>以交点为中心同时横扫整行与整列，瞬间破开大面积冰块。</span>
             </div>
             <div class="combo-item">
-              <strong>直线 + 直线 / 直线 + 爆炸 → 连锁与巨型十字</strong>
-              <span>支持命中接力引爆，直线+爆炸横扫 3 行 + 3 列宽幅激光，瞬间破开多层冰块。</span>
+              <strong>直线 + 爆炸 → 巨型三行十字</strong>
+              <span>3 行 + 3 列宽幅激光横扫，整盘最畅快的清场爽感。</span>
             </div>
             <div class="combo-item">
-              <strong>魔力鸟 + 特效 / 双魔力鸟合击</strong>
-              <span>全盘同色化作特效连环引爆；双魔力鸟交汇扫出全盘虹彩波纹与清屏冲击。</span>
+              <strong>魔力鸟 + 直线/爆炸</strong>
+              <span>全屏对应颜色萌宠全部化为直线或爆炸特效并依次连环引爆。</span>
             </div>
             <div class="combo-item">
-              <strong>5 种异形棋盘布局</strong>
-              <span>经典切角、星光菱形、阳光庭院（中央 2×2 镂空）、云桥沙漏、四叶云岛，每关独立配置出场萌宠池与冰层。</span>
+              <strong>双魔力鸟交换 → 彩虹清场</strong>
+              <span>全屏所有萌宠与冰层一次性引爆一层，配合彩虹冲击波。</span>
             </div>
           </div>
         </div>
@@ -2281,11 +2262,10 @@
     (() => {
       const PETS = {
         f: { src: './assets/pet-fox.png', alt: '小狐狸' },
-        g: { src: './assets/pet-frog.png', alt: '小青蛙' },
-        c: { src: './assets/pet-chick.png', alt: '小黄鸡' },
+        g: { src: './assets/pet-frog.svg', alt: '小青蛙' },
+        c: { src: './assets/pet-chick.svg', alt: '小黄鸡' },
         h: { src: './assets/pet-hippo.png', alt: '小河马' },
-        o: { src: './assets/pet-owl.png', alt: '猫头鹰' },
-        s: { src: './assets/pet-sheep.png', alt: '小绵羊' },
+        o: { src: './assets/pet-owl.svg', alt: '猫头鹰' },
         b: { src: './assets/pet-bird.png', alt: '魔力鸟' }
       };
 
