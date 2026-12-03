@@ -1,13 +1,35 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { cachedDiscoverRatio, cacheDiscoverRatio } from '@/lib/discoverCover'
 import AppIcon from '@/components/AppIcon.vue'
+import UserAvatar from '@/components/UserAvatar.vue'
+import { api } from '@/api/forum'
+import { useSession } from '@/stores/session'
 import type { IdeaCardItem } from '@/lib/ideaCards'
 import { displayDate, webLink } from './contract'
 
 const props = defineProps<{ card: IdeaCardItem; spotlight?: boolean }>()
+const session = useSession()
+const liking = ref(false), likeError = ref('')
+async function toggleLike() {
+  const topic = props.card.topic
+  if (!topic || liking.value || !session.requireLogin()) return
+  liking.value = true; likeError.value = ''
+  try { const result = await api.likeTopic(topic.id, !topic.liked); topic.liked = result.liked; topic.like_count = result.like_count }
+  catch { likeError.value = '点赞失败，请重试' }
+  finally { liking.value = false }
+}
+const ratio = ref(0.75)
+function loaded(event: Event) {
+  const img = event.target as HTMLImageElement
+  if (img.naturalWidth && img.naturalHeight) {
+    ratio.value = cacheDiscoverRatio(img.currentSrc || img.src, img.naturalWidth, img.naturalHeight)
+  }
+}
 const failedCovers = ref<string[]>([])
 const cover = computed(() => [webLink(props.card.cover), webLink(props.card.fallbackCover)]
   .find(url => url && !failedCovers.value.includes(url)))
+watch(cover, url => { ratio.value = url ? cachedDiscoverRatio(new URL(url, document.baseURI).href) ?? 0.75 : 0.75 }, { immediate: true })
 const shortDate = computed(() => props.card.date?.match(/^\d{4}-(\d{2}-\d{2})$/)?.[1]
   ?? displayDate(props.card.date).replace(/^\d{4}\//, '').replace('/', '-'))
 const authorInitial = computed(() => Array.from(props.card.author?.replace(/^@/, '').trim() ?? '')[0]?.toUpperCase() ?? '?')
@@ -15,9 +37,9 @@ const authorInitial = computed(() => Array.from(props.card.author?.replace(/^@/,
 
 <template>
   <RouterLink :to="card.to" class="idea-card" :class="{ 'idea-spotlight': spotlight }">
-    <div v-if="cover || spotlight" class="cover">
+    <div class="cover" :style="{ aspectRatio: ratio }">
       <img v-if="cover" :key="cover" :src="cover" alt="" :loading="spotlight ? 'eager' : 'lazy'" :fetchpriority="spotlight ? 'high' : undefined"
-        decoding="async" @error="cover && failedCovers.push(cover)">
+        decoding="async" @load="loaded" @error="cover && failedCovers.push(cover)">
       <span v-if="card.label && !spotlight" class="cover-label">{{ card.label }}</span>
     </div>
     <div v-if="spotlight" class="spotlight-overlay">
@@ -34,11 +56,12 @@ const authorInitial = computed(() => Array.from(props.card.author?.replace(/^@/,
       <p v-if="!cover && card.description" class="description">{{ card.description }}</p>
       <footer v-if="card.author || card.date" class="card-meta">
         <span v-if="card.author" class="card-author">
-          <span class="card-avatar" :style="{ backgroundColor: card.avatarColor }" aria-hidden="true">{{ authorInitial }}</span>
+          <UserAvatar v-if="card.avatar" :name="card.author || ''" :src="card.avatar" :size="20" /><span v-else class="card-avatar" :style="{ backgroundColor: card.avatarColor }" aria-hidden="true">{{ authorInitial }}</span>
           <span>{{ card.author }}</span>
         </span>
-        <time v-if="card.date" :datetime="card.date" :title="displayDate(card.date)">{{ shortDate }}</time>
+        <button v-if="card.topic" class="card-like" type="button" :disabled="liking" :aria-pressed="!!card.topic.liked" :aria-label="`${card.topic.liked ? '取消点赞' : '点赞'} ${card.title}`" @click.prevent.stop="toggleLike">{{ card.topic.liked ? '♥' : '♡' }} {{ card.topic.like_count }}</button><time v-else-if="card.date" :datetime="card.date" :title="displayDate(card.date)">{{ shortDate }}</time>
       </footer>
+      <span v-if="likeError" role="status">{{ likeError }}</span>
     </div>
   </RouterLink>
 </template>
@@ -53,7 +76,7 @@ const authorInitial = computed(() => Array.from(props.card.author?.replace(/^@/,
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--community-divider);
-  border-radius: 18px;
+  border-radius: 14px;
   background: var(--surface);
   color: var(--ink);
   font-family: var(--community-font);
@@ -65,17 +88,19 @@ const authorInitial = computed(() => Array.from(props.card.author?.replace(/^@/,
   --idea-shadow: 0 8px 26px -8px rgb(0 0 0 / 45%);
   --idea-hover-shadow: 0 16px 36px -8px rgb(0 0 0 / 65%);
 }
-.cover { position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: var(--surface-2); }
-.cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.cover { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: var(--surface-2); }
+.cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
 .cover-label { position: absolute; top: 9px; left: 9px; max-width: calc(100% - 18px); overflow: hidden; padding: 3px 9px; border-radius: 999px; background: rgb(17 24 39 / 56%); backdrop-filter: blur(10px); color: #fff; font-size: 10.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.card-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 8px; padding: 11px 13px 12px; }
+.card-copy { display: flex; min-width: 0; flex-direction: column; gap: 8px; padding: 11px 13px 12px; }
 .card-copy h2 { display: -webkit-box; overflow: hidden; margin: 0; font-size: 14px; font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .text-label { color: var(--brand); font-size: 11px; font-weight: 650; }
 .description { display: -webkit-box; overflow: hidden; margin: 0; color: var(--ink-2); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.card-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; }
+.card-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .card-author { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: var(--ink-2); font-size: 11.5px; }
 .card-author > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card-avatar { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--brand-fill); color: #fff; font-size: 10.5px; font-weight: 700; }
+.card-like { flex:none; border:0; padding:0; background:none; color:var(--community-muted); cursor:pointer; font-size:12px; }
+.card-like[aria-pressed="true"] { color:#e64b5d; }
 .card-meta time { flex: none; color: var(--community-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .idea-spotlight { border: 0; border-radius: 20px; background: #141821; color: #fff; }
 .idea-spotlight .cover { height: 280px; aspect-ratio: auto; background: #141821; }

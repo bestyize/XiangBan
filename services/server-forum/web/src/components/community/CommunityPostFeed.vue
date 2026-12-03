@@ -14,6 +14,7 @@ import type { IdeaCardItem } from '@/lib/ideaCards'
 import { ideaCoverFallback, loadFeaturedIdeas } from '@/lib/ideaCatalog'
 import { kindLabel } from '@/lib/content'
 import IdeaCard from '@/components/community/IdeaCard.vue'
+import DiscoverMasonry from '@/components/community/DiscoverMasonry.vue'
 import MicroGallery from '@/components/community/MicroGallery.vue'
 import RequestState from '@/components/community/RequestState.vue'
 import { useCommunityResource } from '@/components/community/resource'
@@ -59,7 +60,7 @@ function communityIdeaCard(entry: Entry): IdeaCardItem {
     return {
       id: 'topic-' + topic.id, to: { name: 'topic', params: { id: topic.id } },
       title: topic.title, description: topic.excerpt, cover: topic.images?.[0],
-      label: categoryLabel(topic.category), author: topic.author.nickname, date: topic.created_at,
+      label: categoryLabel(topic.category), author: topic.author.nickname, avatar: topic.author.avatar_url, date: topic.created_at, topic,
     }
   }
   if (entry.kind === 'pack') {
@@ -104,7 +105,6 @@ const featuredCards = computed<IdeaCardItem[]>(() => {
     }]
   })
 })
-const spotlight = computed(() => featuredCards.value.find(card => card.id === 'whale-girl' && card.cover))
 const ideaCards = computed(() => {
   if (showGallery.value) return []
   const featuredPacks = new Set(featuredIdeas.value.flatMap(item => item.pack_slug ? [item.pack_slug] : []))
@@ -131,10 +131,9 @@ function go(value:number) { navigate({page:String(value)}) }
     <button v-if="!showGallery && tag" class="active-topic" type="button" @click="navigate({tag:undefined,page:undefined})"># {{ tag }} ×</button>
     <RequestState v-if="showFeaturedIdeas" :loading="featuredCatalog.loading.value" :error="featuredCatalog.error.value"
       @retry="featuredCatalog.refresh" />
-    <IdeaCard v-if="spotlight" class="ideas-spotlight" :card="spotlight" spotlight />
-    <div v-if="ideaCards.length" class="ideas-grid">
+    <DiscoverMasonry v-if="ideaCards.length">
       <IdeaCard v-for="card in ideaCards" :key="card.id" :card="card" />
-    </div>
+    </DiscoverMasonry>
     <MicroGallery v-if="showGallery" />
     <RequestState v-else-if="!meta.categories.length && (meta.categoriesLoading || meta.categoriesError)"
       :loading="meta.categoriesLoading" :error="meta.categoriesError" @retry="meta.load()" />
@@ -154,16 +153,6 @@ function go(value:number) { navigate({page:String(value)}) }
 </template>
 
 <style scoped>
-.ideas-spotlight { margin-bottom: 8px; }
-.ideas-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-@media (width >= 960px) {
-  .ideas-spotlight { margin-bottom: 18px; }
-  .ideas-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-}
 .active-topic{margin:0 12px 8px;padding:6px 10px;border:0;border-radius:14px;background:var(--brand-soft);color:var(--brand);font-size:12px}
 .login-prompt{text-align:center;padding:24px}.discussion-pager{display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;font-size:12px}
 </style>

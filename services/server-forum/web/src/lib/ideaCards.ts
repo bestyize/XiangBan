@@ -1,3 +1,4 @@
+import type { TopicItem } from '@/api/types'
 import type { RouteLocationRaw } from 'vue-router'
 
 export interface IdeaCardItem {
@@ -9,6 +10,8 @@ export interface IdeaCardItem {
   fallbackCover?: string
   label?: string
   author?: string | null
+  avatar?: string | null
+  topic?: TopicItem
   avatarColor?: string
   date?: string
 }

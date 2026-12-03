@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import CommunityPostFeed from '@/components/community/CommunityPostFeed.vue'
-import CommunitySectionHead from '@/components/community/CommunitySectionHead.vue'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useHead } from '@/lib/head'
@@ -14,7 +13,6 @@ useHead(() => ({ title: gallery.value ? galleryTab.label : '发现' }))
 
 <template>
   <div class="community-page home-page">
-    <CommunitySectionHead section="home" />
     <CommunityPostFeed />
   </div>
 </template>

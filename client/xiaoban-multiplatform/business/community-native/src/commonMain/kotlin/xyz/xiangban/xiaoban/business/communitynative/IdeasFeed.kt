@@ -6,7 +6,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -16,6 +20,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -51,7 +58,7 @@ internal fun IdeasFeed(
 ) {
     var selectedPage by rememberSaveable { mutableIntStateOf(1) }
     val page = selectedPage
-    val listState = rememberLazyListState()
+    val listState = rememberLazyStaggeredGridState()
     val session by env.session.state.collectAsState()
     val catalog = rememberLoader(env, "ideas-catalog") { env.forum.featuredIdeas() }
     val packs = rememberLoader(env, Triple("ideas-packs", page, session.accountId)) {
@@ -76,7 +83,6 @@ internal fun IdeasFeed(
         else (catalogState as? Load.Ready)?.value.orEmpty()
             .sortedBy { featuredCardColors.keys.indexOf(it.id).takeIf { index -> index >= 0 } ?: Int.MAX_VALUE }
     }
-    val featuredHero = featured.firstOrNull { it.id == "whale-girl" && it.cover.isNotBlank() }
     val feed = remember(featured, packState, schemeState, topicState) {
         mergeIdeaFeedPage(
             featured, (packState as? Load.Ready)?.value, (schemeState as? Load.Ready)?.value,
@@ -99,41 +105,20 @@ internal fun IdeasFeed(
     }
 
     PullToRefreshBox(isRefreshing = loading, onRefresh = ::refresh, modifier = Modifier.fillMaxSize()) {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val columns = when {
-                maxWidth >= 960.dp -> 4
-                maxWidth >= 720.dp -> 3
-                maxWidth >= 310.dp -> 2
-                else -> 1
-            }
-            val rows = remember(feed.entries, columns) { feed.entries.chunked(columns) }
-            LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = CommunityFeedPadding) {
-                if (!loading) {
-                    if (failure != null) item(key = "error") {
-                        Banner(failure, warn = true, actionText = "重试", onAction = ::refresh)
-                    }
-                    featuredHero?.let { hero ->
-                        item(key = "spotlight") {
-                            IdeaSpotlight(hero, env.forum.imageUrl(hero.cover)) { open(Route.IdeaWork(hero.id)) }
-                            Spacer(Modifier.height(8.dp))
-                        }
-                    }
-                    items(rows, key = { it.first().key }) { row ->
-                        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            row.forEach { entry -> IdeaFeedCard(entry, env, open, Modifier.weight(1f).fillMaxHeight()) }
-                            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-                        }
-                        Spacer(Modifier.height(6.dp))
-                    }
-                    if (rows.isEmpty() && failure == null) item {
-                        CenterMessage("暂时没有创意内容", modifier = Modifier.fillMaxWidth().height(150.dp))
-                    }
-                    if (page > 1 || feed.hasMore) item {
-                        NotePager(page, feed.hasMore) {
-                            selectedPage = it
-                            listState.requestScrollToItem(0)
-                        }
-                    }
+        LazyVerticalStaggeredGrid(
+            columns = StaggeredGridCells.Fixed(2), modifier = Modifier.fillMaxSize(), state = listState,
+            contentPadding = CommunityFeedPadding, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalItemSpacing = 8.dp,
+        ) {
+            if (!loading) {
+                if (failure != null) item(key = "error", span = StaggeredGridItemSpan.FullLine) {
+                    Banner(failure, warn = true, actionText = "重试", onAction = ::refresh)
+                }
+                items(feed.entries, key = { it.key }) { entry -> IdeaFeedCard(entry, env, open, Modifier) }
+                if (feed.entries.isEmpty() && failure == null) item(span = StaggeredGridItemSpan.FullLine) {
+                    CenterMessage("暂时没有创意内容", modifier = Modifier.fillMaxWidth().height(150.dp))
+                }
+                if (page > 1 || feed.hasMore) item(span = StaggeredGridItemSpan.FullLine) {
+                    NotePager(page, feed.hasMore) { selectedPage = it; listState.requestScrollToItem(0) }
                 }
             }
         }
@@ -150,39 +135,6 @@ private val featuredCardColors = mapOf(
     "oil-paint" to Color(0xFFD93A44),
     "whale-girl" to Color(0xFF2F6FDB),
 )
-
-@Composable
-private fun IdeaSpotlight(hero: FeaturedIdea, cover: String, open: () -> Unit) {
-    Box(Modifier.fillMaxWidth().height(184.dp).clip(RoundedCornerShape(14.dp))
-        .background(Color(0xFF141821)).clickable(onClick = open)) {
-        AsyncImage(cover, null, imageLoader = rememberImageLoader(), contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
-        val scrim = Color(0xFF0A0E16)
-        Column(
-            Modifier.fillMaxSize().background(Brush.verticalGradient(
-                0f to scrim.copy(alpha = .08f), .45f to scrim.copy(alpha = .22f), 1f to scrim.copy(alpha = .86f),
-            )).padding(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 18.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                listOfNotNull("✨ 本周主推", hero.label?.takeIf(String::isNotBlank)).joinToString(" · "),
-                Modifier.background(Color.White.copy(alpha = .2f), CircleShape)
-                    .border(1.dp, Color.White.copy(alpha = .26f), CircleShape).padding(horizontal = 7.dp, vertical = 2.dp),
-                color = Color.White, style = feedText(9.5, 12.825), fontWeight = FontWeight.SemiBold, maxLines = 1,
-            )
-            Column {
-                Text(hero.title, Modifier.padding(bottom = 4.dp), style = feedText(17, 22.1), color = Color.White,
-                    fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(hero.description, Modifier.padding(bottom = 8.dp), style = feedText(12), color = Color.White.copy(alpha = .84f),
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Row(Modifier.background(Color.White, CircleShape).padding(horizontal = 10.dp, vertical = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("立即体验", style = feedText(11), fontWeight = FontWeight.Bold, color = Color(0xFF111827))
-                    XIcon(XIcons.ChevronRight, size = 13.dp, tint = Color(0xFF111827))
-                }
-            }
-        }
-    }
-}
 
 @Composable
 private fun IdeaFeedCard(entry: IdeaFeedEntry, env: CommunityEnv, open: (Route) -> Unit, modifier: Modifier) {
@@ -213,7 +165,7 @@ private fun IdeaFeedCard(entry: IdeaFeedEntry, env: CommunityEnv, open: (Route) 
         }
         is IdeaFeedEntry.Post -> with(entry.topic) {
             CommunityWorkCard(cardTitle, images.firstOrNull()?.let(env.forum::imageUrl), category.name, author.nickname, createdAt,
-                modifier, avatarUrl = author.avatarUrl?.takeIf(String::isNotBlank)?.let(env.forum::imageUrl)) { open(Route.Topic(id)) }
+                modifier, avatarUrl = author.avatarUrl?.takeIf(String::isNotBlank)?.let(env.forum::imageUrl), topic = this, env = env, openLogin = { open(Route.Login) }) { open(Route.Topic(id)) }
         }
     }
 }
@@ -228,13 +180,28 @@ internal fun CommunityWorkCard(
     modifier: Modifier = Modifier,
     avatarColor: Color? = null,
     avatarUrl: String? = null,
+    topic: Topic? = null,
+    env: CommunityEnv? = null,
+    openLogin: () -> Unit = {},
     onClick: () -> Unit,
 ) {
     val loader = rememberImageLoader()
-    Column(modifier.fillMaxWidth().communityFeedCard().clickable(onClick = onClick)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(3f / 2f).background(feedFill)) {
+    var ratio by remember(cover) { mutableStateOf(coverRatios[cover] ?: .75f) }
+    var liked by remember(topic?.id) { mutableStateOf(topic?.liked ?: false) }
+    var likes by remember(topic?.id) { mutableIntStateOf(topic?.likeCount ?: 0) }
+    var liking by remember(topic?.id) { mutableStateOf(false) }
+    var likeError by remember(topic?.id) { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    Column(modifier.fillMaxWidth().communityFeedCard(12.dp).clickable(onClick = onClick)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(ratio).background(feedFill)) {
             if (!cover.isNullOrBlank()) AsyncImage(cover, null, imageLoader = loader, modifier = Modifier.matchParentSize(),
-                contentScale = ContentScale.Crop)
+                contentScale = ContentScale.Crop, alignment = Alignment.Center, onSuccess = {
+                    val image = it.result.image
+                    if (image.width > 0 && image.height > 0) {
+                        val value = (image.width.toFloat() / image.height).coerceIn(.75f, 4f / 3f)
+                        coverRatios[cover] = value; ratio = value
+                    }
+                })
             if (!label.isNullOrBlank()) Text(
                 label, Modifier.padding(6.dp).background(Color(0xFF111827).copy(alpha = .56f), CircleShape)
                     .padding(horizontal = 6.dp, vertical = 1.5.dp),
@@ -242,11 +209,10 @@ internal fun CommunityWorkCard(
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
-        Column(Modifier.weight(1f).padding(start = 10.dp, top = 9.dp, end = 10.dp, bottom = 10.dp)) {
+        Column(Modifier.padding(start = 10.dp, top = 9.dp, end = 10.dp, bottom = 10.dp)) {
             Text(title, style = feedText(13, 18.2), color = feedInk, fontWeight = FontWeight(650),
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (!author.isNullOrBlank() || date.isNotBlank()) {
-                Spacer(Modifier.weight(1f))
                 Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (!author.isNullOrBlank()) {
                         Box(Modifier.size(20.dp).clip(CircleShape).background(avatarColor ?: Brand), contentAlignment = Alignment.Center) {
@@ -256,9 +222,27 @@ internal fun CommunityWorkCard(
                     }
                     Text(author.orEmpty(), Modifier.weight(1f), style = feedText(11.5, 16.1), color = feedSecondary,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (date.isNotBlank()) Text(date.take(10).removePrefix(date.take(4) + "-"), style = feedText(11), color = feedMuted, maxLines = 1)
+                    if (topic != null && env != null) {
+                        Row(Modifier.clickable(enabled = !liking) {
+                            if (!env.session.state.value.loggedIn) openLogin() else {
+                                liking = true; likeError = false
+                                scope.launch {
+                                    try { val result = env.forum.setTopicLiked(topic.id, !liked); liked = result.liked; likes = result.likeCount }
+                                    catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                                    catch (e: Exception) { likeError = true }
+                                    finally { liking = false }
+                                }
+                            }
+                        }, verticalAlignment = Alignment.CenterVertically) {
+                            XIcon(XIcons.Heart, description = if (liked) "取消点赞" else "点赞", size = 14.dp, tint = if (liked) Brand else feedMuted)
+                            Text(" $likes", style = feedText(11), color = feedMuted)
+                        }
+                    } else if (date.isNotBlank()) Text(date.take(10).removePrefix(date.take(4) + "-"), style = feedText(11), color = feedMuted, maxLines = 1)
                 }
             }
+            if (likeError) Text("点赞失败，请重试", color = Danger, style = XType.Caption)
         }
     }
 }
+
+private val coverRatios = mutableMapOf<String?, Float>()
