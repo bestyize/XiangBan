@@ -1,0 +1,247 @@
+{
+  "polls": [
+    {
+      "id": "p-042",
+      "source": "official",
+      "type": "single",
+      "title": "四天工作制但日均工时拉长到 10 小时，你会接受吗？",
+      "description": "每周多出一整天完整假期，代价是周一至周四晚间个人时间大幅压缩。",
+      "status": "open",
+      "durationHours": 24,
+      "maxSelect": 1,
+      "rules": {
+        "blindUntilVote": true,
+        "editable": true,
+        "anonymous": false,
+        "allowCustomOption": true,
+        "requireAuth": true
+      },
+      "options": [
+        {
+          "id": "p-042-a",
+          "label": "坚决支持，少通勤一天换三天连休"
+        },
+        {
+          "id": "p-042-b",
+          "label": "拒绝，连轴转 10 小时吃不消"
+        },
+        {
+          "id": "p-042-c",
+          "label": "允许团队内自由选 4×10 或 5×8"
+        },
+        {
+          "id": "p-042-d",
+          "label": "本来每天就 10 小时，少干一天纯福利"
+        }
+      ]
+    },
+    {
+      "id": "p-041",
+      "source": "official",
+      "type": "pk",
+      "title": "手机取消实体 SIM 卡槽、强制全面 eSIM，你站哪一边？",
+      "description": "内部空间可换更大电池与防水，但坏机应急插卡与跨境换卡门槛仍存争议。",
+      "status": "open",
+      "durationHours": 48,
+      "maxSelect": 1,
+      "rules": {
+        "blindUntilVote": false,
+        "editable": true,
+        "anonymous": false,
+        "allowCustomOption": false,
+        "requireAuth": true
+      },
+      "options": [
+        {
+          "id": "p-041-a",
+          "label": "支持全面 eSIM"
+        },
+        {
+          "id": "p-041-b",
+          "label": "必须保留实体卡槽"
+        }
+      ]
+    },
+    {
+      "id": "p-comm-1",
+      "source": "community",
+      "type": "multi",
+      "title": "2026 年你每天真正离不开的 AI 能力是哪几项？（最多 3 项）",
+      "description": "去掉尝鲜场景，只选你每周高频使用 5 次以上的刚需，本投票全程匿名保护。",
+      "status": "open",
+      "durationHours": 48,
+      "maxSelect": 3,
+      "rules": {
+        "blindUntilVote": false,
+        "editable": true,
+        "anonymous": true,
+        "allowCustomOption": false,
+        "requireAuth": false
+      },
+      "options": [
+        {
+          "id": "p-comm-1-m1",
+          "label": "代码编写与报错排查"
+        },
+        {
+          "id": "p-comm-1-m2",
+          "label": "长文档与会议纪要总结"
+        },
+        {
+          "id": "p-comm-1-m3",
+          "label": "外语精准翻译与润色"
+        },
+        {
+          "id": "p-comm-1-m4",
+          "label": "复杂搜索与资料核查"
+        },
+        {
+          "id": "p-comm-1-m5",
+          "label": "生图或音视频素材生成"
+        }
+      ]
+    },
+    {
+      "id": "p-comm-2",
+      "source": "community",
+      "type": "rating",
+      "title": "给桌面软件最影响你留存的体验项打分（1–5 分）",
+      "description": "5 分代表决定去留的核心底线，提交后实时刷新全站加权均分。",
+      "status": "open",
+      "durationHours": 96,
+      "maxSelect": 1,
+      "rules": {
+        "blindUntilVote": false,
+        "editable": true,
+        "anonymous": false,
+        "allowCustomOption": false,
+        "requireAuth": false
+      },
+      "options": [
+        {
+          "id": "p-comm-2-r1",
+          "label": "零弹窗广告与克制界面"
+        },
+        {
+          "id": "p-comm-2-r2",
+          "label": "内存占用与待机耗电"
+        },
+        {
+          "id": "p-comm-2-r3",
+          "label": "桌面与手机跨端同步"
+        },
+        {
+          "id": "p-comm-2-r4",
+          "label": "离线可用与本地数据导出"
+        }
+      ]
+    },
+    {
+      "id": "p-040",
+      "source": "official",
+      "type": "single",
+      "title": "餐厅强制扫码点单且不提供纸质菜单，你怎么看？",
+      "description": "本期投票已截止归档，支持查看最终票数分布与讨论。",
+      "status": "closed",
+      "durationHours": 24,
+      "maxSelect": 1,
+      "rules": {
+        "blindUntilVote": false,
+        "editable": false,
+        "anonymous": false,
+        "allowCustomOption": false,
+        "requireAuth": true
+      },
+      "options": [
+        {
+          "id": "p-040-x1",
+          "label": "强烈反对，必须保留纸质菜单"
+        },
+        {
+          "id": "p-040-x2",
+          "label": "免登录、无广告秒开才接受"
+        },
+        {
+          "id": "p-040-x3",
+          "label": "更喜欢扫码，社恐友好方便加菜"
+        }
+      ]
+    },
+    {
+      "id": "p-comm-3",
+      "source": "community",
+      "type": "single",
+      "title": "周末难得有半天完全属于自己，你最想用来做什么？",
+      "description": "抛开社交义务与待办，选出最能让你彻底回血的方式（游客可直投）。",
+      "status": "open",
+      "durationHours": 120,
+      "maxSelect": 1,
+      "rules": {
+        "blindUntilVote": false,
+        "editable": true,
+        "anonymous": false,
+        "allowCustomOption": true,
+        "requireAuth": false
+      },
+      "options": [
+        {
+          "id": "p-comm-3-l1",
+          "label": "宅家看电影或打游戏"
+        },
+        {
+          "id": "p-comm-3-l2",
+          "label": "去公园散步慢跑晒太阳"
+        },
+        {
+          "id": "p-comm-3-l3",
+          "label": "咖啡馆看书或折腾个人项目"
+        },
+        {
+          "id": "p-comm-3-l4",
+          "label": "做顿好饭并整理房间"
+        }
+      ]
+    },
+    {
+      "id": "p-039",
+      "source": "official",
+      "type": "pk",
+      "title": "高铁静音车厢是否应该扩大到全列一半以上？",
+      "description": "本期投票已结票归档，聚焦长途出行安静体验与亲子家庭车厢之间的平衡。",
+      "status": "closed",
+      "durationHours": 24,
+      "maxSelect": 1,
+      "rules": {
+        "blindUntilVote": false,
+        "editable": false,
+        "anonymous": false,
+        "allowCustomOption": false,
+        "requireAuth": true
+      },
+      "options": [
+        {
+          "id": "p-039-q1",
+          "label": "支持扩大，多数乘客更想要安静"
+        },
+        {
+          "id": "p-039-q2",
+          "label": "保持现状，需兼顾老人小孩出行"
+        }
+      ]
+    }
+  ],
+  "proposals": [
+    {
+      "id": "pr1",
+      "title": "外卖平台是否应该强制公开后厨实时监控？"
+    },
+    {
+      "id": "pr2",
+      "title": "周末发工作消息但声明“周一再看”，你反感吗？"
+    },
+    {
+      "id": "pr3",
+      "title": "买手机更看重 5500mAh 续航还是 180g 轻薄手感？"
+    }
+  ]
+}

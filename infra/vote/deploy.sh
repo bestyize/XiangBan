@@ -20,7 +20,7 @@ stage=$(ssh "${opts[@]}" "$host" 'mktemp -d /tmp/xb-vote.XXXXXXXX')
 cleanup() { ssh "${opts[@]}" "$host" "rm -rf -- '$stage'"; }
 trap cleanup EXIT
 scp -rq "${opts[@]}" "$bin" services/server-vote/web/dist services/server-vote/.env.example \
-  infra/vote/{publish-daily.py,xiangban-vote.service.example} "$host:$stage/"
+  infra/vote/{deliver.py,publish-daily.py,xiangban-vote.service.example} "$host:$stage/"
 
 ssh "${opts[@]}" "$host" "sudo bash -se -- '$stage' '$revision'" <<'REMOTE'
 set -euo pipefail
@@ -33,7 +33,7 @@ install -d -o xb-vote -g xb-vote -m 0750 "$base/data"
 release=$(mktemp -d "$base/release-$2.XXXXXXXX")
 chmod 755 "$release"
 install -m 0755 "$stage/server-vote" "$release/app"
-install -m 0644 "$stage/publish-daily.py" "$release/publish-daily.py"
+install -m 0644 "$stage/deliver.py" "$stage/publish-daily.py" "$release/"
 install -d -m 0755 "$release/web"
 cp -R "$stage/dist" "$release/web/dist"
 chmod -R a+rX "$release/web"
