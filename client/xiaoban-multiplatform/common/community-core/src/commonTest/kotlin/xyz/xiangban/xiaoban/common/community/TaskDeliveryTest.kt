@@ -42,6 +42,24 @@ class TaskDeliveryTest {
     }
 
     @Test
+    fun verifiesFileExtensionsOutsideTheOriginalList() {
+        val sql = tool("sql", "write_file", """{"path":"db/schema.sql","content":"ok"}""",
+            """{"path":"db/schema.sql","saved":true}""")
+        val ini = tool("ini", "write_file", """{"path":"config.ini","content":"ok"}""",
+            """{"path":"config.ini","saved":true}""")
+        val evidence = MobileTaskDelivery("请生成 report.md、db/schema.sql 和 `config.ini`。")
+        assertEquals(TaskState.Blocked, state(calls, evidence))
+        assertEquals(TaskState.Blocked, state(calls + sql, evidence))
+        assertEquals(TaskState.Completed, state(calls + sql + ini, evidence))
+    }
+
+    @Test
+    fun urlsAndNumericVersionsAreNotDeliveryFiles() {
+        val evidence = MobileTaskDelivery("按 https://example.com/template.ini 的 v3.1.13 版示例生成 report.md.")
+        assertEquals(TaskState.Completed, state(calls, evidence))
+    }
+
+    @Test
     fun laterDeletionAndOpaqueCommandsInvalidateFileEvidence() {
         val delete = tool("delete", "delete_file", """{"path":"out","recursive":true}""", """{"path":"out","deleted":true}""")
         assertEquals(TaskState.Blocked, state(calls + delete))

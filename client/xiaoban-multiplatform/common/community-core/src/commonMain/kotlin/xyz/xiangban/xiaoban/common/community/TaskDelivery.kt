@@ -25,9 +25,9 @@ private fun verifiedPath(raw: String?): String? =
     raw?.takeIf { it.isNotBlank() }?.let { runCatching { MobileWorkspaceLimits.path(it) }.getOrNull() }
 
 private val webAddress = Regex("""https?://[^\s`"'<>，。；、）】]+""", RegexOption.IGNORE_CASE)
+// Workspace files are not limited to a known list of extensions.
 private val filename = Regex(
-    """[a-zA-Z0-9_./-]+\.(?:txt|md|mdx|json|jsonl|ya?ml|xml|csv|tsv|html?|css|jsx?|tsx?|py|rs|kt|kts|toml|sh|pdf|docx?|xlsx?|pptx?|zip|apk|svg|png|jpe?g|webp|wav|mp3|glb)(?![a-zA-Z0-9_])""",
-    RegexOption.IGNORE_CASE,
+    """(?<![a-zA-Z0-9_./-])[a-zA-Z0-9_./-]+\.[a-zA-Z][a-zA-Z0-9_-]*(?![a-zA-Z0-9_/-]|\.[a-zA-Z0-9_.-])""",
 )
 
 private fun requestedPaths(request: String): Set<String> {
