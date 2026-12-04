@@ -22,7 +22,7 @@ pub struct TaskOutcome {
     pub verified_at_ms: Option<u64>,
     #[serde(default, skip_serializing_if="Option::is_none")]
     pub last_tool_call_id: Option<String>,
-    /// The only remaining failures were file lookups followed by a successful alternative read.
+    /// The only remaining failures were optional lookups followed by a successful alternative.
     /// Used with separate, positive acceptance evidence, never as proof on its own.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub(super) lookup_errors_only: bool,
@@ -110,6 +110,16 @@ pub(super) fn inspect_with_recovery(journal: &JsonlRunLog, session: &str, run: &
     inspect_request(journal, session, run, "")
 }
 
+/// Read-only discovery tools; never infer recovery for uploads, commands, or edits.
+fn discovery_route(name: &str) -> Option<(&'static str, &'static str)> {
+    match name {
+        "list_dir" => Some(("workspace", "path")),
+        "web_search" => Some(("web", "query")),
+        "web_fetch" => Some(("web", "url")),
+        _ => None,
+    }
+}
+
 pub(super) fn inspect_request(journal: &JsonlRunLog, session: &str, run: &str, request: &str) -> Result<(TaskOutcome, bool), String> {
     let inspection = journal.inspect(run).map_err(|e| e.to_string())?;
     // Read all tool end statuses using a bounded cursor, not model text.
@@ -128,6 +138,8 @@ pub(super) fn inspect_request(journal: &JsonlRunLog, session: &str, run: &str, r
     let mut last_successful_file_read = 0;
     let mut last_failed_file_read = 0;
     let mut unsafe_read_failures = std::collections::HashSet::new();
+    let mut discovery_failures = std::collections::HashMap::new();
+    let mut successful_discoveries = std::collections::HashMap::new();
     loop {
         let batch = journal.read_after(run, after, 100).map_err(|e| e.to_string())?;
         if batch.is_empty() { break; }
@@ -176,6 +188,11 @@ pub(super) fn inspect_request(journal: &JsonlRunLog, session: &str, run: &str, r
                             || matches!(key.0.as_str(), "web_search" | "web_fetch" | "web_extract" | "experience_recall" | "todo");
                         if failed {
                             failed_tools += 1;
+                            if discovery_route(&key.0).is_some() {
+                                let safe = !structured_content.as_ref().is_some_and(|v| v.get("harness_status").is_some())
+                                    && !output.starts_with("invalid arguments for `");
+                                discovery_failures.insert((key.0.clone(), key.1.to_string()), (record.sequence, safe));
+                            }
                             if key.0 == "read_file" {
                                 last_failed_file_read = record.sequence;
                                 let missing = structured_content.as_ref().is_some_and(|m| m["file_error"] == "not_found")
@@ -195,6 +212,12 @@ pub(super) fn inspect_request(journal: &JsonlRunLog, session: &str, run: &str, r
                             if key.0 == "read_file" {
                                 last_successful_file_read = record.sequence;
                                 unsafe_read_failures.remove(&key.1.to_string());
+                            }
+                            if let Some((family, field)) = discovery_route(&key.0) {
+                                if key.1[field].as_str().is_some_and(|target| !target.trim().is_empty())
+                                    && !structured_content.as_ref().is_some_and(|v| v.get("harness_status").is_some()) {
+                                    successful_discoveries.insert(family, record.sequence);
+                                }
                             }
                             // A later successful retry of the same operation can repair a
                             // failed attempt. A different tool/target is not proof of repair.
@@ -236,11 +259,19 @@ pub(super) fn inspect_request(journal: &JsonlRunLog, session: &str, run: &str, r
     let recovered_video = recovered_video && inspection.terminal && inspection.incomplete_tools.is_empty()
         && matches!(inspection.state, Some(RunState::Completed));
     let lookup_errors_only = inspection.state == Some(RunState::Completed) && status == Status::Partial
-        && !requested.is_empty() && pending_processes.is_empty() && !unresolved.is_empty() && last_successful_file_read > last_failed_file_read
+        && !requested.trim().is_empty() && pending_processes.is_empty() && !unresolved.is_empty()
         && unresolved.iter().all(|((name, args), _, _)| {
-            name == "read_file" && !unsafe_read_failures.contains(&args.to_string())
-                && args["path"].as_str().and_then(|p| p.rsplit(['/', '\\']).next()).is_some_and(|file|
-                    !file.is_empty() && !requested.contains(&file.to_lowercase()))
+            let non_required = |value: &str| !value.trim().is_empty() && !requested.contains(&value.trim().to_lowercase());
+            if name == "read_file" {
+                return last_successful_file_read > last_failed_file_read && !unsafe_read_failures.contains(&args.to_string())
+                    && args["path"].as_str().and_then(|p| p.rsplit(['/', '\\']).next()).is_some_and(non_required);
+            }
+            discovery_route(name).is_some_and(|(family, field)| {
+                discovery_failures.get(&(name.clone(), args.to_string())).is_some_and(|(sequence, safe)|
+                    *safe && successful_discoveries.get(family).is_some_and(|success| success > sequence))
+                    && args[field].as_str().is_some_and(|value| non_required(value) &&
+                        (name != "list_dir" || value.rsplit(['/', '\\']).next().is_some_and(non_required)))
+            })
         });
     Ok((TaskOutcome { lookup_errors_only, run_id: run.into(), session_id: session.into(), status,
         validator: "run_trace_only".into(),
@@ -332,6 +363,37 @@ mod tests {
         assert_eq!(outcome.status, Status::Partial);
         outcome.accept_recovered_delivery(&[root.join("report.csv")]);
         assert_eq!(outcome.status == Status::Succeeded, eligible, "{name}");
+    }
+    fs::remove_dir_all(root).unwrap();
+ }
+
+ #[test]
+ fn alternative_discovery_does_not_override_unfinished_delivery() {
+    use serde_json::json;
+    let root = std::env::temp_dir().join(format!("discovery-acceptance-{}", std::process::id()));
+    for (case, request, alternative, extra_failure, eligible) in [
+        ("alternate", "生成 report.csv", true, None, true),
+        ("required", "从 https://example.com/required 读取数据，生成 report.csv", true, None, false),
+        ("no_alternative", "生成 report.csv", false, None, false),
+        ("upload_failed", "生成 report.csv 并上传", true, Some("upload_file"), false),
+        ("process_failed", "生成 report.csv", true, Some("shell"), false),
+        ("permission_denied", "生成 report.csv", true, Some("web_fetch"), false),
+    ] {
+        let mut calls = vec![("web_fetch", json!({"url":"https://example.com/required"}), true, None)];
+        if alternative { calls.push(("web_search", json!({"query":"independent reference"}), false, None)); }
+        calls.push(("write_file", json!({"path":"report.csv"}), false, None));
+        if let Some(name) = extra_failure {
+            calls.push((name, json!({"url":"https://example.com/other"}), true,
+                (name == "web_fetch").then(|| json!({"harness_status":"permission_denied"}))));
+        }
+        let journal = completed_trace(&root.join(case), &calls);
+        let (mut outcome, _) = inspect_request(&journal, "s", "run", request).unwrap();
+        assert_eq!(outcome.status, Status::Partial, "{case}");
+        outcome.accept_recovered_delivery(&[]);
+        assert_eq!(outcome.status, Status::Partial, "{case}: no file evidence");
+        outcome.accept_recovered_delivery(&[root.join("report.csv")]);
+        assert_eq!(outcome.status == Status::Succeeded, eligible, "{case}");
+        assert!(outcome.evidence.contains("tool_errors="));
     }
     fs::remove_dir_all(root).unwrap();
  }
