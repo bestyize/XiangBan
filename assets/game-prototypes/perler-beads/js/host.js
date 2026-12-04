@@ -1,5 +1,6 @@
 // 小伴运行时协议 2 宿主桥（同时支持在普通浏览器中独立运行）
-const STORAGE_KEY = 'perler-bead-studio-v1';
+const STORAGE_KEY = 'perler-bead-studio-v2';
+const LEGACY_STORAGE_KEY = 'perler-bead-studio-v1';
 
 const sdk = typeof globalThis !== 'undefined' ? globalThis.xb : null;
 let readyCalled = false;
@@ -51,14 +52,33 @@ export const host = {
     };
   },
 
+  getLaunchQuery() {
+    const params = {};
+    try {
+      const search = new URLSearchParams(window.location.search);
+      for (const [k, v] of search.entries()) {
+        params[k] = v;
+      }
+      if (sdk?.info?.query && typeof sdk.info.query === 'object') {
+        Object.assign(params, sdk.info.query);
+      }
+    } catch (_) {}
+    return params;
+  },
+
   async loadState() {
     try {
       if (sdk?.storage?.get) {
         const data = await sdk.storage.get(STORAGE_KEY);
+        if (data) {
+          notifyStorageStatus(true, null);
+          return data;
+        }
+        const legacy = await sdk.storage.get(LEGACY_STORAGE_KEY).catch(() => null);
         notifyStorageStatus(true, null);
-        return data || null;
+        return legacy || null;
       }
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
       notifyStorageStatus(true, null);
       return raw ? JSON.parse(raw) : null;
     } catch (err) {
@@ -118,6 +138,55 @@ export const host = {
     } catch (_) {}
   },
 
+  canProfile() {
+    return Boolean(sdk?.can?.('profile') && typeof sdk.user?.profile === 'function');
+  },
+
+  async getProfile() {
+    if (!this.canProfile()) return null;
+    try {
+      const profile = await sdk.user.profile();
+      if (!profile) return null;
+      return {
+        openId: profile.openId || profile.id || null,
+        nickname: profile.nickname || profile.name || '小伴手作玩家',
+        avatar: profile.avatar || null,
+      };
+    } catch (_) {
+      return null;
+    }
+  },
+
+  canCopy() {
+    return Boolean(
+      (sdk?.can?.('clipboard') && typeof sdk.clipboard?.writeText === 'function') ||
+      (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) ||
+      typeof document !== 'undefined'
+    );
+  },
+
+  async copyText(text) {
+    const str = String(text ?? '');
+    if (sdk?.can?.('clipboard') && typeof sdk.clipboard?.writeText === 'function') {
+      await sdk.clipboard.writeText(str);
+      return { ok: true };
+    }
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(str);
+      return { ok: true };
+    }
+    const ta = document.createElement('textarea');
+    ta.value = str;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    return { ok: true, fallback: true };
+  },
+
   canShare() {
     return Boolean(
       (sdk?.can?.('share') && typeof sdk.share === 'function') ||
@@ -132,7 +201,7 @@ export const host = {
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       return navigator.share({ title, text });
     }
-    throw Object.assign(new Error('当前环境不支持直接分享'), { code: 'unsupported' });
+    throw Object.assign(new Error('当前环境不支持系统直享，已为你生成分享口令'), { code: 'unsupported' });
   },
 
   canSaveFile() {
@@ -144,7 +213,6 @@ export const host = {
       const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
       return sdk.files.save({ name: filename, mime: 'image/png', data: base64 });
     }
-    // 浏览器独立运行降级为原生下载
     const link = document.createElement('a');
     link.href = dataUrl;
     link.download = filename;
@@ -159,7 +227,6 @@ export function bindSafeAreaAndCapsule(onChange) {
   const apply = () => {
     const m = host.getLayoutMetrics();
     const root = document.documentElement;
-    // 如果宿主注入了对象但尚未设置 CSS 变量，补齐兜底，不覆盖宿主自带值
     if (m.safeTop > 0) root.style.setProperty('--xb-safe-top', `${m.safeTop}px`);
     if (m.safeRight > 0) root.style.setProperty('--xb-safe-right', `${m.safeRight}px`);
     if (m.safeBottom > 0) root.style.setProperty('--xb-safe-bottom', `${m.safeBottom}px`);

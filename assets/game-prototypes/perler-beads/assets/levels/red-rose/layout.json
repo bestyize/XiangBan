@@ -1,0 +1,115 @@
+{
+  "id": "red-rose",
+  "name": "红玫瑰",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................KKKK............................",
+    ".................KKPPPKKK.........................",
+    "...............KKPPRRRRRPKKKKKKKKK................",
+    "..............KPPRRRRRRRRRKPPPPPPPK...............",
+    ".............KKPPRRRRRRRRRRRRRPPPPKK..............",
+    "............KKPPRRRRRKKKKKRRRRRPPPPKK.............",
+    ".........KKKKKPRRRRRKKPPPPPKRRRRRRPPK.............",
+    ".......KKPPPPKPRRKKKPPRRRRRRKKRRRRRPKKKK..........",
+    ".......KPPPPKPRRKKKKPRRRRKKKKKKKKRRPKRRRKK........",
+    "......KKPPPRKPRRKKKPRRRKKPPPPPDDKRRRKRRRRKK.......",
+    "......KPPRRRKRRKKKKPRRKKPPKKPPKDDKRKRRRRRRK.......",
+    "......KPRRRRKKRKPPKPRKDPPKDDKPKDDKKKKRRRRRK.......",
+    "......KRRRRRDKRKPPPKKDDDDDDKPPKDDKPKKRRRAAK.......",
+    "......KKRRRDDDKKDPPPPKDDKKKPPRKKKPPKKRRAAAK.......",
+    ".......KKRRDDDKDDDDPPPKKKPPPRRRPPPKKRRRAAAK.......",
+    "........KKRKDDKDDDDDDPPPKKRRRKPPPPKRRRAAAK........",
+    "......KKKKPPKKKDDDDDDDDRRKKPPPPPPDKRRRAAKK........",
+    "......KRRRPPPPKKDDDDDDKKKPPPPPPDDDRRRAAKKK........",
+    ".....KRRRRKPPPPKDDDDKKKPPPPPPPDDDKRRRRRKRRK.......",
+    "....KKRRRRRPPPPPKDDDKPPPPPPDDDDDDRRRRRKKRRRK......",
+    "....KRRRRRRKKPPPPPPKKPDDDDDDDDDDKRRRKKKRRRRKK.....",
+    "....KKRRRRRKDKPPPPPPPKKDDDDDDDDKRRKKKKRRRRRRK.....",
+    "......KKRRRKRRKKKPPPPPPKDDDDDDKKKDDDKRRRRRKKK.....",
+    ".......KKRRKRRRRRRRRRRPPKDDDDKKDDDDDRRRRRK........",
+    "........KKRRKRRRRRRRRRRRRKDDKKDDDRRRRRRKK.........",
+    ".........KRRKKRRRRRRRRRRRKKKKDDDRRRRRRRK..........",
+    "..........KKRKKRRRRRRRRRKKKRRRRRRRRRRRKK..........",
+    "...........KKRKKKDDRRRKKKDDKKRRRRRRRKKK...........",
+    "............KKKKKKKKKKKRRRRRKKRRRRKKK.............",
+    ".....KK..........KKKMMKRRRRRKKKKKKK...............",
+    ".....KGKKKKKKKK...KKKMMKKKKKK.....................",
+    ".....KKGSSSSSSKKK...KMMMMKK.......................",
+    "......KGGGSSSSSSK...KMMMMK.............KK.........",
+    "......KGGGGGSSSSSK...KMMK.....KKKKKKKKKMK.........",
+    "......KKGGMGGGSSSKK.KMMMK...KKSSSSSSSSGKK.........",
+    ".......KGGGGGGGGSGK.KMMKK..KMSSSSSSSGGGK..........",
+    ".......KKGGGGGGGGGKKMMMK..KMMSSSGGGGGGKK..........",
+    "........KKGGGGGGGGGKMMKK.KMMSSGGGGGGGGK...........",
+    ".........KKKGGGKKKGMMMK..KMSSGGGGGGGGGK...........",
+    "...........KKKKK.KKMMMKKKGGGGGGGGGGGGKK...........",
+    "...................KMMKGGGKKGGGGGGGKKK............",
+    "...................KMMMMGK.KKKGGGKKK..............",
+    "...................KMMMMK....KKKKK................",
+    "....................KMMMKK........................",
+    "....................KKMMMK........................",
+    ".....................KKKKK........................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "K": {
+      "name": "酒红",
+      "hex": "#61122F",
+      "count": 437
+    },
+    "D": {
+      "name": "莓红",
+      "hex": "#AE1538",
+      "count": 122
+    },
+    "R": {
+      "name": "大红",
+      "hex": "#E62C46",
+      "count": 314
+    },
+    "P": {
+      "name": "珊瑚红",
+      "hex": "#FF6572",
+      "count": 166
+    },
+    "A": {
+      "name": "杏粉",
+      "hex": "#FFAB96",
+      "count": 15
+    },
+    "G": {
+      "name": "叶绿",
+      "hex": "#527E51",
+      "count": 99
+    },
+    "M": {
+      "name": "草绿",
+      "hex": "#79994E",
+      "count": 54
+    },
+    "S": {
+      "name": "浅芽绿",
+      "hex": "#C4DA91",
+      "count": 43
+    }
+  },
+  "beadCount": 1250,
+  "pieces": [
+    {
+      "id": "rose",
+      "name": "红玫瑰",
+      "beadCount": 1250,
+      "bounds": {
+        "column": 4,
+        "row": 2,
+        "width": 41,
+        "height": 46
+      }
+    }
+  ]
+}

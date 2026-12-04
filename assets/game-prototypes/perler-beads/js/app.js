@@ -1,1962 +1,2327 @@
-// 豆豆工坊 - 真实 29×29 标准大方板主状态机、自由平移判定、捏豆拖放与双指防误触
-import { BEAD_PALETTE, BOARD_SIZE, PATTERNS, getPatternById } from './patterns.js';
-import { BeadBoardRenderer, exportBoardRegionPng, exportFinishedPng, renderPatternThumbnail } from './renderer.js';
+// 豆豆工坊主控制器 · 3 底 Tab 小程序架构 + 50×50 精品 / 无限自由拼 / 照片转拼豆 / 双人合拼
+import { host, bindSafeAreaAndCapsule } from './host.js';
 import { sound } from './audio.js';
-import { bindSafeAreaAndCapsule, host } from './host.js';
+import {
+  OFFICIAL_LEVEL_META,
+  FREE_PALETTE,
+  FREE_PALETTE_MAP,
+  FREE_PALETTE_CATEGORIES,
+  loadOfficialLevel,
+  createCustomPattern,
+} from './patterns.js';
+import { BeadBoardRenderer, preloadSharedSprites, renderReferenceCard } from './renderer.js';
+import {
+  SAMPLE_PHOTOS,
+  generateSampleImage,
+  loadImageFromFile,
+  convertImageToBeadPattern,
+  renderBlueprintPng,
+} from './photo-converter.js';
+import { generateSharePoster } from './poster.js';
+import { createStore, formatElapsed } from './store.js';
+import { CoopSession, COOP_STICKERS, generateRoomCode } from './coop.js';
 
-const PIN_COLORS = ['#E8505B', '#F38B3C', '#58A36D', '#74B9EE', '#A98BE0', '#F27D98'];
+const MODE_LABELS = {
+  official: '官方精品',
+  free: '无限自由拼',
+  photo: '照片转拼豆',
+  coop: '双人合拼',
+};
 
 const $ = (id) => document.getElementById(id);
 
-const ui = {
-  btnBack: $('btnBack'),
-  brandLockup: $('brandLockup'),
-  studioTitleWrap: $('studioTitleWrap'),
-  studioPatternName: $('studioPatternName'),
-  studioProgressText: $('studioProgressText'),
-  studioMeterFill: $('studioMeterFill'),
-  btnGallery: $('btnGallery'),
-  galleryCountBadge: $('galleryCountBadge'),
-  btnMute: $('btnMute'),
-  iconSoundOn: $('iconSoundOn'),
-  iconSoundOff: $('iconSoundOff'),
-  btnStudioMenu: $('btnStudioMenu'),
-
-  viewHome: $('viewHome'),
-  viewStudio: $('viewStudio'),
-  viewGallery: $('viewGallery'),
-
-  heroStatsBadge: $('heroStatsBadge'),
-  heroStatsText: $('heroStatsText'),
-  btnQuickPlay: $('btnQuickPlay'),
-  diffTabs: $('diffTabs'),
-  patternGrid: $('patternGrid'),
-
-  boardStage: $('boardStage'),
-  beadCanvas: $('beadCanvas'),
-  studioRefBar: $('studioRefBar'),
-  btnRefCard: $('btnRefCard'),
-  refMiniCanvas: $('refMiniCanvas'),
-  btnToggleUnderlay: $('btnToggleUnderlay'),
-  underlayBtnLabel: $('underlayBtnLabel'),
-  refTipText: $('refTipText'),
-  stageBanner: $('stageBanner'),
-  stageBannerText: $('stageBannerText'),
-  btnLocate: $('btnLocate'),
-  cornerRightStack: $('cornerRightStack'),
-  btnStartIron: $('btnStartIron'),
-  btnStartIronLabel: $('btnStartIronLabel'),
-  btnZoomReset: $('btnZoomReset'),
-  zoomToggleLabel: $('zoomToggleLabel'),
-  peelPrompt: $('peelPrompt'),
-  btnPeelPaper: $('btnPeelPaper'),
-
-  dockPlacing: $('dockPlacing'),
-  dockIroning: $('dockIroning'),
-  dockPeeling: $('dockPeeling'),
-  dockFinished: $('dockFinished'),
-  btnDockPeel: $('btnDockPeel'),
-  toolBrush: $('toolBrush'),
-  toolEraser: $('toolEraser'),
-  btnToggleFocus: $('btnToggleFocus'),
-  btnUndo: $('btnUndo'),
-  beadBox: $('beadBox'),
-
-  ironRingFill: $('ironRingFill'),
-  ironPctText: $('ironPctText'),
-  ironStageTitle: $('ironStageTitle'),
-  ironStageHint: $('ironStageHint'),
-  btnAutoIron: $('btnAutoIron'),
-  btnCancelIron: $('btnCancelIron'),
-
-  finishedTitle: $('finishedTitle'),
-  finishedMeta: $('finishedMeta'),
-  btnSavePng: $('btnSavePng'),
-  btnShareWork: $('btnShareWork'),
-  btnNextPattern: $('btnNextPattern'),
-
-  galleryStatPill: $('galleryStatPill'),
-  corkboardGrid: $('corkboardGrid'),
-  corkboardEmpty: $('corkboardEmpty'),
-  btnEmptyGoHome: $('btnEmptyGoHome'),
-
-  studioSheetBackdrop: $('studioSheetBackdrop'),
-  btnCloseSheet: $('btnCloseSheet'),
-  sheetUnderlay: $('sheetUnderlay'),
-  toggleUnderlayPill: $('toggleUnderlayPill'),
-  sheetNumbers: $('sheetNumbers'),
-  toggleNumbersPill: $('toggleNumbersPill'),
-  sheetSmartLock: $('sheetSmartLock'),
-  toggleSmartLockPill: $('toggleSmartLockPill'),
-  sheetMute: $('sheetMute'),
-  toggleSoundPill: $('toggleSoundPill'),
-  sheetZoom: $('sheetZoom'),
-  sheetZoomText: $('sheetZoomText'),
-  sheetReset: $('sheetReset'),
-
-  modalBackdrop: $('modalBackdrop'),
-  modalClose: $('modalClose'),
-  modalBody: $('modalBody'),
-  dragBeadLayer: $('dragBeadLayer'),
-  dragBeadVisual: $('dragBeadVisual'),
-  dragBeadRing: $('dragBeadRing'),
-  toast: $('toast'),
-};
-
-let saveData = {
-  version: 3,
-  muted: false,
-  showUnderlay: false, // 默认真实 29×29 纯白干净大方板
-  showNumbers: true,
-  smartLock: true,
-  lastPatternId: 'sunny-corgi',
-  totalBeadsPlaced: 0,
-  works: {},
-};
-
-const state = {
-  view: 'home',
-  filterDiff: 'all',
-  pattern: PATTERNS[0],
-  placed: [], // 始终为 29×29
-  meltGrid: [], // 始终为 29×29
-  activeRegion: null, // 熨烫与揭纸对应的真实包围盒 { minX, maxX, minY, maxY }
-  phase: 'placing',
-  selectedColor: null,
-  tool: 'brush',
-  focusCurrentColor: false,
-  undoStack: [],
-  cursorCell: null,
-  elapsedSec: 0,
-  autoIroning: false,
-  autoIronAngle: 0,
-  peelAnimating: false,
-  ironProgress: 0,
-  sessionStarted: false,
-  dragPreview: null,
-  readyChimed: false,
-  ironedMatchedPattern: false,
-};
-
-const beadDrag = {
-  pending: false,
-  active: false,
-  pointerId: null,
-  pointerType: 'touch',
-  colorKey: null,
-  sourceEl: null,
-  fromCell: null,
-  startX: 0,
-  startY: 0,
-  lastSnapKey: null,
-  target: null,
-};
-
+const store = createStore(host);
 let renderer = null;
-let saveTimer = null;
+let rafId = null;
+let lastFrameAt = 0;
+
+// 导航状态
+let activeTab = 'lobby';
+let activeView = 'lobby';
+let collectionFilter = 'all';
+
+// 当前制作台会话状态
+let studio = null;
+let coopSession = null;
+let clearBoardArmedUntil = 0;
+
+// 照片转拼豆状态
+let photoState = {
+  sourceImage: null,
+  sourceName: '落日橘猫',
+  sampleId: 'sunset-cat',
+  gridSize: 24,
+  maxColors: 10,
+  contrast: 0,
+  saturation: 8,
+  zoom: 1,
+  removeBg: false,
+  result: null,
+};
+
+// 双人合拼大厅选择状态
+let coopLobbyState = {
+  patternId: OFFICIAL_LEVEL_META[0].id,
+  roomCode: generateRoomCode(),
+};
+
+// 弹窗上下文
+let latestCompletedItem = null;
+let activeDetailItemId = null;
+let activePosterDataUrl = null;
+let activePosterMeta = null;
+let refModalHighlightKey = null;
+let detailDeleteArmedUntil = 0;
+
+// 豆盒分类（自由拼）
+let freePaletteCategory = 'all';
+
+// Toast 定时器
 let toastTimer = null;
-let bannerTimer = null;
-let lastFrameTime = performance.now();
+let stageHintTimer = null;
 
-const pointers = new Map();
-let pinchStartDist = 0;
-let pinchStartZoom = 1;
-let lastPanMid = null;
-// 单指豆板交互：轻点 (<8px) 精放/取走一颗豆；拖动 (>=8px) 单指平移 29×29 大方板（绝不连续刷豆）
-let boardGesture = null; // { pointerId, pointerType, startX, startY, lastX, lastY, hitCell, mode: 'pending' | 'pan' }
-let currentStrokeUndo = [];
-let ironLastPoint = null;
-let ironHapticCooldown = 0;
-let ironAudioLevel = 0;
-
-function showToast(msg, duration = 2000) {
-  ui.toast.textContent = msg;
-  ui.toast.classList.add('visible');
+function showToast(msg, duration = 2200) {
+  const el = $('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
-    ui.toast.classList.remove('visible');
+    el.hidden = true;
   }, duration);
 }
 
-function showStageBanner(text, autoHideMs = 3400) {
-  ui.stageBannerText.textContent = text;
-  ui.stageBanner.hidden = false;
-  requestAnimationFrame(() => ui.stageBanner.classList.add('visible'));
-  clearTimeout(bannerTimer);
-  if (autoHideMs > 0) {
-    bannerTimer = setTimeout(() => {
-      ui.stageBanner.classList.remove('visible');
-    }, autoHideMs);
+function showStageHint(msg, duration = 2600) {
+  const box = $('stageBanner');
+  const txt = $('stageBannerText');
+  if (!box || !txt) return;
+  txt.textContent = msg;
+  box.hidden = false;
+  clearTimeout(stageHintTimer);
+  stageHintTimer = setTimeout(() => {
+    box.hidden = true;
+  }, duration);
+}
+
+function triggerHaptic(style = 'light') {
+  if (store.getState().settings.haptics !== false) {
+    host.haptic(style);
   }
 }
 
-function formatDuration(seconds) {
-  const s = Math.max(1, Math.round(seconds || 0));
-  const m = Math.floor(s / 60);
-  const rem = s % 60;
-  return m > 0 ? `${m}分${String(rem).padStart(2, '0')}秒` : `${rem}秒`;
+function openModal(id) {
+  const el = $(id);
+  if (el) el.hidden = false;
 }
 
-function createEmptyBoard(fillValue = null) {
-  return Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(fillValue));
+function closeModal(id) {
+  const el = $(id);
+  if (el) el.hidden = true;
 }
 
-// 兼容旧存档：若旧版 placed 是紧凑尺寸，自动居中迁移到 29×29 大方板
-function normalizeBoardGrid(rawGrid, pattern) {
-  if (!Array.isArray(rawGrid) || !rawGrid.length) return createEmptyBoard(null);
-  if (rawGrid.length === BOARD_SIZE && rawGrid[0]?.length === BOARD_SIZE) {
-    return rawGrid.map((row) => row.slice());
+function closeAllModals() {
+  ['modalComplete', 'modalPoster', 'modalReference', 'modalCharmDetail', 'modalLogin', 'modalStudioMenu']
+    .forEach(closeModal);
+}
+
+// ==================== 视图与历史栈导航 ====================
+function setView(viewName, { pushHistory = false, tab = null } = {}) {
+  const isPrimaryTab = viewName === 'lobby' || viewName === 'collection' || viewName === 'mine';
+  if (isPrimaryTab) {
+    activeTab = tab || viewName;
   }
-  const board = createEmptyBoard(null);
-  if (rawGrid.length === pattern.height && rawGrid[0]?.length === pattern.width) {
-    for (let y = 0; y < pattern.height; y += 1) {
-      for (let x = 0; x < pattern.width; x += 1) {
-        const v = rawGrid[y][x];
-        if (v) board[y + pattern.offsetY][x + pattern.offsetX] = v;
-      }
-    }
-  }
-  return board;
-}
+  activeView = viewName;
 
-function scheduleSave() {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    persistCurrentWork();
-    host.saveState(saveData);
-  }, 220);
-}
+  document.querySelectorAll('.view').forEach((v) => {
+    v.classList.toggle('active', v.dataset.view === viewName);
+  });
 
-function saveImmediately() {
-  clearTimeout(saveTimer);
-  persistCurrentWork();
-  host.saveState(saveData);
-}
+  const shell = $('appShell');
+  shell.classList.toggle('mode-studio', viewName === 'studio');
 
-function persistCurrentWork() {
-  if (!state.pattern || !state.placed.length) return;
-  const pid = state.pattern.id;
-  const prev = saveData.works[pid] || {};
-  saveData.works[pid] = {
-    ...prev,
-    placed: state.placed.map((row) => row.slice()),
-    phase: state.phase === 'peeling' ? 'ironing' : state.phase,
-    elapsedSec: Math.round(state.elapsedSec),
-  };
-  saveData.lastPatternId = pid;
-}
+  const tabbar = $('bottomTabbar');
+  tabbar.hidden = !isPrimaryTab;
 
-// 评估 29×29 大方板当前状态（支持纯白裸板任意位置自由平移完胜判定！）
-function evaluateBoard(pattern, boardGrid, showUnderlay) {
-  const placedCounts = {};
-  let totalPlaced = 0;
-  let minX = BOARD_SIZE;
-  let maxX = -1;
-  let minY = BOARD_SIZE;
-  let maxY = -1;
+  document.querySelectorAll('.tab-item').forEach((btn) => {
+    const isAct = btn.dataset.tab === activeTab;
+    btn.classList.toggle('active', isAct);
+    btn.setAttribute('aria-selected', String(isAct));
+  });
 
-  for (let y = 0; y < BOARD_SIZE; y += 1) {
-    for (let x = 0; x < BOARD_SIZE; x += 1) {
-      const ch = boardGrid?.[y]?.[x];
-      if (!ch) continue;
-      totalPlaced += 1;
-      placedCounts[ch] = (placedCounts[ch] || 0) + 1;
-      if (x < minX) minX = x;
-      if (x > maxX) maxX = x;
-      if (y < minY) minY = y;
-      if (y > maxY) maxY = y;
-    }
+  if (pushHistory) {
+    try {
+      history.pushState({ view: viewName, tab: activeTab }, '');
+    } catch (_) {}
   }
 
-  // 1. 先算居中标准对位统计（垫底图模式以此为准）
-  let centerCorrect = 0;
-  let centerWrong = 0;
-  const centerRemaining = {};
-  for (const c of pattern.colors) centerRemaining[c.key] = 0;
-
-  for (let y = 0; y < BOARD_SIZE; y += 1) {
-    for (let x = 0; x < BOARD_SIZE; x += 1) {
-      const px = x - pattern.offsetX;
-      const py = y - pattern.offsetY;
-      const target =
-        px >= 0 && py >= 0 && px < pattern.width && py < pattern.height
-          ? pattern.cells[py][px]
-          : null;
-      const actual = boardGrid?.[y]?.[x] || null;
-      if (target) {
-        if (actual === target) centerCorrect += 1;
-        else {
-          centerRemaining[target] = (centerRemaining[target] || 0) + 1;
-          if (actual) centerWrong += 1;
-        }
-      } else if (actual) {
-        centerWrong += 1;
-      }
-    }
-  }
-
-  // 2. 自由平移完胜判定：在 29×29 任意位置把整个图案的形状和颜色完全拼对即通关！
-  let isComplete = centerCorrect === pattern.totalBeads && centerWrong === 0;
-  let matchedRegion = isComplete
-    ? {
-        minX: pattern.offsetX + pattern.tightBounds.minX,
-        maxX: pattern.offsetX + pattern.tightBounds.maxX,
-        minY: pattern.offsetY + pattern.tightBounds.minY,
-        maxY: pattern.offsetY + pattern.tightBounds.maxY,
-      }
-    : null;
-
-  if (!isComplete && totalPlaced === pattern.totalBeads && maxX >= minX && maxY >= minY) {
-    const tb = pattern.tightBounds;
-    if (maxX - minX + 1 === tb.width && maxY - minY + 1 === tb.height) {
-      let allMatch = true;
-      const shiftX = minX - tb.minX;
-      const shiftY = minY - tb.minY;
-      for (let py = tb.minY; py <= tb.maxY && allMatch; py += 1) {
-        for (let px = tb.minX; px <= tb.maxX; px += 1) {
-          const expected = pattern.cells[py][px];
-          const actual = boardGrid[py + shiftY]?.[px + shiftX] || null;
-          if (expected !== actual) {
-            allMatch = false;
-            break;
-          }
-        }
-      }
-      if (allMatch) {
-        isComplete = true;
-        matchedRegion = { minX, maxX, minY, maxY };
-      }
-    }
-  }
-
-  // 3. 纯白裸板时每色剩余量按“图纸各色总量 - 板上已放该色数量”显示，方便自由位置拼图计数
-  const remainingByColor = {};
-  if (showUnderlay) {
-    Object.assign(remainingByColor, centerRemaining);
-  } else {
-    for (const c of pattern.colors) {
-      remainingByColor[c.key] = Math.max(0, c.count - (placedCounts[c.key] || 0));
-    }
-  }
-
-  const displayProgress = showUnderlay
-    ? centerCorrect
-    : isComplete
-    ? pattern.totalBeads
-    : Math.min(pattern.totalBeads, totalPlaced);
-
-  return {
-    totalPlaced,
-    total: pattern.totalBeads,
-    correct: isComplete ? pattern.totalBeads : displayProgress,
-    centerCorrect,
-    wrong: centerWrong,
-    remainingByColor,
-    isComplete,
-    matchedRegion,
-    placedBounds: totalPlaced > 0 ? { minX, maxX, minY, maxY } : null,
-  };
-}
-
-function getCompletedCount() {
-  return PATTERNS.filter((p) => Boolean(saveData.works[p.id]?.completedAt)).length;
-}
-
-function syncZoomToggleUI() {
-  if (!renderer) return;
-  const isWhole = renderer.zoom <= 1.06 && Math.hypot(renderer.panX, renderer.panY) < 18;
-  ui.btnZoomReset.hidden = state.phase !== 'placing';
-  ui.zoomToggleLabel.textContent = isWhole ? '聚焦图案' : '全景 29×29';
-  ui.sheetZoomText.textContent = isWhole ? '聚焦图案' : '看整块 29×29';
-}
-
-// ==================== 路由与导航 ====================
-function syncHistory(viewName, push = true) {
-  const payload = { view: viewName, patternId: state.pattern?.id || null };
-  try {
-    if (push) history.pushState(payload, '');
-    else history.replaceState(payload, '');
-  } catch (_) {}
-}
-
-function switchView(nextView, { pushHistory = true } = {}) {
-  closeSheet();
-  closeModal();
-
-  if (state.view === 'studio' && nextView !== 'studio') {
-    sound.stopIroning();
-    state.autoIroning = false;
-    finishBeadDrag(true);
-    saveImmediately();
-  }
-
-  state.view = nextView;
-  ui.viewHome.classList.toggle('active', nextView === 'home');
-  ui.viewStudio.classList.toggle('active', nextView === 'studio');
-  ui.viewGallery.classList.toggle('active', nextView === 'gallery');
-
-  const isHome = nextView === 'home';
-  const isStudio = nextView === 'studio';
-  ui.btnBack.hidden = isHome;
-  ui.brandLockup.hidden = !isHome;
-  ui.studioTitleWrap.hidden = !isStudio;
-  ui.btnGallery.hidden = !isHome;
-  ui.btnMute.hidden = isStudio;
-  ui.btnStudioMenu.hidden = !isStudio;
-
-  if (nextView === 'home') {
-    renderHome();
-  } else if (nextView === 'gallery') {
-    renderGallery();
-  } else if (nextView === 'studio') {
+  if (viewName === 'studio') {
     requestAnimationFrame(() => {
-      renderer.resize();
-      if (state.phase === 'ironing' || state.phase === 'peeling' || state.phase === 'finished') {
-        const reg = state.activeRegion || {
-          minX: state.pattern.offsetX,
-          maxX: state.pattern.offsetX + state.pattern.width - 1,
-          minY: state.pattern.offsetY,
-          maxY: state.pattern.offsetY + state.pattern.height - 1,
-        };
-        renderer.fitToRegion(reg.minX, reg.minY, reg.maxX, reg.maxY, 1.5);
-      } else {
-        renderer.fitToPattern(state.pattern);
-      }
-      syncZoomToggleUI();
-      renderMiniRefCard();
+      renderer?.resize();
     });
+  } else {
+    sound.stopIroning();
+    if (viewName === 'lobby') renderLobby();
+    if (viewName === 'collection') renderCollection();
+    if (viewName === 'mine') renderMine();
   }
-
-  if (pushHistory) syncHistory(nextView, true);
 }
 
-window.addEventListener('popstate', (event) => {
-  if (!ui.studioSheetBackdrop.hidden) {
-    closeSheet();
-    syncHistory(state.view, true);
+function leaveStudioToTab(targetTab = activeTab) {
+  if (studio) {
+    persistCurrentDraft();
+    sound.stopIroning();
+  }
+  if (coopSession) {
+    coopSession.disconnect();
+    coopSession = null;
+  }
+  studio = null;
+  setView(targetTab, { pushHistory: false, tab: targetTab });
+}
+
+function handleBackNavigation() {
+  // 若有打开弹窗先关弹窗
+  const openModalId = ['modalPoster', 'modalComplete', 'modalReference', 'modalCharmDetail', 'modalLogin', 'modalStudioMenu']
+    .find((id) => !$(id)?.hidden);
+  if (openModalId) {
+    closeModal(openModalId);
     return;
   }
-  if (!ui.modalBackdrop.hidden) {
-    closeModal();
-    syncHistory(state.view, true);
-    return;
-  }
-  const target = event.state?.view || 'home';
-  if (target !== state.view) {
-    switchView(target, { pushHistory: false });
-  }
-});
-
-// ==================== 首页渲染 ====================
-function renderHome() {
-  const completedCount = getCompletedCount();
-  ui.galleryCountBadge.textContent = String(completedCount);
-  ui.galleryCountBadge.hidden = completedCount === 0;
-  ui.heroStatsBadge.textContent = `${completedCount} / ${PATTERNS.length} 已收藏`;
-  ui.heroStatsText.textContent =
-    saveData.totalBeadsPlaced > 0
-      ? `29×29 标准大方板 · 累计摆下 ${saveData.totalBeadsPlaced} 颗豆`
-      : `${PATTERNS.length} 款原创手作图纸 · 真实 29×29 标准大方板`;
-
-  const resumePattern = getPatternById(saveData.lastPatternId);
-  const resumeWork = saveData.works[resumePattern.id];
-  if (resumeWork && resumeWork.phase !== 'finished' && resumeWork.placed) {
-    const board = normalizeBoardGrid(resumeWork.placed, resumePattern);
-    const stats = evaluateBoard(resumePattern, board, false);
-    if (stats.totalPlaced > 0) {
-      ui.btnQuickPlay.textContent = `继续《${resumePattern.name}》`;
-    } else {
-      ui.btnQuickPlay.textContent = `开始拼《${resumePattern.name}》`;
+  if (activeView === 'studio') {
+    if (studio?.stage === 'ironing') {
+      cancelIroningFlow();
+      return;
     }
+    leaveStudioToTab(activeTab);
+    return;
+  }
+  if (activeView === 'photo' || activeView === 'coop-lobby') {
+    setView(activeTab, { pushHistory: false, tab: activeTab });
+  }
+}
+
+// ==================== 音效按钮同步 ====================
+function syncSoundUI() {
+  const muted = Boolean(store.getState().settings.muted);
+  sound.setMuted(muted);
+  document.querySelectorAll('.icon-sound-on').forEach((el) => { el.hidden = muted; });
+  document.querySelectorAll('.icon-sound-off').forEach((el) => { el.hidden = !muted; });
+  const setSound = $('setSound');
+  if (setSound) setSound.checked = !muted;
+}
+
+function toggleMute() {
+  sound.unlock();
+  const next = !store.getState().settings.muted;
+  store.updateSettings({ muted: next });
+  syncSoundUI();
+  showToast(next ? '已开启静音' : '已恢复手作音效');
+}
+
+// ==================== Tab 1：大厅渲染 ====================
+function renderLobby() {
+  const state = store.getState();
+  const drafts = store.listDrafts();
+  const collectionCount = state.collection.length;
+
+  // 顶部云端同步芯片
+  const syncDot = $('lobbySyncDot');
+  const syncLabel = $('lobbySyncLabel');
+  if (state.account.loggedIn) {
+    syncDot.classList.add('synced');
+    syncLabel.textContent = `${state.account.nickname} · 已同步`;
   } else {
-    const nextUnfinished = PATTERNS.find((p) => !saveData.works[p.id]?.completedAt) || PATTERNS[0];
-    ui.btnQuickPlay.textContent = `开始拼《${nextUnfinished.name}》`;
+    syncDot.classList.remove('synced');
+    syncLabel.textContent = '本地保存 · 去登录';
   }
 
-  let list = PATTERNS;
-  if (state.filterDiff === 'easy') list = PATTERNS.filter((p) => p.difficulty === 'easy');
-  else if (state.filterDiff === 'medium') list = PATTERNS.filter((p) => p.difficulty === 'medium');
-  else if (state.filterDiff === 'large') {
-    list = PATTERNS.filter((p) => p.difficulty === 'hard' || p.difficulty === 'master');
+  $('heroCollectionBadge').textContent = `${collectionCount} 件已定型`;
+  const tabBadge = $('tabCollectionBadge');
+  tabBadge.hidden = collectionCount === 0;
+  tabBadge.textContent = String(collectionCount);
+
+  // 自动保存续拼条（仅展示有效有进度的草稿）
+  const latestDraft = drafts.find((d) => Number(d.beadCount) > 0) || null;
+  const resumeStrip = $('resumeStrip');
+  if (latestDraft) {
+    resumeStrip.hidden = false;
+    $('resumeTag').textContent = `${MODE_LABELS[latestDraft.mode] || '手作草稿'} · 自动保存`;
+    $('resumeTitle').textContent = latestDraft.title || '拼豆草稿';
+    const count = Number(latestDraft.beadCount) || 0;
+    const progressStr = latestDraft.targetCount > 0
+      ? `已摆 ${count} / ${latestDraft.targetCount} 颗`
+      : `已摆 ${count} 颗 · 无限格`;
+    $('resumeMeta').textContent = progressStr;
+    $('btnHeroStart').textContent = '继续上次拼豆';
+  } else {
+    resumeStrip.hidden = true;
+    $('btnHeroStart').textContent = '拼草莓柯基';
   }
 
-  ui.diffTabs.hidden = PATTERNS.length <= 1;
-  ui.patternGrid.classList.toggle('single-item', list.length === 1);
-  ui.patternGrid.innerHTML = '';
-  for (const pattern of list) {
-    const work = saveData.works[pattern.id];
-    const isDone = Boolean(work?.completedAt);
-    const board = work?.placed ? normalizeBoardGrid(work.placed, pattern) : null;
-    const stats = board ? evaluateBoard(pattern, board, false) : null;
-    const pct = isDone
-      ? 100
-      : stats
-      ? Math.min(99, Math.round((stats.totalPlaced / stats.total) * 100))
-      : 0;
+  // 4 款官方 50×50 精品卡片
+  const grid = $('officialGrid');
+  grid.innerHTML = '';
+  const doneIds = new Set(state.collection.filter((c) => c.patternId).map((c) => c.patternId));
+
+  OFFICIAL_LEVEL_META.forEach((meta) => {
+    const draft = store.getDraft(`official:${meta.id}`);
+    const placedCount = draft?.beadCount || 0;
+    const pct = meta.beadCount > 0 ? Math.min(100, Math.round((placedCount / meta.beadCount) * 100)) : 0;
+    const isDone = doneIds.has(meta.id);
 
     const card = document.createElement('button');
     card.className = 'pattern-card';
-    card.dataset.patternId = pattern.id;
-
-    let stampHtml = '';
-    if (isDone) stampHtml = '<span class="pattern-stamp done">已定型</span>';
-    else if (pct > 0) stampHtml = `<span class="pattern-stamp progress">${pct}%</span>`;
-
+    card.dataset.levelId = meta.id;
     card.innerHTML = `
-      <div class="pattern-thumb-box">
-        <canvas width="180" height="180" aria-hidden="true"></canvas>
-        ${stampHtml}
+      <div class="pattern-thumb-wrap">
+        <span class="pattern-tag-pill">${meta.tag}</span>
+        ${isDone ? '<span class="pattern-done-pill">已定型 ✓</span>' : ''}
+        <img src="${meta.fusedSrc}" alt="${meta.name}" loading="lazy">
       </div>
-      <div class="pattern-card-title">
-        <strong>${pattern.name}</strong>
-        <span class="pattern-size-tag">${pattern.width}×${pattern.height}</span>
-      </div>
-      <div class="pattern-meta">
-        <span>${pattern.tag}</span>
-        <span>${pattern.totalBeads} 颗</span>
-      </div>
-      <div class="mini-progress-track">
-        <div class="mini-progress-fill ${isDone ? 'done' : ''}" style="width:${pct}%"></div>
+      <div class="pattern-card-body">
+        <div class="pattern-card-title">
+          <strong>${meta.name}</strong>
+        </div>
+        <p class="pattern-card-sub">${meta.subtitle}</p>
+        <div class="pattern-meta-row">
+          <span>${meta.beadCount} 颗 · ${meta.colorCount} 色</span>
+          <span class="theme-dots">
+            <i style="background:${meta.theme.accent}"></i>
+            <i style="background:${meta.theme.secondary}"></i>
+          </span>
+        </div>
+        ${placedCount > 0 ? `<div class="pattern-mini-bar"><span style="width:${pct}%"></span></div>` : ''}
       </div>
     `;
-
     card.addEventListener('click', () => {
       sound.unlock();
-      sound.playColorSelect();
-      openPattern(pattern.id);
+      openOfficialStudio(meta.id);
     });
+    grid.appendChild(card);
+  });
+}
 
-    ui.patternGrid.appendChild(card);
+// ==================== Tab 2：收藏软木板渲染 ====================
+function renderCollection() {
+  const items = store.getCollection(collectionFilter);
+  const allCount = store.getState().collection.length;
 
-    const thumbCanvas = card.querySelector('canvas');
-    requestAnimationFrame(() => {
-      renderPatternThumbnail(thumbCanvas, pattern, {
-        placed: null,
-        melted: isDone,
-        paddingRatio: 0.1,
+  $('collectionTotalChip').textContent = `${allCount} 件`;
+  $('collectionSubtitle').textContent = allCount > 0
+    ? `共定型 ${allCount} 件手作挂件 · 点击可导出 PNG 或生成纪念海报`
+    : '定型后的手作挂件都会钉在这里';
+
+  const grid = $('corkboardGrid');
+  const empty = $('corkEmpty');
+  grid.innerHTML = '';
+
+  if (items.length === 0) {
+    empty.hidden = false;
+    return;
+  }
+  empty.hidden = true;
+
+  items.forEach((item) => {
+    const card = document.createElement('button');
+    card.className = 'polaroid-card';
+    card.style.setProperty('--tilt', `${item.tiltDeg || 0}deg`);
+    card.innerHTML = `
+      <span class="pushpin" style="--pin:${item.pinColor || '#E66858'}"></span>
+      <div class="polaroid-window">
+        <img src="${item.thumbDataUrl}" alt="${item.title}">
+      </div>
+      <strong>${escapeHtml(item.title)}</strong>
+      <div class="polaroid-meta">
+        <span>${MODE_LABELS[item.mode] || '手作'}</span>
+        <span>${item.beadCount || 0} 颗</span>
+      </div>
+    `;
+    card.addEventListener('click', () => openCharmDetail(item.id));
+    grid.appendChild(card);
+  });
+}
+
+// ==================== Tab 3：我的页面渲染 ====================
+function renderMine() {
+  const state = store.getState();
+  const acc = state.account;
+
+  const avatar = $('accountAvatar');
+  avatar.style.background = acc.avatarColor || '#E66858';
+  avatar.textContent = (acc.nickname || '手').trim().slice(0, 1);
+
+  $('accountName').textContent = acc.nickname || '手作访客';
+  const badge = $('accountBadge');
+  badge.textContent = acc.loggedIn ? '云端已同步' : '本地访客';
+  badge.classList.toggle('synced', acc.loggedIn);
+
+  $('accountDesc').textContent = acc.loggedIn
+    ? `已自动合并本地草稿与软木板作品，所有新作将署名「${acc.nickname}」。`
+    : '登录后自动合并本地拼豆草稿与软木板收藏，随时续拼与分享署名。';
+
+  const actionBtn = $('btnAccountAction');
+  actionBtn.textContent = acc.loggedIn ? '退出' : '登录';
+  actionBtn.className = acc.loggedIn ? 'secondary-btn compact' : 'primary-btn compact';
+
+  // 4 项统计
+  $('statCompleted').textContent = String(state.stats.completedCount || 0);
+  $('statBeads').textContent = String(state.stats.totalBeadsPlaced || 0);
+  $('statCoop').textContent = String(state.stats.coopSessions || 0);
+  $('statShared').textContent = String(state.stats.sharedCount || 0);
+
+  // 自动保存草稿
+  const drafts = store.listDrafts();
+  $('draftCountPill').textContent = `${drafts.length} 份`;
+  const draftsWrap = $('mineDraftsList');
+  draftsWrap.innerHTML = '';
+  if (drafts.length === 0) {
+    draftsWrap.innerHTML = '<p class="empty-inline">还没有未完草稿，去大厅选一张 50×50 图纸或开一板自由拼吧。</p>';
+  } else {
+    drafts.forEach((d) => {
+      const row = document.createElement('div');
+      row.className = 'draft-row';
+      const progressText = d.targetCount > 0
+        ? `${d.beadCount || 0} / ${d.targetCount} 颗`
+        : `${d.beadCount || 0} 颗 · 无限格`;
+      row.innerHTML = `
+        <div class="draft-row-info">
+          <strong>${escapeHtml(d.title || '未命名草稿')}</strong>
+          <span>${MODE_LABELS[d.mode] || '拼豆'} · ${progressText} · ${formatRelativeTime(d.updatedAt)}</span>
+        </div>
+        <div class="draft-row-actions">
+          <button class="secondary-btn compact" data-resume="${d.id}">续拼</button>
+          <button class="text-btn" data-del-draft="${d.id}" aria-label="删除草稿">删</button>
+        </div>
+      `;
+      row.querySelector('[data-resume]').addEventListener('click', () => resumeDraft(d));
+      row.querySelector('[data-del-draft]').addEventListener('click', () => {
+        store.deleteDraft(d.id);
+        showToast('已删除该草稿');
+        renderMine();
+        renderLobby();
       });
+      draftsWrap.appendChild(row);
     });
+  }
+
+  // 分享足迹
+  const sharedWrap = $('mineSharedList');
+  sharedWrap.innerHTML = '';
+  if (state.sharedWorks.length === 0) {
+    sharedWrap.innerHTML = '<p class="empty-inline">在作品定型后生成纪念海报并分享，就会出现在这里。</p>';
+  } else {
+    state.sharedWorks.slice(0, 8).forEach((s) => {
+      const row = document.createElement('div');
+      row.className = 'draft-row';
+      row.innerHTML = `
+        <div class="draft-row-info">
+          <strong>${escapeHtml(s.title)}</strong>
+          <span>${MODE_LABELS[s.mode] || '手作'} · 分享码 ${s.shareCode} · ${formatRelativeTime(s.sharedAt)}</span>
+        </div>
+        <button class="secondary-btn compact" data-copy-code="${s.shareCode}">复制口令</button>
+      `;
+      row.querySelector('[data-copy-code]').addEventListener('click', async () => {
+        await host.copyText(`我在《豆豆工坊》完成了拼豆作品「${s.title}」(${s.shareCode})！`);
+        showToast('已复制分享口令');
+      });
+      sharedWrap.appendChild(row);
+    });
+  }
+
+  // 偏好开关
+  $('setSound').checked = !state.settings.muted;
+  $('setHaptics').checked = state.settings.haptics !== false;
+  $('setCoords').checked = state.settings.showGridCoords !== false;
+}
+
+// ==================== 制作台启动入口（官方 / 自由拼 / 照片 / 双人） ====================
+async function openOfficialStudio(levelId) {
+  try {
+    const pattern = await loadOfficialLevel(levelId);
+    const draftId = `official:${pattern.id}`;
+    const draft = store.getDraft(draftId);
+    await launchStudioSession({
+      draftId,
+      mode: 'official',
+      title: pattern.name,
+      pattern,
+      paletteMap: pattern.palette,
+      paletteList: pattern.paletteList,
+      savedCells: draft?.cells || {},
+      elapsedSec: draft?.elapsedSec || 0,
+    });
+  } catch (err) {
+    showToast('图纸加载失败，请重试');
   }
 }
 
-// ==================== 收藏墙渲染 ====================
-function renderGallery() {
-  const finishedPatterns = PATTERNS.filter((p) => Boolean(saveData.works[p.id]?.completedAt));
-  ui.galleryStatPill.textContent = `${finishedPatterns.length} / ${PATTERNS.length}`;
-  ui.galleryCountBadge.textContent = String(finishedPatterns.length);
-
-  ui.corkboardGrid.innerHTML = '';
-  ui.corkboardEmpty.hidden = finishedPatterns.length > 0;
-  ui.corkboardGrid.hidden = finishedPatterns.length === 0;
-
-  finishedPatterns.forEach((pattern, idx) => {
-    const work = saveData.works[pattern.id];
-    const item = document.createElement('button');
-    item.className = 'cork-item';
-    const pinColor = PIN_COLORS[idx % PIN_COLORS.length];
-    item.innerHTML = `
-      <span class="cork-pin" style="background:${pinColor}"></span>
-      <canvas width="180" height="180" aria-hidden="true"></canvas>
-      <strong>${pattern.name}</strong>
-      <span>${pattern.totalBeads} 颗 · ${formatDuration(work.bestSec || work.elapsedSec)}</span>
-    `;
-    item.addEventListener('click', () => {
-      sound.unlock();
-      sound.playColorSelect();
-      openCharmModal(pattern, work);
-    });
-    ui.corkboardGrid.appendChild(item);
-
-    const canvas = item.querySelector('canvas');
-    requestAnimationFrame(() => {
-      renderPatternThumbnail(canvas, pattern, { melted: true, paddingRatio: 0.1 });
-    });
+async function openFreeCraftStudio(existingDraft = null) {
+  const draftId = existingDraft?.id || `free:${Date.now()}`;
+  const title = existingDraft?.title || `自由拼新作 #${(store.getState().collection.length + 1)}`;
+  freePaletteCategory = 'all';
+  await launchStudioSession({
+    draftId,
+    mode: 'free',
+    title,
+    pattern: null,
+    paletteMap: FREE_PALETTE_MAP,
+    paletteList: FREE_PALETTE,
+    savedCells: existingDraft?.cells || {},
+    elapsedSec: existingDraft?.elapsedSec || 0,
+    symmetry: Boolean(existingDraft?.symmetry),
   });
 }
 
-// ==================== 参考图纸卡片 ====================
-function renderMiniRefCard() {
-  if (!ui.refMiniCanvas || !state.pattern) return;
-  renderPatternThumbnail(ui.refMiniCanvas, state.pattern, {
-    melted: false,
-    paddingRatio: 0.05,
-    showGrid: true,
-    highlightColor: state.focusCurrentColor ? state.selectedColor : null,
+async function openPhotoStudio(patternObj, existingDraft = null) {
+  const draftId = existingDraft?.id || `photo:${patternObj.id}`;
+  await launchStudioSession({
+    draftId,
+    mode: 'photo',
+    title: existingDraft?.title || patternObj.name,
+    pattern: patternObj,
+    paletteMap: patternObj.palette,
+    paletteList: patternObj.paletteList,
+    savedCells: existingDraft?.cells || {},
+    elapsedSec: existingDraft?.elapsedSec || 0,
   });
 }
 
-function openReferenceModal() {
-  const pattern = state.pattern;
-  const stats = evaluateBoard(pattern, state.placed, saveData.showUnderlay);
-  const colorChips = pattern.colors
-    .map((c) => {
-      const done = stats.remainingByColor[c.key] === 0;
-      return `<span class="modal-stat-chip" style="display:inline-flex;align-items:center;gap:5px;${done ? 'opacity:.55' : ''}"><b style="color:#7C5B42">${c.index}</b><i style="width:11px;height:11px;border-radius:50%;background:${c.hex};display:inline-block;border:1px solid rgba(0,0,0,.2)"></i>${c.name} ×${c.count}${done ? ' ✓' : ''}</span>`;
-    })
-    .join('');
+async function openCoopStudio(patternId, roomCode, role = 'host') {
+  try {
+    const pattern = await loadOfficialLevel(patternId);
+    const draftId = `coop:${roomCode}:${pattern.id}`;
+    const draft = store.getDraft(draftId);
 
-  openModal(`
-    <h3>《${pattern.name}》参考图纸 (${pattern.width}×${pattern.height})</h3>
-    <p class="modal-story">${pattern.story}</p>
-    <div class="modal-preview-wrap" style="width:264px;height:264px;padding:6px"><canvas id="modalRefCanvas" width="264" height="264"></canvas></div>
-    <div class="modal-stats">${colorChips}</div>
-    <div class="modal-actions">
-      <button class="primary-btn" id="modalRefClose">回到 29×29 豆板</button>
-    </div>
-  `);
-
-  const canvas = $('modalRefCanvas');
-  requestAnimationFrame(() => {
-    renderPatternThumbnail(canvas, pattern, {
-      melted: false,
-      paddingRatio: 0.03,
-      showGrid: true,
-      showCoords: true,
-      showNumbers: pattern.width <= 16,
-    });
-  });
-
-  $('modalRefClose').addEventListener('click', closeModal);
-}
-
-// ==================== 拼豆工坊核心流程 ====================
-function openPattern(patternId, { forceReset = false } = {}) {
-  const pattern = getPatternById(patternId);
-  state.pattern = pattern;
-  state.undoStack = [];
-  state.cursorCell = null;
-  state.autoIroning = false;
-  state.peelAnimating = false;
-  state.focusCurrentColor = false;
-  state.activeRegion = null;
-  state.readyChimed = false;
-  state.ironedMatchedPattern = false;
-  ui.btnToggleFocus.classList.remove('active');
-
-  const saved = !forceReset ? saveData.works[pattern.id] : null;
-  if (saved?.placed && saved.phase !== 'finished') {
-    state.placed = normalizeBoardGrid(saved.placed, pattern);
-    state.elapsedSec = saved.elapsedSec || 0;
-    state.phase = saved.phase === 'ironing' ? 'ironing' : 'placing';
-  } else {
-    state.placed = createEmptyBoard(null);
-    state.elapsedSec = 0;
-    state.phase = 'placing';
-  }
-
-  state.meltGrid = createEmptyBoard(state.phase === 'finished' ? 1 : 0);
-  state.ironProgress = state.phase === 'finished' ? 1 : 0;
-
-  const stats = evaluateBoard(pattern, state.placed, saveData.showUnderlay);
-  const firstColor =
-    pattern.colors.find((c) => stats.remainingByColor[c.key] > 0) || pattern.colors[0];
-  state.selectedColor = firstColor?.key || null;
-  setTool('brush');
-
-  saveData.lastPatternId = pattern.id;
-  if (!state.sessionStarted) {
-    state.sessionStarted = true;
-    host.gameStart();
-  }
-
-  switchView('studio');
-  renderer.peelProgress = 0;
-  renderer.iron.visible = false;
-
-  if (state.phase === 'ironing') {
-    state.activeRegion = stats.matchedRegion || {
-      minX: pattern.offsetX,
-      maxX: pattern.offsetX + pattern.width - 1,
-      minY: pattern.offsetY,
-      maxY: pattern.offsetY + pattern.height - 1,
-    };
-    enterIroningPhase(true);
-  } else {
-    updateStudioUI();
-    showStageBanner('轻点空钉或从底部拖豆单颗摆放，滑动可移动豆盘', 3400);
-  }
-}
-
-function setTool(toolName) {
-  state.tool = toolName;
-  ui.toolBrush.classList.toggle('active', toolName === 'brush');
-  ui.toolEraser.classList.toggle('active', toolName === 'eraser');
-}
-
-function syncSheetToggles() {
-  const on = Boolean(saveData.showUnderlay);
-  ui.toggleUnderlayPill.textContent = on ? '开' : '关';
-  ui.toggleUnderlayPill.classList.toggle('on', on);
-  ui.btnToggleUnderlay.classList.toggle('active', on);
-  ui.btnToggleUnderlay.setAttribute('aria-pressed', String(on));
-  ui.underlayBtnLabel.textContent = on ? '垫底图：开' : '垫底图：关';
-  ui.refTipText.textContent = on ? '已垫底图 · 居中按号轻松摆' : '29×29 白板 · 任意位置自由拼';
-
-  ui.toggleNumbersPill.textContent = saveData.showNumbers ? '开' : '关';
-  ui.toggleNumbersPill.classList.toggle('on', saveData.showNumbers);
-  ui.toggleSmartLockPill.textContent = saveData.smartLock ? '开' : '关';
-  ui.toggleSmartLockPill.classList.toggle('on', saveData.smartLock);
-  ui.toggleSoundPill.textContent = saveData.muted ? '关' : '开';
-  ui.toggleSoundPill.classList.toggle('on', !saveData.muted);
-  syncZoomToggleUI();
-}
-
-function updateStudioUI() {
-  const pattern = state.pattern;
-  const stats = evaluateBoard(pattern, state.placed, saveData.showUnderlay);
-  ui.studioPatternName.textContent = pattern.name;
-
-  if (state.phase === 'placing') {
-    const pct = Math.min(100, Math.round((stats.correct / stats.total) * 100));
-    ui.studioProgressText.textContent = `${stats.correct} / ${stats.total}`;
-    ui.studioMeterFill.style.width = `${pct}%`;
-    ui.studioMeterFill.classList.remove('done');
-  } else if (state.phase === 'ironing') {
-    const pct = Math.round(state.ironProgress * 100);
-    ui.studioProgressText.textContent = `熨烫 ${pct}%`;
-    ui.studioMeterFill.style.width = `${pct}%`;
-    ui.studioMeterFill.classList.remove('done');
-  } else if (state.phase === 'peeling') {
-    ui.studioProgressText.textContent = '准备揭纸';
-    ui.studioMeterFill.style.width = '100%';
-    ui.studioMeterFill.classList.add('done');
-  } else {
-    ui.studioProgressText.textContent = '已定型 ✓';
-    ui.studioMeterFill.style.width = '100%';
-    ui.studioMeterFill.classList.add('done');
-  }
-
-  ui.dockPlacing.hidden = state.phase !== 'placing';
-  ui.dockIroning.hidden = state.phase !== 'ironing';
-  ui.dockPeeling.hidden = state.phase !== 'peeling';
-  ui.dockFinished.hidden = state.phase !== 'finished';
-  ui.cornerRightStack.hidden = state.phase !== 'placing';
-  ui.btnLocate.hidden = state.phase !== 'placing' || !saveData.showUnderlay;
-  ui.studioRefBar.hidden = state.phase !== 'placing';
-  ui.peelPrompt.hidden = state.phase !== 'peeling';
-
-  // 更新右下角「熨烫」按钮状态：空板轻灰 / 已摆豆随时可熨 / 拼满图案发光脉动
-  if (state.phase === 'placing') {
-    const hasBeads = stats.totalPlaced > 0;
-    ui.btnStartIron.classList.toggle('empty', !hasBeads);
-    ui.btnStartIron.classList.toggle('ready', stats.isComplete);
-    ui.btnStartIronLabel.textContent = stats.isComplete ? '去熨烫 ✨' : '熨烫';
-  }
-
-  ui.btnUndo.disabled = state.undoStack.length === 0;
-  ui.btnUndo.style.opacity = state.undoStack.length === 0 ? '0.42' : '1';
-  ui.btnShareWork.hidden = !host.canShare();
-
-  syncSheetToggles();
-
-  if (state.phase === 'placing') {
-    renderBeadBox(stats);
-    renderMiniRefCard();
-  } else if (state.phase === 'ironing') {
-    updateIronProgressUI();
-  }
-}
-
-function renderBeadBox(stats) {
-  const pattern = state.pattern;
-  ui.beadBox.innerHTML = '';
-  for (const color of pattern.colors) {
-    const left = stats.remainingByColor[color.key] || 0;
-    const isSelected = state.selectedColor === color.key && state.tool !== 'eraser';
-    const isDone = left === 0;
-
-    const btn = document.createElement('button');
-    btn.className = `bead-slot${isSelected ? ' selected' : ''}${isDone ? ' completed' : ''}`;
-    btn.setAttribute('role', 'option');
-    btn.setAttribute('aria-selected', String(isSelected));
-    btn.innerHTML = `
-      <span class="bead-slot-num">${color.index}</span>
-      ${isDone ? '<span class="bead-slot-done">✓</span>' : ''}
-      <span class="bead-swatch" style="background:${color.hex}"></span>
-      <span class="bead-slot-name">${color.name}</span>
-      <span class="bead-slot-count">${isDone ? '已满' : `余 ${left}`}</span>
-    `;
-
-    btn.addEventListener('pointerdown', (e) => {
-      if (state.phase !== 'placing') return;
-      if (e.button && e.button !== 0) return;
-      // 垫底图模式下该色已满不允许再拖；裸板下允许继续自由补豆
-      if (saveData.showUnderlay && isDone) return;
-      sound.unlock();
-      beadDrag.pending = true;
-      beadDrag.active = false;
-      beadDrag.pointerId = e.pointerId;
-      beadDrag.pointerType = e.pointerType || 'touch';
-      beadDrag.colorKey = color.key;
-      beadDrag.sourceEl = btn;
-      beadDrag.fromCell = null;
-      beadDrag.startX = e.clientX;
-      beadDrag.startY = e.clientY;
-      beadDrag.lastSnapKey = null;
-      beadDrag.target = null;
+    await launchStudioSession({
+      draftId,
+      mode: 'coop',
+      title: `${pattern.name} · 双人房`,
+      pattern,
+      paletteMap: pattern.palette,
+      paletteList: pattern.paletteList,
+      savedCells: draft?.cells || {},
+      elapsedSec: draft?.elapsedSec || 0,
+      roomCode,
     });
 
-    btn.addEventListener('click', () => {
-      if (beadDrag.active) return;
-      sound.unlock();
-      sound.playColorSelect();
-      host.haptic('light');
-      state.selectedColor = color.key;
-      if (state.tool !== 'brush') setTool('brush');
-      updateStudioUI();
-    });
-
-    ui.beadBox.appendChild(btn);
+    store.recordCoopSession();
+    startCoopConnection(roomCode, role, pattern);
+  } catch (_) {
+    showToast('双人房间启动失败，请重试');
   }
 }
 
-function getUnderlayTargetAt(pattern, x, y) {
-  const px = x - pattern.offsetX;
-  const py = y - pattern.offsetY;
-  if (px < 0 || py < 0 || px >= pattern.width || py >= pattern.height) return null;
-  return pattern.cells[py][px];
+async function resumeDraft(draft) {
+  if (!draft) return;
+  if (draft.mode === 'official' && draft.patternId) {
+    await openOfficialStudio(draft.patternId);
+  } else if (draft.mode === 'free') {
+    await openFreeCraftStudio(draft);
+  } else if (draft.mode === 'photo' && draft.patternSnapshot) {
+    const pat = createCustomPattern(draft.patternSnapshot);
+    await openPhotoStudio(pat, draft);
+  } else if (draft.mode === 'coop' && draft.patternId) {
+    await openCoopStudio(draft.patternId, draft.roomCode || generateRoomCode(), 'host');
+  } else {
+    await openOfficialStudio(OFFICIAL_LEVEL_META[0].id);
+  }
 }
 
-function applyCellAction(x, y) {
-  if (state.phase !== 'placing') return false;
-  const pattern = state.pattern;
-  if (x < 0 || y < 0 || x >= BOARD_SIZE || y >= BOARD_SIZE) return false;
-
-  const target = getUnderlayTargetAt(pattern, x, y);
-  const current = state.placed[y][x];
-
-  if (state.tool === 'eraser') {
-    if (!current) return false;
-    currentStrokeUndo.push({ x, y, prev: current });
-    state.placed[y][x] = null;
-    sound.playBeadRemove();
-    host.haptic('light');
-    scheduleSave();
-    updateStudioUI();
-    return true;
+async function launchStudioSession({
+  draftId,
+  mode,
+  title,
+  pattern,
+  paletteMap,
+  paletteList,
+  savedCells = {},
+  elapsedSec = 0,
+  symmetry = false,
+  roomCode = null,
+}) {
+  if (coopSession) {
+    coopSession.disconnect();
+    coopSession = null;
   }
 
-  if (!state.selectedColor || current === state.selectedColor) return false;
-
-  if (saveData.showUnderlay) {
-    if (saveData.smartLock) {
-      if (target !== state.selectedColor) return false;
-    } else if (!target || current === target) {
-      return false;
+  const placedMap = new Map();
+  if (savedCells && typeof savedCells === 'object') {
+    for (const [k, v] of Object.entries(savedCells)) {
+      if (v && paletteMap[v]) placedMap.set(k, v);
     }
-  } else if (current) {
-    // 裸板划涂不覆盖已有豆子（点按单颗豆可直接拎走或用取豆器）
+  }
+
+  const firstKey = paletteList[0]?.key || Object.keys(paletteMap)[0] || null;
+  studio = {
+    draftId,
+    mode,
+    title,
+    pattern,
+    paletteMap,
+    paletteList,
+    placed: placedMap,
+    selectedColorKey: firstKey,
+    tool: 'place', // 'place' | 'erase' | 'picker'
+    showUnderlay: false, // 默认纯净白板！
+    focusColorOnly: false,
+    symmetry: Boolean(symmetry),
+    stage: 'placing', // 'placing' | 'ironing' | 'peeling' | 'complete'
+    undoStack: [],
+    redoStack: [],
+    elapsedSec,
+    startedAt: Date.now(),
+    roomCode,
+    partnerName: null,
+    isPatternComplete: false,
+  };
+
+  setView('studio', { pushHistory: true });
+  host.gameStart();
+
+  renderer.showGridCoords = store.getState().settings.showGridCoords !== false;
+  await renderer.configureSession({
+    mode,
+    pattern,
+    paletteMap,
+    placedMap,
+    symmetry,
+    showUnderlay: false,
+  });
+
+  // 配置制作台界面显隐
+  const isFree = mode === 'free';
+  const isCoop = mode === 'coop';
+  $('studioRefBar').hidden = isFree;
+  $('freeFloatBar').hidden = !isFree;
+  $('coopRibbon').hidden = !isCoop;
+  $('stickerDrawer').hidden = true;
+  $('btnRenameFree').hidden = !isFree;
+  $('toolPicker').hidden = !isFree;
+  $('btnRedo').hidden = !isFree;
+  $('btnToggleFocus').hidden = isFree;
+  $('paletteCats').hidden = !isFree;
+  $('studioMeterWrap').hidden = isFree;
+  $('dockPlacing').hidden = false;
+  $('dockIroning').hidden = true;
+  $('peelPrompt').hidden = true;
+  $('btnStartIron').hidden = false;
+  $('btnZoomToggle').hidden = false;
+  $('dragCueLabel').hidden = isFree;
+
+  // 默认进入 50×50 时先展示全景方便看全貌，并提示可双指放大或点左下「聚焦细节」
+  $('btnToggleUnderlay').setAttribute('aria-pressed', 'false');
+  $('underlayBtnLabel').textContent = '垫底图：关';
+  $('btnLocate').hidden = true;
+
+  $('btnToggleSymmetry').setAttribute('aria-pressed', String(studio.symmetry));
+  $('symmetryBtnLabel').textContent = studio.symmetry ? '镜像轴：开' : '镜像轴：关';
+
+  if (!isFree && pattern) {
+    renderReferenceCard($('refMiniCanvas'), pattern, { showGrid: true, showCoords: false });
+  }
+
+  if (isFree) {
+    renderFreePaletteCategories();
+  }
+
+  syncStudioToolUI();
+  renderBeadBox();
+  updateStudioHUD();
+  updateZoomToggleLabel();
+
+  showStageHint(
+    isFree
+      ? '无限格自由拼 · 轻点单放，拖空白移板，可开镜像轴'
+      : '白板看图摆豆 · 轻点单放一颗，拖空白移动，双指缩放'
+  );
+}
+
+// ==================== 双人合拼联动 ====================
+function startCoopConnection(roomCode, role, pattern) {
+  const acc = store.getState().account;
+  const selfName = acc.loggedIn ? acc.nickname : '我';
+  const selfColor = acc.avatarColor || '#E66858';
+
+  $('coopRoomLabel').textContent = `房间 ${roomCode}`;
+  $('coopLiveDot').classList.remove('online');
+  $('btnToggleDemoPartner').classList.remove('active');
+  $('btnToggleDemoPartner').textContent = '搭子体验';
+
+  // 渲染快捷贴纸
+  const drawer = $('stickerDrawer');
+  drawer.innerHTML = '';
+  COOP_STICKERS.forEach((text) => {
+    const btn = document.createElement('button');
+    btn.className = 'sticker-btn';
+    btn.textContent = text;
+    btn.addEventListener('click', () => {
+      if (!coopSession || !studio) return;
+      coopSession.sendSticker(text);
+      const centerCell = renderer.screenToCell(renderer.width / 2, renderer.height / 2) || { col: 25, row: 25 };
+      renderer.spawnFloatingSticker(centerCell.col, centerCell.row, `${selfName}: ${text}`, selfColor);
+      sound.playPartnerPop();
+      drawer.hidden = true;
+    });
+    drawer.appendChild(btn);
+  });
+
+  coopSession = new CoopSession({
+    roomCode,
+    role,
+    selfName,
+    selfColor,
+    onEvent: (type, payload) => {
+      if (!studio || studio.mode !== 'coop') return;
+      if (type === 'peer-join') {
+        studio.partnerName = payload?.peerName || coopSession.peerName;
+        $('coopLiveDot').classList.add('online');
+        updateCoopRibbon();
+        showToast(`${studio.partnerName} 已进入房间`);
+        // 同步现有豆盘给新加入搭子
+        coopSession.sendSyncSnapshot(Object.fromEntries(studio.placed.entries()), pattern.id);
+      } else if (type === 'peer-leave') {
+        $('coopLiveDot').classList.remove('online');
+        renderer.setPartnerCursor(null);
+        updateCoopRibbon();
+        showToast('搭子已离开房间');
+      } else if (type === 'place') {
+        const { col, row, colorKey } = payload;
+        if (studio.paletteMap[colorKey]) {
+          studio.placed.set(`${col},${row}`, colorKey);
+          renderer.triggerBeadPop(col, row);
+          sound.playPartnerPop();
+          updateStudioHUD();
+          updateCoopRibbon();
+          persistCurrentDraft();
+        }
+      } else if (type === 'erase') {
+        studio.placed.delete(`${payload.col},${payload.row}`);
+        updateStudioHUD();
+        persistCurrentDraft();
+      } else if (type === 'cursor') {
+        renderer.setPartnerCursor({
+          col: payload.col,
+          row: payload.row,
+          name: coopSession.peerName,
+          color: coopSession.peerColor,
+          updatedAt: performance.now(),
+        });
+      } else if (type === 'sticker' && !payload.fromSelf) {
+        const col = payload.col ?? Math.floor(pattern.columns / 2);
+        const row = payload.row ?? Math.floor(pattern.rows / 2);
+        renderer.spawnFloatingSticker(col, row, `${payload.name}: ${payload.text}`, payload.color);
+        sound.playPartnerPop();
+      } else if (type === 'sync-snapshot' && payload.cells) {
+        for (const [k, v] of Object.entries(payload.cells)) {
+          if (!studio.placed.has(k) && studio.paletteMap[v]) {
+            studio.placed.set(k, v);
+          }
+        }
+        updateStudioHUD();
+      } else if (type === 'iron-start' && studio.stage === 'placing' && studio.placed.size > 0) {
+        enterIroningFlow(false);
+        showToast('搭子已铺上助烫纸，一起熨烫吧！');
+      }
+    },
+  });
+
+  coopSession.connect();
+  updateCoopRibbon();
+}
+
+function updateCoopRibbon() {
+  if (!coopSession) return;
+  const peerLabel = coopSession.peerOnline ? coopSession.peerName.replace(/（.*）/, '') : '等待搭子';
+  $('coopScoreText').textContent = `我 ${coopSession.myBeads} · ${peerLabel} ${coopSession.peerBeads}`;
+  $('coopLiveDot').classList.toggle('online', coopSession.peerOnline);
+}
+
+// ==================== 制作台核心逻辑：放豆 / 取豆 / 撤销 / 完成度判定 ====================
+function computePlacedCountsByColor() {
+  const counts = {};
+  if (!studio) return counts;
+  for (const ck of studio.placed.values()) {
+    counts[ck] = (counts[ck] || 0) + 1;
+  }
+  return counts;
+}
+
+// 支持自由摆位匹配：即使玩家整体偏移了位置，只要完整摆出原图形状也能 100% 识别！
+function evaluatePatternCompletion() {
+  if (!studio?.pattern) return { matched: studio?.placed.size || 0, target: 0, complete: false };
+  const pat = studio.pattern;
+  const target = pat.beadCount || 0;
+  if (target === 0) return { matched: 0, target: 0, complete: false };
+
+  // 1. 先检查标准原位匹配
+  let exactMatched = 0;
+  for (let r = 0; r < pat.rows; r += 1) {
+    const rowStr = pat.grid[r];
+    for (let c = 0; c < pat.columns; c += 1) {
+      const want = rowStr[c];
+      if (!want || want === '.') continue;
+      if (studio.placed.get(`${c},${r}`) === want) exactMatched += 1;
+    }
+  }
+  if (exactMatched === target) {
+    return { matched: target, target, complete: true, exact: true };
+  }
+
+  // 2. 若数量达到目标，额外做一次整体平移匹配检查
+  if (studio.placed.size >= target && pat.bounds) {
+    const pb = renderer.getPlacedBounds();
+    const dx = pb.minX - pat.bounds.minX;
+    const dy = pb.minY - pat.bounds.minY;
+    if (dx !== 0 || dy !== 0) {
+      let shiftedMatched = 0;
+      for (let r = pat.bounds.minY; r <= pat.bounds.maxY; r += 1) {
+        const rowStr = pat.grid[r];
+        for (let c = pat.bounds.minX; c <= pat.bounds.maxX; c += 1) {
+          const want = rowStr[c];
+          if (!want || want === '.') continue;
+          if (studio.placed.get(`${c + dx},${r + dy}`) === want) shiftedMatched += 1;
+        }
+      }
+      if (shiftedMatched === target) {
+        return { matched: target, target, complete: true, exact: false };
+      }
+    }
+  }
+
+  return { matched: exactMatched, target, complete: false, exact: false };
+}
+
+function applyBeadChanges(changes, recordUndo = true) {
+  if (!studio || !changes.length) return;
+  const undoBatch = [];
+  let addedDelta = 0;
+
+  for (const ch of changes) {
+    const key = `${ch.col},${ch.row}`;
+    const prev = studio.placed.get(key) || null;
+    const next = ch.colorKey || null;
+    if (prev === next) continue;
+
+    if (next) {
+      studio.placed.set(key, next);
+      renderer.triggerBeadPop(ch.col, ch.row);
+      if (!prev) addedDelta += 1;
+    } else {
+      studio.placed.delete(key);
+    }
+
+    undoBatch.push({ col: ch.col, row: ch.row, prev, next });
+
+    if (studio.mode === 'coop' && coopSession) {
+      if (next) coopSession.sendPlace(ch.col, ch.row, next);
+      else coopSession.sendErase(ch.col, ch.row);
+    }
+  }
+
+  if (undoBatch.length === 0) return;
+
+  if (recordUndo) {
+    studio.undoStack.push(undoBatch);
+    if (studio.undoStack.length > 120) studio.undoStack.shift();
+    studio.redoStack.length = 0;
+  }
+
+  if (addedDelta > 0) {
+    store.recordBeadsPlaced(addedDelta);
+    host.gameProgress(studio.placed.size);
+  }
+
+  updateStudioHUD();
+  updateBeadBoxCounts();
+  if (studio.mode === 'coop') updateCoopRibbon();
+  persistCurrentDraft();
+}
+
+function placeSingleBeadAt(col, row, colorKey = studio?.selectedColorKey) {
+  if (!studio || studio.stage !== 'placing' || !colorKey) return false;
+  if (studio.mode !== 'free') {
+    if (col < 0 || col >= renderer.columns || row < 0 || row >= renderer.rows) return false;
+  }
+
+  const changes = [{ col, row, colorKey }];
+  if (studio.mode === 'free' && studio.symmetry && col !== 0) {
+    changes.push({ col: -col, row, colorKey });
+  }
+
+  const key = `${col},${row}`;
+  if (studio.placed.get(key) === colorKey && changes.length === 1) {
     return false;
   }
 
-  const isCorrectAtCenter = target === state.selectedColor;
-  currentStrokeUndo.push({ x, y, prev: current });
-  state.placed[y][x] = state.selectedColor;
-
-  const info = BEAD_PALETTE[state.selectedColor];
-  renderer.triggerBeadPop(x, y, info.hex, saveData.showUnderlay ? !isCorrectAtCenter : false);
-  sound.playBeadPlace(saveData.showUnderlay ? isCorrectAtCenter : true);
-  host.haptic(isCorrectAtCenter || !saveData.showUnderlay ? 'light' : 'medium');
-
-  if (!saveData.showUnderlay || isCorrectAtCenter) saveData.totalBeadsPlaced += 1;
-
-  const stats = evaluateBoard(pattern, state.placed, saveData.showUnderlay);
-  host.gameProgress(stats.correct * 10);
-
-  if (saveData.showUnderlay && isCorrectAtCenter && stats.remainingByColor[state.selectedColor] === 0) {
-    const nextColor = pattern.colors.find((c) => stats.remainingByColor[c.key] > 0);
-    if (nextColor) {
-      sound.playColorFinished();
-      state.selectedColor = nextColor.key;
-      showToast(`${info.name}摆满啦，自动切换「${nextColor.name}」`, 1700);
+  // 检查是否符合参考图提示音（白板模式照常允许自由摆任意色，只做轻柔音色区分）
+  let isMatch = true;
+  if (studio.pattern?.grid?.[row]?.[col]) {
+    const want = studio.pattern.grid[row][col];
+    if (want !== '.' && want !== colorKey && studio.showUnderlay) {
+      isMatch = false;
     }
   }
 
-  scheduleSave();
+  applyBeadChanges(changes, true);
+  sound.playBeadPlace(isMatch);
+  triggerHaptic('light');
 
-  // 不强行打断跳走！拼满整幅图纸时叮咚提醒并点亮右下角「去熨烫 ✨」按钮，由用户亲手点击熨烫
-  if (stats.isComplete) {
-    if (!state.readyChimed) {
-      state.readyChimed = true;
-      sound.playColorFinished();
-      host.haptic('medium');
-      showToast('全部豆子摆满啦！点击右下角「去熨烫」盖纸定型吧', 2800);
-    }
-  } else {
-    state.readyChimed = false;
-    if (!saveData.showUnderlay && stats.totalPlaced >= stats.total) {
-      showToast('豆数够啦，可点右下角直接「熨烫」，或点「垫底图」核对', 2800);
-    }
+  if (studio.mode === 'coop' && coopSession) {
+    coopSession.sendCursor(col, row, colorKey);
   }
-  updateStudioUI();
   return true;
 }
 
-function commitUndoStroke() {
-  if (currentStrokeUndo.length > 0) {
-    state.undoStack.push(currentStrokeUndo);
-    if (state.undoStack.length > 50) state.undoStack.shift();
-    currentStrokeUndo = [];
+function eraseSingleBeadAt(col, row) {
+  if (!studio || studio.stage !== 'placing') return false;
+  const changes = [];
+  if (studio.placed.has(`${col},${row}`)) {
+    changes.push({ col, row, colorKey: null });
   }
-}
-
-function undoLastStroke() {
-  if (state.phase !== 'placing' || state.undoStack.length === 0) return;
-  const batch = state.undoStack.pop();
-  for (let i = batch.length - 1; i >= 0; i -= 1) {
-    const { x, y, prev } = batch[i];
-    state.placed[y][x] = prev;
+  if (studio.mode === 'free' && studio.symmetry && col !== 0 && studio.placed.has(`${-col},${row}`)) {
+    changes.push({ col: -col, row, colorKey: null });
   }
+  if (changes.length === 0) return false;
+  applyBeadChanges(changes, true);
   sound.playBeadRemove();
-  host.haptic('light');
-  scheduleSave();
-  updateStudioUI();
+  triggerHaptic('light');
+  return true;
 }
 
-// 手动点击右下角「熨烫」按钮：把当前豆板上实际摆出的作品铺纸加热定型
-function handleManualStartIron() {
-  if (state.phase !== 'placing') return;
-  sound.unlock();
-  const stats = evaluateBoard(state.pattern, state.placed, saveData.showUnderlay);
-  if (stats.totalPlaced === 0 || !stats.placedBounds) {
-    showToast('豆板还是空的，先摆上几颗豆子再来熨烫吧', 2000);
-    host.haptic('light');
+function performUndo() {
+  if (!studio || studio.stage !== 'placing' || studio.undoStack.length === 0) {
+    showToast('没有可撤销的操作');
     return;
   }
-
-  state.ironedMatchedPattern = stats.isComplete;
-  state.activeRegion = stats.matchedRegion || stats.placedBounds;
-  enterIroningPhase(false);
+  const batch = studio.undoStack.pop();
+  studio.redoStack.push(batch);
+  for (const item of batch) {
+    const key = `${item.col},${item.row}`;
+    if (item.prev) studio.placed.set(key, item.prev);
+    else studio.placed.delete(key);
+  }
+  sound.playBeadRemove();
+  updateStudioHUD();
+  updateBeadBoxCounts();
+  persistCurrentDraft();
 }
 
-// 熨烫中想撤走助烫纸回去补豆/改豆
-function cancelIroningToEdit() {
-  if (state.phase !== 'ironing') return;
-  sound.unlock();
-  sound.stopIroning();
-  sound.playPaperRustle(true);
-  state.autoIroning = false;
-  state.phase = 'placing';
-  state.meltGrid = createEmptyBoard(0);
-  state.ironProgress = 0;
-  renderer.iron.visible = false;
-  renderer.iron.pressing = false;
-  ui.btnAutoIron.textContent = '匀速代熨';
-  saveImmediately();
-  updateStudioUI();
-  showToast('已揭走助烫纸，可以继续调整豆子', 1800);
+function performRedo() {
+  if (!studio || studio.stage !== 'placing' || studio.redoStack.length === 0) {
+    showToast('没有可重做的操作');
+    return;
+  }
+  const batch = studio.redoStack.pop();
+  studio.undoStack.push(batch);
+  for (const item of batch) {
+    const key = `${item.col},${item.row}`;
+    if (item.next) {
+      studio.placed.set(key, item.next);
+      renderer.triggerBeadPop(item.col, item.row);
+    } else {
+      studio.placed.delete(key);
+    }
+  }
+  sound.playBeadPlace(true);
+  updateStudioHUD();
+  updateBeadBoxCounts();
+  persistCurrentDraft();
 }
 
-// ==================== 熨烫定型 & 揭纸仪式 ====================
-function enterIroningPhase(restoring = false) {
-  finishBeadDrag(true);
-  state.phase = 'ironing';
-  state.autoIroning = false;
-  state.meltGrid = createEmptyBoard(0);
-  state.ironProgress = 0;
-
-  const reg = state.activeRegion || {
-    minX: state.pattern.offsetX,
-    maxX: state.pattern.offsetX + state.pattern.width - 1,
-    minY: state.pattern.offsetY,
-    maxY: state.pattern.offsetY + state.pattern.height - 1,
+function persistCurrentDraft() {
+  if (!studio) return;
+  const nowSec = Math.floor((Date.now() - studio.startedAt) / 1000);
+  const draft = {
+    id: studio.draftId,
+    mode: studio.mode,
+    title: studio.title,
+    patternId: studio.pattern?.source === 'official' ? studio.pattern.id : null,
+    patternSnapshot: studio.mode === 'photo' && studio.pattern ? {
+      id: studio.pattern.id,
+      name: studio.pattern.name,
+      source: 'photo',
+      width: studio.pattern.columns,
+      height: studio.pattern.rows,
+      grid: studio.pattern.grid,
+      palette: studio.pattern.palette,
+      theme: studio.pattern.theme,
+    } : null,
+    cells: Object.fromEntries(studio.placed.entries()),
+    beadCount: studio.placed.size,
+    targetCount: studio.pattern?.beadCount || 0,
+    elapsedSec: (studio.elapsedSec || 0) + nowSec,
+    roomCode: studio.roomCode || null,
+    partnerName: studio.partnerName || null,
+    symmetry: studio.symmetry,
   };
-  state.activeRegion = reg;
-  renderer.fitToRegion(reg.minX, reg.minY, reg.maxX, reg.maxY, 1.6);
-
-  renderer.peelProgress = 0;
-  renderer.iron.visible = true;
-  renderer.iron.x = renderer.cssWidth * 0.7;
-  renderer.iron.y = renderer.cssHeight * 0.36;
-  renderer.iron.targetX = renderer.iron.x;
-  renderer.iron.targetY = renderer.iron.y;
-  renderer.iron.pressing = false;
-
-  if (!restoring) {
-    sound.playPaperRustle(false);
-    host.haptic('medium');
-    showToast(
-      state.ironedMatchedPattern
-        ? '图案完整无误！已铺好助烫纸，拖动小熨斗定型'
-        : '已铺好助烫纸，拖动小熨斗均匀加热吧'
-    );
-  }
-  showStageBanner('拖动迷你小熨斗在助烫纸上来回画圈加热', 4200);
-  saveImmediately();
-  updateStudioUI();
+  store.saveDraft(draft);
 }
 
-function applyIronHeatAt(localX, localY, dt, speedFactor = 1) {
-  if (state.phase !== 'ironing') return;
-  const { cellSize, ox, oy } = renderer.computeGeometry();
-  const heatRadius = Math.max(cellSize * 2.35, 50);
+// ==================== 制作台 HUD & 豆盒渲染 ====================
+function updateStudioHUD() {
+  if (!studio) return;
+  $('studioTitle').textContent = studio.title;
 
-  let heatedSum = 0;
-  let totalTarget = 0;
-  let touchedAny = false;
+  const ironBtn = $('btnStartIron');
+  const ironLabel = $('btnStartIronLabel');
 
-  for (let y = 0; y < BOARD_SIZE; y += 1) {
-    for (let x = 0; x < BOARD_SIZE; x += 1) {
-      if (!state.placed[y][x]) continue;
-      totalTarget += 1;
-      const cx = ox + (x + 0.5) * cellSize;
-      const cy = oy + (y + 0.5) * cellSize;
-      const dist = Math.hypot(cx - localX, cy - localY);
-      if (dist < heatRadius) {
-        const falloff = 1 - dist / heatRadius;
-        const delta = falloff * dt * (1.28 + speedFactor * 1.15);
-        state.meltGrid[y][x] = Math.min(1, state.meltGrid[y][x] + delta);
-        touchedAny = true;
-      }
-      heatedSum += state.meltGrid[y][x];
-    }
-  }
+  if (studio.mode === 'free') {
+    const b = renderer.getPlacedBounds();
+    const sizeText = studio.placed.size > 0 ? `${b.width}×${b.height} 格` : '0×0 格';
+    $('studioProgressText').textContent = `${studio.placed.size} 颗`;
+    $('freeSizePill').textContent = `无限格 · ${sizeText}`;
 
-  state.ironProgress = totalTarget > 0 ? heatedSum / totalTarget : 1;
-
-  if (touchedAny) {
-    if (Math.random() < 0.35) renderer.spawnSteam(localX, localY, 1);
-    ironHapticCooldown -= dt;
-    if (ironHapticCooldown <= 0) {
-      host.haptic('light');
-      ironHapticCooldown = 0.24;
-    }
-  }
-
-  updateIronProgressUI();
-
-  if (state.ironProgress >= 0.96) {
-    for (let y = 0; y < BOARD_SIZE; y += 1) {
-      for (let x = 0; x < BOARD_SIZE; x += 1) {
-        if (state.placed[y][x]) state.meltGrid[y][x] = 1;
-      }
-    }
-    state.ironProgress = 1;
-    enterPeelingPhase();
-  }
-}
-
-function updateIronProgressUI() {
-  const pct = Math.min(100, Math.round(state.ironProgress * 100));
-  const circumference = 163.36;
-  ui.ironRingFill.style.strokeDashoffset = String(circumference * (1 - pct / 100));
-  ui.ironPctText.textContent = `${pct}%`;
-  ui.studioProgressText.textContent = `熨烫 ${pct}%`;
-  ui.studioMeterFill.style.width = `${pct}%`;
-
-  if (pct < 35) {
-    ui.ironStageTitle.textContent = '已铺好助烫纸，开始熨烫！';
-    ui.ironStageHint.textContent = '按住迷你小熨斗在豆板上画圈加热';
-  } else if (pct < 80) {
-    ui.ironStageTitle.textContent = '塑料豆正在均匀热熔…';
-    ui.ironStageHint.textContent = '边角的豆子也顺手照顾一下哦';
+    ironBtn.classList.toggle('empty', studio.placed.size === 0);
+    ironBtn.classList.remove('ready-pulse');
+    ironLabel.textContent = studio.placed.size > 0 ? '熨烫定型' : '熨烫';
   } else {
-    ui.ironStageTitle.textContent = '就快完全定型啦！';
-    ui.ironStageHint.textContent = '再轻轻扫过最后一点角落';
+    const evalRes = evaluatePatternCompletion();
+    studio.isPatternComplete = evalRes.complete;
+    const placedTotal = studio.placed.size;
+    const target = evalRes.target || 1;
+    const pct = Math.min(100, Math.round((Math.max(evalRes.matched, Math.min(placedTotal, target)) / target) * 100));
+
+    $('studioProgressText').textContent = `${placedTotal} / ${target}`;
+    $('studioMeterFill').style.width = `${pct}%`;
+
+    ironBtn.classList.toggle('empty', placedTotal === 0);
+    ironBtn.classList.toggle('ready-pulse', evalRes.complete);
+    ironLabel.textContent = evalRes.complete ? '去熨烫 ✨' : '熨烫';
   }
 }
 
-function enterPeelingPhase() {
-  state.phase = 'peeling';
-  state.autoIroning = false;
-  sound.stopIroning();
-  renderer.iron.visible = false;
-  renderer.iron.pressing = false;
-  host.haptic('heavy');
-  showStageBanner('热熔完成！在纸上轻划或点按钮揭开助烫纸', 4000);
-  updateStudioUI();
+function syncStudioToolUI() {
+  if (!studio) return;
+  document.querySelectorAll('.mode-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.tool === studio.tool);
+  });
+  $('btnToggleFocus').classList.toggle('active', studio.focusColorOnly);
+  const cue = $('dragCueLabel');
+  if (studio.tool === 'erase') cue.textContent = '轻点任意豆粒即可取走';
+  else if (studio.tool === 'picker') cue.textContent = '轻点已摆豆粒吸取颜色';
+  else cue.textContent = '↑ 拖豆 · 轻点单放';
 }
 
-function triggerPeelAnimation() {
-  if (state.phase !== 'peeling' || state.peelAnimating) return;
-  state.peelAnimating = true;
-  ui.peelPrompt.hidden = true;
-  sound.playPaperRustle(true);
-  host.haptic('medium');
-}
-
-function completeWork() {
-  state.phase = 'finished';
-  state.peelAnimating = false;
-  renderer.peelProgress = 1;
-  renderer.spawnCelebrationBurst();
-  sound.playCompleteFanfare();
-  host.haptic('heavy');
-
-  const pattern = state.pattern;
-  const stats = evaluateBoard(pattern, state.placed, saveData.showUnderlay);
-  const matched = state.ironedMatchedPattern || stats.isComplete;
-  const prev = saveData.works[pattern.id] || {};
-  const elapsed = Math.max(5, Math.round(state.elapsedSec));
-  const bestSec = prev.bestSec ? Math.min(prev.bestSec, elapsed) : elapsed;
-
-  if (matched) {
-    saveData.works[pattern.id] = {
-      placed: state.placed.map((row) => row.slice()),
-      phase: 'finished',
-      elapsedSec: elapsed,
-      bestSec,
-      completedAt: prev.completedAt || Date.now(),
-    };
-    host.saveState(saveData);
-    const completedCount = getCompletedCount();
-    host.gameResult(pattern.totalBeads * 10 + completedCount * 100);
-
-    ui.galleryCountBadge.textContent = String(completedCount);
-    ui.galleryCountBadge.hidden = false;
-    ui.finishedTitle.textContent = `《${pattern.name}》定型完成！`;
-    ui.finishedMeta.textContent = `${pattern.totalBeads} 颗豆 · 用时 ${formatDuration(elapsed)} · 已钉入软木板`;
-    showStageBanner('热熔挂件已冷却定型，收入软木板收藏墙', 3500);
+function updateZoomToggleLabel() {
+  const lbl = $('zoomToggleLabel');
+  if (!studio || !lbl) return;
+  if (studio.mode === 'free') {
+    lbl.textContent = '适应作品';
+  } else if (renderer.viewPreset === 'overview') {
+    lbl.textContent = '聚焦细节';
   } else {
-    host.saveState(saveData);
-    ui.finishedTitle.textContent = '手作拼豆熨烫定型完成！';
-    ui.finishedMeta.textContent = `共熨烫 ${stats.totalPlaced} 颗豆 · 可保存透明 PNG 或继续拼完整图纸`;
-    showStageBanner('你的自定义拼豆已热熔定型，可保存高清 PNG！', 3500);
-  }
-  updateStudioUI();
-}
-
-// ==================== 底部抽屉与弹窗 ====================
-function openSheet() {
-  syncSheetToggles();
-  ui.studioSheetBackdrop.hidden = false;
-}
-
-function closeSheet() {
-  ui.studioSheetBackdrop.hidden = true;
-}
-
-function openModal(html) {
-  ui.modalBody.innerHTML = html;
-  ui.modalBackdrop.hidden = false;
-}
-
-function closeModal() {
-  ui.modalBackdrop.hidden = true;
-  ui.modalBody.innerHTML = '';
-}
-
-function openCharmModal(pattern, work) {
-  const colorChips = pattern.colors
-    .map(
-      (c) =>
-        `<span class="modal-stat-chip" style="display:inline-flex;align-items:center;gap:5px"><i style="width:10px;height:10px;border-radius:50%;background:${c.hex};display:inline-block;border:1px solid rgba(0,0,0,.18)"></i>${c.name} ×${c.count}</span>`
-    )
-    .join('');
-
-  openModal(`
-    <div class="modal-preview-wrap"><canvas id="modalPreviewCanvas" width="220" height="220"></canvas></div>
-    <h3>${pattern.name}</h3>
-    <p class="modal-story">${pattern.story}</p>
-    <div class="modal-stats">
-      <span class="modal-stat-chip">${pattern.width}×${pattern.height} 图纸</span>
-      <span class="modal-stat-chip">共 ${pattern.totalBeads} 颗</span>
-      <span class="modal-stat-chip">最快 ${formatDuration(work.bestSec || work.elapsedSec)}</span>
-    </div>
-    <div class="modal-stats">${colorChips}</div>
-    <div class="modal-actions">
-      <button class="secondary-btn" id="modalSavePngBtn">保存透明 PNG</button>
-      <button class="primary-btn" id="modalReplayBtn">再拼一次</button>
-    </div>
-  `);
-
-  const previewCanvas = $('modalPreviewCanvas');
-  requestAnimationFrame(() => {
-    renderPatternThumbnail(previewCanvas, pattern, { melted: true, paddingRatio: 0.08 });
-  });
-
-  $('modalSavePngBtn').addEventListener('click', () => handleSavePng(pattern));
-  $('modalReplayBtn').addEventListener('click', () => {
-    closeModal();
-    openPattern(pattern.id, { forceReset: true });
-  });
-}
-
-function openResetConfirmModal() {
-  openModal(`
-    <h3>清空当前 29×29 豆板？</h3>
-    <p class="modal-story">会取走豆板上已经摆好的所有豆子，从零开始重新拼《${state.pattern.name}》。（收藏墙里的记录会保留）</p>
-    <div class="modal-actions">
-      <button class="secondary-btn" id="modalCancelReset">先留着</button>
-      <button class="primary-btn" id="modalConfirmReset">清空重拼</button>
-    </div>
-  `);
-
-  $('modalCancelReset').addEventListener('click', closeModal);
-  $('modalConfirmReset').addEventListener('click', () => {
-    closeModal();
-    openPattern(state.pattern.id, { forceReset: true });
-    showToast('豆板已清空，重新开始摆豆吧');
-  });
-}
-
-async function handleSavePng(pattern, useActualBoard = false) {
-  try {
-    const dataUrl =
-      useActualBoard && state.activeRegion
-        ? exportBoardRegionPng(state.placed, state.activeRegion, 640)
-        : exportFinishedPng(pattern, 640);
-    await host.savePng(dataUrl, `bead-${pattern.id}.png`);
-    showToast('高清透明成品 PNG 已保存！');
-  } catch (err) {
-    showToast(err?.code === 'denied' ? '未获得保存文件权限' : '当前环境暂不支持保存图片');
+    lbl.textContent = `全景 ${renderer.columns}×${renderer.rows}`;
   }
 }
 
-async function handleShareWork() {
-  try {
-    await host.share({
-      title: `我在豆豆工坊熨好了《${state.pattern.name}》！`,
-      text: `在 29×29 大豆板上亲手摆了 ${state.pattern.totalBeads} 颗拼豆，已收入我的软木板收藏墙~`,
-      query: { pattern: state.pattern.id },
+function renderFreePaletteCategories() {
+  const wrap = $('paletteCats');
+  wrap.innerHTML = '';
+  FREE_PALETTE_CATEGORIES.forEach((cat) => {
+    const btn = document.createElement('button');
+    btn.className = `palette-cat-btn${cat.id === freePaletteCategory ? ' active' : ''}`;
+    btn.textContent = cat.label;
+    btn.addEventListener('click', () => {
+      freePaletteCategory = cat.id;
+      renderFreePaletteCategories();
+      renderBeadBox();
     });
-  } catch (err) {
-    if (err?.name !== 'AbortError') showToast('已取消或当前环境暂不支持直接分享');
-  }
-}
-
-// ==================== 跨区域捏豆拖放引擎 ====================
-function getDragVisualCoords(clientX, clientY, pointerType) {
-  const liftY = pointerType === 'touch' ? 54 : 16;
-  return { x: clientX, y: clientY - liftY };
-}
-
-function startBeadDrag(colorKey, pointerId, pointerType, clientX, clientY, sourceEl = null, fromCell = null) {
-  const info = BEAD_PALETTE[colorKey];
-  if (!info) return;
-
-  beadDrag.pending = false;
-  beadDrag.active = true;
-  beadDrag.pointerId = pointerId;
-  beadDrag.pointerType = pointerType;
-  beadDrag.colorKey = colorKey;
-  beadDrag.sourceEl = sourceEl;
-  beadDrag.fromCell = fromCell;
-  beadDrag.lastSnapKey = null;
-  beadDrag.target = null;
-
-  state.selectedColor = colorKey;
-  if (state.tool !== 'brush') setTool('brush');
-  if (sourceEl) sourceEl.classList.add('dragging-source');
-
-  ui.dragBeadRing.style.background = info.hex;
-  ui.dragBeadLayer.hidden = false;
-  sound.playColorSelect();
-  host.haptic('light');
-  updateStudioUI();
-  updateBeadDragPosition(clientX, clientY);
-}
-
-function updateBeadDragPosition(clientX, clientY) {
-  if (!beadDrag.active) return;
-  const { x: visX, y: visY } = getDragVisualCoords(clientX, clientY, beadDrag.pointerType);
-  const snap = renderer.findDragTarget(
-    visX,
-    visY,
-    state.pattern,
-    beadDrag.colorKey,
-    state.placed,
-    saveData.smartLock,
-    saveData.showUnderlay
-  );
-  beadDrag.target = snap;
-
-  if (snap) {
-    state.dragPreview = {
-      x: snap.x,
-      y: snap.y,
-      colorKey: beadDrag.colorKey,
-      valid: snap.valid,
-    };
-    const drawX = visX + (snap.screenX - visX) * 0.35;
-    const drawY = visY + (snap.screenY - visY) * 0.35;
-    ui.dragBeadVisual.style.transform = `translate3d(${drawX}px, ${drawY}px, 0)`;
-    ui.dragBeadVisual.classList.add('snapped');
-    const snapKey = `${snap.x},${snap.y}`;
-    if (snapKey !== beadDrag.lastSnapKey) {
-      beadDrag.lastSnapKey = snapKey;
-      host.haptic('light');
-    }
-  } else {
-    state.dragPreview = null;
-    beadDrag.lastSnapKey = null;
-    ui.dragBeadVisual.style.transform = `translate3d(${visX}px, ${visY}px, 0)`;
-    ui.dragBeadVisual.classList.remove('snapped');
-  }
-}
-
-function finishBeadDrag(cancelled = false) {
-  if (beadDrag.sourceEl) beadDrag.sourceEl.classList.remove('dragging-source');
-
-  const wasActive = beadDrag.active;
-  const target = beadDrag.target;
-  const colorKey = beadDrag.colorKey;
-  const fromCell = beadDrag.fromCell;
-
-  beadDrag.pending = false;
-  beadDrag.active = false;
-  beadDrag.pointerId = null;
-  beadDrag.sourceEl = null;
-  beadDrag.fromCell = null;
-  beadDrag.target = null;
-  beadDrag.lastSnapKey = null;
-  state.dragPreview = null;
-  ui.dragBeadLayer.hidden = true;
-  ui.dragBeadVisual.classList.remove('snapped');
-
-  if (!wasActive) return;
-
-  if (!cancelled && target && state.phase === 'placing') {
-    state.selectedColor = colorKey;
-    if (!fromCell) currentStrokeUndo = [];
-    const placed = applyCellAction(target.x, target.y);
-    commitUndoStroke();
-    if (!placed && fromCell) {
-      sound.playBeadRemove();
-      scheduleSave();
-      updateStudioUI();
-    }
-  } else if (fromCell) {
-    sound.playBeadRemove();
-    commitUndoStroke();
-    scheduleSave();
-    updateStudioUI();
-  }
-}
-
-function bindGlobalDragListeners() {
-  window.addEventListener(
-    'pointermove',
-    (e) => {
-      if (beadDrag.pointerId !== e.pointerId) return;
-
-      if (beadDrag.pending && !beadDrag.active) {
-        const dx = e.clientX - beadDrag.startX;
-        const dy = e.clientY - beadDrag.startY;
-        const isDesktopSideDock = window.innerWidth >= 860 && window.innerHeight >= 500;
-        const pullOut = isDesktopSideDock
-          ? Math.hypot(dx, dy) > 12 && (dx < -8 || Math.abs(dy) > 14)
-          : dy < -14 && Math.abs(dy) > Math.abs(dx) * 0.85;
-
-        if (pullOut) {
-          e.preventDefault();
-          startBeadDrag(
-            beadDrag.colorKey,
-            e.pointerId,
-            beadDrag.pointerType,
-            e.clientX,
-            e.clientY,
-            beadDrag.sourceEl
-          );
-        } else if (!isDesktopSideDock && Math.abs(dx) > 18 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-          beadDrag.pending = false;
-          beadDrag.pointerId = null;
-        }
-        return;
-      }
-
-      if (beadDrag.active) {
-        e.preventDefault();
-        updateBeadDragPosition(e.clientX, e.clientY);
-      }
-    },
-    { passive: false }
-  );
-
-  const onEnd = (e) => {
-    if (beadDrag.pointerId !== e.pointerId) return;
-    finishBeadDrag(e.type === 'pointercancel');
-  };
-  window.addEventListener('pointerup', onEnd);
-  window.addEventListener('pointercancel', onEnd);
-}
-
-// ==================== 画布手势（单颗轻点放豆 / 拖豆换位 / 单指移板 / 双指 5× 缩放） ====================
-function bindCanvasInteractions() {
-  const canvas = ui.beadCanvas;
-
-  canvas.addEventListener('pointerdown', (e) => {
-    sound.unlock();
-    canvas.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-    if (pointers.size === 2) {
-      // 进入双指缩放：立即取消单指点击或平移手势，100% 零误放豆子
-      boardGesture = null;
-      if (beadDrag.active) finishBeadDrag(true);
-      const [p1, p2] = [...pointers.values()];
-      pinchStartDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-      pinchStartZoom = renderer.zoom;
-      lastPanMid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
-      return;
-    }
-
-    if (state.phase === 'peeling') {
-      triggerPeelAnimation();
-      return;
-    }
-
-    if (state.phase === 'ironing') {
-      state.autoIroning = false;
-      ui.btnAutoIron.textContent = '匀速代熨';
-      const pt = renderer.screenToLocal(e.clientX, e.clientY);
-      renderer.iron.visible = true;
-      renderer.iron.pressing = true;
-      renderer.iron.targetX = pt.x;
-      renderer.iron.targetY = pt.y;
-      ironLastPoint = pt;
-      applyIronHeatAt(pt.x, pt.y, 0.04, 0.5);
-      return;
-    }
-
-    if (state.phase !== 'placing') return;
-
-    // 右键/中键直接平移
-    if (e.button === 1 || e.button === 2) {
-      boardGesture = {
-        pointerId: e.pointerId,
-        pointerType: e.pointerType || 'mouse',
-        startX: e.clientX,
-        startY: e.clientY,
-        lastX: e.clientX,
-        lastY: e.clientY,
-        hitCell: null,
-        mode: 'pan',
-      };
-      return;
-    }
-
-    const hitCell = renderer.screenToCell(e.clientX, e.clientY);
-    boardGesture = {
-      pointerId: e.pointerId,
-      pointerType: e.pointerType || 'touch',
-      startX: e.clientX,
-      startY: e.clientY,
-      lastX: e.clientX,
-      lastY: e.clientY,
-      hitCell,
-      mode: 'pending',
-    };
+    wrap.appendChild(btn);
   });
+}
 
-  canvas.addEventListener('pointermove', (e) => {
-    if (!pointers.has(e.pointerId)) return;
-    const prev = pointers.get(e.pointerId);
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+function renderBeadBox() {
+  if (!studio) return;
+  const box = $('beadBox');
+  box.innerHTML = '';
 
-    if (pointers.size === 2) {
-      const [p1, p2] = [...pointers.values()];
-      const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-      const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
-      if (pinchStartDist > 10) {
-        const localMid = renderer.screenToLocal(mid.x, mid.y);
-        renderer.setZoom(pinchStartZoom * (dist / pinchStartDist), localMid.x, localMid.y);
-      }
-      if (lastPanMid) renderer.panBy(mid.x - lastPanMid.x, mid.y - lastPanMid.y);
-      lastPanMid = mid;
-      syncZoomToggleUI();
-      return;
+  const counts = computePlacedCountsByColor();
+  const list = studio.mode === 'free' && freePaletteCategory !== 'all'
+    ? studio.paletteList.filter((c) => c.category === freePaletteCategory)
+    : studio.paletteList;
+
+  list.forEach((color) => {
+    const placedCnt = counts[color.key] || 0;
+    const targetCnt = color.count || 0;
+    const remain = targetCnt > 0 ? Math.max(0, targetCnt - placedCnt) : placedCnt;
+    const isDone = targetCnt > 0 && remain === 0;
+
+    const slot = document.createElement('button');
+    slot.className = `bead-slot${color.key === studio.selectedColorKey ? ' selected' : ''}${isDone ? ' done' : ''}`;
+    slot.dataset.colorKey = color.key;
+    slot.setAttribute('role', 'option');
+    slot.setAttribute('aria-selected', String(color.key === studio.selectedColorKey));
+    slot.innerHTML = `
+      <span class="bead-swatch" style="--bead-hex:${color.hex}"></span>
+      <span class="bead-slot-name">${escapeHtml(color.name)}</span>
+      <span class="bead-slot-count" data-count-for="${color.key}">${targetCnt > 0 ? (isDone ? '✓' : remain) : (placedCnt > 0 ? `${placedCnt}颗` : color.code || '')}</span>
+    `;
+
+    bindBeadSlotPointer(slot, color);
+    box.appendChild(slot);
+  });
+}
+
+function updateBeadBoxCounts() {
+  if (!studio) return;
+  const counts = computePlacedCountsByColor();
+  studio.paletteList.forEach((color) => {
+    const el = document.querySelector(`[data-count-for="${CSS.escape(color.key)}"]`);
+    if (!el) return;
+    const placedCnt = counts[color.key] || 0;
+    const targetCnt = color.count || 0;
+    if (targetCnt > 0) {
+      const remain = Math.max(0, targetCnt - placedCnt);
+      el.textContent = remain === 0 ? '✓' : String(remain);
+      el.closest('.bead-slot')?.classList.toggle('done', remain === 0);
+    } else {
+      el.textContent = placedCnt > 0 ? `${placedCnt}颗` : (color.code || '');
     }
+  });
+}
 
-    if (state.phase === 'ironing' && renderer.iron.pressing) {
-      const pt = renderer.screenToLocal(e.clientX, e.clientY);
-      renderer.iron.targetX = pt.x;
-      renderer.iron.targetY = pt.y;
-      const moveDist = ironLastPoint ? Math.hypot(pt.x - ironLastPoint.x, pt.y - ironLastPoint.y) : 0;
-      const speedFactor = Math.min(2.2, moveDist / 16);
-      ironAudioLevel = Math.min(1, 0.35 + speedFactor * 0.45);
-      applyIronHeatAt(pt.x, pt.y, 0.032, speedFactor);
-      ironLastPoint = pt;
-      return;
-    }
+function selectColor(colorKey) {
+  if (!studio || !studio.paletteMap[colorKey]) return;
+  studio.selectedColorKey = colorKey;
+  if (studio.tool !== 'place') {
+    studio.tool = 'place';
+    syncStudioToolUI();
+  }
+  renderer.selectedColorKey = colorKey;
+  if (studio.focusColorOnly) {
+    renderer.focusColorKey = colorKey;
+  }
+  document.querySelectorAll('.bead-slot').forEach((el) => {
+    const active = el.dataset.colorKey === colorKey;
+    el.classList.toggle('selected', active);
+    el.setAttribute('aria-selected', String(active));
+  });
+  sound.playColorSelect();
+}
 
-    if (state.phase === 'peeling') {
-      if (Math.hypot(e.clientX - prev.x, e.clientY - prev.y) > 10) triggerPeelAnimation();
-      return;
-    }
+// 从底部分格豆盒向上拖出一颗豆（银色镊子浮空 54px）或轻点切色
+function bindBeadSlotPointer(slot, color) {
+  slot.addEventListener('pointerdown', (e) => {
+    if (!studio || studio.stage !== 'placing') return;
+    sound.unlock();
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const pointerId = e.pointerId;
+    let mode = 'undecided'; // 'undecided' | 'drag-bead' | 'scroll-box'
+    let captured = false;
 
-    if (state.phase !== 'placing') return;
+    const onMove = (ev) => {
+      if (ev.pointerId !== pointerId) return;
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
 
-    if (!boardGesture || boardGesture.pointerId !== e.pointerId) return;
-
-    const moved = Math.hypot(e.clientX - boardGesture.startX, e.clientY - boardGesture.startY);
-
-    if (boardGesture.mode === 'pending' && moved >= 9) {
-      // 如果起手按在了一颗可拎起的已有豆子上，滑动时用镊子拎起这颗豆子移动/扔掉
-      const hc = boardGesture.hitCell;
-      if (hc && state.tool === 'brush') {
-        const placedKey = state.placed[hc.y][hc.x];
-        const targetKey = getUnderlayTargetAt(state.pattern, hc.x, hc.y);
-        const canLift = placedKey && (!saveData.showUnderlay || placedKey !== targetKey);
-        if (canLift) {
-          currentStrokeUndo = [{ x: hc.x, y: hc.y, prev: placedKey }];
-          state.placed[hc.y][hc.x] = null;
-          boardGesture = null;
-          startBeadDrag(placedKey, e.pointerId, e.pointerType || 'touch', e.clientX, e.clientY, null, {
-            x: hc.x,
-            y: hc.y,
-          });
+      if (mode === 'undecided') {
+        if (Math.hypot(dx, dy) < 8) return;
+        // 向上拖出豆子；横向滑动交给豆盒滚动
+        if (dy < -10 && Math.abs(dy) >= Math.abs(dx) * 0.75) {
+          mode = 'drag-bead';
+          selectColor(color.key);
+          if (!captured) {
+            try { slot.setPointerCapture(pointerId); captured = true; } catch (_) {}
+          }
+          triggerHaptic('light');
+        } else {
+          mode = 'scroll-box';
           return;
         }
       }
 
-      // 否则进入单指丝滑平移 29×29 豆盘（绝不连续刷豆！）
-      boardGesture.mode = 'pan';
-      boardGesture.lastX = e.clientX;
-      boardGesture.lastY = e.clientY;
+      if (mode === 'drag-bead') {
+        ev.preventDefault();
+        const snapCell = renderer.clientToCell(ev.clientX, ev.clientY, 54);
+        let isMatch = true;
+        if (snapCell && studio.pattern?.grid?.[snapCell.row]?.[snapCell.col]) {
+          const want = studio.pattern.grid[snapCell.row][snapCell.col];
+          if (want !== '.' && want !== color.key && studio.showUnderlay) isMatch = false;
+        }
+        renderer.setDragPreview({
+          clientX: ev.clientX,
+          clientY: ev.clientY,
+          hex: color.hex,
+          colorKey: color.key,
+          snapCell,
+          isMatch,
+        });
+      }
+    };
+
+    const cleanup = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      if (captured) {
+        try { slot.releasePointerCapture(pointerId); } catch (_) {}
+      }
+      renderer.setDragPreview(null);
+    };
+
+    const onUp = (ev) => {
+      if (ev.pointerId !== pointerId) return;
+      if (mode === 'drag-bead') {
+        const snapCell = renderer.clientToCell(ev.clientX, ev.clientY, 54);
+        if (snapCell) {
+          placeSingleBeadAt(snapCell.col, snapCell.row, color.key);
+        }
+      } else if (mode === 'undecided') {
+        selectColor(color.key);
+      }
+      cleanup();
+    };
+
+    window.addEventListener('pointermove', onMove, { passive: false });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  });
+}
+
+// ==================== 画布交互：单指轻点放一颗、空白拖动移板、拖已放豆移动、双指零误触缩放 ====================
+function bindCanvasGestures() {
+  const canvas = $('beadCanvas');
+  const pointers = new Map();
+  let pinchState = null;
+  let pinchGuardUntil = 0;
+  let singleState = null; // { id, startX, startY, lastX, lastY, startCell, startBeadKey, kind: 'pending'|'pan'|'move-bead'|'iron' }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!studio) return;
+    sound.unlock();
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    // 熨烫阶段：直接拖动迷你熨斗加热
+    if (studio.stage === 'ironing') {
+      if (pointers.size === 1) {
+        renderer.setAutoIron(false);
+        const pt = renderer.clientToCanvas(e.clientX, e.clientY);
+        renderer.moveIronToScreen(pt.x, pt.y, true);
+        singleState = { id: e.pointerId, kind: 'iron' };
+      }
       return;
     }
 
-    if (boardGesture.mode === 'pan') {
-      renderer.panBy(e.clientX - boardGesture.lastX, e.clientY - boardGesture.lastY);
-      boardGesture.lastX = e.clientX;
-      boardGesture.lastY = e.clientY;
-      syncZoomToggleUI();
+    if (studio.stage !== 'placing') return;
+
+    // 第二指按下：立即切换双指缩放，取消单指状态（零误触！）
+    if (pointers.size === 2) {
+      singleState = null;
+      renderer.setDragPreview(null);
+      const pts = [...pointers.values()];
+      pinchState = {
+        dist: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1,
+        midX: (pts[0].x + pts[1].x) / 2,
+        midY: (pts[0].y + pts[1].y) / 2,
+      };
+      return;
     }
+
+    if (pointers.size > 2) return;
+
+    const cell = renderer.clientToCell(e.clientX, e.clientY, 0);
+    const beadKey = cell ? studio.placed.get(`${cell.col},${cell.row}`) || null : null;
+    singleState = {
+      id: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      lastX: e.clientX,
+      lastY: e.clientY,
+      startCell: cell,
+      startBeadKey: beadKey,
+      kind: 'pending',
+    };
   });
 
-  const endPointer = (e) => {
-    pointers.delete(e.pointerId);
-    if (pointers.size < 2) pinchStartDist = 0;
+  canvas.addEventListener('pointermove', (e) => {
+    if (!studio || !pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-    if (boardGesture && boardGesture.pointerId === e.pointerId) {
-      const g = boardGesture;
-      boardGesture = null;
-      // 只有明确轻点（未拖动移板、未取消、未触发双指）才精准放/取这一颗豆！
-      if (e.type === 'pointerup' && g.mode === 'pending' && g.hitCell && state.phase === 'placing') {
-        currentStrokeUndo = [];
-        applyCellAction(g.hitCell.x, g.hitCell.y);
-        commitUndoStroke();
-        updateStudioUI();
+    if (studio.stage === 'ironing' && singleState?.kind === 'iron' && e.pointerId === singleState.id) {
+      const pt = renderer.clientToCanvas(e.clientX, e.clientY);
+      renderer.moveIronToScreen(pt.x, pt.y, true);
+      return;
+    }
+
+    // 双指缩放 + 平移
+    if (pointers.size === 2 && pinchState) {
+      const pts = [...pointers.values()];
+      const newDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      const newMidX = (pts[0].x + pts[1].x) / 2;
+      const newMidY = (pts[0].y + pts[1].y) / 2;
+      const factor = newDist / pinchState.dist;
+      const midCanvas = renderer.clientToCanvas(newMidX, newMidY);
+      renderer.panByScreenDelta(newMidX - pinchState.midX, newMidY - pinchState.midY);
+      renderer.zoomAtScreenPoint(factor, midCanvas.x, midCanvas.y);
+      pinchState = { dist: newDist, midX: newMidX, midY: newMidY };
+      pinchGuardUntil = performance.now() + 260;
+      return;
+    }
+
+    if (!singleState || e.pointerId !== singleState.id || studio.stage !== 'placing') return;
+
+    const dx = e.clientX - singleState.startX;
+    const dy = e.clientY - singleState.startY;
+    const stepDx = e.clientX - singleState.lastX;
+    const stepDy = e.clientY - singleState.lastY;
+    singleState.lastX = e.clientX;
+    singleState.lastY = e.clientY;
+
+    if (singleState.kind === 'pending') {
+      if (Math.hypot(dx, dy) < 9) return;
+      // 拖在已有豆粒上且处于摆豆工具：拾起该豆移动；否则一律平移豆板（绝不连续涂豆！）
+      if (singleState.startBeadKey && studio.tool === 'place' && renderer.camera.zoom >= 0.45) {
+        singleState.kind = 'move-bead';
+        // 暂时从原位取起
+        studio.placed.delete(`${singleState.startCell.col},${singleState.startCell.row}`);
+        triggerHaptic('light');
+      } else {
+        singleState.kind = 'pan';
       }
     }
 
-    if (pointers.size === 0) {
-      lastPanMid = null;
-      ironLastPoint = null;
-      if (renderer.iron.pressing) {
-        renderer.iron.pressing = false;
-        ironAudioLevel = 0;
-        sound.stopIroning();
+    if (singleState.kind === 'pan') {
+      renderer.panByScreenDelta(stepDx, stepDy);
+    } else if (singleState.kind === 'move-bead') {
+      const snapCell = renderer.clientToCell(e.clientX, e.clientY, 54);
+      const entry = studio.paletteMap[singleState.startBeadKey];
+      renderer.setDragPreview({
+        clientX: e.clientX,
+        clientY: e.clientY,
+        hex: entry?.hex || '#E66858',
+        colorKey: singleState.startBeadKey,
+        snapCell,
+        isMatch: true,
+      });
+    }
+  });
+
+  const finishPointer = (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+
+    if (pointers.size < 2 && pinchState) {
+      pinchState = null;
+      pinchGuardUntil = performance.now() + 260;
+    }
+
+    if (!studio) {
+      singleState = null;
+      return;
+    }
+
+    if (studio.stage === 'ironing' && singleState?.kind === 'iron' && e.pointerId === singleState.id) {
+      renderer.iron.active = false;
+      sound.stopIroning();
+      singleState = null;
+      return;
+    }
+
+    if (!singleState || e.pointerId !== singleState.id) return;
+
+    const st = singleState;
+    singleState = null;
+
+    if (st.kind === 'move-bead') {
+      renderer.setDragPreview(null);
+      const dropCell = renderer.clientToCell(e.clientX, e.clientY, 54);
+      const originKey = `${st.startCell.col},${st.startCell.row}`;
+      // 先放回原位让 applyBeadChanges 完整记录撤销批次
+      studio.placed.set(originKey, st.startBeadKey);
+      if (dropCell) {
+        if (dropCell.col !== st.startCell.col || dropCell.row !== st.startCell.row) {
+          applyBeadChanges([
+            { col: st.startCell.col, row: st.startCell.row, colorKey: null },
+            { col: dropCell.col, row: dropCell.row, colorKey: st.startBeadKey },
+          ], true);
+          sound.playBeadPlace(true);
+        }
+      } else {
+        // 拖出豆板外即丢弃
+        applyBeadChanges([{ col: st.startCell.col, row: st.startCell.row, colorKey: null }], true);
+        sound.playBeadRemove();
+      }
+      return;
+    }
+
+    // 单指轻点（未拖动、未双指缩放）→ 精确操作单颗豆！
+    if (st.kind === 'pending' && performance.now() > pinchGuardUntil && st.startCell) {
+      const { col, row } = st.startCell;
+      if (studio.tool === 'erase') {
+        eraseSingleBeadAt(col, row);
+      } else if (studio.tool === 'picker') {
+        const picked = studio.placed.get(`${col},${row}`);
+        if (picked && studio.paletteMap[picked]) {
+          selectColor(picked);
+          showToast(`已吸取「${studio.paletteMap[picked].name}」`);
+        } else {
+          showToast('这里还没有豆子可吸取');
+        }
+      } else {
+        // 摆豆工具：轻点空钉放 1 颗；若轻点已放同色豆不重复，不同色直接替换为当前色
+        placeSingleBeadAt(col, row, studio.selectedColorKey);
       }
     }
   };
 
-  canvas.addEventListener('pointerup', endPointer);
-  canvas.addEventListener('pointercancel', endPointer);
-  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  canvas.addEventListener('pointerup', finishPointer);
+  canvas.addEventListener('pointercancel', finishPointer);
 
-  canvas.addEventListener(
-    'wheel',
-    (e) => {
-      if (state.phase !== 'placing') return;
-      e.preventDefault();
-      const local = renderer.screenToLocal(e.clientX, e.clientY);
-      renderer.setZoom(renderer.zoom * (e.deltaY < 0 ? 1.14 : 0.88), local.x, local.y);
-      syncZoomToggleUI();
-    },
-    { passive: false }
-  );
+  // 桌面滚轮缩放
+  canvas.addEventListener('wheel', (e) => {
+    if (!studio || studio.stage !== 'placing') return;
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.12 : 0.89;
+    const pt = renderer.clientToCanvas(e.clientX, e.clientY);
+    renderer.zoomAtScreenPoint(factor, pt.x, pt.y);
+  }, { passive: false });
 }
 
-// ==================== 键盘操作支持 ====================
-function bindKeyboardControls() {
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      if (!ui.studioSheetBackdrop.hidden) closeSheet();
-      else if (!ui.modalBackdrop.hidden) closeModal();
-      return;
-    }
-    if (e.key === 'm' || e.key === 'M') return toggleMute();
-    if (state.view !== 'studio') return;
+// ==================== 熨烫、揭纸与纪念海报流程 ====================
+function enterIroningFlow(broadcast = true) {
+  if (!studio) return;
+  if (studio.placed.size === 0) {
+    showToast('先摆上至少一颗豆子再熨烫哦');
+    return;
+  }
+  studio.stage = 'ironing';
+  renderer.enterIroning();
+  sound.playPaperRustle(false);
+  triggerHaptic('medium');
 
-    if (state.phase === 'peeling' && (e.key === 'Enter' || e.key === ' ')) {
-      e.preventDefault();
-      triggerPeelAnimation();
-      return;
-    }
-    if (state.phase !== 'placing') return;
+  $('dockPlacing').hidden = true;
+  $('dockIroning').hidden = false;
+  $('peelPrompt').hidden = true;
+  $('studioRefBar').hidden = true;
+  $('freeFloatBar').hidden = true;
+  $('btnStartIron').hidden = true;
+  $('btnZoomToggle').hidden = true;
+  $('btnLocate').hidden = true;
+  $('ironPctText').textContent = '0%';
+  $('ironRingFill').style.strokeDashoffset = '163.36';
+  $('btnAutoIron').textContent = '匀速代熨';
 
-    if (e.key >= '1' && e.key <= '9') {
-      const idx = Number(e.key) - 1;
-      if (state.pattern.colors[idx]) {
-        sound.unlock();
-        sound.playColorSelect();
-        state.selectedColor = state.pattern.colors[idx].key;
-        setTool('brush');
-        updateStudioUI();
-      }
-      return;
-    }
-    if (e.key === 'z' || e.key === 'Z') return undoLastStroke();
-    if (e.key === 'h' || e.key === 'H') return locateNextBead();
+  if (broadcast && studio.mode === 'coop' && coopSession) {
+    coopSession.sendIronStart();
+  }
+}
 
-    const moves = {
-      ArrowUp: [0, -1],
-      ArrowDown: [0, 1],
-      ArrowLeft: [-1, 0],
-      ArrowRight: [1, 0],
-    };
-    if (moves[e.key]) {
-      e.preventDefault();
-      const [dx, dy] = moves[e.key];
-      state.cursorCell = state.cursorCell
-        ? {
-            x: (state.cursorCell.x + dx + BOARD_SIZE) % BOARD_SIZE,
-            y: (state.cursorCell.y + dy + BOARD_SIZE) % BOARD_SIZE,
-          }
-        : { x: Math.floor(BOARD_SIZE / 2), y: Math.floor(BOARD_SIZE / 2) };
-      return;
-    }
-    if ((e.key === ' ' || e.key === 'Enter') && state.cursorCell) {
-      e.preventDefault();
-      sound.unlock();
-      currentStrokeUndo = [];
-      applyCellAction(state.cursorCell.x, state.cursorCell.y);
-      commitUndoStroke();
-    } else if ((e.key === 'Backspace' || e.key === 'Delete') && state.cursorCell) {
-      e.preventDefault();
-      const prevTool = state.tool;
-      state.tool = 'eraser';
-      currentStrokeUndo = [];
-      applyCellAction(state.cursorCell.x, state.cursorCell.y);
-      commitUndoStroke();
-      state.tool = prevTool;
-    }
+function cancelIroningFlow() {
+  if (!studio) return;
+  studio.stage = 'placing';
+  renderer.cancelIroning();
+  sound.stopIroning();
+  sound.playPaperRustle(true);
+
+  const isFree = studio.mode === 'free';
+  $('dockPlacing').hidden = false;
+  $('dockIroning').hidden = true;
+  $('peelPrompt').hidden = true;
+  $('dragCueLabel').hidden = isFree;
+  $('studioRefBar').hidden = isFree;
+  $('freeFloatBar').hidden = !isFree;
+  $('btnStartIron').hidden = false;
+  $('btnZoomToggle').hidden = false;
+  $('btnLocate').hidden = !studio.showUnderlay || isFree;
+}
+
+function startPeelAndFinish() {
+  if (!studio || studio.stage !== 'ironing') return;
+  studio.stage = 'peeling';
+  renderer.startPeel();
+  sound.stopIroning();
+  sound.playPaperRustle(true);
+  $('peelPrompt').hidden = true;
+
+  setTimeout(() => {
+    if (!studio) return;
+    studio.stage = 'complete';
+    sound.playCompleteFanfare();
+    triggerHaptic('heavy');
+    finalizeWorkToCollection();
+  }, 820);
+}
+
+function finalizeWorkToCollection() {
+  if (!studio) return;
+  const useOfficialPng = studio.mode === 'official' && studio.isPatternComplete;
+  const charmDataUrl = renderer.exportCharmPng(640, useOfficialPng);
+  const thumbDataUrl = renderer.exportCharmPng(380, useOfficialPng);
+
+  const counts = computePlacedCountsByColor();
+  const colors = Object.entries(counts)
+    .map(([k, cnt]) => {
+      const info = studio.paletteMap[k] || { name: k, hex: '#E66858' };
+      return { key: k, name: info.name, hex: info.hex, count: cnt };
+    })
+    .sort((a, b) => b.count - a.count);
+
+  const b = renderer.getPlacedBounds();
+  const gridLabel = studio.mode === 'free'
+    ? `${b.width}×${b.height}`
+    : `${renderer.columns}×${renderer.rows}`;
+  const elapsedSec = (studio.elapsedSec || 0) + Math.floor((Date.now() - studio.startedAt) / 1000);
+  const acc = store.getState().account;
+
+  const savedItem = store.addCollectionItem({
+    title: studio.title.replace(/ · 双人房$/, ''),
+    mode: studio.mode,
+    patternId: studio.pattern?.source === 'official' ? studio.pattern.id : null,
+    beadCount: studio.placed.size,
+    colorCount: colors.length,
+    gridLabel,
+    colors,
+    thumbDataUrl,
+    authorName: acc.loggedIn ? acc.nickname : '手作玩家',
+    partnerName: studio.mode === 'coop' ? (studio.partnerName || coopSession?.peerName || '在线搭子') : null,
+    elapsedSec,
+  });
+
+  // 完工上报成绩
+  host.gameResult(studio.placed.size);
+
+  latestCompletedItem = { ...savedItem, fullPng: charmDataUrl };
+
+  $('completeModeBadge').textContent = `${MODE_LABELS[studio.mode] || '手作'} · 定型成功 ✨`;
+  $('completeCharmImg').src = charmDataUrl;
+  $('completeTitleInput').value = savedItem.title;
+  $('completeStatsText').textContent = `用豆 ${savedItem.beadCount} 颗 · 配色 ${savedItem.colorCount} 色 · ${gridLabel} 格 · 耗时 ${formatElapsed(elapsedSec)}`;
+
+  openModal('modalComplete');
+  renderLobby();
+  renderCollection();
+  renderMine();
+}
+
+async function openPosterForItem(item, fullPngOverride = null) {
+  if (!item) return;
+  showToast('正在绘制 1080×1440 纪念海报…');
+  try {
+    const posterUrl = await generateSharePoster({
+      title: item.title,
+      charmDataUrl: fullPngOverride || item.thumbDataUrl,
+      beadCount: item.beadCount,
+      colorCount: item.colorCount,
+      colors: item.colors || [],
+      elapsedSec: item.elapsedSec || 0,
+      modeLabel: MODE_LABELS[item.mode] || '官方精品',
+      authorName: item.authorName || '手作玩家',
+      partnerName: item.partnerName || null,
+      createdAt: item.createdAt || Date.now(),
+      gridLabel: item.gridLabel || '50×50',
+    });
+    activePosterDataUrl = posterUrl;
+    activePosterMeta = item;
+    $('posterPreviewImg').src = posterUrl;
+    sound.playShutter();
+    openModal('modalPoster');
+  } catch (err) {
+    showToast('海报生成失败，请重试');
+  }
+}
+
+// ==================== 藏品详情弹窗 ====================
+function openCharmDetail(itemId) {
+  const item = store.getState().collection.find((c) => c.id === itemId);
+  if (!item) return;
+  activeDetailItemId = itemId;
+  detailDeleteArmedUntil = 0;
+
+  $('detailModeBadge').textContent = MODE_LABELS[item.mode] || '手作收藏';
+  $('detailCharmImg').src = item.thumbDataUrl;
+  $('detailCharmTitle').textContent = item.title;
+  const partnerSuffix = item.partnerName ? ` · 与 ${item.partnerName} 合拼` : '';
+  $('detailCharmMeta').textContent = `用豆 ${item.beadCount} 颗 · ${item.colorCount} 色 · ${item.gridLabel || '50×50'} 格${partnerSuffix}`;
+
+  const colorsWrap = $('detailCharmColors');
+  colorsWrap.innerHTML = '';
+  (item.colors || []).slice(0, 10).forEach((c) => {
+    const chip = document.createElement('span');
+    chip.className = 'bill-chip';
+    chip.innerHTML = `<i class="bill-dot" style="background:${c.hex}"></i><span>${escapeHtml(c.name)} ×${c.count}</span>`;
+    colorsWrap.appendChild(chip);
+  });
+
+  $('btnDetailDelete').textContent = '移除收藏';
+  openModal('modalCharmDetail');
+}
+
+// ==================== 参考图放大对照弹窗 ====================
+function openReferenceModal() {
+  if (!studio?.pattern) return;
+  const pat = studio.pattern;
+  refModalHighlightKey = null;
+  $('refModalTitle').textContent = `${pat.name} · ${pat.columns}×${pat.rows} 图纸`;
+  $('refModalMeta').textContent = `共 ${pat.beadCount} 颗 · ${pat.colorCount} 色`;
+  renderReferenceCard($('refModalCanvas'), pat, { showGrid: true, showCoords: true, highlightColor: null });
+
+  const bill = $('refModalBill');
+  bill.innerHTML = '';
+  pat.paletteList.forEach((c) => {
+    const btn = document.createElement('button');
+    btn.className = 'bill-chip';
+    btn.dataset.colorKey = c.key;
+    btn.innerHTML = `<i class="bill-dot" style="background:${c.hex}"></i><span>${escapeHtml(c.name)} ×${c.count}</span>`;
+    btn.addEventListener('click', () => {
+      refModalHighlightKey = refModalHighlightKey === c.key ? null : c.key;
+      bill.querySelectorAll('.bill-chip').forEach((el) => {
+        el.classList.toggle('active', el.dataset.colorKey === refModalHighlightKey);
+      });
+      renderReferenceCard($('refModalCanvas'), pat, {
+        showGrid: true,
+        showCoords: true,
+        highlightColor: refModalHighlightKey,
+      });
+    });
+    bill.appendChild(btn);
+  });
+
+  openModal('modalReference');
+}
+
+// ==================== 照片转拼豆工作流 ====================
+function initPhotoView() {
+  const chipsWrap = $('photoSampleChips');
+  chipsWrap.innerHTML = '';
+  SAMPLE_PHOTOS.forEach((sample) => {
+    const btn = document.createElement('button');
+    btn.className = `sample-chip${sample.id === photoState.sampleId ? ' active' : ''}`;
+    btn.dataset.sampleId = sample.id;
+    btn.textContent = sample.name;
+    btn.addEventListener('click', () => {
+      photoState.sampleId = sample.id;
+      photoState.sourceName = sample.name;
+      photoState.sourceImage = generateSampleImage(sample.id);
+      chipsWrap.querySelectorAll('.sample-chip').forEach((el) => {
+        el.classList.toggle('active', el.dataset.sampleId === sample.id);
+      });
+      runPhotoConversion();
+    });
+    chipsWrap.appendChild(btn);
+  });
+
+  if (!photoState.sourceImage) {
+    photoState.sourceImage = generateSampleImage(photoState.sampleId);
+  }
+  runPhotoConversion();
+}
+
+function runPhotoConversion() {
+  if (!photoState.sourceImage) return;
+  const result = convertImageToBeadPattern(photoState.sourceImage, {
+    gridSize: photoState.gridSize,
+    maxColors: photoState.maxColors,
+    contrast: photoState.contrast,
+    saturation: photoState.saturation,
+    removeBg: photoState.removeBg,
+    crop: { zoom: photoState.zoom, offsetX: 0, offsetY: 0 },
+    palette: FREE_PALETTE,
+  });
+  photoState.result = result;
+
+  $('photoSizeBadge').textContent = `${result.width}×${result.height} 格`;
+  $('photoBeadCountBadge').textContent = `${result.beadCount} 颗豆`;
+  $('photoColorCountBadge').textContent = `${result.colorCount} 色`;
+
+  renderReferenceCard($('photoPreviewCanvas'), {
+    columns: result.width,
+    rows: result.height,
+    grid: result.grid,
+    palette: result.palette,
+  }, { showGrid: true, showCoords: false });
+
+  const bill = $('photoBillChips');
+  bill.innerHTML = '';
+  result.paletteList.forEach((c) => {
+    const chip = document.createElement('span');
+    chip.className = 'bill-chip';
+    chip.innerHTML = `<i class="bill-dot" style="background:${c.hex}"></i><span>${escapeHtml(c.name)} ×${c.count}</span>`;
+    bill.appendChild(chip);
   });
 }
 
-function locateNextBead() {
-  if (state.phase !== 'placing' || !state.selectedColor || !saveData.showUnderlay) return;
-  const pattern = state.pattern;
-  for (let py = 0; py < pattern.height; py += 1) {
-    for (let px = 0; px < pattern.width; px += 1) {
-      const bx = px + pattern.offsetX;
-      const by = py + pattern.offsetY;
-      if (pattern.cells[py][px] === state.selectedColor && state.placed[by][bx] !== state.selectedColor) {
-        renderer.focusOnCell(bx, by);
-        state.cursorCell = { x: bx, y: by };
-        syncZoomToggleUI();
-        sound.playColorSelect();
-        host.haptic('light');
+// ==================== 双人合拼大厅初始化 ====================
+function renderCoopLobby() {
+  const picker = $('coopPatternPicker');
+  picker.innerHTML = '';
+  OFFICIAL_LEVEL_META.forEach((meta) => {
+    const btn = document.createElement('button');
+    btn.className = `coop-pick-item${meta.id === coopLobbyState.patternId ? ' active' : ''}`;
+    btn.innerHTML = `
+      <img src="${meta.fusedSrc}" alt="${meta.name}">
+      <div>
+        <strong>${meta.name}</strong>
+        <span>${meta.beadCount} 颗 · ${meta.colorCount} 色</span>
+      </div>
+    `;
+    btn.addEventListener('click', () => {
+      coopLobbyState.patternId = meta.id;
+      renderCoopLobby();
+    });
+    picker.appendChild(btn);
+  });
+  $('coopPreviewCode').textContent = coopLobbyState.roomCode;
+}
+
+// ==================== 定位当前色待填位 ====================
+function locateNextMissingBead() {
+  if (!studio?.pattern || !studio.selectedColorKey) return;
+  const pat = studio.pattern;
+  const targetKey = studio.selectedColorKey;
+  for (let r = 0; r < pat.rows; r += 1) {
+    const rowStr = pat.grid[r];
+    for (let c = 0; c < pat.columns; c += 1) {
+      if (rowStr[c] === targetKey && studio.placed.get(`${c},${r}`) !== targetKey) {
+        renderer.panToCell(c, r, 16);
+        showToast(`已定位到第 ${r + 1} 行第 ${c + 1} 列`);
         return;
       }
     }
   }
-  showToast('当前颜色已经全部摆满啦');
-}
-
-function toggleWholeOrFocusView() {
-  const isWhole = renderer.zoom <= 1.06 && Math.hypot(renderer.panX, renderer.panY) < 18;
-  if (isWhole) {
-    renderer.fitToPattern(state.pattern);
-  } else {
-    renderer.fitWholeBoard();
-  }
-  syncZoomToggleUI();
-  sound.playColorSelect();
-  host.haptic('light');
-}
-
-function toggleMute() {
-  saveData.muted = !saveData.muted;
-  sound.setMuted(saveData.muted);
-  ui.iconSoundOn.hidden = saveData.muted;
-  ui.iconSoundOff.hidden = !saveData.muted;
-  syncSheetToggles();
-  host.saveState(saveData);
-  showToast(saveData.muted ? '已静音' : '已开启手作音效', 1400);
-}
-
-function toggleUnderlay() {
-  sound.unlock();
-  saveData.showUnderlay = !saveData.showUnderlay;
-  sound.playPaperRustle(saveData.showUnderlay);
-  host.haptic('light');
-  host.saveState(saveData);
-  updateStudioUI();
-  showToast(
-    saveData.showUnderlay ? '已把参考底图塞进 29×29 透明豆板下方' : '已抽出底图，恢复纯白 29×29 豆盘',
-    1800
-  );
-}
-
-// ==================== UI 事件绑定 ====================
-function bindUIEvents() {
-  ui.btnBack.addEventListener('click', () => {
-    sound.unlock();
-    sound.playColorSelect();
-    switchView('home');
-  });
-
-  ui.btnGallery.addEventListener('click', () => {
-    sound.unlock();
-    sound.playColorSelect();
-    switchView('gallery');
-  });
-
-  ui.btnEmptyGoHome.addEventListener('click', () => {
-    sound.unlock();
-    switchView('home');
-  });
-
-  ui.btnMute.addEventListener('click', toggleMute);
-
-  ui.btnQuickPlay.addEventListener('click', () => {
-    sound.unlock();
-    sound.playColorSelect();
-    const resumePattern = getPatternById(saveData.lastPatternId);
-    const work = saveData.works[resumePattern.id];
-    if (work && work.phase !== 'finished' && work.placed) {
-      openPattern(resumePattern.id);
-    } else {
-      const next = PATTERNS.find((p) => !saveData.works[p.id]?.completedAt) || PATTERNS[0];
-      openPattern(next.id);
-    }
-  });
-
-  document.querySelectorAll('.diff-tab').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      sound.unlock();
-      sound.playColorSelect();
-      document.querySelectorAll('.diff-tab').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      state.filterDiff = btn.dataset.diff;
-      renderHome();
-    });
-  });
-
-  ui.btnRefCard.addEventListener('click', () => {
-    sound.unlock();
-    sound.playColorSelect();
-    openReferenceModal();
-  });
-
-  ui.btnToggleUnderlay.addEventListener('click', toggleUnderlay);
-  ui.sheetUnderlay.addEventListener('click', toggleUnderlay);
-
-  ui.toolBrush.addEventListener('click', () => {
-    sound.unlock();
-    sound.playColorSelect();
-    setTool('brush');
-    updateStudioUI();
-  });
-
-  ui.toolEraser.addEventListener('click', () => {
-    sound.unlock();
-    sound.playColorSelect();
-    setTool('eraser');
-    updateStudioUI();
-  });
-
-  ui.btnToggleFocus.addEventListener('click', () => {
-    sound.unlock();
-    state.focusCurrentColor = !state.focusCurrentColor;
-    ui.btnToggleFocus.classList.toggle('active', state.focusCurrentColor);
-    renderMiniRefCard();
-    showToast(state.focusCurrentColor ? '只高亮当前色号' : '已显示全部色号');
-  });
-
-  ui.btnUndo.addEventListener('click', undoLastStroke);
-  ui.btnLocate.addEventListener('click', locateNextBead);
-  ui.btnStartIron.addEventListener('click', handleManualStartIron);
-  ui.btnCancelIron.addEventListener('click', cancelIroningToEdit);
-  ui.btnZoomReset.addEventListener('click', toggleWholeOrFocusView);
-
-  ui.btnStudioMenu.addEventListener('click', () => {
-    sound.unlock();
-    openSheet();
-  });
-  ui.btnCloseSheet.addEventListener('click', closeSheet);
-  ui.studioSheetBackdrop.addEventListener('click', (e) => {
-    if (e.target === ui.studioSheetBackdrop) closeSheet();
-  });
-
-  ui.sheetNumbers.addEventListener('click', () => {
-    saveData.showNumbers = !saveData.showNumbers;
-    syncSheetToggles();
-    host.saveState(saveData);
-  });
-
-  ui.sheetSmartLock.addEventListener('click', () => {
-    saveData.smartLock = !saveData.smartLock;
-    syncSheetToggles();
-    host.saveState(saveData);
-    showToast(saveData.smartLock ? '垫图防误触已开启' : '垫图自由落豆模式');
-  });
-
-  ui.sheetMute.addEventListener('click', toggleMute);
-
-  ui.sheetZoom.addEventListener('click', () => {
-    toggleWholeOrFocusView();
-    closeSheet();
-  });
-
-  ui.sheetReset.addEventListener('click', () => {
-    closeSheet();
-    openResetConfirmModal();
-  });
-
-  ui.btnAutoIron.addEventListener('click', () => {
-    sound.unlock();
-    state.autoIroning = !state.autoIroning;
-    ui.btnAutoIron.textContent = state.autoIroning ? '暂停代熨' : '匀速代熨';
-    if (!state.autoIroning) {
-      renderer.iron.pressing = false;
-      sound.stopIroning();
-    }
-  });
-
-  ui.btnPeelPaper.addEventListener('click', () => {
-    sound.unlock();
-    triggerPeelAnimation();
-  });
-
-  ui.btnDockPeel.addEventListener('click', () => {
-    sound.unlock();
-    triggerPeelAnimation();
-  });
-
-  ui.btnSavePng.addEventListener('click', () => handleSavePng(state.pattern, true));
-  ui.btnShareWork.addEventListener('click', handleShareWork);
-
-  ui.btnNextPattern.addEventListener('click', () => {
-    sound.unlock();
-    sound.playColorSelect();
-    const curIdx = PATTERNS.findIndex((p) => p.id === state.pattern.id);
-    const next = PATTERNS[(curIdx + 1) % PATTERNS.length];
-    openPattern(next.id, { forceReset: Boolean(saveData.works[next.id]?.completedAt) });
-  });
-
-  ui.modalClose.addEventListener('click', closeModal);
-  ui.modalBackdrop.addEventListener('click', (e) => {
-    if (e.target === ui.modalBackdrop) closeModal();
-  });
+  showToast('当前颜色已经全部摆完啦！');
 }
 
 // ==================== 主渲染循环 ====================
-function tick(now) {
-  const dt = Math.min((now - lastFrameTime) / 1000, 1 / 30);
-  lastFrameTime = now;
+function startRenderLoop() {
+  lastFrameAt = performance.now();
+  const tick = (now) => {
+    const dt = (now - lastFrameAt) / 1000;
+    lastFrameAt = now;
 
-  if (state.view === 'studio') {
-    if (state.phase === 'placing' || state.phase === 'ironing') {
-      state.elapsedSec += dt;
-    }
+    if (activeView === 'studio' && renderer && studio) {
+      const { ironIntensity, ironProgress } = renderer.update(dt);
+      renderer.render();
 
-    if (state.phase === 'ironing' && state.autoIroning) {
-      state.autoIronAngle += dt * 2.5;
-      const { cellSize, ox, oy } = renderer.computeGeometry();
-      const reg = state.activeRegion || {
-        minX: state.pattern.offsetX,
-        maxX: state.pattern.offsetX + state.pattern.width - 1,
-        minY: state.pattern.offsetY,
-        maxY: state.pattern.offsetY + state.pattern.height - 1,
-      };
-      const rw = (reg.maxX - reg.minX + 1) * cellSize;
-      const rh = (reg.maxY - reg.minY + 1) * cellSize;
-      const cx = ox + (reg.minX + (reg.maxX - reg.minX + 1) / 2) * cellSize;
-      const cy = oy + (reg.minY + (reg.maxY - reg.minY + 1) / 2) * cellSize;
-      const tx = cx + Math.cos(state.autoIronAngle) * rw * 0.4;
-      const ty = cy + Math.sin(state.autoIronAngle * 1.65) * rh * 0.4;
-      renderer.iron.visible = true;
-      renderer.iron.pressing = true;
-      renderer.iron.targetX = tx;
-      renderer.iron.targetY = ty;
-      applyIronHeatAt(renderer.iron.x, renderer.iron.y, dt, 0.95);
-      ironAudioLevel = 0.65;
-    }
-
-    if (state.phase === 'ironing') {
-      if (renderer.iron.pressing) {
-        sound.updateIroning(ironAudioLevel || 0.35);
-        ironAudioLevel = Math.max(0.25, ironAudioLevel - dt * 0.9);
-      } else {
-        sound.stopIroning();
+      if (studio.stage === 'ironing') {
+        sound.updateIroning(ironIntensity);
+        const pct = Math.round(ironProgress * 100);
+        $('ironPctText').textContent = `${pct}%`;
+        $('ironRingFill').style.strokeDashoffset = String((163.36 * (1 - ironProgress)).toFixed(2));
+        if (ironProgress >= 0.92 && $('peelPrompt').hidden) {
+          $('peelPrompt').hidden = false;
+          renderer.setAutoIron(false);
+          sound.stopIroning();
+          $('ironStageTitle').textContent = '豆粒已完美融合！';
+          $('ironStageDesc').textContent = '点击画布上方按钮揭开助烫纸';
+          triggerHaptic('medium');
+        }
       }
     }
-
-    if (state.phase === 'peeling' && state.peelAnimating) {
-      renderer.peelProgress = Math.min(1, renderer.peelProgress + dt * 1.45);
-      if (renderer.peelProgress >= 1) completeWork();
-    }
-
-    renderer.step(dt);
-    renderer.render({
-      pattern: state.pattern,
-      placed: state.placed,
-      meltGrid: state.meltGrid,
-      selectedColor: state.selectedColor,
-      phase: state.phase,
-      showUnderlay: saveData.showUnderlay,
-      showNumbers: saveData.showNumbers,
-      focusCurrentColor: state.focusCurrentColor,
-      cursorCell: state.cursorCell,
-      dragPreview: state.dragPreview,
-      activeRegion: state.activeRegion,
-    });
-  }
-
-  requestAnimationFrame(tick);
+    rafId = requestAnimationFrame(tick);
+  };
+  rafId = requestAnimationFrame(tick);
 }
 
-// ==================== 启动 ====================
+// ==================== 通用工具 ====================
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function formatRelativeTime(ts) {
+  if (!ts) return '刚刚';
+  const diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diff < 60) return '刚刚';
+  if (diff < 3600) return `${Math.floor(diff / 60)} 分钟前`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)} 小时前`;
+  const d = new Date(ts);
+  return `${d.getMonth() + 1}/${d.getDate()}`;
+}
+
+// ==================== 事件绑定 ====================
+function bindUIEvents() {
+  // 底部三 Tab 切换
+  document.querySelectorAll('.tab-item').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sound.unlock();
+      const tab = btn.dataset.tab;
+      setView(tab, { pushHistory: false, tab });
+    });
+  });
+
+  // 弹窗关闭
+  document.querySelectorAll('[data-close]').forEach((btn) => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.close));
+  });
+  document.querySelectorAll('.modal-backdrop').forEach((bg) => {
+    bg.addEventListener('click', (e) => {
+      if (e.target === bg) bg.hidden = true;
+    });
+  });
+
+  // 音效切换
+  $('btnMuteLobby').addEventListener('click', toggleMute);
+  $('btnMuteStudio').addEventListener('click', toggleMute);
+
+  // 大厅入口
+  $('btnLobbySync').addEventListener('click', () => {
+    if (store.getState().account.loggedIn) {
+      setView('mine', { pushHistory: false, tab: 'mine' });
+    } else {
+      openLoginModal();
+    }
+  });
+
+  $('btnHeroStart').addEventListener('click', () => {
+    sound.unlock();
+    const latest = store.listDrafts()[0];
+    if (latest) resumeDraft(latest);
+    else openOfficialStudio(OFFICIAL_LEVEL_META[0].id);
+  });
+
+  $('btnResumeLatest').addEventListener('click', () => {
+    sound.unlock();
+    const latest = store.listDrafts()[0];
+    if (latest) resumeDraft(latest);
+  });
+
+  $('btnEntryFree').addEventListener('click', () => {
+    sound.unlock();
+    openFreeCraftStudio(null);
+  });
+
+  $('btnEntryPhoto').addEventListener('click', () => {
+    sound.unlock();
+    setView('photo', { pushHistory: true });
+    initPhotoView();
+  });
+
+  $('btnEntryCoop').addEventListener('click', () => {
+    sound.unlock();
+    coopLobbyState.roomCode = generateRoomCode();
+    renderCoopLobby();
+    setView('coop-lobby', { pushHistory: true });
+  });
+
+  // 收藏筛选 & 空状态按钮
+  $('collectionFilters').addEventListener('click', (e) => {
+    const btn = e.target.closest('.filter-pill');
+    if (!btn) return;
+    collectionFilter = btn.dataset.filter;
+    $('collectionFilters').querySelectorAll('.filter-pill').forEach((el) => {
+      el.classList.toggle('active', el === btn);
+    });
+    renderCollection();
+  });
+
+  $('btnEmptyGoOfficial').addEventListener('click', () => openOfficialStudio(OFFICIAL_LEVEL_META[0].id));
+  $('btnEmptyGoFree').addEventListener('click', () => openFreeCraftStudio(null));
+
+  // 我的页：登录/退出 & 设置
+  $('btnAccountAction').addEventListener('click', () => {
+    if (store.getState().account.loggedIn) {
+      store.logout();
+      showToast('已退出登录，本地草稿与作品仍完整保留');
+      renderMine();
+      renderLobby();
+    } else {
+      openLoginModal();
+    }
+  });
+
+  $('setSound').addEventListener('change', (e) => {
+    store.updateSettings({ muted: !e.target.checked });
+    syncSoundUI();
+  });
+  $('setHaptics').addEventListener('change', (e) => {
+    store.updateSettings({ haptics: e.target.checked });
+  });
+  $('setCoords').addEventListener('change', (e) => {
+    store.updateSettings({ showGridCoords: e.target.checked });
+    if (renderer) renderer.showGridCoords = e.target.checked;
+  });
+
+  // 登录弹窗
+  let pickedAvatarColor = '#E66858';
+  $('loginAvatarColors').addEventListener('click', (e) => {
+    const dot = e.target.closest('.color-dot');
+    if (!dot) return;
+    pickedAvatarColor = dot.dataset.color;
+    $('loginAvatarColors').querySelectorAll('.color-dot').forEach((d) => {
+      d.classList.toggle('active', d === dot);
+    });
+  });
+
+  $('btnXbQuickLogin').addEventListener('click', async () => {
+    const prof = await host.getProfile();
+    if (!prof) {
+      showToast('未能读取小伴账号，请填写昵称登录');
+      return;
+    }
+    store.login({ ...prof, avatarColor: pickedAvatarColor });
+    closeModal('modalLogin');
+    showToast(`欢迎回来，${prof.nickname}！本地进度已自动合并`);
+    renderMine();
+    renderLobby();
+  });
+
+  $('btnSubmitLogin').addEventListener('click', () => {
+    const nick = ($('loginNicknameInput').value || '').trim() || '手作星人';
+    store.login({
+      nickname: nick,
+      openId: `local-${Date.now().toString(36)}`,
+      avatar: null,
+      avatarColor: pickedAvatarColor,
+    });
+    // 保存自定义头像色
+    store.getState().account.avatarColor = pickedAvatarColor;
+    host.saveState(store.getState());
+    closeModal('modalLogin');
+    showToast(`登录成功，已合并全部本地草稿与收藏`);
+    renderMine();
+    renderLobby();
+  });
+
+  // 制作台顶栏与工具
+  $('btnStudioBack').addEventListener('click', handleBackNavigation);
+  $('btnPhotoBack').addEventListener('click', handleBackNavigation);
+  $('btnCoopBack').addEventListener('click', handleBackNavigation);
+
+  $('btnRenameFree').addEventListener('click', () => {
+    if (!studio) return;
+    // 用完工弹窗外的轻量方式：点击后在按钮旁快速循环或聚焦修改，这里复用登录/输入无原生 prompt
+    const presets = ['彩虹小挂件', '像素爱心', '我的原创拼豆', '午后灵感豆画', '几何小方牌'];
+    const next = presets[(presets.indexOf(studio.title) + 1) % presets.length];
+    studio.title = next;
+    updateStudioHUD();
+    persistCurrentDraft();
+    showToast(`已切换作品名为「${next}」（定型时也可自由输入）`);
+  });
+
+  $('btnRefCard').addEventListener('click', openReferenceModal);
+
+  $('btnToggleUnderlay').addEventListener('click', () => {
+    if (!studio || studio.mode === 'free') return;
+    studio.showUnderlay = !studio.showUnderlay;
+    renderer.showUnderlay = studio.showUnderlay;
+    $('btnToggleUnderlay').setAttribute('aria-pressed', String(studio.showUnderlay));
+    $('underlayBtnLabel').textContent = studio.showUnderlay ? '垫底图：开' : '垫底图：关';
+    $('btnLocate').hidden = !studio.showUnderlay;
+    sound.playPaperRustle(studio.showUnderlay);
+    showStageHint(studio.showUnderlay ? '已将参考底图垫入豆板下方' : '已抽出底图，恢复纯净白板');
+  });
+
+  $('btnToggleSymmetry').addEventListener('click', () => {
+    if (!studio || studio.mode !== 'free') return;
+    studio.symmetry = !studio.symmetry;
+    renderer.symmetry = studio.symmetry;
+    $('btnToggleSymmetry').setAttribute('aria-pressed', String(studio.symmetry));
+    $('symmetryBtnLabel').textContent = studio.symmetry ? '镜像轴：开' : '镜像轴：关';
+    persistCurrentDraft();
+    showStageHint(studio.symmetry ? '已开启左右镜像对称摆豆' : '已关闭镜像对称轴');
+  });
+
+  $('btnZoomToggle').addEventListener('click', () => {
+    if (!studio) return;
+    if (studio.mode === 'free') {
+      renderer.fitToContent(true);
+    } else if (renderer.viewPreset === 'overview') {
+      renderer.focusWorkArea(true);
+    } else {
+      renderer.fitOverview(true);
+    }
+    updateZoomToggleLabel();
+  });
+
+  $('btnLocate').addEventListener('click', locateNextMissingBead);
+  $('btnStartIron').addEventListener('click', () => enterIroningFlow(true));
+  $('btnCancelIron').addEventListener('click', cancelIroningFlow);
+  $('btnAutoIron').addEventListener('click', () => {
+    if (!studio || studio.stage !== 'ironing') return;
+    const next = !renderer.iron.autoSweeping;
+    renderer.setAutoIron(next);
+    $('btnAutoIron').textContent = next ? '暂停代熨' : '匀速代熨';
+  });
+  $('btnPeelPaper').addEventListener('click', startPeelAndFinish);
+
+  // 工具切换
+  document.querySelectorAll('.mode-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!studio) return;
+      studio.tool = btn.dataset.tool;
+      syncStudioToolUI();
+    });
+  });
+
+  $('btnToggleFocus').addEventListener('click', () => {
+    if (!studio) return;
+    studio.focusColorOnly = !studio.focusColorOnly;
+    renderer.focusColorKey = studio.focusColorOnly ? studio.selectedColorKey : null;
+    syncStudioToolUI();
+    showToast(studio.focusColorOnly ? '已开启单色聚焦高亮' : '已显示全部颜色');
+  });
+
+  $('btnUndo').addEventListener('click', performUndo);
+  $('btnRedo').addEventListener('click', performRedo);
+
+  // 制作台更多菜单
+  $('btnStudioMenu').addEventListener('click', () => {
+    clearBoardArmedUntil = 0;
+    $('menuClearBoard').textContent = '清空当前豆板（点击两次确认）';
+    openModal('modalStudioMenu');
+  });
+  $('menuFitView').addEventListener('click', () => {
+    renderer.fitOverview(true);
+    updateZoomToggleLabel();
+    closeModal('modalStudioMenu');
+  });
+  $('menuToggleCoords').addEventListener('click', () => {
+    const next = !renderer.showGridCoords;
+    renderer.showGridCoords = next;
+    store.updateSettings({ showGridCoords: next });
+    showToast(next ? '已显示 5 格刻度线' : '已隐藏 5 格刻度线');
+    closeModal('modalStudioMenu');
+  });
+  $('menuExportCurrentPng').addEventListener('click', async () => {
+    if (!studio || studio.placed.size === 0) {
+      showToast('豆板还是空的哦');
+      return;
+    }
+    const png = renderer.exportCharmPng(640, false);
+    await host.savePng(png, `${studio.title || 'perler-bead'}.png`);
+    showToast('已导出当前透明 PNG');
+    closeModal('modalStudioMenu');
+  });
+  $('menuClearBoard').addEventListener('click', () => {
+    if (!studio) return;
+    const now = Date.now();
+    if (now > clearBoardArmedUntil) {
+      clearBoardArmedUntil = now + 3500;
+      $('menuClearBoard').textContent = '再次点击立即清空全部豆子';
+      return;
+    }
+    studio.placed.clear();
+    studio.undoStack = [];
+    studio.redoStack = [];
+    updateStudioHUD();
+    updateBeadBoxCounts();
+    persistCurrentDraft();
+    closeModal('modalStudioMenu');
+    showToast('已清空当前豆板');
+  });
+
+  // 双人房条按钮
+  $('btnCopyRoomCode').addEventListener('click', async () => {
+    if (!studio?.roomCode) return;
+    const url = `${window.location.origin}${window.location.pathname}?room=${studio.roomCode}&pattern=${studio.pattern?.id || OFFICIAL_LEVEL_META[0].id}`;
+    await host.copyText(url);
+    showToast(`已复制房间 ${studio.roomCode} 邀请链接`);
+  });
+
+  $('btnOpenStickers').addEventListener('click', () => {
+    const drawer = $('stickerDrawer');
+    drawer.hidden = !drawer.hidden;
+  });
+
+  $('btnToggleDemoPartner').addEventListener('click', () => {
+    if (!coopSession || !studio?.pattern) return;
+    const btn = $('btnToggleDemoPartner');
+    if (coopSession.demoActive) {
+      coopSession.stopDemoPartner();
+      btn.classList.remove('active');
+      btn.textContent = '搭子体验';
+      showToast('已暂停搭子陪拼体验');
+    } else {
+      coopSession.startDemoPartner({
+        pattern: studio.pattern,
+        getCell: (c, r) => studio.placed.get(`${c},${r}`) || null,
+        onCursorMove: (cursor) => {
+          renderer.setPartnerCursor(cursor);
+        },
+        onPlaceBead: (c, r, colorKey) => {
+          if (!studio || studio.stage !== 'placing') return;
+          studio.placed.set(`${c},${r}`, colorKey);
+          renderer.triggerBeadPop(c, r);
+          sound.playPartnerPop();
+          updateStudioHUD();
+          updateBeadBoxCounts();
+          updateCoopRibbon();
+          persistCurrentDraft();
+        },
+        onSticker: (payload) => {
+          renderer.spawnFloatingSticker(payload.col, payload.row, `${payload.name.replace(/（.*）/, '')}: ${payload.text}`, payload.color);
+        },
+      });
+      studio.partnerName = coopSession.peerName;
+      btn.classList.add('active');
+      btn.textContent = '暂停搭子';
+      updateCoopRibbon();
+      showToast('小桃已加入右半边一起拼豆！');
+    }
+  });
+
+  // 照片转拼豆控件
+  $('photoFileInput').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const img = await loadImageFromFile(file);
+      photoState.sourceImage = img;
+      photoState.sampleId = '';
+      photoState.sourceName = file.name.replace(/\.[^.]+$/, '').slice(0, 14) || '我的照片拼豆';
+      $('photoSampleChips').querySelectorAll('.sample-chip').forEach((el) => el.classList.remove('active'));
+      runPhotoConversion();
+      showToast('已载入照片并生成拼豆预览');
+    } catch (_) {
+      showToast('图片读取失败，请换一张照片试试');
+    }
+    e.target.value = '';
+  });
+
+  $('photoGridPills').addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-pill');
+    if (!btn) return;
+    photoState.gridSize = Number(btn.dataset.size) || 24;
+    $('photoGridPills').querySelectorAll('.seg-pill').forEach((el) => el.classList.toggle('active', el === btn));
+    runPhotoConversion();
+  });
+
+  $('photoMaxColors').addEventListener('input', (e) => {
+    photoState.maxColors = Number(e.target.value);
+    $('photoMaxColorsVal').textContent = `${photoState.maxColors} 色`;
+    runPhotoConversion();
+  });
+
+  $('photoContrast').addEventListener('input', (e) => {
+    photoState.contrast = Number(e.target.value);
+    $('photoContrastVal').textContent = String(photoState.contrast);
+    runPhotoConversion();
+  });
+
+  $('photoSaturation').addEventListener('input', (e) => {
+    photoState.saturation = Number(e.target.value);
+    $('photoSaturationVal').textContent = String(photoState.saturation);
+    runPhotoConversion();
+  });
+
+  $('photoZoom').addEventListener('input', (e) => {
+    photoState.zoom = Number(e.target.value) / 100;
+    $('photoZoomVal').textContent = `${photoState.zoom.toFixed(1)}×`;
+    runPhotoConversion();
+  });
+
+  $('photoRemoveBg').addEventListener('change', (e) => {
+    photoState.removeBg = e.target.checked;
+    runPhotoConversion();
+  });
+
+  $('btnExportBlueprint').addEventListener('click', async () => {
+    if (!photoState.result) return;
+    const png = renderBlueprintPng(photoState.result, `${photoState.sourceName} · 拼豆图纸`);
+    await host.savePng(png, `${photoState.sourceName}-图纸.png`);
+    showToast('已保存高清豆单图纸 PNG');
+  });
+
+  $('btnLaunchPhotoPattern').addEventListener('click', () => {
+    if (!photoState.result || photoState.result.beadCount === 0) {
+      showToast('当前图片没有有效豆粒，请关闭去底或换图');
+      return;
+    }
+    const pat = createCustomPattern({
+      id: `photo-${Date.now().toString(36)}`,
+      name: photoState.sourceName || '照片拼豆',
+      source: 'photo',
+      width: photoState.result.width,
+      height: photoState.result.height,
+      grid: photoState.result.grid,
+      palette: photoState.result.palette,
+      theme: { accent: '#4B8FD9', secondary: '#E66858' },
+    });
+    openPhotoStudio(pat);
+  });
+
+  // 双人合拼大厅按钮
+  $('btnRefreshRoomCode').addEventListener('click', () => {
+    coopLobbyState.roomCode = generateRoomCode();
+    $('coopPreviewCode').textContent = coopLobbyState.roomCode;
+  });
+
+  $('btnCreateCoopRoom').addEventListener('click', () => {
+    openCoopStudio(coopLobbyState.patternId, coopLobbyState.roomCode, 'host');
+  });
+
+  $('btnJoinCoopRoom').addEventListener('click', () => {
+    const code = ($('coopJoinInput').value || '').replace(/\D/g, '').slice(0, 4);
+    if (code.length !== 4) {
+      showToast('请输入 4 位数字房间号');
+      return;
+    }
+    openCoopStudio(coopLobbyState.patternId, code, 'guest');
+  });
+
+  // 完工弹窗 & 海报弹窗 & 藏品详情弹窗
+  $('completeTitleInput').addEventListener('change', (e) => {
+    if (!latestCompletedItem) return;
+    const newTitle = e.target.value.trim() || latestCompletedItem.title;
+    latestCompletedItem.title = newTitle;
+    const colItem = store.getState().collection.find((c) => c.id === latestCompletedItem.id);
+    if (colItem) {
+      colItem.title = newTitle;
+      host.saveState(store.getState());
+    }
+  });
+
+  $('btnGenPoster').addEventListener('click', () => {
+    if (latestCompletedItem) {
+      openPosterForItem(latestCompletedItem, latestCompletedItem.fullPng);
+    }
+  });
+
+  $('btnSaveTransparentPng').addEventListener('click', async () => {
+    if (!latestCompletedItem) return;
+    await host.savePng(latestCompletedItem.fullPng, `${latestCompletedItem.title}.png`);
+    showToast('已保存 640×640 透明挂件 PNG');
+  });
+
+  $('btnGoCollectionWall').addEventListener('click', () => {
+    closeModal('modalComplete');
+    leaveStudioToTab('collection');
+  });
+
+  $('btnDownloadPoster').addEventListener('click', async () => {
+    if (!activePosterDataUrl) return;
+    await host.savePng(activePosterDataUrl, `${activePosterMeta?.title || '豆豆工坊'}-纪念海报.png`);
+    showToast('纪念海报已保存到本地');
+  });
+
+  $('btnSharePoster').addEventListener('click', async () => {
+    if (!activePosterMeta) return;
+    const rec = store.recordShare(activePosterMeta);
+    renderMine();
+    const shareText = `我在《豆豆工坊》亲手定型了「${activePosterMeta.title}」（用豆 ${activePosterMeta.beadCount} 颗），分享码 ${rec.shareCode}！`;
+    try {
+      if (host.canShare()) {
+        await host.share({ title: `豆豆工坊 · ${activePosterMeta.title}`, text: shareText });
+        showToast('分享成功！');
+      } else {
+        await host.copyText(shareText);
+        showToast(`已复制分享文案与分享码 ${rec.shareCode}`);
+      }
+    } catch (_) {
+      await host.copyText(shareText);
+      showToast(`已复制分享文案与分享码 ${rec.shareCode}`);
+    }
+  });
+
+  $('btnDetailPoster').addEventListener('click', () => {
+    const item = store.getState().collection.find((c) => c.id === activeDetailItemId);
+    if (item) {
+      closeModal('modalCharmDetail');
+      openPosterForItem(item);
+    }
+  });
+
+  $('btnDetailSavePng').addEventListener('click', async () => {
+    const item = store.getState().collection.find((c) => c.id === activeDetailItemId);
+    if (!item) return;
+    await host.savePng(item.thumbDataUrl, `${item.title}.png`);
+    showToast('已导出透明挂件 PNG');
+  });
+
+  $('btnDetailDelete').addEventListener('click', () => {
+    if (!activeDetailItemId) return;
+    const now = Date.now();
+    if (now > detailDeleteArmedUntil) {
+      detailDeleteArmedUntil = now + 3500;
+      $('btnDetailDelete').textContent = '再点一次确认移除';
+      return;
+    }
+    store.deleteCollectionItem(activeDetailItemId);
+    closeModal('modalCharmDetail');
+    showToast('已从软木板移除');
+    renderCollection();
+    renderLobby();
+    renderMine();
+  });
+
+  // 键盘快捷键（桌面端）
+  window.addEventListener('keydown', (e) => {
+    if (activeView !== 'studio' || !studio) return;
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    const key = e.key.toLowerCase();
+    if ((e.metaKey || e.ctrlKey) && key === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) performRedo();
+      else performUndo();
+    } else if (key === 'z') {
+      performUndo();
+    } else if (key === 'e') {
+      studio.tool = 'erase';
+      syncStudioToolUI();
+    } else if (key === 'b') {
+      studio.tool = 'place';
+      syncStudioToolUI();
+    } else if (key === 'i' && studio.mode === 'free') {
+      studio.tool = 'picker';
+      syncStudioToolUI();
+    } else if (key === 'h' && studio.showUnderlay) {
+      locateNextMissingBead();
+    }
+  });
+
+  window.addEventListener('popstate', () => {
+    handleBackNavigation();
+  });
+}
+
+function openLoginModal() {
+  $('btnXbQuickLogin').hidden = !host.canProfile();
+  const acc = store.getState().account;
+  $('loginNicknameInput').value = acc.loggedIn ? acc.nickname : '';
+  openModal('modalLogin');
+}
+
+// ==================== 启动初始化 ====================
 async function boot() {
-  renderer = new BeadBoardRenderer(ui.beadCanvas);
-
   bindSafeAreaAndCapsule(() => {
-    if (state.view === 'studio') renderer.resize();
+    renderer?.resize();
   });
 
-  window.addEventListener('resize', () => {
-    if (state.view === 'studio') renderer.resize();
-  });
+  renderer = new BeadBoardRenderer($('beadCanvas'));
+  bindCanvasGestures();
+  bindUIEvents();
+
+  await store.init();
+  syncSoundUI();
+
+  // 预加载共享贴图（不阻塞首屏）
+  preloadSharedSprites();
+
+  renderLobby();
+  renderCollection();
+  renderMine();
+  startRenderLoop();
 
   host.on('hide', () => {
     sound.onHide();
-    saveImmediately();
+    persistCurrentDraft();
+    host.flush();
   });
+
   host.on('show', () => {
     sound.onShow();
-  });
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      sound.onHide();
-      saveImmediately();
-    } else {
-      sound.onShow();
-    }
+    renderer?.resize();
   });
 
-  const loaded = await host.loadState();
-  if (loaded && typeof loaded === 'object') {
-    saveData = {
-      ...saveData,
-      ...loaded,
-      showUnderlay: loaded.version >= 2 ? Boolean(loaded.showUnderlay) : false,
-      version: 3,
-      works: loaded.works || {},
-    };
+  window.addEventListener('resize', () => {
+    renderer?.resize();
+  }, { passive: true });
+
+  // 检查是否通过双人邀请链接 ?room=XXXX&pattern=... 启动
+  const query = host.getLaunchQuery();
+  if (query.room && /^\d{4}$/.test(query.room)) {
+    const patId = OFFICIAL_LEVEL_META.some((m) => m.id === query.pattern)
+      ? query.pattern
+      : OFFICIAL_LEVEL_META[0].id;
+    openCoopStudio(patId, query.room, 'guest');
   }
 
-  sound.setMuted(saveData.muted);
-  ui.iconSoundOn.hidden = saveData.muted;
-  ui.iconSoundOff.hidden = !saveData.muted;
-
-  bindUIEvents();
-  bindCanvasInteractions();
-  bindGlobalDragListeners();
-  bindKeyboardControls();
-
-  syncHistory('home', false);
-  renderHome();
-
-  lastFrameTime = performance.now();
-  requestAnimationFrame(tick);
-
-  requestAnimationFrame(() => {
-    host.ready();
-  });
+  host.ready();
 }
 
 boot();
