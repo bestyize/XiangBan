@@ -256,23 +256,20 @@ rustup target add aarch64-apple-darwin
 npm run desktop
 ```
 
-构建独立 `.app`：
+构建小伴 App 和带教程的 macOS ZIP：
 
 ```sh
 npm run desktop:macos:build
 open 'src-tauri/target/aarch64-apple-darwin/release/bundle/macos/小伴.app'
 ```
 
-### DMG 首次安装指引
+### ZIP 安装指引
 
-Release DMG 不再使用默认空白安装窗口。Finder 打开磁盘镜像后可看到浅色中文指引：把真实的「小伴.app」拖向「应用程序」别名；下方介绍首次启动可能遇到的 Gatekeeper 提示，以及在「系统设置 → 隐私与安全性」中由用户主动选择「仍要打开」的方法。
+本机和手动运行的 `BuildXiaoBanWallpaper` 使用同一条构建命令，在 `src-tauri/target/aarch64-apple-darwin/release/bundle/macos/` 生成 `XiaoBanWallpaper-<版本>-MacOS-aarch64.zip`。
 
-- 指引背景源文件：`src-tauri/dmg/render-background.swift`（使用 macOS 自带 AppKit 绘制；白/浅灰底、粉色点缀，无额外外部资源）。
-- `src-tauri/tauri.macos.conf.json` 使用 `bundle.macOS.dmg` 设置 760×440 安装窗口、背景与 App/Applications 图标位置。安装说明不是交互控件；不得渲染伪造的两个图标，Finder 会在背景上叠加真实图标。
-- `build.beforeBundleCommand` 每次 macOS 打包之前生成 `src-tauri/dmg/background.png`，已在 gitignore 中排除生成文件。可通过 `npm run test:macos:dmg` 检查配置与文案。
-- 本机生成带引导的完整 DMG：`node scripts/desktop.mjs build --target aarch64-apple-darwin --bundles app,dmg`；CI 也使用这条命令并检查背景 PNG 尺寸及 `hdiutil verify`。
-- **重要**：这是安装说明，不是安全绕过。自签名仍未获得 Apple Developer ID 或公证；Gatekeeper 行为取决于系统版本、下载来源等情况。根据 Tauri 官方文档，部分 CI 环境生成的 DMG 图标位置可能不按设置应用，最终应在 macOS Finder 中打开 Release DMG 做人工验收。
-- App 身份、现有自签名证书、Entitlements 和用户数据路径均保持不变。DMG 仅服务首次安装，应用内自动升级仍需另行实现。
+解压后包含「小伴.app」「安装图示.png」和「安装命令.txt」。先把小伴拖入「应用程序」。首次打开如果被 macOS 拦截，图示提供「系统设置 → 隐私与安全性 → 仍要打开」和终端命令两种方法，任选其一。
+
+教程源文件位于 [render-install-guide.swift](src-tauri/macos/render-install-guide.swift)。打包脚本校验 ZIP 完整性和目录内容后保存文件。应用内更新使用单独签名的 `.app.tar.gz`。
 
 应用使用系统 WKWebView，无需打包浏览器。macOS 配置自动读取 `src-tauri/tauri.macos.conf.json`，开启透明窗口并生成 `.app`；本地构建和 GitHub Release 均使用固定自签名证书（归档和密码存放在私有仓库中，构建机准备、安全风险与跨版本验收方法见 [.github/signing/README.md](../../.github/signing/README.md)），签名失败不回退 ad-hoc。`npm run desktop` 每次重编译后先生成并签名开发 App 再启动，开发数据仍独立；直接运行 `cargo run` 或 `npx tauri dev` 会绕过此启动器。尚未使用 Developer ID 签名或 Apple 公证。透明 WebView 目前使用 Tauri 的 macOS 私有透明接口，不以 Mac App Store 分发为目标。
 
@@ -400,7 +397,7 @@ npm run desktop:macos:build
 npm run test:macos
 ```
 
-四个坐标/层级测试覆盖上下原点、逻辑点、非零 bounds、窗口外鼠标和普通应用窗口遮挡判断。macOS 原生 smoke test 等待真实前端挂载握手，验证透明浮动窗口、壁纸层级、输入穿透、桌面空间配置、两次模式切换与旧窗口清理，输出 `artifacts/smoke-macos.json`。GitHub 工作流 `.github/workflows/xiaoban-desktop.yml` 在 Apple 芯片的 macOS 15 构建机上执行这些检查，并生成包含 `.app` 的 ZIP 和包体积记录。
+四个坐标/层级测试覆盖上下原点、逻辑点、非零 bounds、窗口外鼠标和普通应用窗口遮挡判断。macOS 原生 smoke test 等待真实前端挂载握手，验证透明浮动窗口、壁纸层级、输入穿透、桌面空间配置、两次模式切换与旧窗口清理，输出 `artifacts/smoke-macos.json`。
 
 Dock 回归通过 LaunchServices 真正重新打开已运行的 `.app`，分别验证设置面板最小化、面板隐藏、整个应用隐藏时都能恢复焦点，同时保留壁纸窗口与壁纸模式。测试同时核对壁纸原点和尺寸与主屏幕对齐。
 

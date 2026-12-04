@@ -17,8 +17,7 @@
     "test": "vitest run && npm run test:scripts",
     "test:scripts": "node --test scripts/generate-icon.test.mjs",
     "desktop:windows:build": "node scripts/desktop.mjs build --bundles nsis",
-    "test:windows:installer": "node scripts/verify-windows-installer.mjs",
-    "test:macos:dmg": "node scripts/verify-macos-dmg-guide.mjs"
+    "test:windows:installer": "node scripts/verify-windows-installer.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "2.12.1",

@@ -2,6 +2,7 @@ import { runRustBuild } from '../../../tools/cargo.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ensureSigningIdentity, signMacos, verifyStableSignature } from '../../../.github/signing/identity.mjs';
+import { packageMacosZip } from './package-macos.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 try {
@@ -30,6 +31,10 @@ try {
     else {
       const app = path.join(output, 'bundle/macos/小伴.app');
       verifyStableSignature(app);
+      if (target === 'aarch64-apple-darwin') {
+        const archive = await packageMacosZip(app);
+        console.log(`macOS ZIP: ${archive}`);
+      }
     }
   }
   process.exitCode = code;

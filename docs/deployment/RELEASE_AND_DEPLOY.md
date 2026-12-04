@@ -7,7 +7,7 @@
 | 输入 | 默认 | 产出 |
 | --- | --- | --- |
 | `windows` | 开 | Windows x64 一键安装版，上传到客户端 Release `xiaoban-wallpaper-v<桌面版本>` |
-| `macos` | 开 | macOS aarch64 dmg，同上 |
+| `macos` | 开 | macOS aarch64 ZIP，含小伴 App、PNG 安装图示和安装命令，上传到同一客户端 Release |
 | `android` | 开 | 小伴手机 App（Compose）的 Android APK，同上。配了 `XIAOBAN_ANDROID_KEYSTORE_*` 密钥是发布签名的 `XiaoBan-<版本>-Android.apk`；没配就是可安装的 `…-Android-debug.apk`（未签名的 release 包装不上手机）。旧的“小伴壁纸”Android 包会在重跑时从 Release 里清掉 |
 | `servers` | 空 | 服务端镜像，编号逗号分隔或 `all`，上传到**单独的** Release `server-<UTC 时间>-<提交前 7 位>`，只保留最近 5 个 |
 

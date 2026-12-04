@@ -4,7 +4,7 @@ name: BuildXiaoBanWallpaper
 #
 # 一、客户端安装包 → GitHub Release xiaoban-wallpaper-v<桌面版本>（不存在就创建，重跑会替换同名文件）
 #   windows  Windows x64 一键安装版（NSIS）
-#   macos    macOS aarch64 dmg（固定自签名证书，未公证）
+#   macos    macOS aarch64 ZIP（含安装教程，固定自签名证书，未公证）
 #   android  小伴手机 App（Compose）的 Android APK；配了 XIAOBAN_ANDROID_KEYSTORE_* 密钥就是发布签名的包，
 #            没配就打可安装的 debug 包（release 包不签名装不上）
 #
@@ -24,7 +24,7 @@ on:
         type: boolean
         default: true
       macos:
-        description: 打包 macOS aarch64 dmg 并上传到客户端 Release
+        description: 打包带安装教程的 macOS aarch64 ZIP 并上传到客户端 Release
         type: boolean
         default: true
       android:
@@ -107,7 +107,7 @@ jobs:
           tag="xiaoban-wallpaper-v$version"
           if ! gh release view "$tag" -R "$GH_REPO" > /dev/null 2>&1; then
             gh release create "$tag" -R "$GH_REPO" --target "$GITHUB_SHA" --title "小伴 $version" \
-              --notes "小伴 $version：Windows x64 一键安装版（NSIS，当前用户目录）、macOS aarch64 dmg（固定自签名证书，未公证）、Android APK（小伴手机 App）。"
+              --notes "小伴 $version：Windows x64 一键安装版（NSIS，当前用户目录）、macOS aarch64 ZIP（含安装教程，固定自签名证书，未公证）、Android APK（小伴手机 App）。"
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
@@ -217,8 +217,6 @@ jobs:
           workspaces: client/xiaoban-desktop/src-tauri
       - name: Install dependencies
         run: npm ci
-      - name: Validate custom DMG instructions
-        run: npm run test:macos:dmg
       - name: Verify Computer Use platform selection
         run: npm run test:computer-use
       # Use one unchanged certificate across releases so TCC can compare a stable signing requirement.
@@ -269,11 +267,8 @@ jobs:
           echo "APPLE_SIGNING_IDENTITY=$identity" >> "$GITHUB_ENV"
           echo "Persistent signing identity is ready"
 
-      - name: Build app and dmg
-        # tauri.macos.conf.json -> beforeBundleCommand runs the Swift AppKit renderer.
+      - name: Build app and installation ZIP
         env:
-          # Run the Finder layout script so the generated guide is shown on mount.
-          TAURI_BUNDLER_DMG_IGNORE_CI: 'true'
           XIAOBAN_UPDATER_PUBLIC_KEY: ${{ github.repository == 'bestyize/XiangBan' && github.ref == 'refs/heads/main' && vars.XIAOBAN_UPDATER_PUBLIC_KEY || '' }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ github.repository == 'bestyize/XiangBan' && github.ref == 'refs/heads/main' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
@@ -281,32 +276,11 @@ jobs:
           config="$RUNNER_TEMP/xiaoban-updater.json"
           python3 ../../tools/publish-client-update.py configure-desktop darwin-aarch64 "$config"
           if [ -f "$config" ]; then
-            node scripts/desktop.mjs build --target aarch64-apple-darwin --bundles app,dmg --config "$config"
+            npm run desktop:macos:build -- --config "$config"
             echo "SIGNED_UPDATER=true" >> "$GITHUB_ENV"
           else
-            node scripts/desktop.mjs build --target aarch64-apple-darwin --bundles app,dmg
+            npm run desktop:macos:build
           fi
-
-      - name: Verify custom DMG guide and disk image
-        shell: bash
-        run: |
-          set -euo pipefail
-          background="src-tauri/dmg/background.png"
-          test -s "$background"
-          sips -g pixelWidth -g pixelHeight "$background"
-          sips -g pixelWidth "$background" | grep -q 'pixelWidth: 760'
-          sips -g pixelHeight "$background" | grep -q 'pixelHeight: 440'
-          dmg="$(find src-tauri/target/aarch64-apple-darwin/release/bundle/dmg -maxdepth 1 -type f -name '*.dmg' -print -quit)"
-          test -n "$dmg"
-          hdiutil verify "$dmg"
-          mount_point="$(mktemp -d "$RUNNER_TEMP/xiaoban-dmg.XXXXXX")"
-          hdiutil attach -readonly -nobrowse -noautoopen -noverify -mountpoint "$mount_point" "$dmg"
-          trap 'hdiutil detach "$mount_point" >/dev/null' EXIT
-          if ! test -s "$mount_point/.DS_Store"; then
-            echo "::error::DMG is missing the Finder layout for the Chinese installation guide."
-            exit 1
-          fi
-          cmp "$background" "$mount_point/.background/background.png"
 
       - name: Verify stable macOS signature
         shell: bash
@@ -324,19 +298,15 @@ jobs:
             echo "::error::Code signature still has a version-specific cdhash requirement."
             exit 1
           fi
-      - name: Package
-        run: |
-          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
-          bundle=src-tauri/target/aarch64-apple-darwin/release/bundle
-          mkdir -p out
-          cp "$bundle"/dmg/*.dmg "out/XiaoBanWallpaper-$version-MacOS-aarch64.dmg"
-          ls -lh out
-      - name: Upload to release
+      - name: Upload macOS ZIP to release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.release.outputs.tag }}
-        run: gh release upload "$TAG" out/* --clobber
+        run: |
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          archive="src-tauri/target/aarch64-apple-darwin/release/bundle/macos/XiaoBanWallpaper-$version-MacOS-aarch64.zip"
+          gh release upload "$TAG" "$archive" --clobber
       - name: Publish signed macOS update
         if: ${{ env.SIGNED_UPDATER == 'true' }}
         env:

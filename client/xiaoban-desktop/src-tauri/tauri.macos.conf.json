@@ -33,25 +33,7 @@
       "minimumSystemVersion": "12.0",
       "infoPlist": "Info.plist",
       "entitlements": "Entitlements.plist",
-      "signingIdentity": "E8B36162292F910859DFDFD66D81D8D265764779",
-      "dmg": {
-        "background": "dmg/background.png",
-        "windowSize": {
-          "width": 760,
-          "height": 440
-        },
-        "appPosition": {
-          "x": 177,
-          "y": 220
-        },
-        "applicationFolderPosition": {
-          "x": 583,
-          "y": 220
-        }
-      }
+      "signingIdentity": "E8B36162292F910859DFDFD66D81D8D265764779"
     }
-  },
-  "build": {
-    "beforeBundleCommand": "swift src-tauri/dmg/render-background.swift src-tauri/dmg/background.png"
   }
 }

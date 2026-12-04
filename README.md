@@ -65,7 +65,7 @@ node tools/cargo.mjs test --manifest-path services/server-forum/Cargo.toml
 ```
 
 
-小伴三端安装包由 `.github/workflows/build-xiaoban-wallpaper.yml`（BuildXiaoBanWallpaper）打包：Windows x64 NSIS 一键安装包（当前用户目录、无管理员权限、不再发布便携版）、macOS aarch64 的 dmg 与 `.app`（GitHub Release 使用固定自签名证书，未公证；本地默认 ad-hoc）、小伴手机 App 的 Android APK。产物上传到 GitHub Release `xiaoban-wallpaper-v<版本号>`（没有就自动创建，重跑时替换同名文件），不占用 Actions artifact 存储额度。仅在 Actions 页手动运行；推送代码或 `xiaoban-wallpaper-v*` 标签不会触发构建。Android App 使用 `client/xiaoban-multiplatform`，签名读取仓库 secret `XIAOBAN_ANDROID_KEYSTORE_BASE64`、`XIAOBAN_ANDROID_KEYSTORE_PASSWORD`、`XIAOBAN_ANDROID_KEY_ALIAS`、`XIAOBAN_ANDROID_KEY_PASSWORD`，缺少时产出调试 APK。本地 Android release 需要 JDK 17+，GraalVM 在 jlink 步骤会失败，可改用 Android Studio 自带的 JBR。
+小伴三端安装包由 `.github/workflows/build-xiaoban-wallpaper.yml`（BuildXiaoBanWallpaper）打包：Windows x64 NSIS 一键安装包（当前用户目录、无管理员权限、不再发布便携版）、macOS aarch64 ZIP（包含固定自签名的小伴 App、PNG 安装图示和可复制的命令，App 未公证）、小伴手机 App 的 Android APK。产物上传到 GitHub Release `xiaoban-wallpaper-v<版本号>`（没有就自动创建，重跑时替换同名文件），不占用 Actions artifact 存储额度。仅在 Actions 页手动运行；推送代码或 `xiaoban-wallpaper-v*` 标签不会触发构建。Android App 使用 `client/xiaoban-multiplatform`，签名读取仓库 secret `XIAOBAN_ANDROID_KEYSTORE_BASE64`、`XIAOBAN_ANDROID_KEYSTORE_PASSWORD`、`XIAOBAN_ANDROID_KEY_ALIAS`、`XIAOBAN_ANDROID_KEY_PASSWORD`，缺少时产出调试 APK。本地 Android release 需要 JDK 17+，GraalVM 在 jlink 步骤会失败，可改用 Android Studio 自带的 JBR。
 
 ### 客户端更新发布
 
