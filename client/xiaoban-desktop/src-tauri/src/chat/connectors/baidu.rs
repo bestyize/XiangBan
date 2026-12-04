@@ -140,7 +140,7 @@ pub(crate) fn start(app: tauri::AppHandle, owner: &tauri::WebviewWindow, id: Str
     let nav_app = app.clone(); let nav_flow = flow.clone(); let nav_label = label.clone();
     let load_app = app.clone(); let load_flow = flow.clone(); let load_label = label.clone();
     let built = WebviewWindowBuilder::new(&app, &label, WebviewUrl::External(url)).parent(owner).and_then(|builder| builder
-        .title("百度网盘授权").inner_size(760., 720.).min_inner_size(360., 480.)
+        .title("百度网盘授权").inner_size(760., 720.).visible(false)
         .incognito(true)
         .on_navigation(move |url| {
             if handle_callback(nav_app.clone(), nav_flow.clone(), nav_label.clone(), url) { return false; }
@@ -154,6 +154,14 @@ pub(crate) fn start(app: tauri::AppHandle, owner: &tauri::WebviewWindow, id: Str
     auth_window.on_window_event(move |event| if matches!(event, tauri::WindowEvent::Destroyed | tauri::WindowEvent::CloseRequested { .. }) {
         cancel(&event_flow, None);
     });
+    let display = crate::popup_placement::target(&app, Some(owner));
+    let shown = crate::popup_placement::place_window(&auth_window, display, None, Some((760., 720.)), (360., 480.))
+        .and_then(|_| auth_window.show().and_then(|_| auth_window.set_focus()).map_err(|e| e.to_string()));
+    if let Err(error) = shown {
+        let _ = auth_window.destroy();
+        flows().lock().unwrap_or_else(|e| e.into_inner()).remove(&key);
+        return Err(error);
+    }
     let timer_app = app.clone(); let timer_label = label.clone();
     std::thread::spawn(move || {
         while flow.created.elapsed() < TTL {

@@ -38,7 +38,7 @@ pub async fn app_runtime_save_mbti_poster(window: WebviewWindow, image: String) 
     let app = window.app_handle().clone();
     let result = tauri::async_runtime::spawn_blocking(move || {
         let bytes = validate_mbti_png(&image)?;
-        let Some(file) = app.dialog().file().set_title("保存人格海报").add_filter("PNG 图片", &["png"])
+        let Some(file) = app.dialog().file().set_parent(&window).set_title("保存人格海报").add_filter("PNG 图片", &["png"])
             .set_file_name("小伴人格画像.png").blocking_save_file() else { return Ok("cancelled".to_string()); };
         let path = file.into_path().map_err(|_| "请选择本机文件")?;
         std::fs::write(path, bytes).map_err(|_| "图片保存失败")?;
@@ -55,17 +55,19 @@ fn caller_app_id<'a>(window: &'a WebviewWindow) -> Result<&'a str, String> {
 #[tauri::command]
 pub async fn app_runtime_open(
     app: AppHandle,
+    window: WebviewWindow,
     id: String,
     title: Option<String>,
     orientation: Option<String>,
     entry: Option<String>,
 ) -> Result<(), String> {
-    window::open_app(
+    window::open_app_from(
         &app,
         &id,
         title.as_deref().unwrap_or(""),
         orientation.as_deref(),
         entry.as_deref(),
+        Some(&window),
     )
     .await?;
     Ok(())

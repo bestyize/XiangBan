@@ -28,13 +28,17 @@ pub async fn open_ritual_space(app: tauri::AppHandle, scene: String, fortune_id:
     }
     let config = crate::settings(&app);
     let builder = WebviewWindowBuilder::new(&app, "ritual", WebviewUrl::App(format!("index.html?scene=ritual&ritual={scene}{suffix}").into()))
-        .title("小伴桌面 · 互动壁纸").decorations(false).fullscreen(true).visible(false)
+        .title("小伴桌面 · 互动壁纸").decorations(false).visible(false)
         .initialization_script(format!("window.__XIAOBAN_RITUAL_CONFIG__={};", json!({"paused": config.paused, "fps": config.fps})))
         .always_on_top(false).skip_taskbar(false);
     #[cfg(windows)] let builder = builder.data_directory(crate::storage::webview(&crate::storage::root(&app)?));
     #[cfg(target_os = "macos")] let builder = builder.incognito(true);
     let window = builder.build().map_err(|e| e.to_string())?;
-    if let Err(error) = window.show().and_then(|_| window.set_focus()) { let _ = window.destroy(); return Err(error.to_string()); }
+    let source = app.get_webview_window("control");
+    let display = crate::popup_placement::target(&app, source.as_ref());
+    let result = crate::popup_placement::place_window(&window, display, None, None, (0., 0.))
+        .and_then(|_| window.show().and_then(|_| window.set_fullscreen(true)).and_then(|_| window.set_focus()).map_err(|e| e.to_string()));
+    if let Err(error) = result { let _ = window.destroy(); return Err(error); }
     Ok(())
 }
 #[tauri::command]

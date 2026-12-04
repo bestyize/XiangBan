@@ -73,6 +73,7 @@ mod data_library;
 mod design;
 mod window_control;
 mod window_ownership;
+mod popup_placement;
 mod design_window;
 mod chat_preview;
 mod design_mcp;
@@ -650,6 +651,10 @@ pub(crate) fn present_control(app: &tauri::AppHandle) -> Result<(), String> {
         .ok_or("没有找到小伴设置面板")?;
     apply_window_appearance(app, &settings(app).appearance);
     window.unminimize().map_err(|error| error.to_string())?;
+    if let Some(control) = app.get_webview_window("control") {
+        let source = control.is_visible().unwrap_or(false).then_some(&control);
+        let _ = popup_placement::place_window(&control, popup_placement::target(app, source), popup_placement::frame(&control).ok(), None, (960., 600.));
+    }
     window.show().map_err(|error| error.to_string())?;
     window.set_focus().map_err(|error| error.to_string())?;
     get_settings(app.clone());

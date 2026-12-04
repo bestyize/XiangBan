@@ -29,7 +29,7 @@ pub struct DeskState {
 struct Session {
     id: String,
     capabilities: Vec<String>,
-    /// The primary display in CSS pixels, from the origin the system reports window positions in.
+    /// The selected display in CSS pixels, from the origin the system reports window positions in.
     screen: Rect,
     /// Physical pixels per CSS pixel; windows report positions in physical pixels, macOS in points.
     scale: f64,
@@ -73,9 +73,11 @@ pub async fn open(app: &tauri::AppHandle, id: &str) -> Result<(), String> {
         stop(app).await?;
 
         let capabilities: Vec<String> = game["capabilities"].as_array().map(|list| list.iter().filter_map(|c| c.as_str().map(str::to_string)).collect()).unwrap_or_default();
-        let monitor = app.primary_monitor().map_err(|e| e.to_string())?.ok_or("没有找到主显示器")?;
-        let scale = monitor.scale_factor();
-        let screen = Rect::new(monitor.position().x as f64 / scale, monitor.position().y as f64 / scale, monitor.size().width as f64 / scale, monitor.size().height as f64 / scale);
+        let source = app.get_webview_window("control").filter(|w| w.is_visible().unwrap_or(false));
+        let display = crate::popup_placement::target(app, source.as_ref()).ok_or("没有找到显示器")?;
+        let bounds = display.bounds;
+        let scale = display.scale;
+        let screen = Rect::new(bounds.x / scale, bounds.y / scale, bounds.w / scale, bounds.h / scale);
         let token = crate::games::issue_token(app)?;
         let init = json!({"manifest": game, "screen": {"width": screen.w, "height": screen.h}, "capabilities": capabilities});
         let generation = state.generation.fetch_add(1, Ordering::SeqCst) + 1;
@@ -85,9 +87,8 @@ pub async fn open(app: &tauri::AppHandle, id: &str) -> Result<(), String> {
             .initialization_script(format!("if(window===window.top){{window.__XIAOBAN_GAME_TOKEN__={};window.__XIAOBAN_DESK__={init};}}", json!(token)))
             .title("小伴 · 桌面游戏")
             .decorations(false).shadow(false).resizable(false).skip_taskbar(true)
-            .always_on_top(true).transparent(true).visible(true).focused(false)
-            .inner_size(screen.w, screen.h)
-            .position(screen.x, screen.y);
+            .always_on_top(true).transparent(true).visible(false).focused(false)
+            .inner_size(screen.w, screen.h);
         #[cfg(target_os = "macos")]
         let builder = builder.incognito(true).background_throttling(tauri::utils::config::BackgroundThrottlingPolicy::Disabled);
         #[cfg(windows)]
@@ -96,10 +97,17 @@ pub async fn open(app: &tauri::AppHandle, id: &str) -> Result<(), String> {
             let window = builder.build().map_err(|e| e.to_string())?;
             window.set_ignore_cursor_events(true).map_err(|e| e.to_string())?;
             #[cfg(windows)]
-            crate::windows::make_overlay(&window)?;
+            {
+                window.set_position(tauri::PhysicalPosition::new(bounds.x.round() as i32, bounds.y.round() as i32)).map_err(|e| e.to_string())?;
+                window.set_size(tauri::PhysicalSize::new(bounds.w.round() as u32, bounds.h.round() as u32)).map_err(|e| e.to_string())?;
+                crate::windows::make_overlay(&window)?;
+            }
             #[cfg(target_os = "macos")]
-            crate::macos::configure_scene(&window, false, false)?;
-            Ok(())
+            {
+                crate::macos::configure_scene(&window, false, false)?;
+                crate::macos::place_widget(&window, bounds.x, bounds.y, bounds.w, bounds.h)?;
+            }
+            window.show().map_err(|e| e.to_string())
         })();
         if let Err(error) = started {
             let _ = stop(app).await;

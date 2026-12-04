@@ -293,11 +293,12 @@ pub async fn chat_generated_image_read(window: tauri::Webview, id: String) -> Re
 pub async fn chat_generated_image_save(window: tauri::Webview, id: String) -> Result<bool, String> {
     super::chat_window(&window)?;
     let app = window.app_handle().clone();
+    let parent = app.get_webview_window(window.label()).ok_or("来源窗口已关闭")?;
     tauri::async_runtime::spawn_blocking(move || {
         let path = checked_path(&root(&app)?, &id)?;
         let extension = path.extension().and_then(|v| v.to_str()).ok_or("图片格式无效")?;
         let name = format!("小伴生图-{}.{}", &id[..12], extension);
-        let Some(file) = app.dialog().file().set_title("保存生成图片").add_filter("图片", &[extension]).set_file_name(&name).blocking_save_file() else { return Ok(false); };
+        let Some(file) = app.dialog().file().set_parent(&parent).set_title("保存生成图片").add_filter("图片", &[extension]).set_file_name(&name).blocking_save_file() else { return Ok(false); };
         let destination = file.into_path().map_err(|_| "请选择本机文件")?;
         if destination != path { fs::copy(&path, destination).map_err(|_| "图片保存失败")?; }
         Ok(true)

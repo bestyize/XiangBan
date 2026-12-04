@@ -323,7 +323,14 @@ pub fn start(app: &tauri::AppHandle) {
     sync(app);
     let app=app.clone();std::thread::spawn(move||{
         let mut previous = Vec::new();
+        let mut popup_displays = crate::popup_placement::displays(&app).ok();
         loop{std::thread::sleep(std::time::Duration::from_secs(3));
+            if let Ok(next) = crate::popup_placement::displays(&app) {
+                if !next.is_empty() && popup_displays.as_ref() != Some(&next) {
+                    popup_displays = Some(next);
+                    crate::popup_placement::recover(&app);
+                }
+            }
             if let Ok(areas)=monitors(&app) {
                 if areas != previous {
                     sync(&app);
@@ -487,24 +494,33 @@ pub async fn move_desktop_widget(window:tauri::WebviewWindow,grab_x:f64,grab_y:f
     if commit{persist(app,&next)?;}*state.layout.lock().unwrap_or_else(|e| e.into_inner())=next;place(app,&window,&moved)?;
     if commit{sync(app);}else{window.eval(format!("window.dispatchEvent(new CustomEvent('widget-config',{{detail:{}}}));",widget_payload(app,&moved)?)).map_err(|e|e.to_string())?;}Ok(())
 }
+fn menu_area(app: &tauri::AppHandle, widget: &Widget) -> Result<(crate::widget_geometry::MonitorArea, crate::popup_placement::Display), String> {
+    let areas = monitors(app)?;
+    let mut monitor = crate::widget_geometry::resolve(&areas, widget.monitor.as_deref()).ok_or("没有找到显示器")?.clone();
+    let display = crate::popup_placement::point_display(app, monitor.x + monitor.width / 2., monitor.y + monitor.height / 2.)
+        .ok_or("没有找到组件所在显示器")?;
+    monitor.x = display.area.x;
+    monitor.y = display.area.y;
+    monitor.width = display.area.w;
+    monitor.height = display.area.h;
+    Ok((monitor, display))
+}
 fn menu_payload(app:&tauri::AppHandle)->Result<Value,String>{
     let state=app.state::<WidgetState>();let id=state.menu_target.lock().unwrap_or_else(|e| e.into_inner()).clone().ok_or("组件菜单已关闭")?;
     let widget=state.layout.lock().unwrap_or_else(|e| e.into_inner()).widgets.iter().find(|w|w.id==id).cloned().ok_or("组件已移除")?;
-    let areas=monitors(app)?;let monitor=crate::widget_geometry::resolve(&areas,widget.monitor.as_deref()).ok_or("没有找到显示器")?;
-    Ok(json!({"widget":widget,"monitors":snapshot(app)["monitors"],"appearance":crate::settings(app).appearance,"maxHeight":(monitor.height/monitor.scale-24.).clamp(160.,560.)}))
+    let (monitor, _) = menu_area(app, &widget)?;
+    Ok(json!({"widget":widget,"monitors":snapshot(app)["monitors"],"appearance":crate::settings(app).appearance,"maxHeight":(monitor.height/monitor.scale-24.).clamp(1.,560.)}))
 }
 fn menu_only(window:&tauri::WebviewWindow)->Result<(),String>{if window.label()=="widgetmenu"{Ok(())}else{Err("只能从组件菜单修改此组件".into())}}
 fn place_menu(app:&tauri::AppHandle,menu:&tauri::WebviewWindow,height:f64)->Result<(),String>{
-    let widget=own_widget(menu)?;let areas=monitors(app)?;
-    let monitor=crate::widget_geometry::resolve(&areas,widget.monitor.as_deref()).ok_or("没有找到显示器")?;
-    let (x,y,w,h,_)=geometry(app,&widget)?;let height=height.clamp(160.,560.).min((monitor.height/monitor.scale-24.).max(160.));
-    let (px,py)=crate::widget_geometry::menu_position(monitor,(x,y,w,h),(340.,height));
-    #[cfg(target_os="macos")] menu.set_size(tauri::LogicalSize::new(340.,height)).map_err(|e|e.to_string())?;
-    #[cfg(not(target_os="macos"))] menu.set_size(tauri::PhysicalSize::new((340.*monitor.scale).round() as u32,(height*monitor.scale).round() as u32)).map_err(|e|e.to_string())?;
-    // AppKit placement uses points while other platforms expose physical pixels.
-    #[cfg(target_os="macos")] {menu.set_position(tauri::LogicalPosition::new(px,py)).map_err(|e|e.to_string())?;}
-    #[cfg(not(target_os="macos"))] {menu.set_position(tauri::PhysicalPosition::new(px,py)).map_err(|e|e.to_string())?;}
-    Ok(())
+    let widget=own_widget(menu)?;
+    let (monitor, display) = menu_area(app, &widget)?;
+    let (x,y,w,h,_)=geometry(app,&widget)?;
+    let height=height.clamp(160.,560.).min((monitor.height/monitor.scale-24.).max(1.));
+    let width=340f64.min(monitor.width/monitor.scale);
+    let (px,py)=crate::widget_geometry::menu_position(&monitor,(x,y,w,h),(width,height));
+    let frame = crate::popup_placement::Rect::new(px, py, width * monitor.scale, height * monitor.scale).fit(display.area);
+    crate::popup_placement::place_window(menu, Some(display), Some(frame), Some((width, height)), (0., 0.))
 }
 #[tauri::command]
 pub async fn show_widget_settings(window:tauri::WebviewWindow)->Result<(),String>{

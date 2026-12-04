@@ -39,21 +39,16 @@ pub fn is_gateway(label: &str) -> bool {
     label == &format!("configuration-model-{:x}", Sha256::digest(crate::ai_gateway::GATEWAY_ID.as_bytes()))[..44]
 }
 #[derive(Clone, Default, Serialize, Deserialize)]
-struct Placement { x: i32, y: i32, width: u32, height: u32 }
+struct Placement { x: i32, y: i32, width: u32, height: u32, #[serde(default)] native: bool }
+impl Placement {
+    fn frame(&self) -> Option<crate::popup_placement::Rect> {
+        self.native.then(|| crate::popup_placement::Rect::new(self.x.into(), self.y.into(), self.width.into(), self.height.into()))
+    }
+}
 fn placement_path(app: &tauri::AppHandle, role: &str) -> Option<std::path::PathBuf> {
     let state = app.state::<crate::DesktopState>();
     let path = state.preferences_path.lock().ok()?;
     path.as_ref()?.parent().map(|p| p.join(format!("{role}-window.json")))
-}
-fn keep_visible(window: &tauri::WebviewWindow, fallback: Option<tauri::Monitor>) -> Result<(), String> {
-    if let Some(monitor) = window.current_monitor().map_err(|e| e.to_string())?.or_else(|| fallback.clone()) {
-        let area = monitor.work_area(); let scale = monitor.scale_factor();
-        let width = (area.size.width as f64 / scale - 32.).max(1.);
-        let height = (area.size.height as f64 / scale - 64.).max(1.);
-        let minimum = if kind(window.label()) == Some("store") || kind(window.label()) == Some("proactivity") { 420f64 } else if kind(window.label()) == Some("community") || kind(window.label()) == Some("pet") { 540f64 } else if kind(window.label()) == Some("settings") { 560f64 } else if is_gateway(window.label()) { 360f64 } else { 640f64 };
-        window.set_min_size(Some(tauri::LogicalSize::new(minimum.min(width), 360f64.min(height)))).map_err(|e|e.to_string())?;
-    }
-    crate::design_window::keep_visible(window, fallback)
 }
 pub fn permitted(label: &str, command: &str) -> Option<bool> {
     if kind(label)==Some("preview") && command.starts_with("configuration_window_") {return Some(["configuration_window_close","configuration_window_action","configuration_window_resize"].contains(&command));}
@@ -88,15 +83,7 @@ pub(crate) fn open(app: tauri::AppHandle, window: tauri::Webview, target: String
     let preview_label = if target == "preview" { let label=crate::chat_preview::identity(&provider)?; let target:crate::chat_preview::Target=serde_json::from_str(&provider).map_err(|_|"预览参数无效")?; crate::chat::assets::resolve(&app,&target.session_id,&target.id,&target.relative)?; Some(label) }else{None};
     let label = if let Some(label)=preview_label {label} else if target == "pet" { policy::pet_label(&provider) } else if target == "proactivity" { "configuration-proactivity".into() } else if target == "cloud" { policy::cloud_label(&provider) } else if let Some(identity) = store_identity { format!("configuration-store-{:x}", Sha256::digest(identity.as_bytes()))[..44].to_string() } else if target == "community" { "configuration-community".into() } else if target == "settings" { "configuration-settings".into() } else { format!("configuration-model-{:x}", Sha256::digest(provider.as_bytes()))[..44].to_string() };
     let source = app.get_webview_window(window.label()).ok_or("来源窗口已关闭")?;
-    let monitor = source.current_monitor().map_err(|e| e.to_string())?.or(app.primary_monitor().map_err(|e| e.to_string())?);
-    if let Some(existing) = app.get_webview_window(&label) {
-        crate::window_ownership::set_owner(&existing, &source)?;
-        existing.unminimize().map_err(|e| e.to_string())?;
-        keep_visible(&existing, monitor)?;
-        if target == "settings" { if let Some(tab) = tab { existing.emit("configuration-tab", tab).map_err(|e| e.to_string())?; } }
-        existing.show().map_err(|e| e.to_string())?;
-        return existing.set_focus().map_err(|e| e.to_string());
-    }
+    let display = crate::popup_placement::target(&app, Some(&source));
     let gateway = target == "model" && provider == crate::ai_gateway::GATEWAY_ID;
     // Gateway sizing is independent from the wider third-party provider editor.
     let path = placement_path(&app, if connector_surface { "store-connection" } else if gateway { "gateway" } else { &target });
@@ -105,27 +92,25 @@ pub(crate) fn open(app: tauri::AppHandle, window: tauri::Webview, target: String
     let appearance = crate::settings(&app).appearance;
     let theme = match appearance.as_str() { "dark" => Some(tauri::Theme::Dark), "light" => Some(tauri::Theme::Light), _ => None };
     let (width, height, min_width) = if target == "pet" { (704f64, 504f64, 580f64) } else if target == "proactivity" { (492f64, 468f64, 420f64) } else if connector_surface { (600f64, 420f64, 420f64) } else if target == "store" { (680f64, 720f64, 420f64) } else if target == "community" { (960f64, 760f64, 540f64) } else if target == "settings" { (940f64, 700f64, 560f64) } else if gateway { (360., 620., 360.) } else { (900., 720., 640.) };
-    let (max_w, max_h) = monitor.as_ref().map(|m| { let a=m.work_area(); let s=m.scale_factor(); ((a.size.width as f64/s-32.).max(1.), (a.size.height as f64/s-64.).max(1.)) }).unwrap_or((width, height));
-    let mut builder = WebviewWindowBuilder::new(&app, &label, WebviewUrl::App(format!("index.html?{query}").into()))
+    if let Some(existing) = app.get_webview_window(&label) {
+        crate::window_ownership::set_owner(&existing, &source)?;
+        if target == "settings" { if let Some(tab) = tab { existing.emit("configuration-tab", tab).map_err(|e| e.to_string())?; } }
+        return crate::popup_placement::reopen(&existing, display, (min_width, 360.));
+    }
+    let builder = WebviewWindowBuilder::new(&app, &label, WebviewUrl::App(format!("index.html?{query}").into()))
         .parent(&source).map_err(|e| e.to_string())?
         .title(if target == "pet" { "伙伴设置 · 小伴桌面" } else if target == "proactivity" { "主动陪伴 · 小伴桌面" } else if target == "preview" { "作品预览 · 小伴桌面" } else if target == "cloud" { "云文档 · 小伴桌面" } else if target == "store" { "插件配置 · 小伴桌面" } else if target == "settings" { "设置 · 小伴桌面" } else if target == "community" { "我的桌面方案 · 小伴桌面" } else { "模型配置 · 小伴桌面" })
-        .inner_size(width.min(max_w), height.min(max_h)).min_inner_size(min_width.min(max_w), 360f64.min(max_h))
+        .inner_size(width, height)
         .resizable(true).decorations(target == "community").transparent(target != "community").shadow(true).theme(theme).visible(false);
-    // Restore only onto a currently connected display, then fit the full native frame inside its work area.
-    let restore = app.available_monitors().map_err(|e| e.to_string())?.into_iter().find(|m| { let a=m.work_area(); placement.width>0 && placement.height>0 && i64::from(placement.x)+i64::from(placement.width)>i64::from(a.position.x) && i64::from(placement.y)+i64::from(placement.height)>i64::from(a.position.y) && i64::from(placement.x)<i64::from(a.position.x)+i64::from(a.size.width) && i64::from(placement.y)<i64::from(a.position.y)+i64::from(a.size.height) });
-    if let Some(m) = restore {
-        let f=m.scale_factor(); let a=m.work_area(); let mw=(a.size.width as f64/f-32.).max(1.); let mh=(a.size.height as f64/f-64.).max(1.);
-        builder=builder.min_inner_size(min_width.min(mw),360f64.min(mh)).position(placement.x as f64/f,placement.y as f64/f).inner_size((placement.width as f64/f).min(mw),(placement.height as f64/f).min(mh));
-    } else if let Some(m)=&monitor {
-        let a=m.work_area(); let f=m.scale_factor();
-        builder=builder.position(a.position.x as f64/f+(a.size.width as f64/f-width.min(max_w))/2.,a.position.y as f64/f+(a.size.height as f64/f-height.min(max_h))/2.);
-    } else { builder=builder.center(); }
     let child=builder.build().map_err(|e|e.to_string())?;
     #[cfg(target_os="macos")] let _=crate::macos::apply_control_appearance(&child,&appearance);
     // Configuration pages paint their own rounded, opaque canvas. A native
     // backdrop extends behind the WebView's clipped corners and leaves square
     // patches around the frameless window, so keep the host transparent.
-    keep_visible(&child,monitor)?;
+    if let Err(error) = crate::popup_placement::place_window(&child, display, placement.frame(), Some((width, height)), (min_width, 360.)) {
+        let _ = child.destroy();
+        return Err(error);
+    }
     let own=child.clone();
     child.on_window_event(move |event| {
         if matches!(event, tauri::WindowEvent::Resized(_) | tauri::WindowEvent::Focused(_)) {
@@ -135,9 +120,9 @@ pub(crate) fn open(app: tauri::AppHandle, window: tauri::Webview, target: String
             if kind(own.label()) == Some("settings") {
                 crate::window_ownership::preserve_children(&own);
             }
-            if let (Some(path),Ok(p),Ok(s))=(&path,own.outer_position(),own.inner_size()) {
+            if let (Some(path),Ok(f))=(&path,crate::popup_placement::frame(&own)) {
                 if !own.is_maximized().unwrap_or(false) && !own.is_minimized().unwrap_or(false) && !own.is_fullscreen().unwrap_or(false) {
-                    let state=Placement{x:p.x,y:p.y,width:s.width,height:s.height};
+                    let state=Placement{x:f.x.round() as i32,y:f.y.round() as i32,width:f.w.round() as u32,height:f.h.round() as u32,native:true};
                     let _=crate::library::save_json(path,&state);
                 }
             }
@@ -179,12 +164,14 @@ pub fn configuration_window_action(window: tauri::WebviewWindow, action: String,
             if kind(window.label()) != Some("store") { return Err("只能调整插件连接窗口内容高度".into()); }
             let height = height.filter(|v| v.is_finite() && *v > 0. && *v <= 4096.).ok_or("窗口内容高度无效")?;
             if !window.is_fullscreen().map_err(|e|e.to_string())? && !window.is_maximized().map_err(|e|e.to_string())? {
-                let monitor = window.current_monitor().map_err(|e|e.to_string())?;
-                let scale = window.scale_factor().map_err(|e|e.to_string())?;
-                let maximum = monitor.as_ref().map(|m| (m.work_area().size.height as f64 / m.scale_factor() - 64.).max(1.)).unwrap_or(900.);
-                let width = window.inner_size().map_err(|e|e.to_string())?.width as f64 / scale;
-                window.set_size(tauri::LogicalSize::new(width, height.max(360f64.min(maximum)).min(maximum))).map_err(|e|e.to_string())?;
-                keep_visible(&window, monitor)?;
+                let display = crate::popup_placement::target(window.app_handle(), Some(&window));
+                let inner = window.inner_size().map_err(|e| e.to_string())?;
+                let scale = window.scale_factor().map_err(|e| e.to_string())?;
+                let saved = crate::popup_placement::frame(&window).ok().map(|mut f| {
+                    f.h += (height - f64::from(inner.height) / scale) * display.map_or(1., |d| d.scale);
+                    f
+                });
+                crate::popup_placement::place_window(&window, display, saved, Some((f64::from(inner.width) / scale, height)), (420., 360.))?;
             }
         },
         "drag" => window.start_dragging().map_err(|e| e.to_string())?,

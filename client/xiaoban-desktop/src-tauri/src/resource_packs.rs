@@ -492,7 +492,9 @@ pub fn export_with_dialog(app: &tauri::AppHandle, kind: &str, id: &str) -> Resul
     let pack = export(&crate::storage::root(app)?, kind, id)?;
     let content = to_zip(&pack)?;
     let filename = format!("{}-{id}.zip", pack.kind);
-    let Some(file) = app.dialog().file().set_title("导出小伴资源包").add_filter("小伴资源包（zip）", &["zip"]).set_file_name(&filename).blocking_save_file() else { return Ok(None); };
+    let dialog = app.dialog().file();
+    let dialog = if let Some(parent) = app.get_webview_window("control") { dialog.set_parent(&parent) } else { dialog };
+    let Some(file) = dialog.set_title("导出小伴资源包").add_filter("小伴资源包（zip）", &["zip"]).set_file_name(&filename).blocking_save_file() else { return Ok(None); };
     let path = file.into_path().map_err(|_| "请选择本机文件")?;
     fs::write(&path, &content).map_err(|e| format!("导出失败：{e}"))?;
     Ok(Some((path, content.len() as u64)))
@@ -514,7 +516,7 @@ pub async fn import_resource_pack(
     if window.label() != "control" { return Err("只能从控制台导入资源".into()); }
     let app = window.app_handle().clone();
     tauri::async_runtime::spawn_blocking(move || {
-        let dialog = app.dialog().file();
+        let dialog = app.dialog().file().set_parent(&window);
         let dialog = if let Some(kind) = html_kind {
             dialog.set_title(match kind {
                 HtmlKind::App => "导入作品", HtmlKind::Game => "导入游戏", HtmlKind::Widget => "导入组件",

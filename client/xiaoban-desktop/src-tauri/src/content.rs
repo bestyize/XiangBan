@@ -171,7 +171,7 @@ fn open(
         builder = builder.inner_size(area.width / area.scale, area.height / area.scale)
             .position(area.x / area.scale, area.y / area.scale);
     } else {
-        builder = builder.inner_size(960.0, 600.0).center();
+        builder = builder.inner_size(960.0, 600.0);
     }
     #[cfg(target_os = "macos")]
     let builder =
@@ -188,6 +188,11 @@ fn open(
     let result = (|| -> Result<(), String> {
         #[cfg(target_os = "macos")]
         crate::macos::configure_scene(&window, !preview, preview)?;
+        if preview {
+            let source = app.get_webview_window("control").filter(|w| w.is_visible().unwrap_or(false));
+            let display = crate::popup_placement::target(app, source.as_ref());
+            crate::popup_placement::place_window(&window, display, None, Some((960., 600.)), (320., 240.))?;
+        }
         if let Some(area) = area {
             #[cfg(windows)]
             crate::windows::attach_wallpaper_area(&window, area, parent.unwrap())?;

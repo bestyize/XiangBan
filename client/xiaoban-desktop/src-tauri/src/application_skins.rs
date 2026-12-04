@@ -127,6 +127,7 @@ pub async fn skin_import(window: tauri::WebviewWindow) -> Result<Option<Value>, 
         let Some(p) = app
             .dialog()
             .file()
+            .set_parent(&window)
             .set_title("导入皮肤")
             .add_filter("小伴皮肤", &["zip"])
             .blocking_pick_file()
@@ -159,6 +160,7 @@ pub async fn skin_export(window: tauri::WebviewWindow, id: String) -> Result<boo
         let Some(p) = app
             .dialog()
             .file()
+            .set_parent(&window)
             .set_title("导出皮肤")
             .add_filter("小伴皮肤", &["zip"])
             .set_file_name(format!("skin-{id}.zip"))

@@ -20,21 +20,9 @@ pub fn permitted(label:&str,command:&str)->Option<bool>{
     if project_id(label).is_some(){return Some(command=="get_appearance")}
     None
 }
-mod placement;
-
-pub(crate) fn keep_visible(window:&tauri::WebviewWindow, fallback:Option<tauri::Monitor>)->Result<(),String>{
-    if window.is_maximized().unwrap_or(false)||window.is_fullscreen().unwrap_or(false){return Ok(())}
-    let monitor=window.current_monitor().map_err(|e|e.to_string())?.or(fallback);
-    let Some(monitor)=monitor else{return Ok(())};
-    let a=monitor.work_area();let p=window.outer_position().map_err(|e|e.to_string())?;let outer=window.outer_size().map_err(|e|e.to_string())?;let inner=window.inner_size().map_err(|e|e.to_string())?;
-    let rect=placement::Rect{x:p.x,y:p.y,w:outer.width,h:outer.height};let fitted=placement::fit(rect,placement::Rect{x:a.position.x,y:a.position.y,w:a.size.width,h:a.size.height});
-    if fitted.w!=rect.w||fitted.h!=rect.h{window.set_size(tauri::PhysicalSize::new(fitted.w.saturating_sub(outer.width.saturating_sub(inner.width)).max(1),fitted.h.saturating_sub(outer.height.saturating_sub(inner.height)).max(1))).map_err(|e|e.to_string())?;}
-    if fitted.x!=rect.x||fitted.y!=rect.y{window.set_position(tauri::PhysicalPosition::new(fitted.x,fitted.y)).map_err(|e|e.to_string())?;}Ok(())
-}
-
 static OPEN_LOCK:Mutex<()>=Mutex::new(());
 #[derive(Clone,Default,Serialize,Deserialize)]
-struct Placement { x:i32,y:i32,w:u32,h:u32,maximized:bool }
+struct Placement { x:i32,y:i32,w:u32,h:u32,maximized:bool,#[serde(default)] native:bool }
 #[tauri::command]
 pub fn design_window_status(app:tauri::AppHandle,window:tauri::WebviewWindow,id:String)->Result<bool,String>{
     guard(&window,&id)?;crate::design::store(&app)?.load(&id)?;Ok(app.get_webview_window(&label(&id)).is_some())
@@ -43,25 +31,25 @@ pub fn design_window_status(app:tauri::AppHandle,window:tauri::WebviewWindow,id:
 pub async fn design_window_open(app:tauri::AppHandle,window:tauri::WebviewWindow,id:String)->Result<(),String>{
     let _open=OPEN_LOCK.lock().map_err(|_|"设计窗口锁不可用")?;
     guard(&window,&id)?;let store=crate::design::store(&app)?;let project=store.load(&id)?;let name=label(&id);
-    let fallback=window.current_monitor().map_err(|e|e.to_string())?.or(app.primary_monitor().map_err(|e|e.to_string())?);
-    if let Some(existing)=app.get_webview_window(&name){let _=existing.unminimize();keep_visible(&existing,fallback)?;existing.show().map_err(|e|e.to_string())?;return existing.set_focus().map_err(|e|e.to_string())}
+    let display = crate::popup_placement::target(&app, Some(&window));
+    if let Some(existing)=app.get_webview_window(&name) {
+        crate::window_ownership::set_owner(&existing, &window)?;
+        return crate::popup_placement::reopen(&existing, display, (640., 480.));
+    }
     let placement=store.read_view(&id,"window.json").ok().flatten().and_then(|v|serde_json::from_value::<Placement>(v).ok()).unwrap_or_default();
     let appearance=crate::settings(&app).appearance;
     let theme=match appearance.as_str(){"dark"=>Some(tauri::Theme::Dark),"light"=>Some(tauri::Theme::Light),_=>None};
-    let mut builder=WebviewWindowBuilder::new(&app,&name,WebviewUrl::App(format!("index.html?scene=design&id={id}").into()))
+    let builder=WebviewWindowBuilder::new(&app,&name,WebviewUrl::App(format!("index.html?scene=design&id={id}").into()))
         .parent(&window).map_err(|e|e.to_string())?
-        .title(format!("{} · 小伴设计",project.title)).inner_size(1280.,840.).min_inner_size(640.,480.).resizable(true).decorations(true).theme(theme).visible(false);
-    if let Some(m)=&fallback{let a=m.work_area();let f=m.scale_factor();let w=(a.size.width as f64/f-32.).max(1.);let h=(a.size.height as f64/f-64.).max(1.);builder=builder.inner_size(1280f64.min(w),840f64.min(h)).min_inner_size(640f64.min(w),480f64.min(h));}
-    let monitor=app.available_monitors().map_err(|e|e.to_string())?.into_iter().find(|m|{
-        let p=m.position();let s=m.size();placement.x>=p.x&&placement.y>=p.y&&i64::from(placement.x)<i64::from(p.x)+i64::from(s.width)-100&&i64::from(placement.y)<i64::from(p.y)+i64::from(s.height)-80
-    });
-    if let Some(m)=monitor.filter(|_|placement.w>=640&&placement.h>=480){
-        let f=m.scale_factor();let a=m.work_area();let w=(a.size.width as f64/f-32.).max(1.);let h=(a.size.height as f64/f-64.).max(1.);builder=builder.min_inner_size(640f64.min(w),480f64.min(h)).position(placement.x as f64/f,placement.y as f64/f).inner_size((placement.w as f64/f).min(w),(placement.h as f64/f).min(h));
-    }else{builder=builder.center();}
+        .title(format!("{} · 小伴设计",project.title)).inner_size(1280.,840.).resizable(true).decorations(true).theme(theme).visible(false);
     let child=builder.build().map_err(|e|e.to_string())?;
     #[cfg(target_os="macos")]
     let _=crate::macos::apply_control_appearance(&child,&appearance);
-    keep_visible(&child,fallback)?;
+    let saved = placement.native.then(|| crate::popup_placement::Rect::new(placement.x.into(),placement.y.into(),placement.w.into(),placement.h.into()));
+    if let Err(error) = crate::popup_placement::place_window(&child, display, saved, Some((1280., 840.)), (640., 480.)) {
+        let _ = child.destroy();
+        return Err(error);
+    }
     let own=child.clone();let remembered=Arc::new(Mutex::new(placement.clone()));
     child.on_window_event(move|event|{
         if matches!(event,tauri::WindowEvent::CloseRequested{..}) {
@@ -69,8 +57,10 @@ pub async fn design_window_open(app:tauri::AppHandle,window:tauri::WebviewWindow
         }
         if let Ok(mut state)=remembered.lock(){
             if !own.is_maximized().unwrap_or(false)&&!own.is_fullscreen().unwrap_or(false){
-                if let Ok(p)=own.outer_position(){state.x=p.x;state.y=p.y;}
-                if let Ok(s)=own.inner_size(){state.w=s.width;state.h=s.height;}
+                if let Ok(f)=crate::popup_placement::frame(&own){
+                    state.x=f.x.round() as i32;state.y=f.y.round() as i32;
+                    state.w=f.w.round() as u32;state.h=f.h.round() as u32;state.native=true;
+                }
             }
             if matches!(event,tauri::WindowEvent::CloseRequested{..}){
                 state.maximized=own.is_maximized().unwrap_or(false);

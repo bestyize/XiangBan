@@ -100,7 +100,7 @@ pub async fn design_export(window:tauri::WebviewWindow,id:String,format:String,p
         (title,ext,bytes)
         };
         let name=title.chars().filter(|c|!"/\\:*?\"<>|".contains(*c)&&!c.is_control()).collect::<String>();
-        let Some(file)=app.dialog().file().set_title("导出设计稿").set_file_name(format!("{name}.{ext}")).add_filter("设计稿",&[ext]).blocking_save_file() else{return Ok(None)};
+        let Some(file)=app.dialog().file().set_parent(&window).set_title("导出设计稿").set_file_name(format!("{name}.{ext}")).add_filter("设计稿",&[ext]).blocking_save_file() else{return Ok(None)};
         if let Some(revision)=export_revision {if store(&app)?.load(&id)?.revision!=revision{return Err("设计稿已更新，请重新导出".into());}}
         let path=file.into_path().map_err(|_|"请选择本机文件")?;fs::write(&path,bytes).map_err(|e|e.to_string())?;Ok(Some(path.display().to_string()))
     }).await.map_err(|e|e.to_string())?
@@ -109,7 +109,7 @@ pub async fn design_export(window:tauri::WebviewWindow,id:String,format:String,p
 pub async fn design_import(window:tauri::WebviewWindow,session:String)->Result<Option<Value>,String>{
     guard(&window)?;let app=window.app_handle().clone();
     tauri::async_runtime::spawn_blocking(move||{
-        let Some(file)=app.dialog().file().set_title("导入设计稿").add_filter("设计源包或画板",&["zip","html"]).blocking_pick_file()else{return Ok(None)};
+        let Some(file)=app.dialog().file().set_parent(&window).set_title("导入设计稿").add_filter("设计源包或画板",&["zip","html"]).blocking_pick_file()else{return Ok(None)};
         let path=file.into_path().map_err(|_|"请选择本机文件")?;
         let mut bytes=Vec::new();fs::File::open(&path).map_err(|e|e.to_string())?.read_to_end(&mut bytes).map_err(|e|e.to_string())?;
         let (canvas,files)=if path.extension().and_then(|e|e.to_str()).is_some_and(|e|e.eq_ignore_ascii_case("zip")) {open_claude_design::archive::from_zip(&bytes)?}else{

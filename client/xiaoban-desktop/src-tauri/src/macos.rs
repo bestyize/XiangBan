@@ -563,3 +563,53 @@ pub fn configuration_resize(window: tauri::WebviewWindow, direction: String) -> 
     });
     Ok(())
 }
+
+pub(crate) fn popup_displays(app: &tauri::AppHandle) -> Result<Vec<crate::popup_placement::Display>, String> {
+    use crate::popup_placement::{Display, Rect};
+    on_main(app, |mtm| {
+        let screens = NSScreen::screens(mtm);
+        let primary = screens.firstObject().ok_or("没有找到显示器")?.frame();
+        let rect = |r: objc2_foundation::NSRect| Rect::new(r.origin.x, primary.size.height - r.origin.y - r.size.height, r.size.width, r.size.height);
+        Ok(screens.iter().filter_map(|screen| {
+            let area = rect(screen.visibleFrame());
+            (area.w > 0. && area.h > 0.).then(|| Display { bounds: rect(screen.frame()), area, scale: 1. })
+        }).collect())
+    })
+}
+
+pub(crate) fn place_popup(
+    window: &tauri::WebviewWindow,
+    display: crate::popup_placement::Display,
+    saved: Option<crate::popup_placement::Rect>,
+    size: Option<(f64, f64)>,
+    minimum: (f64, f64),
+) -> Result<(), String> {
+    use crate::popup_placement::{place, Rect};
+    use objc2_foundation::{NSPoint, NSRect, NSSize};
+    let window = window.clone();
+    let app = window.app_handle().clone();
+    on_main(&app, move |mtm| {
+        let primary_height = NSScreen::screens(mtm).firstObject().ok_or("没有找到显示器")?.frame().size.height;
+        let ns = native(&window)?;
+        let frame = ns.frame();
+        let area = display.area;
+        let content = ns.contentRectForFrameRect(frame);
+        let chrome = ((frame.size.width - content.size.width).max(0.), (frame.size.height - content.size.height).max(0.));
+        let native_min = ns.minSize();
+        let min = if minimum.0 > 0. || minimum.1 > 0. {
+            ((minimum.0 + chrome.0).min(area.w), (minimum.1 + chrome.1).min(area.h))
+        } else {
+            (native_min.width.min(area.w), native_min.height.min(area.h))
+        };
+        if minimum != (0., 0.) || native_min.width > area.w || native_min.height > area.h {
+            ns.setMinSize(NSSize::new(min.0, min.1));
+        }
+        let outer = size.map(|(w, h)| (w + chrome.0, h + chrome.1)).unwrap_or((frame.size.width, frame.size.height));
+        let current = Rect::new(frame.origin.x, primary_height - frame.origin.y - frame.size.height, outer.0, outer.1);
+        let fitted = place(current, saved, display);
+        let fit = Rect::new(fitted.x, fitted.y, fitted.w.max(min.0), fitted.h.max(min.1)).fit(area);
+        let target = NSRect::new(NSPoint::new(fit.x, primary_height - fit.y - fit.h), NSSize::new(fit.w, fit.h));
+        if fit.x != current.x || fit.y != current.y || fit.w != frame.size.width || fit.h != frame.size.height { ns.setFrame_display(target, true); }
+        Ok(())
+    })
+}

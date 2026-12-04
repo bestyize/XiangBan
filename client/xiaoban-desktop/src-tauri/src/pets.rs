@@ -815,7 +815,7 @@ pub async fn move_pet_instance(
     Ok(())
 }
 #[tauri::command]
-pub async fn export_pet_theme(app: tauri::AppHandle, id: String) -> Result<Option<String>, String> {
+pub async fn export_pet_theme(app: tauri::AppHandle, window: tauri::WebviewWindow, id: String) -> Result<Option<String>, String> {
     use tauri_plugin_dialog::DialogExt;
     let theme = themes(&app)?
         .into_iter()
@@ -825,6 +825,7 @@ pub async fn export_pet_theme(app: tauri::AppHandle, id: String) -> Result<Optio
         let file = app
             .dialog()
             .file()
+            .set_parent(&window)
             .set_file_name(format!("{}.json", theme.id))
             .add_filter("宠物主题", &["json"])
             .blocking_save_file();

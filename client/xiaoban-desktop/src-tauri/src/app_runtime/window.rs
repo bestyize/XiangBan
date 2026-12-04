@@ -69,7 +69,18 @@ pub async fn open_app(
     orientation: Option<&str>,
     entry: Option<&str>,
 ) -> Result<WebviewWindow, String> {
-    let (window, needs_install) = show_app_window(app, app_id, title, orientation, entry)?;
+    open_app_from(app, app_id, title, orientation, entry, None).await
+}
+
+pub(crate) async fn open_app_from(
+    app: &AppHandle,
+    app_id: &str,
+    title: &str,
+    orientation: Option<&str>,
+    entry: Option<&str>,
+    source: Option<&WebviewWindow>,
+) -> Result<WebviewWindow, String> {
+    let (window, needs_install) = show_app_window(app, app_id, title, orientation, entry, source)?;
     if needs_install {
         let result = async {
             let directory = crate::builtin_games::ensure_async(app, app_id).await?;
@@ -100,6 +111,7 @@ fn show_app_window(
     title: &str,
     orientation: Option<&str>,
     entry: Option<&str>,
+    source: Option<&WebviewWindow>,
 ) -> Result<(WebviewWindow, bool), String> {
     if !super::storage::valid_app_id(app_id) {
         return Err("非法应用编号".into());
@@ -109,12 +121,11 @@ fn show_app_window(
     let _guard = state.lock.lock().map_err(|e| e.to_string())?;
 
     let label = window_label(app_id);
+    let display = crate::popup_placement::target(app, source);
 
     // If already open, focus it and bring to front
     if let Some(window) = app.get_webview_window(&label) {
-        let _ = window.unminimize();
-        let _ = window.show();
-        let _ = window.set_focus();
+        crate::popup_placement::reopen(&window, display, (320., 240.))?;
         return Ok((window, false));
     }
 
@@ -156,12 +167,10 @@ fn show_app_window(
     let builder = WebviewWindowBuilder::new(app, &label, webview_url)
         .title(&display_title)
         .inner_size(width, height)
-        .min_inner_size(320.0, 240.0)
         .resizable(true)
         .decorations(true)
         .shadow(true)
-        .center()
-        .visible(true)
+        .visible(false)
         .on_navigation(move |url| {
             let own_origin = if cfg!(windows) {
                 url.scheme() == "http" && url.host_str() == Some("app-pack.localhost")
@@ -199,7 +208,9 @@ fn show_app_window(
             return Err(error);
         }
     }
-    let _ = window.set_focus();
+    let result = crate::popup_placement::place_window(&window, display, None, Some((width, height)), (320., 240.))
+        .and_then(|_| window.show().and_then(|_| window.set_focus()).map_err(|e| e.to_string()));
+    if let Err(error) = result { let _ = window.destroy(); return Err(error); }
 
     Ok((window, builtin))
 }

@@ -184,21 +184,20 @@ async fn open_selected(app: &tauri::AppHandle, game_id: Option<String>) -> Resul
     let state = app.state::<GameState>(); let _operation = state.operation.lock().await;
     let content_state = app.state::<crate::content::ContentState>(); let _content = content_state.operation.lock().await;
     crate::desk_game::close(app).await?;
-    let monitor = app.primary_monitor().map_err(|e| e.to_string())?.ok_or("没有找到主显示器")?;
-    let scale = monitor.scale_factor();
-    let screen_width = monitor.size().width as f64 / scale;
-    let screen_height = monitor.size().height as f64 / scale;
+    let source = app.get_webview_window("control").filter(|w| w.is_visible().unwrap_or(false));
+    let display = crate::popup_placement::target(app, source.as_ref()).ok_or("没有找到显示器")?;
+    let screen_width = display.area.w / display.scale;
+    let screen_height = display.area.h / display.scale;
     // Landscape packs open at 16:9 with double the previous width and height; portrait packs keep
     // their original 9:16 size. The player can still resize, maximize, or go full screen.
     let (width, height) = game_window_size(screen_width, screen_height, landscape);
-    let left = monitor.position().x as f64 / scale + (screen_width - width) / 2.0;
-    let top = monitor.position().y as f64 / scale + (screen_height - height) / 2.0;
     if let Some(window) = app.get_webview_window("games") {
         window.eval(format!("window.dispatchEvent(new CustomEvent('game-launch',{{detail:{}}}));", json!(game_id))).map_err(|e|e.to_string())?;
         // Switching between a landscape and a portrait game re-shapes the window to match.
-        let _ = window.set_size(tauri::LogicalSize::new(width, height));
-        let _ = window.set_position(tauri::LogicalPosition::new(left, top));
-        window.unminimize().map_err(|e|e.to_string())?; window.show().map_err(|e|e.to_string())?; return window.set_focus().map_err(|e|e.to_string()); }
+        window.unminimize().map_err(|e|e.to_string())?;
+        crate::popup_placement::place_window(&window, Some(display), None, Some((width, height)), (0., 0.))?;
+        return window.show().and_then(|_| window.set_focus()).map_err(|e| e.to_string());
+    }
     let token=issue_token(app)?;
     let smoke=app.state::<crate::DesktopState>().isolated && std::env::var_os("XIAOBAN_GAMES_SMOKE").is_some();
     *state.smoke_report.lock().unwrap_or_else(|e| e.into_inner())=None;
@@ -208,11 +207,14 @@ async fn open_selected(app: &tauri::AppHandle, game_id: Option<String>) -> Resul
         // opens at its usual size and the player can go full screen when they want.
         .title("小伴 · 游戏").decorations(true).shadow(true).resizable(true).visible(false)
         .always_on_top(false).skip_taskbar(false).focused(true)
-        .position(left, top)
         .inner_size(width, height);
     #[cfg(windows)] let builder = builder.data_directory(crate::storage::webview(&crate::storage::root(app)?));
     #[cfg(target_os="macos")] let builder = builder.incognito(true);
     let window = builder.build().map_err(|e|e.to_string())?;
+    if let Err(error) = crate::popup_placement::place_window(&window, Some(display), None, Some((width, height)), (0., 0.)) {
+        let _ = window.destroy();
+        return Err(error);
+    }
     *state.pet_position.lock().unwrap_or_else(|e| e.into_inner()) = app.get_webview_window("pet").and_then(|w| w.outer_position().ok());
     state.active.store(true, Ordering::SeqCst);
     crate::pets::sync(app);

@@ -47,14 +47,14 @@ fn open_web_player(app: &AppHandle, work: &Work) -> Result<(), String> {
         Work::Pack(id, version) => format!("pack-{id}-{version}"),
     };
     let label = format!("{WINDOW_PREFIX}{suffix}");
+    let display = crate::popup_placement::target(app, None);
     if let Some(window) = app.get_webview_window(&label) {
-        window.unminimize().and_then(|_| window.show()).and_then(|_| window.set_focus()).map_err(|e| e.to_string())?;
-        return Ok(());
+        return crate::popup_placement::reopen(&window, display, (340., 320.));
     }
     let origin = url::Url::parse(community::DEFAULT_ORIGIN).map_err(|e| e.to_string())?;
     let url = origin.join(&work.web_path()).map_err(|e| e.to_string())?;
-    WebviewWindowBuilder::new(app, &label, WebviewUrl::External(url))
-        .title("小伴桌面 · 作品").inner_size(1100.0, 760.0).min_inner_size(340.0, 320.0).center()
+    let window = WebviewWindowBuilder::new(app, &label, WebviewUrl::External(url))
+        .title("小伴桌面 · 作品").inner_size(1100.0, 760.0).visible(false)
         .initialization_script("if(window===window.top && location.origin==='https://chat.xiangban.xyz') Object.defineProperty(window,'__xiaobanWorkHost',{value:true});")
         .on_navigation(|url| match url.scheme() {
             "https" => url.host_str().is_some_and(|h| h == "xiangban.xyz" || h.ends_with(".xiangban.xyz")),
@@ -64,5 +64,8 @@ fn open_web_player(app: &AppHandle, work: &Work) -> Result<(), String> {
         })
         .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny)
         .build().map_err(|e| e.to_string())?;
-    Ok(())
+    let result = crate::popup_placement::place_window(&window, display, None, Some((1100., 760.)), (340., 320.))
+        .and_then(|_| window.show().and_then(|_| window.set_focus()).map_err(|e| e.to_string()));
+    if result.is_err() { let _ = window.destroy(); }
+    result
 }

@@ -416,20 +416,17 @@ fn blocked(app: &tauri::AppHandle, activity: &care_system::Activity) -> bool {
         || state.game.load(Ordering::Relaxed) || state.runtime.lock().unwrap_or_else(|e| e.into_inner()).focus
 }
 fn position(app: &tauri::AppHandle, window: &tauri::WebviewWindow) -> Result<(), String> {
-    #[cfg(windows)] let point = care_system::foreground_point();
-    #[cfg(not(windows))] let point = app.cursor_position().ok().map(|point| (point.x as i32, point.y as i32));
-    let monitor = point.and_then(|(x, y)| app.available_monitors().ok()?.into_iter().find(|monitor| {
-        let origin = monitor.position(); let size = monitor.size();
-        x >= origin.x && y >= origin.y && (x as i64) < origin.x as i64 + size.width as i64 && (y as i64) < origin.y as i64 + size.height as i64
-    })).or_else(|| app.get_webview_window("control").and_then(|w| w.current_monitor().ok().flatten()))
-        .or_else(|| app.primary_monitor().ok().flatten()).ok_or("没有可用显示器")?;
-    let scale = monitor.scale_factor();
-    let origin = monitor.position(); let size = monitor.size();
-    let margin = (20.0 * scale).round() as i32;
-    let width = (360.0 * scale).round() as i32;
-    let x = origin.x + (size.width as i32 - width - margin).max(margin);
-    let y = origin.y + margin;
-    window.set_position(tauri::PhysicalPosition::new(x, y)).map_err(|e| e.to_string())
+    use crate::popup_placement::{self, Rect};
+    #[cfg(windows)]
+    let foreground = care_system::foreground_point().and_then(|(x, y)| popup_placement::point_display(app, f64::from(x), f64::from(y)));
+    #[cfg(not(windows))]
+    let foreground = None;
+    let display = foreground.or_else(|| popup_placement::target(app, None)).ok_or("没有可用显示器")?;
+    let area = display.area;
+    let (w, h) = (360. * display.scale, 210. * display.scale);
+    let margin = 20. * display.scale;
+    let rect = Rect::new(area.x + (area.w - w - margin).max(0.), area.y + margin, w, h).fit(area);
+    popup_placement::place_window(window, Some(display), Some(rect), Some((360., 210.)), (0., 0.))
 }
 fn open_bubble(app: &tauri::AppHandle) -> Result<(), String> {
     if let Some(window) = app.get_webview_window("care") {

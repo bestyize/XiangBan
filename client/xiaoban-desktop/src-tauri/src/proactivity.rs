@@ -349,22 +349,26 @@ fn bubble_placement(
         tail,
     )
 }
-fn bubble_position(pet: &tauri::WebviewWindow, logical_width: f64, logical_height: f64) -> Result<(PhysicalPosition<i32>, &'static str), String> {
-    let origin = pet.outer_position().map_err(|e| e.to_string())?;
-    let size = pet.outer_size().map_err(|e| e.to_string())?;
-    let monitor = pet.current_monitor().map_err(|e| e.to_string())?
-        .ok_or("没有找到宠物所在显示器")?;
-    let m_origin = monitor.position();
-    let m_size = monitor.size();
-    let scale = monitor.scale_factor();
-    let width = (logical_width * scale).round() as i32;
-    let height = (logical_height * scale).round() as i32;
-    let edge = (4.0 * scale).round() as i32;
-    Ok(bubble_placement(
-        origin.x, origin.y, size.width as i32, size.height as i32,
-        m_origin.x, m_origin.y, m_size.width as i32, m_size.height as i32,
+fn bubble_position(pet: &tauri::WebviewWindow, logical_width: f64, logical_height: f64) -> Result<(crate::popup_placement::Display, crate::popup_placement::Rect, &'static str), String> {
+    use crate::popup_placement::{self, Rect};
+    let origin = popup_placement::frame(pet)?;
+    let display = popup_placement::target(pet.app_handle(), Some(pet)).ok_or("没有找到宠物所在显示器")?;
+    let area = display.area;
+    let width = (logical_width * display.scale).min(area.w).round() as i32;
+    let height = (logical_height * display.scale).min(area.h).round() as i32;
+    let edge = (4. * display.scale).round() as i32;
+    let (position, tail) = bubble_placement(
+        origin.x.round() as i32, origin.y.round() as i32, origin.w.round() as i32, origin.h.round() as i32,
+        area.x.round() as i32, area.y.round() as i32, area.w.round() as i32, area.h.round() as i32,
         width, height, edge,
-    ))
+    );
+    let bounds = Rect::new(position.x.into(), position.y.into(), width.into(), height.into()).fit(area);
+    Ok((display, bounds, tail))
+}
+pub(crate) fn reposition_visible_greeting(app: &tauri::AppHandle) {
+    if app.get_webview_window(BUBBLE_LABEL).is_some_and(|w| w.is_visible().unwrap_or(false)) {
+        let _ = sync_bubble(app, &app.state::<ProactivityState>());
+    }
 }
 // Tauri releases destroyed webview labels asynchronously. Keep one greeting window
 // and reconcile it with the latest offer even when two companions are clicked together.
@@ -381,13 +385,12 @@ fn sync_bubble(app: &tauri::AppHandle, state: &ProactivityState) -> Result<(), S
     };
     let pet = app.get_webview_window(&greeting.pet_label).ok_or("伙伴窗口已关闭")?;
     let (width, height) = if greeting.dialogue.is_some() { (DIALOGUE_WIDTH, DIALOGUE_HEIGHT) } else { (WIDTH, HEIGHT) };
-    let (pos, tail) = bubble_position(&pet, width, height)?;
+    let (display, bounds, tail) = bubble_position(&pet, width, height)?;
     greeting.tail = tail.into();
     if let Some(current) = state.active.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
         if current.id == greeting.id { current.tail = tail.into(); }
     }
     let bubble = if let Some(bubble) = existing {
-        bubble.set_size(tauri::LogicalSize::new(width, height)).map_err(|e| e.to_string())?;
         let detail = serde_json::to_string(&greeting).map_err(|e| e.to_string())?;
         bubble.eval(format!("window.dispatchEvent(new CustomEvent('companion-greeting-changed',{{detail:{detail}}}))")).map_err(|e| e.to_string())?;
         bubble
@@ -410,13 +413,11 @@ fn sync_bubble(app: &tauri::AppHandle, state: &ProactivityState) -> Result<(), S
     crate::window_control::apply_layer(&bubble, &layer)?;
     #[cfg(windows)]
     if layer == "desktop" {
-        let scale = bubble.scale_factor().map_err(|e| e.to_string())?;
-        crate::windows::place_widget(&bubble, pos, (width * scale).round() as i32, (height * scale).round() as i32)?;
-    } else {
-        bubble.set_position(pos).map_err(|e| e.to_string())?;
+        let pos = PhysicalPosition::new(bounds.x.round() as i32, bounds.y.round() as i32);
+        crate::windows::place_widget(&bubble, pos, bounds.w.round() as i32, bounds.h.round() as i32)?;
+        return bubble.show().map_err(|e| e.to_string());
     }
-    #[cfg(not(windows))]
-    bubble.set_position(pos).map_err(|e| e.to_string())?;
+    crate::popup_placement::place_window(&bubble, Some(display), Some(bounds), Some((width, height)), (0., 0.))?;
     bubble.show().map_err(|e| e.to_string())
 }
 
