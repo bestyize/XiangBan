@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#E6C396">
+  <title>豆豆工坊 · 手作拼豆</title>
+  <link rel="icon" href="./icon.webp" type="image/webp">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div class="wood-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- 顶部统一极简栏（严格遵守协议 2 安全区与右上角胶囊避让） -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-left">
+        <button class="round-btn" id="btnBack" hidden aria-label="返回上一页">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+
+        <div class="brand-lockup" id="brandLockup">
+          <img class="brand-icon" src="./icon.webp" alt="豆豆工坊">
+          <div class="brand-text">
+            <strong>豆豆工坊</strong>
+            <span>HANDMADE BEADS</span>
+          </div>
+        </div>
+
+        <div class="studio-header-progress" id="studioTitleWrap" hidden>
+          <div class="studio-header-row">
+            <strong id="studioPatternName">红草莓</strong>
+            <span id="studioProgressText">0 / 51</span>
+          </div>
+          <div class="studio-meter">
+            <div class="studio-meter-fill" id="studioMeterFill" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button class="round-btn gallery-entry-btn" id="btnGallery" aria-label="软木板收藏墙" title="软木板收藏墙">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+          <span class="badge-dot" id="galleryCountBadge" hidden>0</span>
+        </button>
+
+        <button class="round-btn" id="btnMute" aria-label="切换音效" title="切换音效">
+          <svg id="iconSoundOn" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <svg id="iconSoundOff" hidden width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+
+        <!-- 制作台低频选项收纳按钮（保持画板绝对通透） -->
+        <button class="round-btn" id="btnStudioMenu" hidden aria-label="工坊选项" title="工坊选项">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 视图 1：手作图纸书（首页） -->
+    <main class="view view-home active" id="viewHome">
+      <div class="home-scroll">
+        <section class="hero-card">
+          <img class="hero-cover" src="./cover.webp" alt="温暖午后的拼豆手作桌">
+          <div class="hero-scrim">
+            <div class="hero-top-row">
+              <span class="hero-pill" id="heroStatsBadge">0 / 12 已收藏</span>
+            </div>
+            <div class="hero-bottom-row">
+              <div class="hero-copy">
+                <h1>午后拼豆时光</h1>
+                <p id="heroStatsText">14 款原创手作图纸 · 真实 29×29 标准大方板</p>
+              </div>
+              <button class="primary-btn hero-cta" id="btnQuickPlay">开始拼红草莓</button>
+            </div>
+          </div>
+        </section>
+
+        <nav class="diff-tabs" id="diffTabs" aria-label="图纸尺寸筛选">
+          <button class="diff-tab active" data-diff="all">全部</button>
+          <button class="diff-tab" data-diff="easy">9×9 入门</button>
+          <button class="diff-tab" data-diff="medium">12×12 进阶</button>
+          <button class="diff-tab" data-diff="large">16+ 大作</button>
+        </nav>
+
+        <section class="pattern-grid" id="patternGrid" aria-label="拼豆图纸画册"></section>
+      </div>
+    </main>
+
+    <!-- 视图 2：沉浸拼豆制作台 -->
+    <main class="view view-studio" id="viewStudio">
+      <section class="board-stage" id="boardStage">
+        <!-- 顶部参考图对照条（左：清晰带网格参考图卡；右：一键「垫底图」塞纸开关） -->
+        <div class="studio-ref-bar" id="studioRefBar">
+          <button class="ref-card-pin" id="btnRefCard" title="点击放大查看高清图纸与豆单" aria-label="放大参考图纸">
+            <span class="ref-tape" aria-hidden="true"></span>
+            <canvas id="refMiniCanvas" width="128" height="128" aria-hidden="true"></canvas>
+            <span class="ref-zoom-badge" aria-hidden="true">⤢</span>
+          </button>
+
+          <div class="ref-bar-right">
+            <button class="underlay-toggle" id="btnToggleUnderlay" aria-pressed="false" title="在透明豆板下塞入/抽出参考底图">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              <span id="underlayBtnLabel">垫底图：关</span>
+            </button>
+            <span class="ref-tip-text" id="refTipText">看参考图数格摆豆 · 点图可放大</span>
+          </div>
+        </div>
+
+        <canvas id="beadCanvas" aria-label="拼豆豆板画布"></canvas>
+
+        <!-- 自动淡出的轻柔阶段提示气泡 -->
+        <div class="stage-hint" id="stageBanner" hidden>
+          <span id="stageBannerText">按住底部色格向上拖出豆子，或轻点选色划涂</span>
+        </div>
+
+        <!-- 左下角「全景 29×29 / 聚焦图案」；右下角「熨烫」主操作胶囊（+ 垫底图定位钮） -->
+        <button class="corner-pill corner-left" id="btnZoomReset" aria-label="切换全景或聚焦视图">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <span id="zoomToggleLabel">全景 29×29</span>
+        </button>
+
+        <div class="corner-right-stack" id="cornerRightStack">
+          <button class="corner-fab" id="btnLocate" hidden title="定位当前色待填位 (H)" aria-label="定位当前色">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+          </button>
+
+          <button class="iron-fab empty" id="btnStartIron" aria-label="铺助烫纸并熨烫定型" title="铺助烫纸并熨烫当前作品">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18v-2a6 6 0 0 0-6-6H8l-4.2 5.2A2 2 0 0 0 3 15.5V17z"/><path d="M9 9V6.5A1.5 1.5 0 0 1 10.5 5H17"/><line x1="3" y1="20" x2="21" y2="20"/></svg>
+            <span id="btnStartIronLabel">熨烫</span>
+          </button>
+        </div>
+
+        <!-- 揭纸专属画板轻呼唤 -->
+        <div class="peel-prompt" id="peelPrompt" hidden>
+          <button class="peel-btn" id="btnPeelPaper">✨ 揭开助烫纸，看看成品！</button>
+        </div>
+      </section>
+
+      <!-- 底部（手机）/ 右侧（宽屏）一体化手作豆盒托盘 -->
+      <aside class="craft-tray" id="craftDock">
+        <!-- 1. 摆豆阶段 -->
+        <div class="tray-placing" id="dockPlacing">
+          <div class="tray-toolbar">
+            <div class="mode-switch" role="group" aria-label="摆豆或取豆">
+              <button class="mode-btn active" id="toolBrush" data-tool="brush">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.8"/></svg>
+                <span>摆豆</span>
+              </button>
+              <button class="mode-btn" id="toolEraser" data-tool="eraser">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.2 3c.8-.8 2-.8 2.8 0L21 8c.8.8.8 2 0 2.8L12 20"/></svg>
+                <span>取豆</span>
+              </button>
+            </div>
+
+            <span class="drag-cue-label" id="dragCueLabel">↑ 拖豆 · 轻点单放</span>
+
+            <div class="tray-quick-actions">
+              <button class="tray-icon-btn" id="btnToggleFocus" title="只高亮当前选中的颜色" aria-label="只看当前色">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+              <button class="tray-icon-btn" id="btnUndo" title="撤销上一步 (Z)" aria-label="撤销">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- 透明分格拼豆盒 -->
+          <div class="bead-box" id="beadBox" role="listbox" aria-label="拼豆色盒"></div>
+        </div>
+
+        <!-- 2. 熨烫定型阶段 -->
+        <div class="tray-ironing" id="dockIroning" hidden>
+          <div class="iron-status-card">
+            <div class="iron-ring-wrap">
+              <svg class="iron-ring" viewBox="0 0 64 64">
+                <circle class="ring-bg" cx="32" cy="32" r="26"/>
+                <circle class="ring-fill" id="ironRingFill" cx="32" cy="32" r="26" stroke-dasharray="163.36" stroke-dashoffset="163.36"/>
+              </svg>
+              <span class="iron-pct" id="ironPctText">0%</span>
+            </div>
+            <div class="iron-copy">
+              <strong id="ironStageTitle">已铺好助烫纸，开始熨烫！</strong>
+              <p id="ironStageHint">按住迷你小熨斗在豆板上画圈加热</p>
+            </div>
+            <div class="iron-btns">
+              <button class="secondary-btn compact-btn" id="btnAutoIron">匀速代熨</button>
+              <button class="ghost-mini-btn" id="btnCancelIron" title="撤走助烫纸回去改豆">改豆</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 揭纸阶段 -->
+        <div class="tray-peeling" id="dockPeeling" hidden>
+          <div class="finished-summary">
+            <strong>热熔定型 100% 完成！</strong>
+            <span>在纸上轻划或点击按钮揭开助烫纸</span>
+          </div>
+          <button class="primary-btn" id="btnDockPeel">✨ 揭开助烫纸，看看成品！</button>
+        </div>
+
+        <!-- 4. 完工展示阶段 -->
+        <div class="tray-finished" id="dockFinished" hidden>
+          <div class="finished-summary">
+            <strong id="finishedTitle">热熔定型完成！</strong>
+            <span id="finishedMeta">已钉入软木板收藏墙</span>
+          </div>
+          <div class="finished-actions">
+            <button class="secondary-btn" id="btnSavePng">保存 PNG</button>
+            <button class="secondary-btn" id="btnShareWork" hidden>分享</button>
+            <button class="primary-btn" id="btnNextPattern">下一幅图纸</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- 视图 3：软木板收藏墙 -->
+    <main class="view view-gallery" id="viewGallery">
+      <div class="gallery-scroll">
+        <div class="gallery-header">
+          <div>
+            <h2>软木板收藏墙</h2>
+            <p>每一件亲手熨烫定型的拼豆挂件，都会钉在这里</p>
+          </div>
+          <div class="gallery-stat-pill" id="galleryStatPill">0 / 12</div>
+        </div>
+
+        <div class="corkboard-frame">
+          <div class="corkboard-grid" id="corkboardGrid"></div>
+          <div class="corkboard-empty" id="corkboardEmpty" hidden>
+            <div class="empty-charm">🍓</div>
+            <h3>软木板还是空空的</h3>
+            <p>挑一张喜欢的图纸摆满豆子、亲手熨烫定型，就会收获你的第一枚手作拼豆挂件！</p>
+            <button class="primary-btn" id="btnEmptyGoHome">去挑第一张图纸</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 制作台低频选项底部抽屉（手机友好） -->
+  <div class="sheet-backdrop" id="studioSheetBackdrop" hidden>
+    <div class="bottom-sheet" role="dialog" aria-modal="true" aria-label="工坊设置">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <strong>工坊设置</strong>
+        <button class="sheet-close" id="btnCloseSheet" aria-label="关闭">完成</button>
+      </div>
+      <div class="sheet-list">
+        <button class="sheet-row" id="sheetUnderlay">
+          <div>
+            <strong>透明板下垫底图</strong>
+            <span>关闭为真实纯白豆盘，开启可透出参考色与位置</span>
+          </div>
+          <span class="toggle-pill" id="toggleUnderlayPill">关</span>
+        </button>
+        <button class="sheet-row" id="sheetNumbers">
+          <div>
+            <strong>底图色号数字</strong>
+            <span>开启垫底图时在空钉位标出 1~9 对应色号</span>
+          </div>
+          <span class="toggle-pill" id="toggleNumbersPill">开</span>
+        </button>
+        <button class="sheet-row" id="sheetSmartLock">
+          <div>
+            <strong>垫图防误触吸附</strong>
+            <span>垫底图时仅允许在对应色号位置落豆</span>
+          </div>
+          <span class="toggle-pill" id="toggleSmartLockPill">开</span>
+        </button>
+        <button class="sheet-row" id="sheetMute">
+          <div>
+            <strong>手作音效</strong>
+            <span>落豆脆响、拨豆盒与熨斗蒸汽声</span>
+          </div>
+          <span class="toggle-pill" id="toggleSoundPill">开</span>
+        </button>
+        <button class="sheet-row" id="sheetZoom">
+          <div>
+            <strong>放大 / 还原豆板</strong>
+            <span>也可随时用双指捏合自由缩放移动</span>
+          </div>
+          <span class="sheet-action-text" id="sheetZoomText">放大</span>
+        </button>
+        <button class="sheet-row danger-row" id="sheetReset">
+          <div>
+            <strong>清空当前豆板重拼</strong>
+            <span>不影响软木板里已收藏的成品</span>
+          </div>
+          <span class="sheet-action-text">清空</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 成品细赏 / 确认弹窗 -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal-card" id="modalCard" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modalClose" aria-label="关闭弹窗">×</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- 跨区域捏豆拖放悬浮层（从豆盒无缝飞入豆板，不遮挡手机指尖） -->
+  <div class="drag-bead-layer" id="dragBeadLayer" hidden aria-hidden="true">
+    <div class="drag-bead-visual" id="dragBeadVisual">
+      <span class="drag-bead-ring" id="dragBeadRing"></span>
+      <svg class="drag-tweezers" viewBox="0 0 88 52" fill="none">
+        <path d="M12 22 L78 6 L83 12 L16 25 Z" fill="url(#twzTop)" stroke="#7F7870" stroke-width="1"/>
+        <path d="M12 30 L78 46 L83 40 L16 27 Z" fill="url(#twzBot)" stroke="#7F7870" stroke-width="1"/>
+        <defs>
+          <linearGradient id="twzTop" x1="12" y1="22" x2="82" y2="8" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#F7F5F2"/>
+            <stop offset="0.5" stop-color="#C8C3BC"/>
+            <stop offset="1" stop-color="#9B958E"/>
+          </linearGradient>
+          <linearGradient id="twzBot" x1="12" y1="30" x2="82" y2="44" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#ECE9E4"/>
+            <stop offset="0.5" stop-color="#B9B3AC"/>
+            <stop offset="1" stop-color="#8B857E"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

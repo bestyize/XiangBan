@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 3,
+  "runtimeProtocol": 2,
+  "kind": "game",
+  "id": "perler-beads",
+  "name": "豆豆工坊",
+  "version": "1.0.0",
+  "description": "在 29×29 真实拼豆大方板上逐颗摆豆、铺助烫纸亲手熨烫定型，把手作挂件收藏进软木板。",
+  "category": "casual",
+  "entry": "index.html",
+  "icon": "icon.webp",
+  "cover": "cover.webp",
+  "orientation": "any",
+  "input": [
+    "touch",
+    "mouse",
+    "keyboard"
+  ],
+  "capabilities": [
+    "haptics",
+    "share",
+    "files"
+  ],
+  "intents": [
+    "豆豆工坊",
+    "拼豆",
+    "拼豆游戏",
+    "融合豆",
+    "手作像素画"
+  ]
+}
