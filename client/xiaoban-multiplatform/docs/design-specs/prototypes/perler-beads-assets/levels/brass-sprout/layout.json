@@ -1,0 +1,125 @@
+{
+  "id": "brass-sprout",
+  "name": "黄铜芽机器人",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "........................AAAAAAAA..................",
+    "................AAAAAAAAABBBBBBAA.................",
+    "...............AACCCCCAABBBBBDBBAA................",
+    "..............AACCCCCCCBBBBDDBBBBA................",
+    "..............ACCCCCCCCBBDDBBBBBBA................",
+    "..............ACCCCCCCCDDBBBBBBBAA................",
+    "..............AACCCCCDDDDBBBBBBAA.................",
+    "...............AACCCCCDDDAAAAAAA..................",
+    "...........AAAAAAAAAAAADDDAAAAAAAAAAAA............",
+    "..........AAEEEEEEEEEEEDDDEEEEEEEFFFFAA...........",
+    ".........AAEEEGGGGGGGGGDDDGGGGGGEEFFFFAA..........",
+    "........AAEEEEGGGGGGGGGGGGGGGGGGEEEFFFFAA.........",
+    "........AEEEEEEEEEEEEEEEEEEEEEEEEEEEFFFFA.........",
+    "........AEEEEEEEEEEEEEEEEEEEEEEEEEEEFFFFA.........",
+    "........AEEEEEEAAAAAAAAAAAAAAAAAAEEEFFFFA.........",
+    "........AEEEEAAHHHHHHHHHHHHHHHHHHAAEFFFFA.........",
+    "........AEEEEAHHHHHHHHHHHHHHHHHHHHAEFFFFA.........",
+    "........AEEEAHHHHHHHHHHHHHHHHHHHHHHAFFFFA.........",
+    "........AEEEAHHHHHBBHHHHHHHHBBHHHHHAFFFFA.........",
+    "........AEEEAHHHHBBBBHHHHHHBBBBHHHHAFFFFA.........",
+    "........AEEEAHHHHBBBBHHHHHHBBBBHHHHAFFFFA.........",
+    "........AEEEAHHHHBBBBHHHHHHBBBBHHHHAFFFFA.........",
+    "........AEEEAHHHHHBBHHHHHHHHBBHHHHHAFFFFA.........",
+    "........AEEEAAHHHHHHHHIIIIHHHHHHHHAAFFFFA.........",
+    "........AEEEAAAHHHHHHHHHHHHHHHHHHAAAFFFFA.........",
+    "........AEEEEAAAAAAAAAAAAAAAAAAAAAAEFFFFA.........",
+    "........AFEEEAAAAAAAAAAAAAAAAAAAAAAFFFFFA.........",
+    "........AFFEEEEAAAAAAAAAAAAAAAAAAEFFFFFFA.........",
+    "......AAAFFFEEEEEEEEEEEEEEEEEEEEEFFFFFFFA.........",
+    "....AAAJJFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFAAA.......",
+    "....AJJJJJFFFFFFFFFFFFFFFFFFFFFFFFFFFFFJJJAAA.....",
+    "...AAJJJJJJFFFFJJJJJJJJJJJJJJJJJFFFFFFJJJJJJAA....",
+    "...AJJJJJJJJFFFJJJJJJJJJJJJJJJJJFFFFFJJJJJJJJAA...",
+    "...AJJJJJJJJJJJJJJJJJDDDDDDJJJJJJJJJJJJJJJJJJJA...",
+    "...AJJJJJJAJJJJJJJJJDDHHBBBDJJJJJJJJJJJJJJJJJJA...",
+    "...AJJJJJJAJJJJJJJJDHHHBBBHHDJJJJJJJJJAJJJJJJJA...",
+    "...AJJJJJJAJJJJJJJDHHHBBBBBBHDJJJJJJJJAAJJJJJJA...",
+    "...AJJJJJJAJJJJJJJDHHBBBBBBHHDJJJJJJJJAAJJJJJJA...",
+    "...AAAAAAAAJJJJJJJDHHHHBBHHHHDJJJJJJJJAAAAAAAAA...",
+    "..........AJJJJJJJJDHHBBHHHHDJJJJJJJJJA...........",
+    "..........AJJJJJJJJJDDBHHHDDJJJJJJJJJAA...........",
+    "..........AJJJJJJJJJJDDDDDDJJJJJJJJJJA............",
+    "..........AJJJJJJJJJJJJAAAJJJJJJJJJJJA............",
+    "..........AJJJJJJJJJJJJAAAJJJJJJJJJJJA............",
+    "..........AJJJJJJJJJJJJAAAJJJJJJJJJJJA............",
+    "..........AAJJJJJJJJJJAAAAAJJJJJJJJJAA............",
+    "...........AAAAAAAAAAAAAAAAAAAAAAAAAA.............",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "墨黑",
+      "hex": "#222733",
+      "count": 336
+    },
+    "B": {
+      "name": "海水蓝",
+      "hex": "#6ECFC1",
+      "count": 97
+    },
+    "C": {
+      "name": "苔藓绿",
+      "hex": "#7D943C",
+      "count": 38
+    },
+    "D": {
+      "name": "孔雀青",
+      "hex": "#247E82",
+      "count": 52
+    },
+    "E": {
+      "name": "麦芽黄",
+      "hex": "#F8CA63",
+      "count": 161
+    },
+    "F": {
+      "name": "琥珀金",
+      "hex": "#EBA747",
+      "count": 170
+    },
+    "G": {
+      "name": "杏仁米",
+      "hex": "#D8AC76",
+      "count": 33
+    },
+    "H": {
+      "name": "墨绿",
+      "hex": "#164C53",
+      "count": 204
+    },
+    "I": {
+      "name": "晴空蓝",
+      "hex": "#86C5EC",
+      "count": 4
+    },
+    "J": {
+      "name": "焦糖棕",
+      "hex": "#986041",
+      "count": 383
+    }
+  },
+  "beadCount": 1478,
+  "pieces": [
+    {
+      "id": "brass-sprout",
+      "name": "黄铜芽机器人",
+      "beadCount": 1478,
+      "bounds": {
+        "column": 3,
+        "row": 2,
+        "width": 44,
+        "height": 47
+      }
+    }
+  ]
+}

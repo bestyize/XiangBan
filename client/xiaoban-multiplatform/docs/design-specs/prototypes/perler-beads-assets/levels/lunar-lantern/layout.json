@@ -1,0 +1,105 @@
+{
+  "id": "lunar-lantern",
+  "name": "元宵花灯",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "......................AAAAA.......................",
+    "....................AAABBBAAA.....................",
+    "....................ABBBBBBBA.....................",
+    "....................ABBBBBBBA.....................",
+    "....................ABBBBBBBA.....................",
+    ".................AAAAAABBBAAAAAAA.................",
+    "................AACCCCCCCCCCCCCCAA................",
+    "...............AACCCCCCCCCCCCCCCCAA...............",
+    "...............ACCCCCCCCCCCCCCCCCCA...............",
+    "...............ACCCCDAAAADAAADCCCCA...............",
+    ".............AAADDAAAAAAAEAAAAAADDAAA.............",
+    "...........AAADDDAAAAEEEEEEEFAAAADDDAAA...........",
+    "..........AADDDFAAAEEEEEEEEEEFFAAADDDDAA..........",
+    ".........AADDDFAAEEEEEEEEEEEEEFFFAADDDDAA.........",
+    "........AADDDBAAFEEEEEDDCDDEEEFFFFAADDDDAA........",
+    ".......AADDDFBAAEEEEEDDDCDDDEEEFFDAADDDDDAA.......",
+    "......AADDDFBAAFEEEEDDDDCCDDDEEFDDDAADDDDDAA......",
+    "......AADDDFBAAEEEEDDDDCCCDDDDEEDDDAADDDDDAA......",
+    ".....AADDDFBAAFEEEDDDDDCCCCDDDDDDDDDAADDDDDAA.....",
+    ".....AADDDFBAAFEEEDCCCCCCCCCCCCDDDDDAADDDDDAA.....",
+    ".....AADDDFBAAFEEEDDCCCCCCCCCCDDDDDDAADDDDDAA.....",
+    ".....AADDDFFBAFEEEDDDCCCCCCCCCDDDDDDAADDDDDAA.....",
+    ".....AADDDFFBAFEEEDDDDCCCCCCCDDDDDDDAADDDDDAA.....",
+    ".....AADDDFFBAFEEEDDDDCCCCCCCDDDDDDDAADDDDDAA.....",
+    ".....AAADDDFBAFEEEEDDDCCCCCCCDEDDDDDAADDDDAAA.....",
+    ".....AAADDDFFBAFEEEEDCCCDDDCCCEDDDDAADDDDDAAA.....",
+    "......AAADDDFBAFEEEEECDDDDDDECEFDDDAADDDDAAA......",
+    "......AAAADDDFAAFEEEEEDDDDDEEEFFDDAADDDDDAAA......",
+    ".......AAAADDDAAFEEEEEEEEEEEEEFFFDAADDDDAAA.......",
+    "........AAAADDDAAFEEEEEEEEEEEFFFDAADDDDAAA........",
+    ".........AAAAADDAAAEEEEEEEEEFFDAAADDDDAAA.........",
+    "..........AAAAAADAAAAEEEEEFDDAAAADAAAAAA..........",
+    "...........AAAAACCCCCCCCCCCCCCCCCCAAAAA...........",
+    ".............AAACCCCCCCCCCCCCCCCCCAAA.............",
+    "...............ACCCCCCCCCCCCCCCCCCA...............",
+    "...............ACCCCCCCDDDCCCCCCCCA...............",
+    "...............AAAAAAAADDDAAAAAAAAA...............",
+    "....................AAADDDAAAA....................",
+    "....................AFFFCFFFFA....................",
+    "...................AABFFCFFBFA....................",
+    "...................AFBFFCFFBFA....................",
+    "...................AFBFFCFFFBAA...................",
+    "..................AAFBFFCFFFBFA...................",
+    "..................AFFBFFCFFFBFA...................",
+    "..................AFFFFFFFAAAFA...................",
+    "..................AAAAAAFAA.AAA...................",
+    ".......................AAA........................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "葡萄酒红",
+      "hex": "#732138",
+      "count": 349
+    },
+    "B": {
+      "name": "琥珀金",
+      "hex": "#EBA747",
+      "count": 50
+    },
+    "C": {
+      "name": "麦芽黄",
+      "hex": "#F8CA63",
+      "count": 202
+    },
+    "D": {
+      "name": "朱砂红",
+      "hex": "#D3364F",
+      "count": 296
+    },
+    "E": {
+      "name": "柿橙",
+      "hex": "#EF8640",
+      "count": 140
+    },
+    "F": {
+      "name": "珊瑚红",
+      "hex": "#F27778",
+      "count": 106
+    }
+  },
+  "beadCount": 1143,
+  "pieces": [
+    {
+      "id": "lunar-lantern",
+      "name": "元宵花灯",
+      "beadCount": 1143,
+      "bounds": {
+        "column": 5,
+        "row": 2,
+        "width": 40,
+        "height": 47
+      }
+    }
+  ]
+}

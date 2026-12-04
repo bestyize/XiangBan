@@ -1,0 +1,115 @@
+{
+  "id": "carnival-mask",
+  "name": "星夜假面舞会",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "......................................AAA.........",
+    "...................................AAAABA.........",
+    "................................AAAABBBBA.........",
+    "...............................AABBBBCBBA.........",
+    "...............................ABBBBCBBAA.........",
+    "..............................AABBCCCBBA..........",
+    ".............................AABBCCCBBBA..........",
+    "............................AABBBCCCBBAAAA........",
+    "............................ABBBCCCBBAAADAAAAAA...",
+    ".........AAA...............AABBBCCBBAAADDDDDDDA...",
+    ".......AAADAAA.............ABBBCCBBAADDDDDDDDDA...",
+    "......AADDDDDAAAA..........ABBBCCBAADDDDDDDDEDA...",
+    "....AAADDDDDDDDDAA.........ABBCCBBDDDDDEEEEEEDA...",
+    "....ADDDDDDEDDDDDAA........ABBCBBDDDDEEEEEEEEDAA..",
+    "....ADDDDEEEEEEDDDAAA......ABBBBBDDEEEEEEEEEFDDA..",
+    "....ADEEEEEEEEEEEEDDAA...AAABBBBDDEEEFFFFFFFFDDA..",
+    "....ADEEEEEFFFFFFEEEDAAAAADDBDDDEEEFFFFFFFFFEDDA..",
+    "...AADEEEFFFFFFFFFFEEDDDGGGDDDEEEFFFFFFFFFFFEDDA..",
+    "...ADDFFFFFFFFFFFFFFFEEGGGGGEEFFFFFFEEEEEEEEEDDA..",
+    "...ADDFFFFFFFFFAFFFFFFFGGGGGFFFFFFAAAAAAAAEEEDDA..",
+    "...ADDFFFFEEAAAAAAAFFFFGGGGGFFFAAAA......AEEEDAA..",
+    "...ADDFEEAAAA.....AAAAFFGGGFAAAA........AAEEEDA...",
+    "...ADDDEEA.........AAFFFFFFFFA..........AEEEDDA...",
+    "...AADDEEAA........AEEEFFFFFEAA.........AEEEDAA...",
+    "....ADDEEEA.......AAEEEEEEEEEEA........AAEEDDA....",
+    "....AADEEEA....AAAAEEEEDDDEEEEAA.....AAAEEEDDA....",
+    ".....ADEEEAAAAAAEEEEEEDDDDDEEEEAAAAAAAEEEEDDAA....",
+    ".....ADEEEEEEAEEEEEEEEDDDDDDEEEEEEEEAEEEEEDDA.....",
+    ".....AADEEEEEEEEEEEEEDDDADDDDEEEEEEEEEEEEDDAA.....",
+    "......ADDDEEEEFFFEEEDDDAADDDDDEEEEHHHFFEDDAA......",
+    "......AADDDEFFEEDDDDDDAAAADDDDDEEEFHHEEDDAA.......",
+    ".......AAADDEDDDDDDDDAA..AAADDDDEEEHHFDDDA........",
+    ".........AADDDDDDAAAAA.....AADDDDDDDHFDDAA........",
+    "..........AADAAAAA..........AAADDDDDHHFAA.........",
+    "...........AAA................AAAAAAAHFAA.........",
+    "....................................AHHFA.........",
+    "....................................AAHFAA........",
+    ".....................................AHFHA........",
+    ".....................................AAHFAA.......",
+    "......................................AHFHAA......",
+    "......................................AAHFFAA.....",
+    ".......................................AFFFFA.....",
+    ".......................................AFFFFA.....",
+    ".......................................AAFFAA.....",
+    "........................................AAAA......",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "葡萄酒红",
+      "hex": "#732138",
+      "count": 301
+    },
+    "B": {
+      "name": "孔雀青",
+      "hex": "#247E82",
+      "count": 68
+    },
+    "C": {
+      "name": "海水蓝",
+      "hex": "#6ECFC1",
+      "count": 23
+    },
+    "D": {
+      "name": "桑葚紫",
+      "hex": "#442849",
+      "count": 225
+    },
+    "E": {
+      "name": "鸢尾紫",
+      "hex": "#7455A3",
+      "count": 229
+    },
+    "F": {
+      "name": "麦芽黄",
+      "hex": "#F8CA63",
+      "count": 145
+    },
+    "G": {
+      "name": "珊瑚红",
+      "hex": "#F27778",
+      "count": 21
+    },
+    "H": {
+      "name": "焦糖棕",
+      "hex": "#986041",
+      "count": 20
+    }
+  },
+  "beadCount": 1032,
+  "pieces": [
+    {
+      "id": "carnival-mask",
+      "name": "星夜假面舞会",
+      "beadCount": 1032,
+      "bounds": {
+        "column": 3,
+        "row": 3,
+        "width": 45,
+        "height": 45
+      }
+    }
+  ]
+}

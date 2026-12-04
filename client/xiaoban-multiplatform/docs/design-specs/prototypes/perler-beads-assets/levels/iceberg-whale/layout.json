@@ -1,0 +1,120 @@
+{
+  "id": "iceberg-whale",
+  "name": "极夜座头鲸",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    ".......AAA........................................",
+    "......AABAA....AAAAA..............................",
+    "......ABBBAAAAAACCCA..............AAAAAA..........",
+    "......AAABBBAACCAAAA..............ADDDDAA....AAA..",
+    "........AABBAACAA.................ADDDDDAA..AADA..",
+    ".........ABBACAA..................AADDDDDAAAADDA..",
+    ".........AABACA....................ADBDDDDAADDDA..",
+    ".........AABCAAAAAAAAA.............ADBBDDDDDDBDA..",
+    "......AAAADBBBDDDDDDDAAA...........AADBBBDDDBBDA..",
+    "....AAADDDDBBBBBBBBBDDDAAAA.........ADBBBBBBBDDA..",
+    "....ADDDBBBBBBBBBBBBBBBDDDAAA......AADBBBBBBBDDA..",
+    "...AADBBBBBBBBBBBBBBBBBBBDDDAAAAA..ADDBBBBBBBDAA..",
+    "...ADDBBBBBBBBBBBBBBBBBBBBBBDDDDAAAADDDBBBBBDAA...",
+    "...ADBBBBBBBBBBBBBBBBBBBBBBBBBBDDDDDDDDBBBBDDA....",
+    "..AADBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBDDAA....",
+    "..ADBBBBBBBBBEBBBBBBBBBBBBBBBBBBBBBBBBBDAAAAA.....",
+    "..ADBBBBBBBBEEEBBBBBBBBBBBBBBBBBBBBCBBDAA.........",
+    "..AADCBBBBBBBEBBBBCBBBBBBBBBBBBBCCCBBBDA..........",
+    "...ADBCFFFCCCCCCFFFCCCCCCCCCCCCCCCCBBDAA..........",
+    "...AADGCCCFFFFFFCCCCGGGGGGGGGGGCCCBBDDA...........",
+    "....ADBGGGGGGGGGGGGBBBBGGGGGHGCCCCBBDAA...........",
+    "....AADCGGGBBBBBBBBGGCCCCGGHHHHCBBBDDA............",
+    ".....ADBBGGGGGGCCCCCCGGGGHHHHHBBBDDDAA............",
+    ".....AADDBBCCCCGGGGGGCCCHHHIHHBDDDAAA.............",
+    "......AAADDDBCCGCCCCCCHHHHIHHDDDAAA...............",
+    "........AADDDDBBBBBBBHHHHIHHDDAAA.................",
+    ".........AAADDDDDDDDHHHHIHHHDAA...................",
+    "...........AAAAAAADDHHHIHHHDDA....................",
+    "................ADDHHHIHHHDDAA....................",
+    "...............AADHHIIHHDDDDA.....................",
+    "..............AADDHIHHHDDDAAA.....................",
+    ".............AADDHIHHDDDAAA.......................",
+    ".............ADDDHHDDAAAA.........................",
+    ".............AADHDDAAA............................",
+    "..............AADAAA..............................",
+    "...............AAA................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "焦可可",
+      "hex": "#52302E",
+      "count": 224
+    },
+    "B": {
+      "name": "群青",
+      "hex": "#426FB2",
+      "count": 313
+    },
+    "C": {
+      "name": "晴空蓝",
+      "hex": "#86C5EC",
+      "count": 79
+    },
+    "D": {
+      "name": "夜海蓝",
+      "hex": "#25396F",
+      "count": 174
+    },
+    "E": {
+      "name": "墨黑",
+      "hex": "#222733",
+      "count": 5
+    },
+    "F": {
+      "name": "岩灰",
+      "hex": "#536479",
+      "count": 12
+    },
+    "G": {
+      "name": "冰晶蓝",
+      "hex": "#CDEAF1",
+      "count": 54
+    },
+    "H": {
+      "name": "孔雀青",
+      "hex": "#247E82",
+      "count": 60
+    },
+    "I": {
+      "name": "海水蓝",
+      "hex": "#6ECFC1",
+      "count": 10
+    }
+  },
+  "beadCount": 931,
+  "pieces": [
+    {
+      "id": "iceberg-whale",
+      "name": "极夜座头鲸",
+      "beadCount": 931,
+      "bounds": {
+        "column": 2,
+        "row": 7,
+        "width": 46,
+        "height": 36
+      }
+    }
+  ]
+}

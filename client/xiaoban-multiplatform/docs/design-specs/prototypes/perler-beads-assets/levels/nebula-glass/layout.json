@@ -1,0 +1,135 @@
+{
+  "id": "nebula-glass",
+  "name": "星云观测窗",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "....................AAAAAAAAAA....................",
+    "................AAAAAAAAAAAAAAAAAA................",
+    "..............AAAAAAABBBBBBBBAAAAAAA..............",
+    ".............AAAAABBBBBBBBBBBBBBAAAAA.............",
+    "...........AAAABBBBBBCCCCCCCCBBBBBBAAAA...........",
+    "..........AAAABBBBCCCCCCCCCCCCCCBBBBAAAA..........",
+    ".........AAAABBBCCCCCCCCCCCDCCCCCCBBBAAAA.........",
+    "........AAABBBBCCCEECCCCCCCDCCCCCCCBBBBAAA........",
+    ".......AAABBBCCCCCEECCCCCCDDDCCCCDCCCBBBAAA.......",
+    ".......AAABBCCCCCCCCCCCCCCDDDCCCCDDCCCBBAAA.......",
+    "......AAABBCCCCCCCCCCCCCCDDDBDCCDBDDCCCBBAAA......",
+    ".....AAABBBCFCCCCCCCCCCCCDDBBBDDBBBDCCCBBBAAA.....",
+    ".....AABBBCCFCCCCCCCDCCCDDDBBBBDBBBDDCCCBBBAA.....",
+    "....AAABBCGGGGGCCCCDDDCCDDBBBBBHBBBBDDCCCBBAAA....",
+    "....AAABBCCCFCCCCCDDDDDDDBBBBBBHHHHBBDCCCBBAAA....",
+    "....AABBCCCCFCCCCCDDDDDDBBBBBBBHHHHBBDDCCCBBAA....",
+    "....AABBCCCCDCCCCDDDDDDBBBBHBBHHHHHHBDFFCCBBAA....",
+    "...AAABBCCCDDDDDDDDDDDBBBBHHHHHIHHHHBBFFCCBBAAA...",
+    "...AABBCCCCDDDBDDDDDDBBBBBHHHIIIIIBBBBDDCCCBBAA...",
+    "...AABBCCCDDBBBBBDDBBBBBBHHIIIIIIBDDDCCCCCCBBAA...",
+    "...AABBCCDDBBBBBBBBBBBBBHHIIIIIHDDDCCCCCCCCBBAA...",
+    "...AABBCCBBBBBBBBBBBBHBBHHIIIICCCCCCCCCCCCCBBAA...",
+    "...AABBCDBBBBBBBBBBBHHHHHIIIIDCCCCCCCJJCCCCBBAA...",
+    "...AABBCDDBBBBBBBBBHHHIHHIIIDCCCCCCCCJJCCCCBBAA...",
+    "...AABBCCDBBBBHBBBHHHIIIIIIHDCCCCECCCCCCCCCBBAA...",
+    "...AABBCCDDBBHHHHHHHIIIIIIHDCCCCCECCCCCCCCCBBAA...",
+    "...AAABBCDDBBHHIHHHIIHKKKDDDCCCCCECCCCCCCCBBAAA...",
+    "....AABBCCDBHHIIIIIIIKKKDDDCCCEEEEEEECCCCCBBAA....",
+    "....AABBCCDHHHIIIIKIKKKDDDDCCCCCCECCCCCCCCBBAA....",
+    "....AAABBCDDHIIIIKKKKKDDCCCCCCCCCECCCCCCCBBAAA....",
+    "....AAABBCDDIIIKKKKKKCCCCCCCCCCCCECCCCCCCBBAAA....",
+    ".....AABBBCDDIKKKKKKCCCCCCCCCCCCCCCCCCCCBBBAA.....",
+    ".....AAABBBDDHHIIIKDCCCCCCCCCCCCCCCCCCCBBBAAA.....",
+    "......AAABBCDDDDIHBCCCCCCCEECCCCCCCCCCCBBAAA......",
+    ".......AAABBCCDDDBCCCCCCCCEECCCCCCCCCCBBAAA.......",
+    ".......AAABBBCCDDDCCCCCCCCCCCCCCCCCCCBBBAAA.......",
+    "........AAABBBBCDCCCCCCCCCCCCLLCCCCBBBBAAA........",
+    ".........AAAABBBCCCCCCCCCCCCCLLCCCBBBAAAA.........",
+    "..........AAAABBBBCCCCCCCCCCCCCCBBBBAAAA..........",
+    "...........AAAABBBBBBCCCCCCCCBBBBBBAAAA...........",
+    ".............AAAAABBBBBBBBBBBBBBAAAAA.............",
+    "..............AAAAAAABBBBBBBBAAAAAAA..............",
+    "................AAAAAAAAAAAAAAAAAA................",
+    "....................AAAAAAAAAA....................",
+    "..................................................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "墨黑",
+      "hex": "#222733",
+      "count": 304
+    },
+    "B": {
+      "name": "鸢尾紫",
+      "hex": "#7455A3",
+      "count": 373
+    },
+    "C": {
+      "name": "夜海蓝",
+      "hex": "#25396F",
+      "count": 522
+    },
+    "D": {
+      "name": "桑葚紫",
+      "hex": "#442849",
+      "count": 141
+    },
+    "E": {
+      "name": "奶油白",
+      "hex": "#FFF0D3",
+      "count": 21
+    },
+    "F": {
+      "name": "海水蓝",
+      "hex": "#6ECFC1",
+      "count": 8
+    },
+    "G": {
+      "name": "冰晶蓝",
+      "hex": "#CDEAF1",
+      "count": 5
+    },
+    "H": {
+      "name": "朱砂红",
+      "hex": "#D3364F",
+      "count": 74
+    },
+    "I": {
+      "name": "珊瑚红",
+      "hex": "#F27778",
+      "count": 68
+    },
+    "J": {
+      "name": "樱花粉",
+      "hex": "#F3A2BE",
+      "count": 4
+    },
+    "K": {
+      "name": "琥珀金",
+      "hex": "#EBA747",
+      "count": 28
+    },
+    "L": {
+      "name": "晴空蓝",
+      "hex": "#86C5EC",
+      "count": 4
+    }
+  },
+  "beadCount": 1552,
+  "pieces": [
+    {
+      "id": "nebula-glass",
+      "name": "星云观测窗",
+      "beadCount": 1552,
+      "bounds": {
+        "column": 3,
+        "row": 3,
+        "width": 44,
+        "height": 44
+      }
+    }
+  ]
+}

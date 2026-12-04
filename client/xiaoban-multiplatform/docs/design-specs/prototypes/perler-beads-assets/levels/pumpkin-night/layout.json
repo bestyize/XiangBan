@@ -1,0 +1,120 @@
+{
+  "id": "pumpkin-night",
+  "name": "万圣南瓜灯",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    ".........................AAA......................",
+    "........................AABAAAAAA.................",
+    "......................AAABBBBBBBA.................",
+    "......................ABBBBBBBBBAAAA..............",
+    "......................ABBCCBBBBBAADAAA............",
+    "......................ABBCCBBBBBDDDDDAAAA.........",
+    ".....................AABBCCBAAADDAAADDDDA.........",
+    ".....................ABBBCBBADDAAA.AAADDA.........",
+    "...............AAAAAAABBCCBDDDAA....ADDAA.........",
+    ".............AAAEEEEFFFFFFFFGGGAAA..ADDA..........",
+    "............AAEEEEEEGGGGFFFFGGGGGAAAAAAA..........",
+    "...........AAEEEEEGGGGGGFFFFFFFGGGFFAA............",
+    "..........AAEEEEGGGGEEEFFFFFFFFFFGGFFAAA..........",
+    ".........AAEEEEGGGEEEEFFFFFFFFFFFFGGFFFAA.........",
+    "........AAFEEEGGGEEEEFFFFFFFFFFFFFGGGFFFAA........",
+    ".......AAFEEEEGGEEEEEFFFFFFFFFFFFFFGGFFFFAA.......",
+    ".......AFFEEEGGEEHEEFFFFFFFFFFFFFHFGGGFFFFA.......",
+    "......AAFFEEEGGEHHHEFFFFFFFFFFFFHHHFGGFFFFAA......",
+    ".....AAFFFEEGGEHHIHEFFFFFFFFFFFHHIHHGGFFFFFAA.....",
+    ".....AGFFEEEGGHHIIHHFFFFFFFFFFHHIIIHHGFFFFFGA.....",
+    ".....AFFFEEGGGHIIIIHFFFFFFFFFFHIIIIIHGGFFFFFA.....",
+    "....AAFFFEEGGHIIIIIHHFFFFFFFFHIIIIIIIHGFFFFFAA....",
+    "....AGFFFEEGHIIIIIIIHFFFFHFFHIIIIIIIIIHFFFFFGA....",
+    "....AGFFFEEHHHHHHHHHHHFFHHFHHHHHHHHHHHHHFFFFGA....",
+    "....AGFFFEEGGEEEEEEFFFFFHHHFFFFFFFFFFGGFFFFFGA....",
+    "....AGFFFEEGGEEEEEEFFFFHHHHFFFFFFFFFFGGFFFFFGA....",
+    "....AGGFFEEGGEEEEEEFFFHHHHHHFFFFFFFFFGGFFFFGGA....",
+    "....AGGFFFEGHEEEEEEFHHHHFFFFFFHHHHFFFGGHFFFGGA....",
+    "....AAGGFFEGGHHHEEEFHHHHFFFFFFHHHHFFGHHHFFGGAA....",
+    ".....AGGFFEEGHHIHHHHHHHHFFFFFFHHHHHHHHHFFFGGA.....",
+    ".....AGGGFEEGGHHIIHHHHIHHHHHHHHHHIIIIHHFFGGGA.....",
+    ".....AAGGGFEEGHHHIIIIIIIHHHHHHHHIIIIHHFFGGGAA.....",
+    "......AAGGGEEGGHHHHIIIIIIIIIIIIIIIIHHHFGGGAA......",
+    ".......AAGGGEEGGEHHHIIIIIIIIIIIIIIHHGGGGGAA.......",
+    "........AAGGGEGGGEHHHIIIIIIIIIHHHHGGGGGGAA........",
+    ".........AAGGGEGGGEEHHHHHHHHHHHHFGGGGGGAA.........",
+    "..........AAGGGGGGGGFFFFFFFFFFFGGGGGGGAA..........",
+    "...........AAAGGGGGGGGGGGFFFGGGGGGGGAAA...........",
+    ".............AAAGGGGGGGGGGFFGGGGGGAAA.............",
+    "...............AAAAAGGGGGGGGGGAAAAA...............",
+    "...................AAAAAAAAAAAA...................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "葡萄酒红",
+      "hex": "#732138",
+      "count": 195
+    },
+    "B": {
+      "name": "苔藓绿",
+      "hex": "#7D943C",
+      "count": 42
+    },
+    "C": {
+      "name": "焦糖棕",
+      "hex": "#986041",
+      "count": 9
+    },
+    "D": {
+      "name": "墨绿",
+      "hex": "#164C53",
+      "count": 23
+    },
+    "E": {
+      "name": "琥珀金",
+      "hex": "#EBA747",
+      "count": 124
+    },
+    "F": {
+      "name": "柿橙",
+      "hex": "#EF8640",
+      "count": 344
+    },
+    "G": {
+      "name": "陶土红",
+      "hex": "#B94931",
+      "count": 229
+    },
+    "H": {
+      "name": "桑葚紫",
+      "hex": "#442849",
+      "count": 181
+    },
+    "I": {
+      "name": "麦芽黄",
+      "hex": "#F8CA63",
+      "count": 102
+    }
+  },
+  "beadCount": 1249,
+  "pieces": [
+    {
+      "id": "pumpkin-night",
+      "name": "万圣南瓜灯",
+      "beadCount": 1249,
+      "bounds": {
+        "column": 4,
+        "row": 5,
+        "width": 42,
+        "height": 41
+      }
+    }
+  ]
+}

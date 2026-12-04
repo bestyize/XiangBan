@@ -1,0 +1,145 @@
+{
+  "id": "chalet-alps",
+  "name": "雪山木屋",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "....................AAAAAAAAAA....................",
+    "................AAAAABBBBBBBBAAAAA................",
+    "..............AAABBBCCCCCCCCCCBBBAAA..............",
+    ".............AABBCCCCCCCCCCCCCCCCBBAA.............",
+    "...........AAABCCCCCCCCCCCCCCCCCCCCBAAA...........",
+    "..........AABCCCCCCCCCCCCCCCCCCCCCCCCBAA..........",
+    ".........AABCCCCCCCCCCCCCCCCCCCCDDDCCCBAA.........",
+    "........AACCCCCCCCCCCCCCCECCCCDDDDDDDCCCAA........",
+    ".......AACCCCCCCCCCCCCCCEEECCCDDDDDDDCCCCAA.......",
+    ".......ABCCCCCCCCCCCCCCCEEEECDDDDDDDDDCCCBA.......",
+    "......AACCCCCCCCCCCCCCCEEEEEEDDDDDDDDDCCCCAA......",
+    ".....AACCCCCCCCCCCCCCCCEEEEEEDDDDDDDDDCCCCCAA.....",
+    ".....ABCCCCCCCCCCCCCCCEEEEEEEEDDDDDDDCCCCCCBA.....",
+    "....AACCCCCCCCCCCCCCCEEEEEEEEEEDDDDDDCCCCCCCAA....",
+    "....ABCCCCCCCCECCCCCCEEEEEEEEEEEDDDCCCCCCCCCBA....",
+    "....ACCCCCCCCEEECCCCEEEEFEEEFFFFECCCCCCCCCCCCA....",
+    "....ACCCCCCCCEEEFCCCEEEFFEEEFFFFFFCCCCCCCCCCCA....",
+    "...AACCCCCCCEEEEECCEEEEFFFEFFFFFFFFCCCCCCCCCCAA...",
+    "...ABCCCCCCEEEEFFECFFFFFFFEFFFFFFFFCCCCCCCCCCBA...",
+    "...ABCCCCCCEEEFFFFFFFFFFFFFFFFFFFFFFCCCCCCCCCBA...",
+    "...ABCCCCCEEEEFFFFFFFFFFFFFFGFFFFFFFFCCCCCCCCBA...",
+    "...ABCCCCFFFFFFFFFFFFFFFFFFGHGFFFFFFFFCCCCCCCBA...",
+    "...ABCCCFFFFFFIFFFFFFFFFFGHHHHGGFFFFFFFCCCCCCBA...",
+    "...ABBCCFFFFFFIFFFFFFFFFHHHHHHHHGFFFFFFFCCCCBBA...",
+    "...ABBCFFFFFFIJIFFBFFFGHHHGGGGHHHGGBFFFFFCCCBBA...",
+    "...ABBFFFFFFFIJIBBBBBHHGGGGGGGGGGHHGBBFFFCCBBBA...",
+    "...AABFFFFFFIJJJIBBHHGGGGGGGGGGGGGGHGGBBFFCBBAA...",
+    "....AFFFFFFBIJJJIBGGGGGGGGGGGGGGGGGGGGGBBBBBBA....",
+    "....ABFFBBBIJJJJJIBBBKLLLLLLLLLLLLLKBBBBBBBBBA....",
+    "....ABFFBBBIJJJJJIMBBKLLDDDDLLDDDDLKBBBBBMBBBA....",
+    "....AABFBBIJJJJJJJIMMKLLDDDDLLDDDDLKBMMMMMBBAA....",
+    ".....ABFFBIIIIIIIIIMMKLLDDDDLLDDDDLKMMMMMMBBA.....",
+    ".....AABFIIIINNNIIIIMKLLDDDDKKKDDDLKMMMMMMBAA.....",
+    "......AAMIIIINNNIIIIMKLLLLLLKKKLLLLKMMMMMMBA......",
+    ".......ABMMMMNNNMMMMMKLLLLLLKKKLLLLKMMMMMMAA......",
+    ".......AABMMMNNNMMMMMKLLLLLLKKKLLLLKMMMMMMA.......",
+    "........AABMMMMMMMMMMKKKKKKKKKKKKKKKMMMMMAA.......",
+    ".........ABBMMMMMMMMMMMMMMMMMMMMMMMMMMMMBA........",
+    ".........AAABMMMMMMMMMMMMMMMMMMMMMMMMMMAAA........",
+    "...........AABMMMMMMMMMMMMMMMMMMMMMMMMAA..........",
+    "............AAAMMMMMMMMMMMMMMMMMMMMMMAA...........",
+    "..............AABBBBBBMMMMMMMMMMMBBAAA............",
+    "...............AAAAAABBBBBBBMAAAAAAA..............",
+    "....................AAAAAAAAAA....................",
+    "..................................................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "夜海蓝",
+      "hex": "#25396F",
+      "count": 172
+    },
+    "B": {
+      "name": "晴空蓝",
+      "hex": "#86C5EC",
+      "count": 143
+    },
+    "C": {
+      "name": "冰晶蓝",
+      "hex": "#CDEAF1",
+      "count": 405
+    },
+    "D": {
+      "name": "麦芽黄",
+      "hex": "#F8CA63",
+      "count": 91
+    },
+    "E": {
+      "name": "雪白",
+      "hex": "#FFFCF5",
+      "count": 93
+    },
+    "F": {
+      "name": "群青",
+      "hex": "#426FB2",
+      "count": 205
+    },
+    "G": {
+      "name": "葡萄酒红",
+      "hex": "#732138",
+      "count": 62
+    },
+    "H": {
+      "name": "珊瑚红",
+      "hex": "#F27778",
+      "count": 26
+    },
+    "I": {
+      "name": "墨绿",
+      "hex": "#164C53",
+      "count": 41
+    },
+    "J": {
+      "name": "孔雀青",
+      "hex": "#247E82",
+      "count": 25
+    },
+    "K": {
+      "name": "焦可可",
+      "hex": "#52302E",
+      "count": 43
+    },
+    "L": {
+      "name": "柿橙",
+      "hex": "#EF8640",
+      "count": 61
+    },
+    "M": {
+      "name": "奶油白",
+      "hex": "#FFF0D3",
+      "count": 188
+    },
+    "N": {
+      "name": "焦糖棕",
+      "hex": "#986041",
+      "count": 12
+    }
+  },
+  "beadCount": 1567,
+  "pieces": [
+    {
+      "id": "chalet-alps",
+      "name": "雪山木屋",
+      "beadCount": 1567,
+      "bounds": {
+        "column": 3,
+        "row": 3,
+        "width": 44,
+        "height": 44
+      }
+    }
+  ]
+}

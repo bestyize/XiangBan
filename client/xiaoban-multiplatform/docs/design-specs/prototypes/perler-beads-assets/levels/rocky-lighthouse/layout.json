@@ -1,0 +1,135 @@
+{
+  "id": "rocky-lighthouse",
+  "name": "岬角灯塔",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    ".............................AAA..................",
+    "...........................AAABAAA................",
+    ".........................AAABBBBCAA...............",
+    ".......................AAABBBBBBBCAAA.............",
+    "......................AACBBBBBBBBBBCAA............",
+    "....................AAABBBBBBBBBBBBBCA............",
+    "...................AACBBBBBBBBBBBBBBBAA...........",
+    "...................ABBBBBBBBBBBBBBBBBBA...........",
+    "...................ACCCCDDEEEDDDDDDCCCA...........",
+    "...................ACCFFDDEEEDDDDDDFFAA...........",
+    "...................ACCFFFFFFFFFFFFFFFA............",
+    "...................ACCFFFFFFFFFFFFFFFA............",
+    "...................AAAAACEEEEEEGGGAAAA............",
+    ".......................ACEEEEEEGGGA...............",
+    ".......................ACEEEEEEGGGAA..............",
+    "......................AAEEEEEEEGGGEA..............",
+    "......................ACEEEEEEEGGGBA..............",
+    "......................ACBBBBBBBBBBBA..............",
+    "......................ACBBBBBBBBBBBA..............",
+    "......................ACBBBBBBBBBBBA..............",
+    "......................ACBBBBBBBBBBBAA.............",
+    ".....................AACBEEEEEEGGGGCA.............",
+    ".....................ACCEEEHHHHGGGGCA.............",
+    ".....................ACCEEEHHHHGGGGEA.............",
+    "...........AAA......AACEEEEHHHHGGGGEAAAA..........",
+    "..........AACAAAA...ACCEEEEHHHHGGGGECCCAAAAA......",
+    "........AAACICCCAAAAAACEEEEHHHHGGGGEACCCCCCA......",
+    ".......AACIIIIICCCAAAAAEEEEEEEEGEEEEJAIIIIIAA.....",
+    ".....AAACIIIIIIIICCAJAAEAAAAJJJJJJJJJJAIIIICA.....",
+    "....AACIIIIIIIIIIIIJJJJJJJJJJJJJJJJJJJJJAIIIA.....",
+    "..AAACIIIIIIIIIIIIJJJJJJJJJJJJJJJJJJJJJAAAAAAA....",
+    "..ACIIIIIIIIIIIIIJJJJJJJJJJJJJJJJJJJJJAAAAAAAA....",
+    "..ACIIIIIIIKKKIIAJJJJJJJJJJJJJJJJJJJJAAAAAAAAAA...",
+    "..AACIIIIKKIIIAAJJJJJJJJJJJJJJJJJJJJJAAAAAAAAAA...",
+    "...ACIIIIIIIAAAJJJJJJJJJJJJJJJJJJJJJAAAAAAAAAAAA..",
+    "...AAIIIIAAAAAJJJJJJJJJJJJJJJJJJJJJAAAAAAAAAAAAA..",
+    "....ACIAAAAAAAAAJJJJJJJJJJAAAAAAAAAAAAAAAAAAAIAA..",
+    "....AAAAAAAAAAAAAAAJJJJJAAAAAAAAAAAAAAAAAAAAIAA...",
+    "....AAIIAAAAAAAAAAAAAJAAAAAAAAAAAAAAEEEAAAIIAA....",
+    ".....AIIIIIAAALLLLAAAAAAAAAAAAAAEEEEAAAAAIIAA.....",
+    ".....AAIIIILLLAAAAAAAIIIIIIIIEEEIIIIIIIIIIAA......",
+    "......AIIIIIIIIIIAIIIIIIIIIIIIIIIIIIIIIIIAA.......",
+    "......AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA........",
+    "..................................................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "夜海蓝",
+      "hex": "#25396F",
+      "count": 395
+    },
+    "B": {
+      "name": "朱砂红",
+      "hex": "#D3364F",
+      "count": 114
+    },
+    "C": {
+      "name": "孔雀青",
+      "hex": "#247E82",
+      "count": 67
+    },
+    "D": {
+      "name": "琥珀金",
+      "hex": "#EBA747",
+      "count": 16
+    },
+    "E": {
+      "name": "奶油白",
+      "hex": "#FFF0D3",
+      "count": 90
+    },
+    "F": {
+      "name": "墨黑",
+      "hex": "#222733",
+      "count": 34
+    },
+    "G": {
+      "name": "杏仁米",
+      "hex": "#D8AC76",
+      "count": 40
+    },
+    "H": {
+      "name": "焦可可",
+      "hex": "#52302E",
+      "count": 20
+    },
+    "I": {
+      "name": "晴空蓝",
+      "hex": "#86C5EC",
+      "count": 159
+    },
+    "J": {
+      "name": "岩灰",
+      "hex": "#536479",
+      "count": 174
+    },
+    "K": {
+      "name": "冰晶蓝",
+      "hex": "#CDEAF1",
+      "count": 5
+    },
+    "L": {
+      "name": "海水蓝",
+      "hex": "#6ECFC1",
+      "count": 7
+    }
+  },
+  "beadCount": 1121,
+  "pieces": [
+    {
+      "id": "rocky-lighthouse",
+      "name": "岬角灯塔",
+      "beadCount": 1121,
+      "bounds": {
+        "column": 2,
+        "row": 4,
+        "width": 46,
+        "height": 43
+      }
+    }
+  ]
+}

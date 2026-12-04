@@ -1,0 +1,145 @@
+{
+  "id": "mushroom-house",
+  "name": "林间蘑菇屋",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "........................AAA.......................",
+    ".....................AAAABAAAAA...................",
+    ".................AAAAABBBCBBBBAAAAA...............",
+    "................AABBBBCCCCCCCBBBBBAA..............",
+    "..............AAABBCCCCCCDCCCCCCCBBAA.............",
+    ".............AABBCCCCCDDDCCCCCCCCCBBAAA...........",
+    "...........AAABBCCCDDDDDCCCEECCCCCCBBBAA..........",
+    "..........AABBCCCCDDDDDDCCEEEECCCCCCBBBAA.........",
+    ".........AABBCCCEEEEDDDCCEEEEEECCCCCCCBBAA........",
+    ".........ABBCCCEEEEEECCCCEEEEEECCCCCCCCBBAA.......",
+    "........AABCCDDEEEEEECCCCCEEEECCCCCCCCCCBBA.......",
+    ".......AABBCDDDEEEEEECCCCCCEECCCCCCCCCCCCBAA......",
+    "......AABBCCDDDDEEEECCCCCCCCCCCCCFFFFCCCCBBAA.....",
+    "......ABBCCDDDDDCCCCCCCCCCCCCCCCFFFFFFCCCCBBAA....",
+    ".....AABCCDDDDDCCCCCCCCCGGGGCCCFFFFFFFFCCCBBBA....",
+    ".....ABBCCDDDDDCCCCCCCCGGGGGGCCFFFFFFFFCCCCBBA....",
+    "....AABCCDDEEECCCCCCCCCGGGGGGCCCFFFFFFCCCCCCBAA...",
+    "....ABBCCCEEEEECCCCCCCCCGGGGCCCCCFFFFCCCCCCCBBA...",
+    "...AABCCCCEEEEECCCCCCCCCCCCCCCCCCCCCCCCCCCCCCBA...",
+    "...ABBCCCCCEEECCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCBA...",
+    "...ABCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCBAA..",
+    "...AABBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCBBBBBA..",
+    "....AABBBBHHHCCCCCCCCCCCCCCCCCCCCCCCCCHHHHBBBBBA..",
+    ".....AABBBBBBHHHHHHHHHHHHHHHHHHHHHHHHHBBBBBBBAAA..",
+    "......AABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBAAA....",
+    ".......AABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBAAA......",
+    "........AAAAAAEEEEEEEEEEEEEEGGGGGGGAAAAAAA........",
+    ".............AEEEEEEEEEEEEEEGGGGIIGEA.............",
+    ".............AEEEEEEEEEAAAAEGGGIEJIGA.............",
+    ".............AEEEEEEEEAAHHAAGGIJEJJIA.............",
+    ".............AEEEEEEEAAHHHHAAGIJEJJIA.............",
+    ".............AEEEEEEAAHHHHHHAAGIEJIGAA............",
+    ".......AAAAAAAEEEEEEAAHHHHHHAAGGIIGGGAAAAAA.......",
+    "......AAKKKKKEEEEEEEAAHHHHHHAAGGGGGGGEKKKKAA......",
+    ".....AAKKKKKKEEEEEEEAAHHHHLLAAGGGGGGGGKKKKKAA.....",
+    "....AAKKKKKKEEEEEEEEAAHHHHLLAAGGGGGGGGEKKKKKAA....",
+    "....AMKKKLLKEEEEEEEEAAHHHHHHAAGGGGGGGGGNNKKKMA....",
+    "....AMKKLLLLEEEEEEEEEAHHHHHHAGGGGGGGGENNNNKKMA....",
+    "....AMMKKLLKEEEEEEEEEEAHHHHAGGGGGGGGEKKNNKKMMA....",
+    "....AMMMKKKKKKEEEEEEEEEAHHAEGGGGGGEEKKKKKKMMMA....",
+    "....AAMMMMMMMMMEEEEEEEEEEEEEEEEEEEEMMMMMMMMMAA....",
+    ".....AAMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMAA.....",
+    "......AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA......",
+    "..................................................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "焦可可",
+      "hex": "#52302E",
+      "count": 251
+    },
+    "B": {
+      "name": "葡萄酒红",
+      "hex": "#732138",
+      "count": 175
+    },
+    "C": {
+      "name": "朱砂红",
+      "hex": "#D3364F",
+      "count": 409
+    },
+    "D": {
+      "name": "珊瑚红",
+      "hex": "#F27778",
+      "count": 44
+    },
+    "E": {
+      "name": "奶油白",
+      "hex": "#FFF0D3",
+      "count": 221
+    },
+    "F": {
+      "name": "蜜桃",
+      "hex": "#FBC7A7",
+      "count": 36
+    },
+    "G": {
+      "name": "杏仁米",
+      "hex": "#D8AC76",
+      "count": 100
+    },
+    "H": {
+      "name": "柿橙",
+      "hex": "#EF8640",
+      "count": 82
+    },
+    "I": {
+      "name": "焦糖棕",
+      "hex": "#986041",
+      "count": 12
+    },
+    "J": {
+      "name": "晴空蓝",
+      "hex": "#86C5EC",
+      "count": 8
+    },
+    "K": {
+      "name": "孔雀青",
+      "hex": "#247E82",
+      "count": 61
+    },
+    "L": {
+      "name": "麦芽黄",
+      "hex": "#F8CA63",
+      "count": 12
+    },
+    "M": {
+      "name": "墨绿",
+      "hex": "#164C53",
+      "count": 68
+    },
+    "N": {
+      "name": "琥珀金",
+      "hex": "#EBA747",
+      "count": 8
+    }
+  },
+  "beadCount": 1487,
+  "pieces": [
+    {
+      "id": "mushroom-house",
+      "name": "林间蘑菇屋",
+      "beadCount": 1487,
+      "bounds": {
+        "column": 3,
+        "row": 4,
+        "width": 45,
+        "height": 43
+      }
+    }
+  ]
+}

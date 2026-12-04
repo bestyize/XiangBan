@@ -1,0 +1,130 @@
+{
+  "id": "shell-otter",
+  "name": "抱贝海獭",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "...............AAAAAAAAAA.........................",
+    "............AAAABBBBBBBBAAAAAAAA..................",
+    ".......AAAAAABBBBBBBBBBBBBBBBBBAAA................",
+    "......AABBBABBBBBCCCCCCCCBBBBBBBBAA...............",
+    ".....AABBBBBBBBCCDDDDDDDCCCBBBBBBBA...............",
+    "....AABBBBBBBCCDDDDDDDDDDDCCCBBBBBA...............",
+    "....ABBBBBBBCDDDDDDDDDDDDDDDCCBBBBA...............",
+    "....ABBBBBBCDDDDDDDDDDDDDAADDCCBBBA...............",
+    "....ABBBBBBCDDDAADDDDDDDAAAADCCBBAA...............",
+    "....ABBBBBCDDDAAAADDDDDDAAAADDCCBA................",
+    "....ABBBBBCDDDAAAADDDDDDDAADDDCCBA................",
+    "....AABBBBCDDDDAADCEECDDDDDDDDCCBA................",
+    ".....AABBBCDDDDDDCEEEECDBBBBBDCCBA................",
+    "......ABBBBCBBBBCCCEECCCBBBBBCCBBAA...............",
+    "......AABBBCBBBBCCACCAACDDDDDCFFFFAA..............",
+    ".......AABBBCDDDDCCAACCDDDDDCFGGGGFAA.............",
+    "........ABBBBCCDDDCCCCDDDDCCFGDGGDGFAAA...........",
+    "........AABBBBBCCDDDDDDDCCCGGGDGGDGGBBAA..........",
+    ".........AAABBBBBCCCCCCCCBBBGGGDGDGBBBBAAA........",
+    "........AAAAABBBBBBBBBBBBBBBBBGDGDBBBBBBAAAA......",
+    ".......AAAABBBCCBBBBBBBBBBBBBBGGGGBBBBBBAAAAA.....",
+    ".......AAABBBBCCCCCCCCCBBBBBBBGGGGGBBBBBBAAAAA....",
+    "......AAABBBBBCCCCCCCCCCCBBBCGGGGGGABBBAAAAAAAA...",
+    "......AAABBBBBCCCCCCCCCCCCCCCCAAAAACCBAAAAAAAAAA..",
+    "......AAABBBBBBCCCCCCCCCCCCCCCCCCCCCBAAAAAAAAAAA..",
+    "......AAABBBBBBBCCCCCCCCCCCCCCCCCCCBBBAAAAAAAAAA..",
+    "......AAAABBBBBBBCCCCCCCCCCCCCCCCCBBBBBAAAAAAAA...",
+    ".......AAAABBBBBBBBCCCCCCCCCCCCCBBBBBBBBAAAAAAAA..",
+    ".......AAAAAABBBBBBBBCCCCCCCCCBBBBBBBBAAAAAAAAAA..",
+    "....AAAAHHHAAAABBBBBBBBBBBBBBBBBBBBBAAAAAAAAAAAA..",
+    "...AAHHHHHHHHAAAAAABBBBBBBBBBBBBAAAAAAAHHAAAAAAA..",
+    "..AAIHHJJJJJJJJAAAAAAAAAAAAAAAAAAAAAAHHHHHHHHIAA..",
+    "..AIIIIJJJJJJJJJHHHHAAAAAAAAAAAAHHKKKKKKKKKIIIIA..",
+    "..AAIIIIIIIIIIHHHHHHHHHHHHHHHHHHHHHHIIIIIIIIIIAA..",
+    "...AAAAIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIAAAA...",
+    "......AAAAAAAAIIIIIIIIIIIIIIIIIIIIIIAAAAAAAA......",
+    ".............AAAAAAAAAAAAAAAAAAAAAAAA.............",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "焦可可",
+      "hex": "#52302E",
+      "count": 370
+    },
+    "B": {
+      "name": "焦糖棕",
+      "hex": "#986041",
+      "count": 346
+    },
+    "C": {
+      "name": "杏仁米",
+      "hex": "#D8AC76",
+      "count": 206
+    },
+    "D": {
+      "name": "奶油白",
+      "hex": "#FFF0D3",
+      "count": 140
+    },
+    "E": {
+      "name": "墨黑",
+      "hex": "#222733",
+      "count": 8
+    },
+    "F": {
+      "name": "蜜桃",
+      "hex": "#FBC7A7",
+      "count": 8
+    },
+    "G": {
+      "name": "珊瑚红",
+      "hex": "#F27778",
+      "count": 37
+    },
+    "H": {
+      "name": "晴空蓝",
+      "hex": "#86C5EC",
+      "count": 51
+    },
+    "I": {
+      "name": "孔雀青",
+      "hex": "#247E82",
+      "count": 88
+    },
+    "J": {
+      "name": "冰晶蓝",
+      "hex": "#CDEAF1",
+      "count": 17
+    },
+    "K": {
+      "name": "海水蓝",
+      "hex": "#6ECFC1",
+      "count": 9
+    }
+  },
+  "beadCount": 1280,
+  "pieces": [
+    {
+      "id": "shell-otter",
+      "name": "抱贝海獭",
+      "beadCount": 1280,
+      "bounds": {
+        "column": 2,
+        "row": 7,
+        "width": 46,
+        "height": 37
+      }
+    }
+  ]
+}

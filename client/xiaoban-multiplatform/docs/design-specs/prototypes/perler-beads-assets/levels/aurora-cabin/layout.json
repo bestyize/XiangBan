@@ -1,0 +1,150 @@
+{
+  "id": "aurora-cabin",
+  "name": "极光松林",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "....................AAAAAAAAAA....................",
+    "................AAAAABBBBBBBBAAAAA................",
+    "..............AAABBBBAAAAAAAABBBBAAA..............",
+    ".............AABBAAAAAAAAAAAAAAAABBAA.............",
+    "...........AAABAAAAAAAAAAAAAAAAAAAABAAA...........",
+    "..........AABBAACCAAAAAAAAAAAAAAAAAABBAA..........",
+    ".........AABAAAACCAAAAAAAAAAAAAAAAAADDBAA.........",
+    "........AABAEEEEEEEAAAAACCAAAAAAAAAADDAEAA........",
+    ".......AABEEEEEEEEEEEAAACCAAAAAAAAAAAEEEEAAA......",
+    "......AABEEEEEEEEEEEEEEAAAAAAAAAAAAAEEEEEEFA......",
+    "......AEEEEEEFFFFFFFEEEEAAAAAAAAAAEEEEEEFFFA......",
+    ".....AAEEEFFFGGGGGGGFFEEEEAAAAAEEEEEEEFFFGFAA.....",
+    ".....ABFFFFGGGGGGGGGGGFFEEEEEEEEEEEEFFFGGFFBA.....",
+    "....AABFGGGGGGGGGGGGGGGGFFEEEEEEEEFFFFGGFFFBAA....",
+    "....ABAFFFFFFFFFFFFFFGGGGGFFEEEFFFFFGGGGFAAABA....",
+    "....ABAFFFFFAAAAAAAFFFFGGGGGFFFFFGGGGGGAAAAABA....",
+    "....ABAFFFAAAAAAAAAAAAFFFFGGGGGGGGGGFFAAAAAABA....",
+    "...AAAAFAAAAAAAAAAAAAAAAFFFFGGGGGGFFAAAAAAAAAAA...",
+    "...ABAAAAAAAAAAAAAAAAAAAAAAFFFGFFAAAAAAAAAAAABA...",
+    "...ABAAAAAAAAAAHAAAAAAAAAAAAAFAAAAAAAAAAAAAAABA...",
+    "...ABAAAAAAAAAHHHAAAAAAAAAAAAAHAAAAAAAAAAAAAABA...",
+    "...ABAAAAAAAAIHHHHHAAAAAAAAAHHHHHAAAAAIAAAAAABA...",
+    "...ABAAAAAAAHIHHHHHHAAAAAAHHHHHHHHHAAAIAAAAAABA...",
+    "...ABAAAAAAHIFIHHHHHHHAAHHHHHHHHHHHHHIFIAAAAABA...",
+    "...ABAAAAHHHFFIHHHHHHHHHHJHHHHHHHHHHHIFIAAAAABA...",
+    "...ABAAAHHHIFFFIHDHHHHHHJKJHHHHHHHHHIFFFIHAAABA...",
+    "...AABAHHHHFFFFIDDDHHHHJKKKJHHHHDHHHIFFFIHHHBAA...",
+    "....ABHHHHHFFFFFDDDDDHJKKKKKJHDDDDDDFFFFFHHHBA....",
+    "....ABAHHHFFFFFFIDDDDJKKKKKKKJDDDDDIFFFFFIDDBA....",
+    "....ABBHHDFFFFFFFDDJJKKKKKKKKKJJDDDFFFFFFFDDBA....",
+    "....AABDDFFFFFFFFIJJKKKKKKKKKKKJJDIIIIIIIIIHAA....",
+    ".....ABBDIIIIIIIIJJKKKKKKKKKKKKKJJIIIIIIIIIHA.....",
+    ".....AABIIIIIIIIJJJLLLLLLLLLLLLLJJJIIIIIIIIIA.....",
+    "......AAIIIIIIIIIIMLLNNNLLLNNNLLMIIIIIIIIIIIA.....",
+    ".......ABDDDDDDDDDMLLNNNMMMNNNLLMDDDDDDDDDHAA.....",
+    ".......AABDDDDDDDDMLLNNNMMMNNNLLMDDDDDDDDDAA......",
+    "........AADDDDDDDDMLLLLLMMMLLLLLMDDDDDDDDAA.......",
+    ".........AADDDDDDDMLLLLLMMMLLLLLMDDDDDDDDA........",
+    "..........AABDDDDDMMMMMMMMMMMMMMMDDDDDDAAA........",
+    "...........AAADDDDDDDDOOOOOOOOOOODDDDDAA..........",
+    ".............AABDDDOOODDDDDDDDDDDDDDAAA...........",
+    "..............AAADDDDDDDDDDDDDDDDDDAA.............",
+    "................AAAAABBBBBBBBAAAAAAA..............",
+    "....................AAAAAAAAAA....................",
+    "..................................................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "夜海蓝",
+      "hex": "#25396F",
+      "count": 568
+    },
+    "B": {
+      "name": "墨黑",
+      "hex": "#222733",
+      "count": 82
+    },
+    "C": {
+      "name": "雪白",
+      "hex": "#FFFCF5",
+      "count": 8
+    },
+    "D": {
+      "name": "冰晶蓝",
+      "hex": "#CDEAF1",
+      "count": 168
+    },
+    "E": {
+      "name": "鸢尾紫",
+      "hex": "#7455A3",
+      "count": 96
+    },
+    "F": {
+      "name": "孔雀青",
+      "hex": "#247E82",
+      "count": 160
+    },
+    "G": {
+      "name": "海水蓝",
+      "hex": "#6ECFC1",
+      "count": 76
+    },
+    "H": {
+      "name": "群青",
+      "hex": "#426FB2",
+      "count": 132
+    },
+    "I": {
+      "name": "墨绿",
+      "hex": "#164C53",
+      "count": 86
+    },
+    "J": {
+      "name": "葡萄酒红",
+      "hex": "#732138",
+      "count": 27
+    },
+    "K": {
+      "name": "珊瑚红",
+      "hex": "#F27778",
+      "count": 49
+    },
+    "L": {
+      "name": "柿橙",
+      "hex": "#EF8640",
+      "count": 48
+    },
+    "M": {
+      "name": "焦可可",
+      "hex": "#52302E",
+      "count": 37
+    },
+    "N": {
+      "name": "麦芽黄",
+      "hex": "#F8CA63",
+      "count": 18
+    },
+    "O": {
+      "name": "晴空蓝",
+      "hex": "#86C5EC",
+      "count": 14
+    }
+  },
+  "beadCount": 1569,
+  "pieces": [
+    {
+      "id": "aurora-cabin",
+      "name": "极光松林",
+      "beadCount": 1569,
+      "bounds": {
+        "column": 3,
+        "row": 3,
+        "width": 44,
+        "height": 44
+      }
+    }
+  ]
+}

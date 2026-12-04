@@ -1,0 +1,135 @@
+{
+  "id": "mooncake-rabbit",
+  "name": "中秋捣月兔",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "....................AAAAAAAAAA....................",
+    "................AAAAABBBBBBBBAAAAA................",
+    "..............AAABBBBCCCCCCCCBBBBAAA..............",
+    ".............AABBBCCCCCCCCCCCCCCBBBAA.............",
+    "...........AAABBCCCCCDDDDDDDDCCCCCBBAAA...........",
+    "..........AABBCCCCDDEEEEEEEDDDDDCCCCBBAA..........",
+    ".........AABBCCCDEEEEEEEEEEEEEDDDDCCCBBAA.........",
+    "........AABBCCDEEEEEEEEEEEEEEEEEDDDDCCBBAA........",
+    ".......AABBCCDEEEEEEEEEEEEEEEEEEEDDDDCCBBAA.......",
+    ".......ABBCCDEEEEEEEEEEEEEEEEEFFFEDDDDCCBBA.......",
+    "......AABCCDEEEEEEEGEEEEGEEEEFFFFFEDDDDCCBAA......",
+    ".....AABBCDEEGEEEEGGEHHEGEEEEEFFFEEEDDDDCBBAA.....",
+    ".....ABBCCEEEGEHHEGEEHHEEEEEEEEEEEFFFDDDCCBBA.....",
+    "....AABBCDEEEEEHHEEEEHHEEGEEEEEEEFFFFFDDDCBBAA....",
+    "....ABBCCEEEGEEHHEEEEHHEEGEEEEEEEFFFFFDDDCCBBA....",
+    "....ABBCDEEEGEEHHEEEEHHEEGEEEEEEEEFFFEDDDDCBBA....",
+    "....ABBCDEEEGEEHHEEEEHHEEGEEEEEEEEEEEEDDDDCBBA....",
+    "...AABCCDEEEGEEHHEEEEHHEEGEEEEEEEEEEEEDDDDCCBAA...",
+    "...ABBCCDEEEGEEHHEEEEHHEEGEEEEEEEEEEEEDDDDCCBBA...",
+    "...ABBCCDEEEGEEHEEEEEEHEEGEEEEEEEEEEEEDDDDCCBBA...",
+    "...ABBCCDEFFGEEEEEEEEEEEEEEEEEEEEEEEEEDDDDCCBBA...",
+    "...ABBCCDFFFEEEEEEEEEEEEEEGEEEEEEEEEEDDDDDCCBBA...",
+    "...ABBCCCFFEEEEEEEEEEGEEEGGGEEEIEEEEEDDDDCCCBBA...",
+    "...ABBCCCDFEEEEEEEEEGGGEEEGGGEIIIEEEDDDDDCCCBBA...",
+    "...ABBCCCCEEEEEEEEEEEGEEEEEGGGEIIIEDDDDDCCCCBBA...",
+    "...ABBCCCCEEEEEEEEEEEJJJEEEEGGGEIIIDDDDDCCCCBBA...",
+    "...AABBCCCEEEEEEEEEEEJEEEEEEEGGGEIIIDDDCCCCBBAA...",
+    "....ABBCCCCEEEEEEEEEEEEEEEEEEFGGGDIDDDCCCCCBBA....",
+    "....ABBCCCCEEEEEEEEEEEEEEEEEEFCGGGCDDCCCCCCBBA....",
+    "....ABBBCCCCEEEEEEEEEEEEEEEFKCBBGBBCKCCCCCBBBA....",
+    "....AABBCCCGGEEEEEEEEEEEEFFKCCBEEEEBBKCCCCBBAA....",
+    ".....ABBBCCGGFFFEEEEEEFFFFGKCCBBBBBBCKGCCBBBA.....",
+    ".....AABBCCGGFFFFFFFFFFFFFGKKCBBBBBCKKGCCBBAA.....",
+    "......AABBCGGFFFFFFFFFFFFFGGKKCCCCCKKGGCBBAA......",
+    ".......ABBBGGGFFFFFFFFFFFFGGGGKKKKKGGGGBBLA.......",
+    ".......AABBBGGLFFFFFFFFFFFFGGGGGLLLLLLLLLAA.......",
+    "........ALLLLLLLLFFFFFFFFFFFLLLLLLLLLLLLLA........",
+    "........AALLLLLLLLLLLLLLLLLLLLLLLLLLLLLLAA........",
+    ".........AALLLLLLLLLLLLLLLLLLLLLLLLLLLLLA.........",
+    "..........AALLLLLLLLLLLLLLLLLLLLLLLLLLLAA.........",
+    "...........AALLLLLLLLLLLLLLLLLLLLLLLAAAA..........",
+    "............AAAAALLLLLLLLLLLLLLLLLAAA.............",
+    "................AAAALLLLLLLLLLLAAAA...............",
+    "...................AAAAAAAAAAAAA..................",
+    "..................................................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "葡萄酒红",
+      "hex": "#732138",
+      "count": 172
+    },
+    "B": {
+      "name": "琥珀金",
+      "hex": "#EBA747",
+      "count": 168
+    },
+    "C": {
+      "name": "麦芽黄",
+      "hex": "#F8CA63",
+      "count": 194
+    },
+    "D": {
+      "name": "蜜桃",
+      "hex": "#FBC7A7",
+      "count": 120
+    },
+    "E": {
+      "name": "奶油白",
+      "hex": "#FFF0D3",
+      "count": 487
+    },
+    "F": {
+      "name": "杏仁米",
+      "hex": "#D8AC76",
+      "count": 108
+    },
+    "G": {
+      "name": "焦可可",
+      "hex": "#52302E",
+      "count": 84
+    },
+    "H": {
+      "name": "樱花粉",
+      "hex": "#F3A2BE",
+      "count": 32
+    },
+    "I": {
+      "name": "陶土红",
+      "hex": "#B94931",
+      "count": 14
+    },
+    "J": {
+      "name": "珊瑚红",
+      "hex": "#F27778",
+      "count": 4
+    },
+    "K": {
+      "name": "柿橙",
+      "hex": "#EF8640",
+      "count": 19
+    },
+    "L": {
+      "name": "鸢尾紫",
+      "hex": "#7455A3",
+      "count": 169
+    }
+  },
+  "beadCount": 1571,
+  "pieces": [
+    {
+      "id": "mooncake-rabbit",
+      "name": "中秋捣月兔",
+      "beadCount": 1571,
+      "bounds": {
+        "column": 3,
+        "row": 3,
+        "width": 44,
+        "height": 44
+      }
+    }
+  ]
+}

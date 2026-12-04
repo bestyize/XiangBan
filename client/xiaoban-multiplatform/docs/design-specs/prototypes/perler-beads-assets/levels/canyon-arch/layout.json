@@ -1,0 +1,120 @@
+{
+  "id": "canyon-arch",
+  "name": "赤岩拱门",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "....................AAAAAAAAAA....................",
+    "................AAAAABBBBBBBBAAAAA................",
+    "..............AAABBBBBBBBBBBBBBBBAAA..............",
+    ".............AABBBBBCCCCCCCCCCBBBBBAA.............",
+    "...........AAABBBCCCCCCCCCCCCCCCCBBBAAA...........",
+    "..........AABBBCCCCCCCCCCCCCCCCCCCCBBBAA..........",
+    ".........AABBCCCCCCCCCCCCCCCCCCDDDDDCBBAA.........",
+    "........AABBCCCCCCCCCCCCCCCCCCDDDDDDDCBBAA........",
+    ".......AABBCCCCCCCCCCCCCCCCCCDDDDDDDDDCBBAA.......",
+    ".......ABBCCCCCCCCCCCCCCCCCCDDDDDDDDDDDCBBA.......",
+    "......AABCCCCCCCCCCCCCCCCCCCDDDDDDDDDDDCCBAA......",
+    ".....AABCCCCCCCCCCCCCCCCCCCCDDDDDDDDDDDCCCBAA.....",
+    ".....ABCCCCCCCCCCEEEEEEEECCCDDDDDDDDDDDCCCCBA.....",
+    "....AABCCCCCCCCCEEEEEEEEEECCDDDDDDDDDDDCCCCBAA....",
+    "....ABBCCCCCCCCEEEEEEECCEEEECDDDDDDDDDCCCCCBBA....",
+    "....ABCCCCCCCCEEEEEFCCFFCCEEECDDDDDDDCCCCCCCBA....",
+    "....ABCCCCCCCEEEEECCFFFFFFEEEEEEEEEDCCCCCCCCBA....",
+    "...AABCCCCCCCEEEECFFFFFFFFFFEEEEEEEECCCCCCCCBAA...",
+    "...ABBCCCCCCEEEEEFFFFFFFFFFFFEEEEEEEECCCCCCCBBA...",
+    "...ABBCCCCCCEEEEFFFFFFFFFFFFFFFFFFFEEEGCCCCCBBA...",
+    "...ABBCCCCCCEEEFFFFFFFFFFFFFFFFFDFFFEEEGGGCCBBA...",
+    "...ABBBCCCCCEEEFFFFFFEEEFFFFFFFFFDDFEEEGGGGGBBA...",
+    "...ABBBCCCCEEEFFHFFFEBBBBEFFFFFFFFFDFEEGGGGGBBA...",
+    "...ABBBCCCGEEEFFHFFFBBBBBBFFFFFFFFFFDFEEGGGGBBA...",
+    "...ABBBBCGGEEEFFHFFFBBBBBBBFFFFFFFFFDFEEGGGGBBA...",
+    "...ABBBBGGEEEFFHFFFBBBBBBBBBFFFFFFFFFDEEGGGGGBA...",
+    "...AABBGGGEEEFFHFFFBBBBBBBBBFFFFFFFFFDFEGGGGGAA...",
+    "....ABGGGGEEEFHFFFFBBBBBBBBBBFFFFFFFFFFEEGGGGA....",
+    "....ABBGGEEEFFHFFFFBBBBBBBBBBFFFFFFFFFFEEGGGGA....",
+    "....ABBGGEEEFHFFFFFBBBBBBBBBBFFFFFFFFFFEEGGGBA....",
+    "....AABBEEEEHFFFFFBBBBBBBBBBBFFFFFFFFFFFEGGGAA....",
+    ".....ABBEEEFFFFFFFBBBBBBBBBBBBFFFFFFFFFFEEGBA.....",
+    ".....AAEEEEFFFFFFFBBBBBBBBBBBBFFFFFFFFFFEEGAA.....",
+    "......AAEEEEEFFFFFBBBBBBBBEEEEEFFFFFFFFFEEAA......",
+    ".......ABEEEEEFFFIEEEEEEEEEEEEIFFFFFFFFFFEEA......",
+    ".......AAEEEEIIIIIIIIIIIIIIIIIIIIIIIIIIIIIEAA.....",
+    ".......AIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIEEEA.....",
+    ".......AAAIIIIIIIIIIIIIIIIIIIIIIICCCCIIIIEAAA.....",
+    ".........AAIIFFFFFFFFFFIIIIIICCCCIIIIIIIAAA.......",
+    "..........AAEIIIIIIIIIIIIIIIIIIIIIIIIIIIA.........",
+    "...........AAEIIIIIIIIIIIIIIIIIIIIIIIIAAA.........",
+    "............AAEEIIIIIIIIIIIIIIIIIIIAAAA...........",
+    ".............AAAAIIIIIIIIIIIIIIIIAAA..............",
+    "................AAAAAAAAAAAAAAAAAA................",
+    "..................................................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "夜海蓝",
+      "hex": "#25396F",
+      "count": 176
+    },
+    "B": {
+      "name": "蜜桃",
+      "hex": "#FBC7A7",
+      "count": 240
+    },
+    "C": {
+      "name": "珊瑚红",
+      "hex": "#F27778",
+      "count": 320
+    },
+    "D": {
+      "name": "麦芽黄",
+      "hex": "#F8CA63",
+      "count": 101
+    },
+    "E": {
+      "name": "陶土红",
+      "hex": "#B94931",
+      "count": 199
+    },
+    "F": {
+      "name": "柿橙",
+      "hex": "#EF8640",
+      "count": 295
+    },
+    "G": {
+      "name": "丁香紫",
+      "hex": "#BDA5E9",
+      "count": 64
+    },
+    "H": {
+      "name": "琥珀金",
+      "hex": "#EBA747",
+      "count": 9
+    },
+    "I": {
+      "name": "葡萄酒红",
+      "hex": "#732138",
+      "count": 192
+    }
+  },
+  "beadCount": 1596,
+  "pieces": [
+    {
+      "id": "canyon-arch",
+      "name": "赤岩拱门",
+      "beadCount": 1596,
+      "bounds": {
+        "column": 3,
+        "row": 3,
+        "width": 44,
+        "height": 44
+      }
+    }
+  ]
+}

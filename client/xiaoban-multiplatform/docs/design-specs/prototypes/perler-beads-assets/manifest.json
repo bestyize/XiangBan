@@ -118,6 +118,422 @@
       "fused": "levels/clockwork-puppet/fused.png",
       "beadCount": 1199,
       "colorCount": 10
+    },
+    {
+      "id": "ink-swordsman",
+      "name": "水墨剑客",
+      "theme": {
+        "accent": "#222733",
+        "secondary": "#D3364F"
+      },
+      "layout": "levels/ink-swordsman/layout.json",
+      "placed": "levels/ink-swordsman/placed.png",
+      "fused": "levels/ink-swordsman/fused.png",
+      "beadCount": 1251,
+      "colorCount": 11
+    },
+    {
+      "id": "whale-girl",
+      "name": "鲸鲸少女",
+      "theme": {
+        "accent": "#426FB2",
+        "secondary": "#F27778"
+      },
+      "layout": "levels/whale-girl/layout.json",
+      "placed": "levels/whale-girl/placed.png",
+      "fused": "levels/whale-girl/fused.png",
+      "beadCount": 1351,
+      "colorCount": 11
+    },
+    {
+      "id": "cloud-witch",
+      "name": "云端小魔女",
+      "theme": {
+        "accent": "#7455A3",
+        "secondary": "#F8CA63"
+      },
+      "layout": "levels/cloud-witch/layout.json",
+      "placed": "levels/cloud-witch/placed.png",
+      "fused": "levels/cloud-witch/fused.png",
+      "beadCount": 1193,
+      "colorCount": 8
+    },
+    {
+      "id": "peach-monkey",
+      "name": "桃山灵猴",
+      "theme": {
+        "accent": "#EF8640",
+        "secondary": "#F8CA63"
+      },
+      "layout": "levels/peach-monkey/layout.json",
+      "placed": "levels/peach-monkey/placed.png",
+      "fused": "levels/peach-monkey/fused.png",
+      "beadCount": 1328,
+      "colorCount": 10
+    },
+    {
+      "id": "brass-sprout",
+      "name": "黄铜芽机器人",
+      "theme": {
+        "accent": "#EBA747",
+        "secondary": "#6ECFC1"
+      },
+      "layout": "levels/brass-sprout/layout.json",
+      "placed": "levels/brass-sprout/placed.png",
+      "fused": "levels/brass-sprout/fused.png",
+      "beadCount": 1478,
+      "colorCount": 10
+    },
+    {
+      "id": "red-arowana",
+      "name": "红龙鱼",
+      "theme": {
+        "accent": "#D3364F",
+        "secondary": "#EBA747"
+      },
+      "layout": "levels/red-arowana/layout.json",
+      "placed": "levels/red-arowana/placed.png",
+      "fused": "levels/red-arowana/fused.png",
+      "beadCount": 921,
+      "colorCount": 7
+    },
+    {
+      "id": "maple-fox",
+      "name": "枫叶赤狐",
+      "theme": {
+        "accent": "#B94931",
+        "secondary": "#EBA747"
+      },
+      "layout": "levels/maple-fox/layout.json",
+      "placed": "levels/maple-fox/placed.png",
+      "fused": "levels/maple-fox/fused.png",
+      "beadCount": 1215,
+      "colorCount": 8
+    },
+    {
+      "id": "shell-otter",
+      "name": "抱贝海獭",
+      "theme": {
+        "accent": "#986041",
+        "secondary": "#CDEAF1"
+      },
+      "layout": "levels/shell-otter/layout.json",
+      "placed": "levels/shell-otter/placed.png",
+      "fused": "levels/shell-otter/fused.png",
+      "beadCount": 1280,
+      "colorCount": 11
+    },
+    {
+      "id": "bamboo-panda",
+      "name": "竹间团团",
+      "theme": {
+        "accent": "#222733",
+        "secondary": "#247E82"
+      },
+      "layout": "levels/bamboo-panda/layout.json",
+      "placed": "levels/bamboo-panda/placed.png",
+      "fused": "levels/bamboo-panda/fused.png",
+      "beadCount": 1458,
+      "colorCount": 11
+    },
+    {
+      "id": "moon-jelly",
+      "name": "月光水母",
+      "theme": {
+        "accent": "#7455A3",
+        "secondary": "#6ECFC1"
+      },
+      "layout": "levels/moon-jelly/layout.json",
+      "placed": "levels/moon-jelly/placed.png",
+      "fused": "levels/moon-jelly/fused.png",
+      "beadCount": 1357,
+      "colorCount": 8
+    },
+    {
+      "id": "fuji-sunrise",
+      "name": "富士山初晴",
+      "theme": {
+        "accent": "#426FB2",
+        "secondary": "#F27778"
+      },
+      "layout": "levels/fuji-sunrise/layout.json",
+      "placed": "levels/fuji-sunrise/placed.png",
+      "fused": "levels/fuji-sunrise/fused.png",
+      "beadCount": 1578,
+      "colorCount": 10
+    },
+    {
+      "id": "eiffel-dusk",
+      "name": "巴黎铁塔日落",
+      "theme": {
+        "accent": "#986041",
+        "secondary": "#F3A2BE"
+      },
+      "layout": "levels/eiffel-dusk/layout.json",
+      "placed": "levels/eiffel-dusk/placed.png",
+      "fused": "levels/eiffel-dusk/fused.png",
+      "beadCount": 1647,
+      "colorCount": 10
+    },
+    {
+      "id": "miyajima-torii",
+      "name": "海上鸟居",
+      "theme": {
+        "accent": "#D3364F",
+        "secondary": "#247E82"
+      },
+      "layout": "levels/miyajima-torii/layout.json",
+      "placed": "levels/miyajima-torii/placed.png",
+      "fused": "levels/miyajima-torii/fused.png",
+      "beadCount": 1580,
+      "colorCount": 11
+    },
+    {
+      "id": "rocky-lighthouse",
+      "name": "岬角灯塔",
+      "theme": {
+        "accent": "#D3364F",
+        "secondary": "#86C5EC"
+      },
+      "layout": "levels/rocky-lighthouse/layout.json",
+      "placed": "levels/rocky-lighthouse/placed.png",
+      "fused": "levels/rocky-lighthouse/fused.png",
+      "beadCount": 1121,
+      "colorCount": 12
+    },
+    {
+      "id": "taj-dawn",
+      "name": "泰姬陵晨光",
+      "theme": {
+        "accent": "#D8AC76",
+        "secondary": "#F27778"
+      },
+      "layout": "levels/taj-dawn/layout.json",
+      "placed": "levels/taj-dawn/placed.png",
+      "fused": "levels/taj-dawn/fused.png",
+      "beadCount": 1589,
+      "colorCount": 10
+    },
+    {
+      "id": "chalet-alps",
+      "name": "雪山木屋",
+      "theme": {
+        "accent": "#426FB2",
+        "secondary": "#EF8640"
+      },
+      "layout": "levels/chalet-alps/layout.json",
+      "placed": "levels/chalet-alps/placed.png",
+      "fused": "levels/chalet-alps/fused.png",
+      "beadCount": 1567,
+      "colorCount": 14
+    },
+    {
+      "id": "canyon-arch",
+      "name": "赤岩拱门",
+      "theme": {
+        "accent": "#B94931",
+        "secondary": "#EF8640"
+      },
+      "layout": "levels/canyon-arch/layout.json",
+      "placed": "levels/canyon-arch/placed.png",
+      "fused": "levels/canyon-arch/fused.png",
+      "beadCount": 1596,
+      "colorCount": 9
+    },
+    {
+      "id": "observatory",
+      "name": "雪夜天文台",
+      "theme": {
+        "accent": "#25396F",
+        "secondary": "#F8CA63"
+      },
+      "layout": "levels/observatory/layout.json",
+      "placed": "levels/observatory/placed.png",
+      "fused": "levels/observatory/fused.png",
+      "beadCount": 1573,
+      "colorCount": 11
+    },
+    {
+      "id": "lunar-lantern",
+      "name": "元宵花灯",
+      "theme": {
+        "accent": "#D3364F",
+        "secondary": "#F8CA63"
+      },
+      "layout": "levels/lunar-lantern/layout.json",
+      "placed": "levels/lunar-lantern/placed.png",
+      "fused": "levels/lunar-lantern/fused.png",
+      "beadCount": 1143,
+      "colorCount": 6
+    },
+    {
+      "id": "mooncake-rabbit",
+      "name": "中秋捣月兔",
+      "theme": {
+        "accent": "#F8CA63",
+        "secondary": "#7455A3"
+      },
+      "layout": "levels/mooncake-rabbit/layout.json",
+      "placed": "levels/mooncake-rabbit/placed.png",
+      "fused": "levels/mooncake-rabbit/fused.png",
+      "beadCount": 1571,
+      "colorCount": 12
+    },
+    {
+      "id": "pumpkin-night",
+      "name": "万圣南瓜灯",
+      "theme": {
+        "accent": "#EF8640",
+        "secondary": "#7455A3"
+      },
+      "layout": "levels/pumpkin-night/layout.json",
+      "placed": "levels/pumpkin-night/placed.png",
+      "fused": "levels/pumpkin-night/fused.png",
+      "beadCount": 1249,
+      "colorCount": 9
+    },
+    {
+      "id": "christmas-snowglobe",
+      "name": "圣诞雪景球",
+      "theme": {
+        "accent": "#D3364F",
+        "secondary": "#247E82"
+      },
+      "layout": "levels/christmas-snowglobe/layout.json",
+      "placed": "levels/christmas-snowglobe/placed.png",
+      "fused": "levels/christmas-snowglobe/fused.png",
+      "beadCount": 1590,
+      "colorCount": 13
+    },
+    {
+      "id": "dragon-boat",
+      "name": "端午龙舟",
+      "theme": {
+        "accent": "#247E82",
+        "secondary": "#F8CA63"
+      },
+      "layout": "levels/dragon-boat/layout.json",
+      "placed": "levels/dragon-boat/placed.png",
+      "fused": "levels/dragon-boat/fused.png",
+      "beadCount": 1123,
+      "colorCount": 11
+    },
+    {
+      "id": "sakura-dango",
+      "name": "花见三色团子",
+      "theme": {
+        "accent": "#F3A2BE",
+        "secondary": "#247E82"
+      },
+      "layout": "levels/sakura-dango/layout.json",
+      "placed": "levels/sakura-dango/placed.png",
+      "fused": "levels/sakura-dango/fused.png",
+      "beadCount": 1064,
+      "colorCount": 13
+    },
+    {
+      "id": "carnival-mask",
+      "name": "星夜假面舞会",
+      "theme": {
+        "accent": "#7455A3",
+        "secondary": "#F8CA63"
+      },
+      "layout": "levels/carnival-mask/layout.json",
+      "placed": "levels/carnival-mask/placed.png",
+      "fused": "levels/carnival-mask/fused.png",
+      "beadCount": 1032,
+      "colorCount": 8
+    },
+    {
+      "id": "saturn-rings",
+      "name": "土星冰环",
+      "theme": {
+        "accent": "#F8CA63",
+        "secondary": "#7455A3"
+      },
+      "layout": "levels/saturn-rings/layout.json",
+      "placed": "levels/saturn-rings/placed.png",
+      "fused": "levels/saturn-rings/fused.png",
+      "beadCount": 1136,
+      "colorCount": 11
+    },
+    {
+      "id": "nebula-glass",
+      "name": "星云观测窗",
+      "theme": {
+        "accent": "#25396F",
+        "secondary": "#F27778"
+      },
+      "layout": "levels/nebula-glass/layout.json",
+      "placed": "levels/nebula-glass/placed.png",
+      "fused": "levels/nebula-glass/fused.png",
+      "beadCount": 1552,
+      "colorCount": 12
+    },
+    {
+      "id": "pocket-astronaut",
+      "name": "口袋宇航员",
+      "theme": {
+        "accent": "#FFFCF5",
+        "secondary": "#426FB2"
+      },
+      "layout": "levels/pocket-astronaut/layout.json",
+      "placed": "levels/pocket-astronaut/placed.png",
+      "fused": "levels/pocket-astronaut/fused.png",
+      "beadCount": 1402,
+      "colorCount": 12
+    },
+    {
+      "id": "ginkgo-fan",
+      "name": "银杏秋扇",
+      "theme": {
+        "accent": "#F8CA63",
+        "secondary": "#B94931"
+      },
+      "layout": "levels/ginkgo-fan/layout.json",
+      "placed": "levels/ginkgo-fan/placed.png",
+      "fused": "levels/ginkgo-fan/fused.png",
+      "beadCount": 1158,
+      "colorCount": 7
+    },
+    {
+      "id": "mushroom-house",
+      "name": "林间蘑菇屋",
+      "theme": {
+        "accent": "#D3364F",
+        "secondary": "#247E82"
+      },
+      "layout": "levels/mushroom-house/layout.json",
+      "placed": "levels/mushroom-house/placed.png",
+      "fused": "levels/mushroom-house/fused.png",
+      "beadCount": 1487,
+      "colorCount": 14
+    },
+    {
+      "id": "iceberg-whale",
+      "name": "极夜座头鲸",
+      "theme": {
+        "accent": "#426FB2",
+        "secondary": "#6ECFC1"
+      },
+      "layout": "levels/iceberg-whale/layout.json",
+      "placed": "levels/iceberg-whale/placed.png",
+      "fused": "levels/iceberg-whale/fused.png",
+      "beadCount": 931,
+      "colorCount": 9
+    },
+    {
+      "id": "aurora-cabin",
+      "name": "极光松林",
+      "theme": {
+        "accent": "#6ECFC1",
+        "secondary": "#25396F"
+      },
+      "layout": "levels/aurora-cabin/layout.json",
+      "placed": "levels/aurora-cabin/placed.png",
+      "fused": "levels/aurora-cabin/fused.png",
+      "beadCount": 1569,
+      "colorCount": 15
     }
   ]
 }

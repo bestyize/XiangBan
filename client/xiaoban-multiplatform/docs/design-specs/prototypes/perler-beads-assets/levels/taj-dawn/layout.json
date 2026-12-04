@@ -1,0 +1,125 @@
+{
+  "id": "taj-dawn",
+  "name": "泰姬陵晨光",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "....................AAAAAAAAAA....................",
+    "................AAAAABBBBBBBBAAAAA................",
+    "..............AAABBBCCCCCCCCCCBBBAAA..............",
+    ".............AABBCCCCCCCCCCCCCCCCBBAA.............",
+    "...........AAABCCCCCCCCCCCCCCCCCCCCBAAA...........",
+    "..........AABCCCCCCCCCCCCDCCCCCCCCCCCBAA..........",
+    ".........AABCCCCCCCCCCCCCDCCCCCCCEEECCBAA.........",
+    "........AABCCCCCCCCCCCCCCDCCCCCEEEEEEECBAA........",
+    ".......AABCCCCCCCCCCCCCCCDCCCCCEEEEEEECCBAA.......",
+    ".......ABCCCCCCCCCCCCCCCFDFCCCEEEEEEEEECCBA.......",
+    "......AACCCCCCCCCCCCCCCFCCFFCCEEEEEEEEECCCAA......",
+    ".....AACCCCCCCCCCCCCCCFCCCCFFCEEEEEEEEDCCCCAA.....",
+    ".....ABCCCCDCCCCCCCFFFCCCCCFFFFFEEEEEEDCCCCBA.....",
+    "....AACCCCDDDCCCCCFFCCCCCCCCCCFFFEEEEDDDCCCCAA....",
+    "....ABCCCCDDDCCCFFCCCCCCCCCCCCCFFFFECDDDCCCCBA....",
+    "....ABCCCDDDDDCCFCCCCCCCCCCCCCCFFFFCDDDDDCCCBA....",
+    "....ACCCCDDCDDCFCCCCCCCCCCCCCCCCFFFFDDCDDCCCCA....",
+    "...AACCCCDDCDDCFCCCCCCFFFFFFCCCCFFFFDDCDDCCCCAA...",
+    "...ABCCCCDDCDDCFCCCCCFCCCCCCFFCCFFFFDDCDDCCCCBA...",
+    "...ABCCCCDDCDDCFCCCCCCCCCCCCCCCCFFFFDDCDDCCCCBA...",
+    "...ABCCCCDDCDDDDDDDDDDDDDDDDDDDDDDDDDDCDDCCCCBA...",
+    "...ABCCCCDDCDDCFFFFFFFFFDDDFFFFFFFFFDDCDDCCCCBA...",
+    "...ABCCCCDDCDDCCCCCCCCCDDGDDCCCCCCCFDDCDDCCCCBA...",
+    "...ABBCCCDDCDDCCCCCCCDDDGGGDDCCCCCCFDDDCDCCCBBA...",
+    "...ABBCCDDDCDDCCCCCCDDDGGGGDDDCCCCCFDDDCDDCCBBA...",
+    "...ABBCCDDDCDDCCCCCCDDGGGGGGDDCCCCCFDDDCDDCCBBA...",
+    "...AABBCDDDCDDCCCCCCDDGGGGGGDDCCCCCFDDDCDDCBBAA...",
+    "....ABBCDDDCDDCCCCCCDDGGGGGGDDCCCCCFDDDCDDCBBA....",
+    "....ABBBDDDCDDCCCCCCDDGGGGGGDDCCCCCFDDDCDDBBBA....",
+    "....ABBBDDDCDDCCCCCDDDGGGGGGDDDCCCCFDDDCDDBBBA....",
+    "....AABBDDDCDDCCCCCDDDGGGGGGDDDCCCCFDDDCDDBBAA....",
+    ".....ABBDDDDDDCCCCCDDDGGGGGGDDDCCCCFDDDDDDBBA.....",
+    ".....AABFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFAA.....",
+    "......AAFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFA......",
+    ".......ABHHHHHHHHHHHIIIIIIIIIIHHHHHHHHHHHBAA......",
+    ".......AHHHHHHHHHHHHIIIIIIIIIIHHHHHHHHHHHHA.......",
+    ".......AHHHHHHHHHHHIIJJJJJJJIIIHHHHHHHHHHHA.......",
+    ".......AHHHHHHHHHHHIIIIIIIIIIIIHHHHHHHHHHHA.......",
+    ".......AAHHHHHHHHHIIIIIIIIIIIIIIHHHHHHHHHAA.......",
+    "........AHHHHHHHHHIIJJJJJJJJJJIIHHHHHHHHHA........",
+    "........AAAHHHHHHIIIIIIIIIIIIIIIIHHHHHHAAA........",
+    "..........AAAAAAABBBBBBBBBBBBBBBBAAAAAAA..........",
+    "................AAAAABBBBBBBBAAAAA................",
+    "....................AAAAAAAAAA....................",
+    "..................................................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "夜海蓝",
+      "hex": "#25396F",
+      "count": 172
+    },
+    "B": {
+      "name": "蜜桃",
+      "hex": "#FBC7A7",
+      "count": 113
+    },
+    "C": {
+      "name": "奶油白",
+      "hex": "#FFF0D3",
+      "count": 565
+    },
+    "D": {
+      "name": "焦糖棕",
+      "hex": "#986041",
+      "count": 250
+    },
+    "E": {
+      "name": "珊瑚红",
+      "hex": "#F27778",
+      "count": 54
+    },
+    "F": {
+      "name": "杏仁米",
+      "hex": "#D8AC76",
+      "count": 159
+    },
+    "G": {
+      "name": "岩灰",
+      "hex": "#536479",
+      "count": 50
+    },
+    "H": {
+      "name": "孔雀青",
+      "hex": "#247E82",
+      "count": 138
+    },
+    "I": {
+      "name": "海水蓝",
+      "hex": "#6ECFC1",
+      "count": 71
+    },
+    "J": {
+      "name": "冰晶蓝",
+      "hex": "#CDEAF1",
+      "count": 17
+    }
+  },
+  "beadCount": 1589,
+  "pieces": [
+    {
+      "id": "taj-dawn",
+      "name": "泰姬陵晨光",
+      "beadCount": 1589,
+      "bounds": {
+        "column": 3,
+        "row": 3,
+        "width": 44,
+        "height": 44
+      }
+    }
+  ]
+}

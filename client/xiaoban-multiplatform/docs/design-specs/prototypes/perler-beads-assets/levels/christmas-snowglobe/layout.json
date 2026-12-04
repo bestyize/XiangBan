@@ -1,0 +1,140 @@
+{
+  "id": "christmas-snowglobe",
+  "name": "圣诞雪景球",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "....................AAAAAAAAAA....................",
+    "................AAAAABBBBBBBBAAAAA................",
+    "..............AAACBBBBBBBBBBBBBBCAAA..............",
+    ".............AACBBBBBBBBBBBBBBBBBBCAA.............",
+    "...........AAABBBBBBBBBBBBBBBBBBBBBBAAA...........",
+    "..........AACBBBBBBBBBBBDBBBBBBBBBBBBCAA..........",
+    ".........AACBBBBBBBBBBBBDBBBBBBBBBBBBBCAA.........",
+    "........AACBBBEBBBBBDDDDDDDDDBBBBBBBBBBCAA........",
+    "........ACBBBEEEBFFFFDDDDDDDFFFFFBBBBBBBCA........",
+    ".......AABBEEEEFFFFFFFDDDDDFFFFFFFFBBBBBBAA.......",
+    "......AACBEEEBFFFFFFFFDDDDDFFFFFFFFFBBBBBCAA......",
+    "......ACBEEEBFFGFFFFFFDDFHDDFFFFFFFFGGBBBBCA......",
+    ".....AACBEEFFGGFFFFFFHDHFFHDFFFFFFFFGGFBBBCAA.....",
+    ".....ACBEEEFGFFFFFFFHHHFFFHHHFFFFFFFFFFBBBBCA.....",
+    ".....ACBEEFFGFFFFFFFHHHFFFFHHFFFFFFFFFFFBBBCA.....",
+    "....AACEEEFGFFFFFFFHHHFFFFFHHHFFFFFFFFFFFBBCAA....",
+    "....ACBEEFFGFFFFFFFHHHFFFFFFHHFFFFFFFFFFFFBBCA....",
+    "....ACBEEFGFFFFFFFHFHFFFDFFFHFHFFFFFFFFFFFBBCA....",
+    "....ACBEEFFFFGGFFFFHHFFDDDFFFHFFFFFFFFFFFFBBCA....",
+    "....ACBEEFFFFGGFFFHHFFFFDFFHHHHFFFGGFFFFFFFBCA....",
+    "....ACBEEFFFFFFFFFHHFFFFFFFFHHHHFFGGFFFFFFFBCA....",
+    "....ACBEEFFFFFFFFHHFFIIIIIIFFHHHHFFFFFFFFFFBCA....",
+    "....ACBFFFFFFFFFHHHHHFFFFFFIIHHHHHFFFFFFFFFBCA....",
+    "....ACBFFFFFFFFHHHHHFJFFFFFFFIHHHHHFFFFFFFFBCA....",
+    "....ACCFFFFFFFFFHHHFJJJFFFFFJFFHHFFFFFFFFFFCCA....",
+    "....AACFFFFFFFFHHHFFFJFFFFFJJJFFHHFFFFFFFFFCAA....",
+    ".....ACBFFFFFFHHHFFFFKKKKKFFJFHHHHHFFFFFFFBCA.....",
+    ".....ACCFFFFFHHHFKKKKFFFFFKKKKHHHHHHFFFFFFCCA.....",
+    ".....AACFFFFHHHFFFFFFFFFFFFFFFKKHHHHHEFFFFCAA.....",
+    "......ACCFFHHHHHHHHHHHHHHHHHHHHHHHHHHHEFFCCA......",
+    "......AACBHHHHHHHHHHHHHHHHHHHHHHHHHHHHHEBCAA......",
+    ".......AAEEEEEEEEEEEEELLLLLEEEEEEEEEEEEEEAA.......",
+    "........AEEEEEEEEEEEEELLLLLEEEEEEEEEEEEEEA........",
+    "........AAEEEEEEEEEEEELLLLLEEEEEEEEEEEEEAA........",
+    ".........AAEEEEEEEEEEEEEEEEEEEEEEEEEEEEAA.........",
+    ".........AAAAJJJJJJJJJJJJJJJJJJJJJJJJAAAA.........",
+    "........AAAAJJMMMMMMMMMMMMMMMMMMMMMMJJAAAA........",
+    "........AAAJJJMMMMMMMMMMMMMMMMMMMMMMJJJAAA........",
+    "........AAAJJJJJJJJJJJJJJJJJJJJJJJJJJJJAAA........",
+    "........AAAAJJJJJJJJJJJJJJJJJJJJJJJJJJAAAA........",
+    "........AAAAAJJJJJJJJJJJJJJJJJJJJJJJJAAAAA........",
+    "........AAAAAAAAAADDDDDDDDDDDDDDAAAAAAAAAA........",
+    "........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA........",
+    ".........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.........",
+    "..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..........",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "葡萄酒红",
+      "hex": "#732138",
+      "count": 284
+    },
+    "B": {
+      "name": "群青",
+      "hex": "#426FB2",
+      "count": 198
+    },
+    "C": {
+      "name": "夜海蓝",
+      "hex": "#25396F",
+      "count": 60
+    },
+    "D": {
+      "name": "麦芽黄",
+      "hex": "#F8CA63",
+      "count": 53
+    },
+    "E": {
+      "name": "冰晶蓝",
+      "hex": "#CDEAF1",
+      "count": 146
+    },
+    "F": {
+      "name": "孔雀青",
+      "hex": "#247E82",
+      "count": 462
+    },
+    "G": {
+      "name": "雪白",
+      "hex": "#FFFCF5",
+      "count": 20
+    },
+    "H": {
+      "name": "墨绿",
+      "hex": "#164C53",
+      "count": 162
+    },
+    "I": {
+      "name": "晴空蓝",
+      "hex": "#86C5EC",
+      "count": 9
+    },
+    "J": {
+      "name": "朱砂红",
+      "hex": "#D3364F",
+      "count": 122
+    },
+    "K": {
+      "name": "奶油白",
+      "hex": "#FFF0D3",
+      "count": 15
+    },
+    "L": {
+      "name": "焦糖棕",
+      "hex": "#986041",
+      "count": 15
+    },
+    "M": {
+      "name": "珊瑚红",
+      "hex": "#F27778",
+      "count": 44
+    }
+  },
+  "beadCount": 1590,
+  "pieces": [
+    {
+      "id": "christmas-snowglobe",
+      "name": "圣诞雪景球",
+      "beadCount": 1590,
+      "bounds": {
+        "column": 4,
+        "row": 3,
+        "width": 42,
+        "height": 45
+      }
+    }
+  ]
+}

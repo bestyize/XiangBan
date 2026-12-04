@@ -1,0 +1,135 @@
+{
+  "id": "pocket-astronaut",
+  "name": "口袋宇航员",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "....................AAAAAAAAA.....................",
+    ".................AAAABBBBBBBAAAA..................",
+    "...............AAABBBBBCCCCCCCBAAA................",
+    "..............AABBBBBCCCCCCCCCCCBAA...............",
+    ".............AABBBBBCCCCCCCCCCCCCBAA..............",
+    ".........AAAAABBBBBCCCCCCCCCCCCCCCBAA.............",
+    "........AADDABBBBEEEEEEEEEEEEEEECCCBAAAA..........",
+    ".......AADDFBBBBEEFFFFFFFFFFFFFEECCCBDDAA.........",
+    ".......ADDFFBBBEEFFFFFFFFFFFFFFFEECCCDFDAA........",
+    "......AADDFBBBEEFFFGGGGGGGGGFFFFFEECCBFFDA........",
+    "......ADDFFBBEEFFFGGGGGGGGFFFFFFFFEECBFFFAA.......",
+    "......ADDFBBBEEFFGGGGGGGGFFFFFFFFFEECCBFFDA.......",
+    "......ADDFBBBEEFGGGGGFFFFFFFFHHFFFEECCBFFDA.......",
+    "......ADDFBBBEEFGGGGFFFFFFFFHFFFFFEECCBFFDA.......",
+    "......ADDFBBBEEFFGGFFFFFFFFFFFIFFFEECCBFFDA.......",
+    "......ADDFBBBEEFFGFFFFFFFFFFIIFFFFEECCBFFDA.......",
+    "......ADDDBBBEEFFFFFFFFFFFFIFFFFFFEECCBFFDA.......",
+    "......AADDBBBEEEFFFFFFFFFFFFFFFFFEEECBBFDAA.......",
+    ".......ADDDBBBEEEFFFFFFFFFFFFFFFEEECCBFDDA........",
+    ".......AADDBBBBEEEFFFFFFFFFFFFFEEECCCBDDAA........",
+    "........AADDBBBBEEEEEEEEEEEEEEEEECCCBDDAA.........",
+    ".........AAABBBBBEEEEEEEEEEEEEEECCCBBGAAA.........",
+    "..........ADDBBBBBBCCCCCCCCCCCCCCCBBGGGGA.........",
+    "..........ADDDBBBBBBCCCCCCCCCCCCCBBGGGGGAA........",
+    "..........ADDDDBBBBBBCCCCCCCCCCCBBGGGGGGGA........",
+    "..........ADDDDJJJJJBBBCCCCCCCBBBGGGGGGGGA........",
+    "..........ADDDBJJJJJBBBBBBBBBBBBBGGGGGGGGA........",
+    "..........ADDBBJJJJJBDDDDDDDDDBBBBGDGGGBGA........",
+    ".........AADBBBJJJJJBDCCCCCCCDBBBBBDDDBBBAAA......",
+    ".......AAABBBBBBBBBBBDCKKCLLCDBBBBBBBDBBBBBAA.....",
+    "......AADBBBBBBBDDBBBDCKKCLLCDBBBBBBBBBBBBDDA.....",
+    ".....AADBBBBBBBDDBBBBDCCCCCCCDBBBBBBBBBBBDDAA.....",
+    ".....ADDBBBBBDDBBBBBBDDDDDDDDDBBDDBBBBBBBDAA......",
+    ".....ADDBBBBDDBBBBBBBBBBBBBBBBBBBBDBBBBBDDA.......",
+    ".....ADBBBBBDBBBBBBBBBBBBBBBBBBBBBBDDBDDDAA.......",
+    ".....ADBBBBDDBBBBBBBBBBBBBBBBBBBBBBBBDGGAA........",
+    ".....ADDDDBDDBBBBBBBBBBDDBBBBBBBBBBBBGAAA.........",
+    ".....ADDDDDDBBBBBBBBBBDDDBBBBBBBBBBBBAA...........",
+    ".....AAAAAAABBBBBBBBBBDDDDBBBBBBBBBBBA............",
+    "...........ABBGGGGGGBBDDDDBBBBBBBBBBBA............",
+    "...........AABGGGGGGBBAAAABBBGGGGGGBBA............",
+    "............ABBBBBBBBAA..ABBBGGGGGGBBA............",
+    "............ABBBBBBBBA...AAAABBBBBAAAA............",
+    "............AAAAAAAAAA......AAABAAA...............",
+    "..............................AAA.................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "墨黑",
+      "hex": "#222733",
+      "count": 189
+    },
+    "B": {
+      "name": "奶油白",
+      "hex": "#FFF0D3",
+      "count": 453
+    },
+    "C": {
+      "name": "冰晶蓝",
+      "hex": "#CDEAF1",
+      "count": 148
+    },
+    "D": {
+      "name": "岩灰",
+      "hex": "#536479",
+      "count": 160
+    },
+    "E": {
+      "name": "夜海蓝",
+      "hex": "#25396F",
+      "count": 105
+    },
+    "F": {
+      "name": "群青",
+      "hex": "#426FB2",
+      "count": 210
+    },
+    "G": {
+      "name": "晴空蓝",
+      "hex": "#86C5EC",
+      "count": 102
+    },
+    "H": {
+      "name": "雪白",
+      "hex": "#FFFCF5",
+      "count": 3
+    },
+    "I": {
+      "name": "海水蓝",
+      "hex": "#6ECFC1",
+      "count": 4
+    },
+    "J": {
+      "name": "柿橙",
+      "hex": "#EF8640",
+      "count": 20
+    },
+    "K": {
+      "name": "朱砂红",
+      "hex": "#D3364F",
+      "count": 4
+    },
+    "L": {
+      "name": "孔雀青",
+      "hex": "#247E82",
+      "count": 4
+    }
+  },
+  "beadCount": 1402,
+  "pieces": [
+    {
+      "id": "pocket-astronaut",
+      "name": "口袋宇航员",
+      "beadCount": 1402,
+      "bounds": {
+        "column": 5,
+        "row": 3,
+        "width": 40,
+        "height": 45
+      }
+    }
+  ]
+}

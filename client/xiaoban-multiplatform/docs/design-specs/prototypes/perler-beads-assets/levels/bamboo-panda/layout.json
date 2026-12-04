@@ -1,0 +1,130 @@
+{
+  "id": "bamboo-panda",
+  "name": "竹间团团",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "...........................................AAA....",
+    "...................................AAAAAAAAABA....",
+    "...............................AAAAACDDCCAABBA....",
+    ".......AAAAAA.................AAEEEEEDDCCBBBBA....",
+    ".....AAAEEEEAAA..............AAEEEEEEEDCCBBBAA....",
+    "....AAEEEEEEEEAAAAAAAAAAAAAAAAEEFFFEEEECBBBBA.....",
+    "....AEEEFFFEEEEAAGGGGGGGGGHAAEEFFFFFEEEEBBBBA.....",
+    "...AAEEFFFFFEGGGGGGGGGGGGGGGGGHFFFFFFEEEEBBBA.....",
+    "...AEEFFFFFGGGGGGGGGGGGGGGGGGGGGHFFFFEEEEBAAA.....",
+    "...AEEFFFFGGGGGGGGGGGGGGGGGGGGGGGHFFFEEEEAA.......",
+    "...AEEFFFGGGGGGGGGGGGGGGGGGGGGGGGGHFEEEEEA........",
+    "...AEEEFGGGGGGGGGGGGGGGGGGGGGGGGGGGHEEEEEA........",
+    "...AEEEGGGGGGGGGGGGGGGGGGGGGGGGGGGGGHEEECA........",
+    "...AAEEGGGGGGGEEEGGGGGGGGGGGEEEGGGGGHHECCA........",
+    "....AEGGGGGGEEEIEEEGGGGGGGEEIEEEEGGGGHDCCA........",
+    "....AAGGGGGGEEIIIEEGGGGGGGEIIIEEEGGGGHHCCA........",
+    ".....AGGGGGEEEEIEEEEGGGGGEEEIEEEEEGGGHHCCA........",
+    ".....AGGGGGEEEEEEEEEGGGGGEEEEEEEEEGGGHHCCA..AAA...",
+    ".....AHGGGGEEEEEEEEEGEEEGEEEEEEEEEGGHHHCCAAAAJA...",
+    ".....AHGGGGGEEEEEEEGEEEEEGEEEEEEEGGGHHHCCJJJJJA...",
+    ".....AAHKKKKEEEEEEEGEEEEEGEEEEEEKKKKHHDCCJJJJJA...",
+    "......AHKKKKGGEEEGGGGEEEGGGGEEEGKKKKHHDCJJJJJAA...",
+    "......AAHHGGGGGGGGGEGGGEEGGGGGGGGHHHHDDCJJJJJA....",
+    ".......AAHHGGGGGGGGGEEEGGGGGGGGGHHHHEEDCJJJJJA....",
+    "........AAHHHGGGGGGGGGGGGGGGGGHHFFFFFEJCJJJJJA....",
+    ".......AAEEHHHHHHGGGGGGGGGHHHHHFFFFJJJJJJJAAAA....",
+    ".......AEEEEHHHHHHHHHHHHHHHHHHFJJJJFFFFECCA.......",
+    ".......AEEEEGGHHHHHHHHHHHHHHHHFJFFFFFFFECCA.......",
+    ".......AEEEEGGGGGGHHHHHHHHHGGGFFFFFFFFFECCA.......",
+    ".......AEEEEGGGGGGGGGGGGGGGGGGGFFFFFFFEECCA.......",
+    ".......AEEEEGGGGGGGGGGGGGGGGGGGGFFFFFEEECCA.......",
+    ".......AEEEEGGGGGGGGGGGGGGGGGGGGEEEEEEEECCA.......",
+    ".......AAEEEEEEEEGGGGGGGGGGGGGGEEEEEEEECCCA.......",
+    "........AAEEEEEEEEGGGGGGGGGGGGEEEEEEEEECCCA.......",
+    ".......AAEEEEEEEEEEGGGGGGGGGGEEEEEEEEEEECCA.......",
+    ".......AEEEEEEEEEEEEGGGGGGGGGEEEEEEEEEEECCA.......",
+    ".......AEEEEEEEEEEEEGGGGGGGGGEEEEEEEEEEECCA.......",
+    ".......AEEEEEEEEEEEEGGGGGGGGGEEEEEEEEEEEAAA.......",
+    ".......AAEEEEEEEEEEGGGGGGGGGGEEEEEEEEEEAA.........",
+    "........AAEEEEEEEEAEGGGGGGGEEAAEEEEEEEAA..........",
+    ".........AAEEEEEEAAAAAAAAAAAAAAAEEEEEAA...........",
+    "..........AAAAAAAA.............AAAAAAA............",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "焦可可",
+      "hex": "#52302E",
+      "count": 199
+    },
+    "B": {
+      "name": "海水蓝",
+      "hex": "#6ECFC1",
+      "count": 22
+    },
+    "C": {
+      "name": "墨绿",
+      "hex": "#164C53",
+      "count": 53
+    },
+    "D": {
+      "name": "苔藓绿",
+      "hex": "#7D943C",
+      "count": 11
+    },
+    "E": {
+      "name": "墨黑",
+      "hex": "#222733",
+      "count": 437
+    },
+    "F": {
+      "name": "岩灰",
+      "hex": "#536479",
+      "count": 86
+    },
+    "G": {
+      "name": "奶油白",
+      "hex": "#FFF0D3",
+      "count": 479
+    },
+    "H": {
+      "name": "冰晶蓝",
+      "hex": "#CDEAF1",
+      "count": 101
+    },
+    "I": {
+      "name": "雪白",
+      "hex": "#FFFCF5",
+      "count": 10
+    },
+    "J": {
+      "name": "孔雀青",
+      "hex": "#247E82",
+      "count": 44
+    },
+    "K": {
+      "name": "珊瑚红",
+      "hex": "#F27778",
+      "count": 16
+    }
+  },
+  "beadCount": 1458,
+  "pieces": [
+    {
+      "id": "bamboo-panda",
+      "name": "竹间团团",
+      "beadCount": 1458,
+      "bounds": {
+        "column": 3,
+        "row": 4,
+        "width": 44,
+        "height": 42
+      }
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "id": "observatory",
+  "name": "雪夜天文台",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "....................AAAAAAAAAA....................",
+    "................AAAAAAAAAAAAAAAAAA................",
+    "..............AAAAAAAAAAAAAAAAAAAAAA..............",
+    ".............AAAAAABBBBBBBBBBBAAAAAAAAAA..........",
+    "...........AAAABBBBBBBBBBBBBBBBBBBABBBBAA.........",
+    "..........AABBBBBBBBBCCBBBBBBBBBBBBBBBBBAA........",
+    "........AAABBBBBBBBBBCCBBBBBBBBBBBBBBBBBBA........",
+    ".......AABBBBBBBBBBBBBBBBBBBBBBDDBBBBBBBBA........",
+    "......AABBBBBEBBBBBBBBBBBBBBBBBDDBBBBBBBBAA.......",
+    ".....AABBBBBBEBBBBBBBBBBBBBBBBDDDBBBBBBBBBAA......",
+    ".....ABBBBBEEEEEBBBBBBBBBBBBBBDDDDBBBBBBBBBA......",
+    "....AABBBBBBBEBBBBBBBBBBBBBBBBDDDDDBBBBBBBBAA.....",
+    "....ABBBBBBBBEBBBBBBBBBBBBBBBBBDDDDDDDBBBBBBA.....",
+    "....ABBBBBBBBBBBBBBBBBBBBBBBBBBDDDDDDDBBBBBBAA....",
+    "....ABBBBBBBBBBBBBBBBBBBBBBBBBBBBDDDBBBBBBBBAA....",
+    "....ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBAA....",
+    "....ABBBBBBBBBBBBBBBBBBBBBBBBBBBFFFFFEBBBBBBAA....",
+    "...AAABBBBBBBBBBBBBBBBGGGGGGGGBBFFFFFEBBBBBHAAA...",
+    "...AAHBBBBBBBBFBBBBBGGGIIIIIIGFGFFFFFBBBBBBHHAA...",
+    "...AAHHBBBBBBFFFBBGGIIIIIIIIIFFFFFFFFBBBBBHHHAA...",
+    "...AAHHHBBBBBFFFFGGIIIIIIIIIFFFFFFGBBBBBBHHHHAA...",
+    "...AAHHHHBBBFFFFGGIIIIIIIIFFFFFFFIGGBBBBHHHHHAA...",
+    "...AAHHHHHHFFFFFGIIIIIIIIFFFFFFFIIIGBBHHHHHHHAA...",
+    "...AAHHHHHFFFFFGGIIIIIIIIIFFFFFIIIIGGHHHHHHFHAA...",
+    "...AAHHHHHFFFFFGGIIIIIIIIIIFFFIIIIIGGHHHFFFFHAA...",
+    "...AAAHHHFFFFFFGGIIIIIIIIIIIFIIIIIIGGHFFFFFFAAA...",
+    "...AAAHHFFFFFFFGCCCCCCCCCCCCCCCCCCCCGFCFFFFFAAA...",
+    "....AAHFFFFFFFFGCCCCCCCCCCCCCCCCCCCCGCCCFFFFAA....",
+    "....AAAFFFFFFFCCCCCCCCCCCCCCCCCCCCCCCCCCCFFFAA....",
+    "....AAFFFFFFCCCCGGEEEEEEEEEEEEEEEEGGCCCCCCCFAA....",
+    "....AAAFFFFCCCCCJGEKKKKEEEEDDEEEEEGJCCCCCCCCAA....",
+    ".....AAAFCCCCCCCJJEKKKKEEEDDDDEEEEJJCCCCCCCFA.....",
+    ".....AACCCCCCCCCJJEKKKKEEDDDDDDEEEJJCCCCCCCAA.....",
+    "......AACCCCCCCCJJEKKKKEEDDDDDDEEEJJCCCCCCAA......",
+    ".......AACCCCCCCJJEEEEEEEDDDDDDEEEJJCCCCCFA.......",
+    ".......AAACCCCCCJJEEEEEEEEDDDDEEEEJJKKCCCAA.......",
+    "........AAACCCCCCJEEEEEEEEEDDEEEEEKKCCCCAA........",
+    ".........AAAKKKKKCJJJJJJJJJKKKKKKKCCCCFAA.........",
+    "..........AAACCCCKKKKKKKKKKCCCCCCCCCCFFA..........",
+    "...........AAACCCCCCCCCCCCCCCCCCCCCAAFAA..........",
+    ".............AACCCCCCCCCCCCCCCCCCCAAAAA...........",
+    "..............AACCCCCCCCCCCCCCCCAAAA..............",
+    "...............AAAAAAAAAAAAAAAAAAA................",
+    "....................AAAAAAAAAA....................",
+    "..................................................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "夜海蓝",
+      "hex": "#25396F",
+      "count": 259
+    },
+    "B": {
+      "name": "桑葚紫",
+      "hex": "#442849",
+      "count": 484
+    },
+    "C": {
+      "name": "冰晶蓝",
+      "hex": "#CDEAF1",
+      "count": 249
+    },
+    "D": {
+      "name": "麦芽黄",
+      "hex": "#F8CA63",
+      "count": 63
+    },
+    "E": {
+      "name": "奶油白",
+      "hex": "#FFF0D3",
+      "count": 93
+    },
+    "F": {
+      "name": "岩灰",
+      "hex": "#536479",
+      "count": 150
+    },
+    "G": {
+      "name": "杏仁米",
+      "hex": "#D8AC76",
+      "count": 46
+    },
+    "H": {
+      "name": "群青",
+      "hex": "#426FB2",
+      "count": 66
+    },
+    "I": {
+      "name": "蜜桃",
+      "hex": "#FBC7A7",
+      "count": 89
+    },
+    "J": {
+      "name": "焦可可",
+      "hex": "#52302E",
+      "count": 32
+    },
+    "K": {
+      "name": "晴空蓝",
+      "hex": "#86C5EC",
+      "count": 42
+    }
+  },
+  "beadCount": 1573,
+  "pieces": [
+    {
+      "id": "observatory",
+      "name": "雪夜天文台",
+      "beadCount": 1573,
+      "bounds": {
+        "column": 3,
+        "row": 3,
+        "width": 44,
+        "height": 44
+      }
+    }
+  ]
+}

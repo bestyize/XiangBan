@@ -1,0 +1,125 @@
+{
+  "id": "fuji-sunrise",
+  "name": "富士山初晴",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    ".....................AAAAAAAAAA...................",
+    ".................AAAAABBBBBBBBAAAAA...............",
+    "...............AAABBBBBBBBBBBBBBBBAAA.............",
+    "..............AABBBBBCCCCCCCCCCBBBBBAA............",
+    "............AAABBBCCCCCCCCCCCCCCCCBBBAAA..........",
+    "...........AABBCCCCCCCCCCCCCCCCCCCCCCBBAA.........",
+    "..........AABCCCCCCCCCCCCCCCCCCCCCCCCCCBAA........",
+    ".........AABDDCCCCCCCCCCCCCCCCCCEEECCCCCBAA.......",
+    "........AABCDDCCCCCCCCCCCCCCCCEEEEEEECCCCBAA......",
+    "........ABFFFFCFFFFCCCCCGGGGGCEEEEEEECCCCCBA......",
+    ".......AAFFFFFFFFFFFCCCCGGGGGEEEEEEEEECCCCCAA.....",
+    "......AAFFFFFFFGGGFFFCCGGGGGGGEEEEEEEECCCCCCAA....",
+    "......ABFFFFFFFGGGFFFCCGGGGGGGEEEEEEEECCCCCCBA....",
+    ".....AACCFFFFFFFFFFFCCGGGGGGGGGEEEEEECCCCCCCCAA...",
+    ".....ABCCCFFFFDFFFFCCCGGHGGGGGGEEEEEECCCCCCCCBA...",
+    ".....ACEEEEEDDDDCCCCCGGHHHGGGGGGEEECCCCCCCCCCCA...",
+    "....AAEEFGGGEDDCCCCCCGGHHHGGGGGGCCCCCCCCCCCCCCA...",
+    "....AEEFFGGGEECCCCCCGGHHHHHGGGGGGCCCCCCCCCCCCCAA..",
+    "....ABFFFFFFFCCCCCCIGHHHHHGGGAAGGCCCCCCCCCCCCCBA..",
+    "....ABFFFFFFFCCCCCCIIIHHHHAGAAAAAGCCCCCCCCCCCCBA..",
+    "...AABDFFFFFCCCCCCIIIIHHHAAAAAAAAIICCCCCCCCCCCBA..",
+    "...ADDDDFFFCCCCCCIIIIIIIIAAAAAAAAAIICCCCCCCCCCBA..",
+    "...AADBCCCCCCCCCCIIIIIIIAAAAAAAAAAAIICCCCCCCCBBA..",
+    "....ABBCCCCCCCCCIIIIIIIIAAAAAAAAAAAAIICCCCCCCBBA..",
+    "....ABBBCCCCCCCIIIIIIIIIAAAAAAAAAAAAAIICCCCCBBBA..",
+    "....ABBBCCCCCCIIIIIIIIIIAAAAAAAAAAAAAAIICCCCBBBA..",
+    "....AABBBCCCCIIIIIIIIAAAAAAAAAAAAAAAAAAIICCBBBAA..",
+    ".....ABBBBCIIIIIIIAAAAAAAAAAAAAAAAAAAAAAIIBBBBA...",
+    ".....ABBBBIIIIIIAAAAAAAAAAAAAAAAAAAAAAAAAIIBBBA...",
+    ".....ABBBIIIIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIIBBA...",
+    ".....AABIIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIIAA...",
+    "......ABIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIAIA....",
+    "......AAJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJIA....",
+    ".......AIJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJIIA....",
+    ".......AAJJHHHHHHHHHHHHHGGGGGGGGGGHHHHHHHJJAAA....",
+    "........AAJJJHHHHHHHHHHHHHHHHHHHHHHHHHHHJJAA......",
+    ".........AAJJJHHHHHHHHHHHHHHHHHHHHHHHHJJJAA.......",
+    "..........AAJJJJHHHHHHHHHHHHJJJJBBBBBBBJJA........",
+    "...........AJJJJJHHHHHHHHHHJJJJJJJJJJJJJAA........",
+    "...........AAJJJJJJJBBBBBBBBBJJJJJJJJJJAA.........",
+    "............AAAJJJJJJJJJHJJJJJJJJJJJJAAA..........",
+    "..............AAAAJJJJJJJJJJJJJJJJJJAA............",
+    ".................AAAJJJJJJJJJJJJAAAAA.............",
+    "...................AAAAAAAAAJAAAA.................",
+    "...........................AAA....................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "夜海蓝",
+      "hex": "#25396F",
+      "count": 379
+    },
+    "B": {
+      "name": "冰晶蓝",
+      "hex": "#CDEAF1",
+      "count": 126
+    },
+    "C": {
+      "name": "蜜桃",
+      "hex": "#FBC7A7",
+      "count": 370
+    },
+    "D": {
+      "name": "葡萄酒红",
+      "hex": "#732138",
+      "count": 17
+    },
+    "E": {
+      "name": "珊瑚红",
+      "hex": "#F27778",
+      "count": 69
+    },
+    "F": {
+      "name": "樱花粉",
+      "hex": "#F3A2BE",
+      "count": 83
+    },
+    "G": {
+      "name": "奶油白",
+      "hex": "#FFF0D3",
+      "count": 95
+    },
+    "H": {
+      "name": "晴空蓝",
+      "hex": "#86C5EC",
+      "count": 118
+    },
+    "I": {
+      "name": "群青",
+      "hex": "#426FB2",
+      "count": 139
+    },
+    "J": {
+      "name": "孔雀青",
+      "hex": "#247E82",
+      "count": 182
+    }
+  },
+  "beadCount": 1578,
+  "pieces": [
+    {
+      "id": "fuji-sunrise",
+      "name": "富士山初晴",
+      "beadCount": 1578,
+      "bounds": {
+        "column": 3,
+        "row": 3,
+        "width": 45,
+        "height": 45
+      }
+    }
+  ]
+}

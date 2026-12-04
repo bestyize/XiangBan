@@ -1,0 +1,115 @@
+{
+  "id": "cloud-witch",
+  "name": "云端小魔女",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    ".........................AAA......................",
+    ".......................AAABA......................",
+    ".....................AAABBCAA.....................",
+    "....................AABBBCCBA.....................",
+    "....................ABBCCCDBAA....................",
+    "...................AABCCCDDCBA....................",
+    "..................AABCCDDDDCBAAAAAAAA.............",
+    "..................ABBCDDDDCCCCCCCCBBA.............",
+    ".................AABCCDDDDCCCCCCCBBAA.............",
+    "................AABCCDDDDDCCCCCCBBBA..............",
+    "................ABCCCDDDDCCCCCCBBBAA..............",
+    "...............AABCCDDDDDCCCCCBBAAA...............",
+    "...............ABCCCDDDDCCCCCCBBBA................",
+    "..............AABCCDDDDDCCCCCCCBBAA...............",
+    "..............ABCCCDDDDDCCCCCCCBBBA...............",
+    ".............AABCCDDDDDDCCCCCCCCBBAA..............",
+    ".............ABCEEEEEEEEEEEEEEEEEBBAAAAAAAAAA.....",
+    "............AABEEEEEEEEEEEEEEEEEEEBBBBBBBBBBAA....",
+    "............ABCEEEEEEEEEEEEEEEEEEEEEBBBBBBBBBAA...",
+    ".....AAAAAAAACCCCCCCCCCCCCCCCCCCCCCCCCBBBBBBBBAA..",
+    "...AAACCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCBBA..",
+    "...ACCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA..",
+    "...AAACCCCCCCCCCCCCFGGGGGGGGFCCCCCCCCCCCCCCCCAAA..",
+    ".....AAAABBBBFFFFFFGGGGGGGGGGFFFFFFFCCBBBBBBAA....",
+    "........AAABBFFFFFFGGGGGGGGGGGFFFFFFAAAEAAAAA.....",
+    "..........ABBFFFFFGBGGGGGGGBGGFFFFFFAAAEAA........",
+    "..........ABBFFFFFBBBGGGGGBBBGGFFFFFAAEEEAAAAA....",
+    "..........AABFFFFGGBGGGGGGGBGGGGFFFBBAEEEEEEEA....",
+    "...........AFFFFFGGGGGGGGGGGGGGFFFEEEEEEEEEAAA....",
+    "...........AFFFFGGGGGGHGGHHGGGGFFFFEEEEEEEAA......",
+    "...........AFFFFFFGGGGGHHGGGGGFFFFFAEEEEEEA.......",
+    "...........AFFFFFFFFGGGGGGGGGGFFFFAAEEEEEEAA......",
+    "...........AAFFFFFFGGGGCGGGGGFFFFFAHEEAAAEEA......",
+    "............AAFFFFCCCCCDCCCCCCFFFAHHEAA.AAEA......",
+    ".............AAFFCCDDDDDEECCCCCFFHHHAA...AAA......",
+    "..............AAFCDDDDDEEEECCCCFHHHAA.............",
+    "..............ABCDDDDDDEEEECCCCCHHAA..............",
+    ".............AABCDDDDDDCEECCCCCHHHA...............",
+    "............AABCDDDDDDDCCCCCCCHHHBAA..............",
+    "............ABCDDDDDDDDCCCCCCCCHCCBA..............",
+    "...........AABDDDDDDDDCCCCCCCCCCCCBAA.............",
+    "...........ABCCCCDDDDCCCCCCCCCCCCCCBA.............",
+    "...........AABBBCCCDCCCCCCCCCCCCCBBAA.............",
+    "............AABBBBCCCCCCCCCCCCCBBBAA..............",
+    ".............AABBBBBBBBBBBBBBBBBBAA...............",
+    "..............AAAAAAAAAAAAAAAAAAAA................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "墨黑",
+      "hex": "#222733",
+      "count": 226
+    },
+    "B": {
+      "name": "桑葚紫",
+      "hex": "#442849",
+      "count": 149
+    },
+    "C": {
+      "name": "鸢尾紫",
+      "hex": "#7455A3",
+      "count": 348
+    },
+    "D": {
+      "name": "丁香紫",
+      "hex": "#BDA5E9",
+      "count": 100
+    },
+    "E": {
+      "name": "麦芽黄",
+      "hex": "#F8CA63",
+      "count": 115
+    },
+    "F": {
+      "name": "珊瑚红",
+      "hex": "#F27778",
+      "count": 118
+    },
+    "G": {
+      "name": "蜜桃",
+      "hex": "#FBC7A7",
+      "count": 114
+    },
+    "H": {
+      "name": "焦可可",
+      "hex": "#52302E",
+      "count": 23
+    }
+  },
+  "beadCount": 1193,
+  "pieces": [
+    {
+      "id": "cloud-witch",
+      "name": "云端小魔女",
+      "beadCount": 1193,
+      "bounds": {
+        "column": 3,
+        "row": 2,
+        "width": 45,
+        "height": 46
+      }
+    }
+  ]
+}

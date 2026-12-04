@@ -1,0 +1,115 @@
+{
+  "id": "moon-jelly",
+  "name": "月光水母",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "...................AAAAAAAAAAAAA..................",
+    "...............AAAAABBBBBBBBBBBAAAAA..............",
+    ".............AAABBBBBBBBBCBBBBBBBBBAAA............",
+    "...........AAABBBCCCCCCCCCCCCBBBBBBBBAAA..........",
+    "..........AABBBBCCCCCCCCCDCCCCCBBBBBBBBAA.........",
+    ".........AABBBBCCCDDDDDDDDDCCCCCCCBBBBBBAA........",
+    "........AABBBCCCDDDDDDDDDDDDDCCCCCCBBBBBBAA.......",
+    ".......AABBBCCCDDDDDCCCCCCCCCCCCCCCCBBBBBBAA......",
+    "......AABBBCCDDDDDCCCCCCCCCCCCCCCCCCCCBBBBBAA.....",
+    "......AEBBBCDDDDCCCCCCCCCCCCCCCCCCCCCCCBBBBEA.....",
+    ".....AABBBCCDDDCCCCCCCCCCCCCCCCCDCCCCCCCBBBBAA....",
+    ".....AEBBBCDDDDCCCCCCCCCCCDDCCCDDDCCCCCCCBBBEA....",
+    ".....AEBBCCDDDCCCCCCCCCCCDDDDCCCDCCCCCCCCBBBEA....",
+    ".....AEBBCDDDDCCCCCCCCCCCDDDDCCCCCCCCCCCCCBBEA....",
+    ".....AEECCCCCCCCCCCCCCCCCCDDCCCCCCCCCCCCCCBEEA....",
+    ".....AEECCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCEEA....",
+    ".....AAEEBBBCCCCCCCCBBBBBBBBBCCCCCCCCCCBBBEEAA....",
+    "......AEEEBBBBBCFFFFFFFFFFFFBBBBBFFCBBBBBEEEA.....",
+    "......AAEEFFFFFFFFFFFFFFFFBBBBBBBBBFFFFFFEEAA.....",
+    ".......AFFFFFFFBBBBBFFFFFFBBBBBBBBBFFFFFFFFA......",
+    ".......AFFFFFBBBBBBBBBFFFFFFBBBBBFFFFFFFFFFA......",
+    ".......AAAFFFFFBBBBBGGGGGGGGGGGGGGGGFFFFFAAA......",
+    ".........AAGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGA........",
+    "..........AGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGA........",
+    "..........AAEBBBGGGGGGGGGGGGGGGGGGGGBBHAAA........",
+    "...........AEBBBEAAAHCCCHAAEEEFEAAABBBHHA.........",
+    "...........AEBBBEA.AHCCCHAAAEEFFEAABBBHHA.........",
+    "..........AAEBBBEA.AHCCCHA.AEEFFEAABBBHHA.........",
+    "..........AEEBBBEA.AHCCCHA.AEEFFEAABBBHHAA........",
+    ".........AAEEBBBAAAAHCCCHAAAEEFFEAAHBBHHHA........",
+    ".........AEEBBBEA.AHHCCCHAAEEEFFEAAABBBHHAA.......",
+    ".........AEEBBBAAAAHHCCCAAAEEFFEEA.AHBBHHHA.......",
+    ".........AEEBBBA.AHHCCCHAAEEEFFEAA.AABBBHHA.......",
+    ".........AEEEBBAAAHHCCCAAAEEFFEEA...ABBBHHA.......",
+    ".........AAEEBBBAAHHCCCA.AEAFFEAA..AABBBHHA.......",
+    "..........AEEBBBBAAHCCCAAAEEFFEEA..ABBBHHAA.......",
+    "..........AEEBBBBBAHCCCHAAEEEFFEAA.ABBBHHA........",
+    "..........AAAEBBBBBHHCCCAAAEEFFEEA.ABBBHHA........",
+    "...........AEEEBBBAAACCCA.AEEEFFEA.AAAAAAA........",
+    "...........AAEEEBEA.ACCCA.AAEEFFAA................",
+    "............AAAEEAA.AAAAA..AEAAAA.................",
+    "..............AAEA.........AAA....................",
+    "...............AAA................................",
+    "..................................................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "焦可可",
+      "hex": "#52302E",
+      "count": 277
+    },
+    "B": {
+      "name": "丁香紫",
+      "hex": "#BDA5E9",
+      "count": 279
+    },
+    "C": {
+      "name": "樱花粉",
+      "hex": "#F3A2BE",
+      "count": 340
+    },
+    "D": {
+      "name": "冰晶蓝",
+      "hex": "#CDEAF1",
+      "count": 68
+    },
+    "E": {
+      "name": "鸢尾紫",
+      "hex": "#7455A3",
+      "count": 122
+    },
+    "F": {
+      "name": "海水蓝",
+      "hex": "#6ECFC1",
+      "count": 117
+    },
+    "G": {
+      "name": "群青",
+      "hex": "#426FB2",
+      "count": 96
+    },
+    "H": {
+      "name": "夜海蓝",
+      "hex": "#25396F",
+      "count": 58
+    }
+  },
+  "beadCount": 1357,
+  "pieces": [
+    {
+      "id": "moon-jelly",
+      "name": "月光水母",
+      "beadCount": 1357,
+      "bounds": {
+        "column": 5,
+        "row": 4,
+        "width": 41,
+        "height": 43
+      }
+    }
+  ]
+}

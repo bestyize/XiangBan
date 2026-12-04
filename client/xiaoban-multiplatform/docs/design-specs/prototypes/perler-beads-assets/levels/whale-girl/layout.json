@@ -1,0 +1,130 @@
+{
+  "id": "whale-girl",
+  "name": "鲸鲸少女",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "......................AAA.........................",
+    ".....................AABAA........................",
+    "...................AAABBBA........................",
+    "............AAAAAAAABBBBBAA....AAA................",
+    "...........AABBBBBBBBBBBBBAAAAAABAA...............",
+    "..........AABBBBBBBBBBBBBBBBBBBBBBAAA.............",
+    "........AAABBBBBBBBCBBBBDDDDDDDBBBBBAA............",
+    ".......AABBBBBBBCCCCCCCCCDDDDDDDBBBBBAAA..........",
+    ".......ABBBBBCCCCCCCCCCCBBDDDDDDDDBBBBBA..........",
+    "......AABBBBCCCCCCCBBBBBBBBBBDDDDDDBBBBAA.........",
+    "......ABBBBBCBBBBBBBBBBBBBBBBBBBBBDDDBBBA.........",
+    "......ABBBBCCBBBBBBBBBBBBBBBBBBBBBBDDBBBA.........",
+    "......ABBBCCBBBBBBBBBBBBBBBBBBBBBBBDDDEBAA........",
+    ".....AABBBCCBBBBBBBBBBBBBBFBBBBBBBBBDDBEBA........",
+    ".....ABBBCCBBBBBBBBBBBBBBBFFBBBBBBBBBBDEEAA.......",
+    ".....ABBBBBBBBBBBBBBBBBBBFFFBBBBBBBBBBBEEBA.......",
+    "....AABBBBBBBBBBBBBBBBBBFFFFFBBBBBBBBBBEEEA.......",
+    "....ABBBBBBBBBBBBFFFBBBBFFFFFFFFFFBBBBBEEEA.......",
+    "....ABBEBBBBBBBBFFFFFFBFFFFFFFFFFFBBBBEEEEA.......",
+    "....AABEBBBBFBBBGGAFFFFFFFGGAFFFFFFBBBEEEEA.......",
+    ".....ABEEBBBFFBFGGAAFFFFFFGGAAFFFFFBBEEEEEA.......",
+    ".....AAEEEBBFFFFAAAAFFFFFFAAAAFFFFFBEEEEEEA.......",
+    "......AEEEEBFFFFAAAAFFFFFFAAAAFFFFFEEEEEEEA.......",
+    "......AAEEEEFHHHHAAFFFFFFFFAAHHHHFFEEEEEEAA.......",
+    ".......AEEEEEHHHHFFFFIFFIIFFFHHHHFEEEEEEEA........",
+    ".......AAEEEEFFFFFFFFFIIFFFFFFFFFFEEEEEEAA........",
+    "........AAEEEEFFFFFFFFFFFFFFFFFFFEEEEEEAA...AAA...",
+    ".........ABEEEEEFFFFFFFFFFFFFFFEEEEEEEAA..AAABA...",
+    ".........AABEEEEEFFFJFFFFFFFJFEEEEEEEAA..AABBDA...",
+    "..........ABBEJJJJKJJJFFFFJJJKJEEEEEAAAAAABBDDA...",
+    "..........AABBJJJJKKKJJEEJKKKJJJJJEBBBBBBBBDDDA...",
+    "..........AABJJJJJJKKKKKKKKKKJJJJJBBDBBBBDDDDBA...",
+    "..........ABBJJJJJJKKKKKKKKKJJJJJBBBDDDDDDDDDBA...",
+    "..........ABBJJJJJJKKKKKKKKKJJJJJBBDDDDDDDDDDBA...",
+    "..........ABBJJJJJJJKKJJJKKJJJJJJBBDDDDDDDDBBAA...",
+    ".........AABJJJJJJJJKJJJJJKJJJJJJBBBBDDDDDBBAA....",
+    ".........ABBJJJJJJJJJJJJJJJJJJJJBBBBBBBDBBBAA.....",
+    ".........ABBBBJJJJJJJJJJJJJJJJJJBBAAABBBBBAA......",
+    ".........AABBBBJJJJJJJJJJJJJJJJJBAA.AAAABAA.......",
+    "..........AAABBBBJBBBBBBBBBBBBBBBA.....AAA........",
+    "............AABBBBBBBBBBBBBBBBBBBA................",
+    ".............AAAAAAAAAAAAAAAAAAAAA................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "墨黑",
+      "hex": "#222733",
+      "count": 219
+    },
+    "B": {
+      "name": "群青",
+      "hex": "#426FB2",
+      "count": 480
+    },
+    "C": {
+      "name": "冰晶蓝",
+      "hex": "#CDEAF1",
+      "count": 37
+    },
+    "D": {
+      "name": "晴空蓝",
+      "hex": "#86C5EC",
+      "count": 83
+    },
+    "E": {
+      "name": "夜海蓝",
+      "hex": "#25396F",
+      "count": 124
+    },
+    "F": {
+      "name": "蜜桃",
+      "hex": "#FBC7A7",
+      "count": 188
+    },
+    "G": {
+      "name": "雪白",
+      "hex": "#FFFCF5",
+      "count": 8
+    },
+    "H": {
+      "name": "珊瑚红",
+      "hex": "#F27778",
+      "count": 16
+    },
+    "I": {
+      "name": "焦可可",
+      "hex": "#52302E",
+      "count": 5
+    },
+    "J": {
+      "name": "奶油白",
+      "hex": "#FFF0D3",
+      "count": 149
+    },
+    "K": {
+      "name": "朱砂红",
+      "hex": "#D3364F",
+      "count": 42
+    }
+  },
+  "beadCount": 1351,
+  "pieces": [
+    {
+      "id": "whale-girl",
+      "name": "鲸鲸少女",
+      "beadCount": 1351,
+      "bounds": {
+        "column": 4,
+        "row": 4,
+        "width": 43,
+        "height": 42
+      }
+    }
+  ]
+}

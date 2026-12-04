@@ -1,0 +1,130 @@
+{
+  "id": "miyajima-torii",
+  "name": "海上鸟居",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "....................AAAAAAAAAA....................",
+    "................AAAAABBBBBBBBAAAAA................",
+    "..............AAABBBCCCCCCCCCCBBBAAA..............",
+    ".............AABCCCCCCCCCCCCCCCCCCBAA.............",
+    "...........AAACCCCCCCCCCCCCCCCCCCCCCAAA...........",
+    ".........AAACCCCCCCCCCCCCCCCCCCCCCCCCCAAA.........",
+    "........AACCCCCCCCCCCCCCCCCCCCCCCCCCCCCCAA........",
+    ".......AACCCCCCCCCCCCCCCCCCCCCCCCDDDDCCCCAA.......",
+    "......AACCCCCCCCCCCCCCCCCCCCCCCCDDDDDDCCCCAA......",
+    "......ACCCCCCCCCCCCCCCCCCCCCCCCDDDDDDDDCCCCA......",
+    ".....AACCCCCCCCCCCCCCCCCCCCCCCDDDDDDDDDDCCEAA.....",
+    ".....ACCECCCCCCCCCCCCCCCCCCCCCDDDDDDDDDEEEECA.....",
+    "....AACCCEEEECCCCCCCCCCCCCCCCCDDDDDDDEEEEECCAA....",
+    "....ACCCCEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEECCCA....",
+    "....ACCCCCEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEECCCCA....",
+    "....ACCCCCEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEECCCCA....",
+    "....ACCCCCCFCCDDDFEEEEEEEEEEEEEEEEFDDDDFCCCCCA....",
+    "...AACCCCCCCFFFFFDDDDDDDDDDDDDDDDDDFFFFFFCCCCAA...",
+    "...ABCCCCCCCFFFFFFFFFFFFFFFFFFFFFFFFFFFFFCCCCBA...",
+    "...ABBCCCCCCCFFFFFFFFFGGDDGGFFFFFFFFFFCCCCCCBBA...",
+    "...ABBCCCCCCCCCGFFFFGCGGDDGGFFFFFFFFCCCCCCCCBBA...",
+    "...ABBBCCCHHHHHGFFFFGCGGDDGGHCCGFFFFCCCCCCCBBBA...",
+    "...ABBBCCHHHIIIIIIIIIIGGDDGGIIIIIIIIIIIHCCCBBBA...",
+    "...ABBBBHHHHIIIIIIIIIIGGGGGGIIIIIIIIIIIHHHBBBBA...",
+    "...ABBHHHHHHIIIIIIIIIIIIIIIIIIIIIIIIIIIHHHHHHBA...",
+    "...ABHHHHHHHHHHFFFFFHHHHHHHHHHHHFFFFGHHHHHHHHBA...",
+    "...AAHHHHHHHHHHFFFFFHHHHHHHHHHHHFFFFGHHHHHHHHAA...",
+    "....ABHHHHHHHHHFFFFFHHHHHHHHHHHHFFFFGHJHHHHHBA....",
+    "....ABHHHHHHHHJFFFFFHHHHHHHHHHHHFFFFGJJJJJJJBA....",
+    "....ABBHHHHJJJJFFFFGJJJJJJJJJJJJGFFFFJJJJJJJBA....",
+    "....AABJJJCCCCCFFFFJJJJJJJJJJJJJGFFFFJJJJJJHAA....",
+    ".....ABBJJJJJJJFFFFJJJJJJJJJJJJJJFFFFJJJJJJBA.....",
+    ".....AABJJJJJJJFFFFJJJJJJJJJJJJJJFFFFKKKJJHAA.....",
+    "......AABJJJJJJFFFFJJJJJJJJJJJJKKFFFFJJJJJHA......",
+    ".......ABHJJJJJGGGGJJJJJJJJJJJJJJGGGGJJJJJAA......",
+    ".......AABJJJHHHHHHHJJJJJJJJJJJJJGGGGJJJJAA.......",
+    "........AAHJJHHHHHHHJJJJJJJJJJJJJJJJJJJJJA........",
+    ".........AAJJJJJFFFFJJJJJJJJJJJJFFFFJJJJAA........",
+    "..........AHJJJJJJJJJJJJJJJJJJJJJJJJJJHAA.........",
+    "..........AAAHJJJJJJJJJJJJJJJJJJJJJJJAAA..........",
+    "............AAAHCCCCCCCCCCJJJJJJJJJJAA............",
+    "..............AAAHHJJJJJJJJJJJJHHHAAA.............",
+    "................AAAHHHHHHHJHHHHHAAA...............",
+    "..................AAAAAAAAAAAAAAA.................",
+    "..................................................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "夜海蓝",
+      "hex": "#25396F",
+      "count": 172
+    },
+    "B": {
+      "name": "晴空蓝",
+      "hex": "#86C5EC",
+      "count": 66
+    },
+    "C": {
+      "name": "冰晶蓝",
+      "hex": "#CDEAF1",
+      "count": 385
+    },
+    "D": {
+      "name": "麦芽黄",
+      "hex": "#F8CA63",
+      "count": 77
+    },
+    "E": {
+      "name": "墨黑",
+      "hex": "#222733",
+      "count": 126
+    },
+    "F": {
+      "name": "朱砂红",
+      "hex": "#D3364F",
+      "count": 167
+    },
+    "G": {
+      "name": "葡萄酒红",
+      "hex": "#732138",
+      "count": 46
+    },
+    "H": {
+      "name": "孔雀青",
+      "hex": "#247E82",
+      "count": 180
+    },
+    "I": {
+      "name": "珊瑚红",
+      "hex": "#F27778",
+      "count": 69
+    },
+    "J": {
+      "name": "海水蓝",
+      "hex": "#6ECFC1",
+      "count": 287
+    },
+    "K": {
+      "name": "奶油白",
+      "hex": "#FFF0D3",
+      "count": 5
+    }
+  },
+  "beadCount": 1580,
+  "pieces": [
+    {
+      "id": "miyajima-torii",
+      "name": "海上鸟居",
+      "beadCount": 1580,
+      "bounds": {
+        "column": 3,
+        "row": 3,
+        "width": 44,
+        "height": 44
+      }
+    }
+  ]
+}

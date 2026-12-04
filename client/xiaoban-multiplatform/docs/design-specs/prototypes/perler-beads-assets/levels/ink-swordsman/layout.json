@@ -1,0 +1,130 @@
+{
+  "id": "ink-swordsman",
+  "name": "水墨剑客",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "....................AAAAAAAAAAAAAA................",
+    "...................AAAAAAAAAAAAAAAA...............",
+    "..................AAAAABBBBBBBBBAAAA..............",
+    "..................AAAABBBBBBBBBBBAAAA.............",
+    ".................AAAABBBBBBBBBBBBAAAA.............",
+    "................AAAABBCCCCCCCBBBBBAAAA............",
+    "..............AAAAABBCCCCCCCCCBBBBBAAAA...........",
+    "............AAAAAABCCCCCCCCCCCCCBBBBAAAA..........",
+    "..........AAAAAAABCCCCCCCCCCCCCCCBBBAAAAA.........",
+    "..........AAAAAACCBBBBBBBBBBBBBBBBCBBAAAA.........",
+    ".........AAAAABBBBBBBBBBBBBBBBBBBBBBBBAAAA........",
+    ".........AAAABBBBBBBBBBBBBBBBBBBBBBBBBBAAA........",
+    "........AAAABBBBBBBBBBBBBBBBBBBBBBBBBBBAAAA.......",
+    "........AABBBBBBBBDDDDDDDDDDDDDDDDBBBBBBAAA.......",
+    ".......AABAAAAAAADDDDDDDDDDDDDDDDDAAAAAABAAA......",
+    ".......AAAAAAAADDDDDDDDDDDDDDDDDADDAAAAAAAAA......",
+    "......AAAAAAAAAADDDDAAAADDDDDAAAADDAAAAAAAAA.AAA..",
+    "......AAAAAAAAAAADDDAAAADDDDDADDDDDDAAAAA...AAAA..",
+    "......AAAAAAAAAAADDDDDDDDEEEDDDDDDDAAA.....AAAAA..",
+    ".......AAAAAAAAAAADDDDDDDDDDDDDDDDAA.....AAAAAFA..",
+    ".......AAAAAAAAAAAAADDDDDDDDDDDDFDAAAAAAAAAAAFAA..",
+    "........AAAAAAAAAAAAACDDDDDDDFFFFFFFAAAAAAAFFFAA..",
+    ".........AAAAAAFFFFFFFFFFFFFFFGGGFFFFFAAAAFFFAAA..",
+    ".........AAAAAAFFGGGGFFFFFGGGGFFFGGGGFFFFFFFFAAA..",
+    "..........AAAAAFFFFFFGGGGGFFFFFFFFFFFGGFFFFFAAAA..",
+    ".......AAA.AAACFFFFFFFFFFFFFFCCCHCCFFFFFFAAAAA....",
+    "......AAAAAAAACCCCIIIIICCFCCCCHHHCCAAAFAAAAA......",
+    "......AAAAAAACCCCIIIIIICCCCCCHHHCCCAAAAAAAA.......",
+    ".....AAAAAAACCCCIIIIIICCCCCCHHHHCCCAA.AAA.........",
+    ".....AAAAAAACCCIIIIIIICCCCHHHHHCCCCCA.............",
+    "....AAAAJJACCCCIIIIIICCCCHHHHHHCCCCCA.............",
+    "....AAAJJKKCCCIIIIIICCCCCCHHHHHHCCCCA.............",
+    "...AAAAJJAKKKCCCIIIICCCACCCHHHHHHCCCAA............",
+    "...AAAJJACCKCCCCCCICCAAAACCHHHHHHHHCCA............",
+    "...AAAJJAAACCCCCCCCCAAAAAACCHHHHHHHHCA............",
+    "....AJJAAAAAAACCCCAAAAAAAAACCHCCCCCCCA............",
+    "...AAJJAAAAAAAAACAAAAA..AAAACAAAAAAAAA............",
+    "...AJJAA..AAAAAAAAAAA....AAAAAAAAAA...............",
+    "...AAAA......AAAAAA.......AAAAAAA.................",
+    "...............AAA.........AAA....................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "墨黑",
+      "hex": "#222733",
+      "count": 537
+    },
+    "B": {
+      "name": "岩灰",
+      "hex": "#536479",
+      "count": 166
+    },
+    "C": {
+      "name": "孔雀青",
+      "hex": "#247E82",
+      "count": 183
+    },
+    "D": {
+      "name": "蜜桃",
+      "hex": "#FBC7A7",
+      "count": 128
+    },
+    "E": {
+      "name": "奶油白",
+      "hex": "#FFF0D3",
+      "count": 3
+    },
+    "F": {
+      "name": "朱砂红",
+      "hex": "#D3364F",
+      "count": 98
+    },
+    "G": {
+      "name": "珊瑚红",
+      "hex": "#F27778",
+      "count": 22
+    },
+    "H": {
+      "name": "墨绿",
+      "hex": "#164C53",
+      "count": 51
+    },
+    "I": {
+      "name": "海水蓝",
+      "hex": "#6ECFC1",
+      "count": 41
+    },
+    "J": {
+      "name": "雪白",
+      "hex": "#FFFCF5",
+      "count": 16
+    },
+    "K": {
+      "name": "麦芽黄",
+      "hex": "#F8CA63",
+      "count": 6
+    }
+  },
+  "beadCount": 1251,
+  "pieces": [
+    {
+      "id": "ink-swordsman",
+      "name": "水墨剑客",
+      "beadCount": 1251,
+      "bounds": {
+        "column": 3,
+        "row": 5,
+        "width": 45,
+        "height": 40
+      }
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "id": "red-arowana",
+  "name": "红龙鱼",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "....................................AAA...........",
+    "..................................AAABAAA.........",
+    ".................................AABBBBBAAA.......",
+    "...............................AAABBBBBBBBA..AAA..",
+    ".............AAA............AAAABBBBBBBBBBAAAABA..",
+    "..........AAAABAAAAAAAAAAAAAABBBBBBBBBBBBAAABCBA..",
+    "........AAABBBBBBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCBA..",
+    ".....AAAABBBCCCCCCCCCCCCCCCBBBBBBBBCCCCCCCCCCCBAA.",
+    ".....ABBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDBBBA.",
+    ".....ABBBCCCCCCCCCCCCCCECCCCCCCCCCCCCCCCCDDCCBBBA.",
+    "...AAABBCCCCEEEAEEEEEEEFFEEEEECCCCCCCCCCCCCCCBBBA.",
+    "..AABACCCCEGDEEEAAFFEEEEEFFFFEEEEEEEECCCCCCCBBBAA.",
+    "..ABBBCCCEGGGDDDDDAEFFEEEEFEEFFFFEEECCCCCCCBBBBA..",
+    "..AAABBBDDDGDDDDDDAEEFEEEEFEEEFEEFFCCCCCCCCBBBAA..",
+    ".AAAABBDDDDDDDDDDDAEEFEEEFBEEFEEEFECCCCCCEEBBBA...",
+    ".ACCABBBBBBBBDDDDDAEFBEEFEEBBFBEFECCCCCCCCCEEEAA..",
+    ".AAACCCCDDDDDDDDEAEFEEBBEEEBEEEBBCCCCCCCCCCCBBBA..",
+    "...AAABBBCCEEDEEAEEEEEBEEEEBCCCBCCCCCCCCCCCCCBBA..",
+    ".....AAABBBCCEEEEEEEEEBEECBCCCBCCCCECCCCCDCCCBBAA.",
+    ".......AAABBBCCCCCCCCCCCCBBBBBBBEEEBBCCCCCDCCBBBA.",
+    ".........AAABBCCCCCCCBBBBBBBEEEEEEEBBBCCCCDCCBBBA.",
+    "...........AAAABCBBBBBBBBBBBEEEEEEBBBBBCCCCDCCBAA.",
+    "..............AAABBBBBBBBBBEEEEEEAAAAAABCCCCCCAA..",
+    "................AAAAAAAAAABEEEEEEA....AABBBBBCA...",
+    "........................ABBEEEEEAA.....AAABBBAA...",
+    ".......................AABEEEBBBA........AABAA....",
+    ".......................ABBEBBBBAA.........AAA.....",
+    ".......................ABAAAAAAA..................",
+    ".......................AAA........................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "焦可可",
+      "hex": "#52302E",
+      "count": 187
+    },
+    "B": {
+      "name": "葡萄酒红",
+      "hex": "#732138",
+      "count": 239
+    },
+    "C": {
+      "name": "朱砂红",
+      "hex": "#D3364F",
+      "count": 263
+    },
+    "D": {
+      "name": "琥珀金",
+      "hex": "#EBA747",
+      "count": 48
+    },
+    "E": {
+      "name": "珊瑚红",
+      "hex": "#F27778",
+      "count": 150
+    },
+    "F": {
+      "name": "蜜桃",
+      "hex": "#FBC7A7",
+      "count": 29
+    },
+    "G": {
+      "name": "墨黑",
+      "hex": "#222733",
+      "count": 5
+    }
+  },
+  "beadCount": 921,
+  "pieces": [
+    {
+      "id": "red-arowana",
+      "name": "红龙鱼",
+      "beadCount": 921,
+      "bounds": {
+        "column": 1,
+        "row": 11,
+        "width": 48,
+        "height": 29
+      }
+    }
+  ]
+}

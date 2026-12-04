@@ -1,0 +1,140 @@
+{
+  "id": "sakura-dango",
+  "name": "花见三色团子",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "...........................AAAAAAAA...............",
+    "..........................AABBBBBBAA..AAA.........",
+    "........................AAABBBBBBBBAAAACAA........",
+    "........................ABBBDDDDBBBBBACECAA.......",
+    ".......................AABFFFDDDDBBBBCEEECA.......",
+    "......................AABBFFFDDDDDBBBBEECAA.......",
+    "......................ABBBBDDDDDDBBBBBBCAA........",
+    "......................ABBBBBDDDDBBBBBBBAA.........",
+    "......................ABBBBBBBBBBBBBBBBGA.........",
+    "...................AAAABBBBBBBBBBBBBBBBGA.........",
+    "..................AAHHHBBBBBBBBBBBBBBBBGA.........",
+    "................AAAHHHHBBBBBBBBBBBBBBBBGA.........",
+    "................AHHFFFFGBBBBBBBBBBBBBBGGA.........",
+    "...............AAHFFFFFFGBBBBBBBBBBBBGGAA.........",
+    "..............AAHHFFFFFFGBBBBBBBBBBBBGGA..........",
+    "..............AHHHFFFFFFHGGBBBBBBBBGGGAA..........",
+    "..............AHHHHFFFFHHHGGBBBBBBGGGAA...........",
+    "............AAAHHHHHHHHHHHHGGGGGGGGGAA............",
+    "..........AAAIIHHHHHHHHHHHHHHGGGGGAAA.............",
+    ".........AAIIIIHHHHHHHHHHHHHHHHEAAAAAAAAAAA.......",
+    "........AAIJJJJHHHHHHHHHHHHHHHHEAAABBAAKKKAA......",
+    "........AIJHJJJEHHHHHHHHHHHHHHEEAABBBBKKKKKAA.....",
+    ".......AAIHHHJJJEHHHHHHHHHHHHEEAABBBBKKKKKKKA.....",
+    ".......AIIIHJJJIEHHHHHHHHHHHHEEAABBBBKLKKKKKA.....",
+    ".......AIIIIIIIIIEEHHHHHHHHEEEAAAABBBLLLKKKAA.....",
+    ".......AIIIIIIIIIIEEHHHHHHEEEAAAAAABBLLLBKAA......",
+    ".......AIIIIIIIIIIIEEEEEEEEEAAAAAAAAAALBBBAA......",
+    ".......AIIIIIIIIIIIIIEEEEEAAAAAAAAA.ABBBBBBA......",
+    ".......AMIIIIIIIIIIIIIMMAAA.AAAAAAA.ABBBBBBA......",
+    ".......AMIIIIIIIIIIIIIMMA..AAAAAAAAAAABBBBAA......",
+    ".......AAMIIIIIIIIIIIMMAA.AAAAAAAAAAAAAKKAA.......",
+    "........AAMIIIIIIIIIMMAA.AAAAAAAAAAAAAKKKKAAA.....",
+    ".......AACMMMIIIIIMMMMA..AAAAAA...AAAKKKKBBBAA....",
+    "......AACEEEMMMMMMMMAAA..AAAAA......AKKKBBBBBA....",
+    ".....AACEEECAMMMMMMAA.....AAA.......AKKKLLBBBA....",
+    "....AACEEECAAAAAAAAA................AAKDLLBBBA....",
+    "....ACEEECAA.........................ADDDDDBBA....",
+    "....AEEECAA..........................ADDDDDBAA....",
+    "....AAECAA...........................ADDDDDAA.....",
+    ".....AAAA............................AADDDAA......",
+    "......................................AAAAA.......",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "葡萄酒红",
+      "hex": "#732138",
+      "count": 306
+    },
+    "B": {
+      "name": "樱花粉",
+      "hex": "#F3A2BE",
+      "count": 227
+    },
+    "C": {
+      "name": "焦可可",
+      "hex": "#52302E",
+      "count": 17
+    },
+    "D": {
+      "name": "蜜桃",
+      "hex": "#FBC7A7",
+      "count": 42
+    },
+    "E": {
+      "name": "杏仁米",
+      "hex": "#D8AC76",
+      "count": 57
+    },
+    "F": {
+      "name": "雪白",
+      "hex": "#FFFCF5",
+      "count": 32
+    },
+    "G": {
+      "name": "朱砂红",
+      "hex": "#D3364F",
+      "count": 37
+    },
+    "H": {
+      "name": "奶油白",
+      "hex": "#FFF0D3",
+      "count": 138
+    },
+    "I": {
+      "name": "海水蓝",
+      "hex": "#6ECFC1",
+      "count": 107
+    },
+    "J": {
+      "name": "冰晶蓝",
+      "hex": "#CDEAF1",
+      "count": 14
+    },
+    "K": {
+      "name": "珊瑚红",
+      "hex": "#F27778",
+      "count": 42
+    },
+    "L": {
+      "name": "麦芽黄",
+      "hex": "#F8CA63",
+      "count": 12
+    },
+    "M": {
+      "name": "孔雀青",
+      "hex": "#247E82",
+      "count": 33
+    }
+  },
+  "beadCount": 1064,
+  "pieces": [
+    {
+      "id": "sakura-dango",
+      "name": "花见三色团子",
+      "beadCount": 1064,
+      "bounds": {
+        "column": 4,
+        "row": 5,
+        "width": 42,
+        "height": 41
+      }
+    }
+  ]
+}

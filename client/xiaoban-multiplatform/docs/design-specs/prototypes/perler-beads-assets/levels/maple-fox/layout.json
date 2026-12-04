@@ -1,0 +1,115 @@
+{
+  "id": "maple-fox",
+  "name": "枫叶赤狐",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    ".....................................AAA..........",
+    "....................................AAAA..........",
+    "................AAA................AAAAA..........",
+    "................AAAA..............AAABAA..........",
+    "................AAAAA.............AABBAAA.........",
+    "................AABAAA...........AAABBAAA.........",
+    "................AABBAAA.........AAABBCBAA.........",
+    "................ABCBBAAA.......AAAABCCBAA.........",
+    "................ABCCBAAAA.....AAAABBCCBAA.........",
+    "...............AABBCCBAAAAAAAAAAABBCCCBAA.........",
+    "...............ABBBCCCBAAAAAAAAAABCCCCBAAA........",
+    "...............ABBBCCCCBBBBBBBBBBBCCCCBBAA........",
+    "..............AABBBBBBBCBBBBBBBBBCCCCCBBAA........",
+    "..............ABBBBBBBBBBBBBBBBBBBBBBCBBAA........",
+    "..............ABBBBBBBBBBBBBBBBBBBBBBBBBBAA.......",
+    ".............AABBBBBBBBBBBBBBBBBBBBBBBBBBAA.......",
+    ".............ABBBBBBBBBBBBBBBBBBBBBABBBBBBAA......",
+    ".............ABBBBBBBABBBBBBBBBBBBAAABBBBBAA......",
+    ".............AADDDDDDAAAABBBBBBBAAABBBBBDBBAA.....",
+    "............AAABDDDDDDDBABBBBBBBBADDDDDDBBAAA.....",
+    "..........AAAAAABDDDDDDDDBBBBBBBDDDDDDDBAAAAA.....",
+    ".........AAAAAAABBDDDDDDDDBBEEEDDDDDDDDAAAAA......",
+    "........AAAAACCCCBBDDDDDDDDEEEEEDDDDDDAAAA........",
+    ".......AAAACCCCCCBBBDDDDDDDDEEEDDDDDDAAAA.........",
+    ".......AACCCCCCCCBBBBBDDDDDDDDDDDDDBCAAA..........",
+    "......AACCCCCCBFFBBBBBBDDDDDDDDDDDBBBBBAA.........",
+    ".....AACCCCCFFFBBFFBBBBBBDDDDDBBBBBBBBBBAA........",
+    "....AACCDCFFBBBBBBBBBBBBBBDBBBBBBBBBBBBGBAAA......",
+    "....ACCDDDDDBBBBBBBBBBBBBBBBBBBBBBBBBBGGBBAAA.....",
+    "...AACDDDDDDDDDBBBBBBBBBBBBBBBBBBBGBBBGGGBBGAA....",
+    "...AADDDDDDDDBBBBBBBBBBBBBBBBBBBBBGGGGGGGGGGAAA...",
+    "...AACDDDDDDBBBBBBBBBBBBBBBBBBBBBBGGGGGGHGGGAAAA..",
+    "....AADDDDDDDDBBBBBBBBBBBBBBBBBBBGGGGGGHGGGGAAAA..",
+    "....AAADDDDDDDDDBBBBBBBBCCCCCCCCCGGGGHHGGGAAAAAA..",
+    ".....AADDDDDDBBBBBBBBCCCCCCCCCCCCBGGHGGGAAAAAAA...",
+    ".....AAAACDCCCBBBCCCCBBBBBBBBBBBBBBHGGGAAAAAAA....",
+    "......AAAAACCCCCCCBBBBBBBBBBBBBBBBBBAGAAAAAAA.....",
+    "......AAAAAAACCCCCCCCBBBBBBBBBBBCAAAAAAAAAAA......",
+    "........AAAAAAAAACCCCCCCCCCCCAAAAAAAAAAAA.........",
+    "...........AAAAAAAAAAAAAAAAAAAAAAAAAAAA...........",
+    ".............AAAAAAAAAAAAAAAAAAAAAAA..............",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "焦可可",
+      "hex": "#52302E",
+      "count": 367
+    },
+    "B": {
+      "name": "柿橙",
+      "hex": "#EF8640",
+      "count": 478
+    },
+    "C": {
+      "name": "陶土红",
+      "hex": "#B94931",
+      "count": 129
+    },
+    "D": {
+      "name": "奶油白",
+      "hex": "#FFF0D3",
+      "count": 162
+    },
+    "E": {
+      "name": "墨黑",
+      "hex": "#222733",
+      "count": 11
+    },
+    "F": {
+      "name": "琥珀金",
+      "hex": "#EBA747",
+      "count": 9
+    },
+    "G": {
+      "name": "朱砂红",
+      "hex": "#D3364F",
+      "count": 53
+    },
+    "H": {
+      "name": "麦芽黄",
+      "hex": "#F8CA63",
+      "count": 6
+    }
+  },
+  "beadCount": 1215,
+  "pieces": [
+    {
+      "id": "maple-fox",
+      "name": "枫叶赤狐",
+      "beadCount": 1215,
+      "bounds": {
+        "column": 3,
+        "row": 5,
+        "width": 45,
+        "height": 41
+      }
+    }
+  ]
+}

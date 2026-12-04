@@ -1,0 +1,125 @@
+{
+  "id": "peach-monkey",
+  "name": "桃山灵猴",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "........................AAA.......................",
+    ".......................AABA.......................",
+    "......................AABBA.......................",
+    "..................AAAAABBBAAA.....................",
+    "................AAACCCBBBBBCAAA...................",
+    "..............AAACBBBBBBBBBCCCAAA.................",
+    "............AAACCBBBBBBBBBBBBCCCAAA...............",
+    "...........AACCCBBBBBBBBBBBBBBBBCCAA..............",
+    "..........AACCCBBBBBBBBBBBBBBBBBBCCAA.............",
+    ".......AAAACCCBBBBBBBBBBBBBBBBBBBCCCAAAA..........",
+    "......AACCCCCCCCDDDDDCCCCCCDDDDDCBCCCCCAA.........",
+    ".....AACCCCCCCDDDDDDDDDDDDDDDDDDDDCCCCCCAA........",
+    "....AACCCCCCCDDDDDDDDDDDDDDDDDDDDDDCCCCCCAA.......",
+    "....ACCCEEEEDDDDDDDDDDDDDDDDDDDDDDDDEEECCCA.......",
+    "...AACCEEEEEDDDDDDDDDDDDDDDDDDDDDDDDEEEECCAA......",
+    "...ACCCEEEEDDDDDDDDDDDDDDDDDDDDDDDDDDEEECCCA......",
+    "...ACCEEEEEDDDDDFFGDDDDDDDDFFGDDDDDDDEEEECCAA.....",
+    "...ACCEEEEEDDDDDFFGGDDDDDDDFFGGDDDDDDEEEECCGAA....",
+    "...ACCEEEEEDDDDDGGGGDDDDDDDGGGGDDDDDDEEEECCGGAA...",
+    "...ACCCEEEEDDDDDGGGGDDDDDDDGGGGDDDDDDEEECCCGGGA...",
+    "...AACCEEEEDDDDDGGGGDDDDDDDGGGGDDDDDDEEECCGGGAA...",
+    "....ACCCEEEDDDEEDGGDDDDDDDDDGGDEEDDDEEECCCGGGA....",
+    "....AACCCCCDDEEEEDDDDDDDDDDDDDEEEEDDCCCCCGGGAA....",
+    ".....AACCCCCDDEEDDDDGDDDDDGDDDDEEDDCCCCCCGGGA.....",
+    "......AACCCCDDDDDDDDDGGDGGDDDDDDDDDCCCCCCGGAA.....",
+    ".......AAAACCDDDDDDDDDDGDDDDDDDDDDCCCCCCGGGA......",
+    "..........AACCDDDDDDDDDDDDDDDDDDDCCCCCCCGGAA......",
+    "...........AGCCDDDDDDDDDDDDDHDDDCCGCCCCCAGA.......",
+    "..........AAGGGCCDDDDDDDDDHHHHHCGGGCCCCGAAA.......",
+    "..........AGGGIIICCCDDDDDHHHHHIIIGGGCGGGA.........",
+    "..........AGGGIIIIICCCCHHHHHIIIJIGGGGGAAA.........",
+    "..........AGJIIIIIIIEEEHHHHJJJJJJJGGAAA...........",
+    "..........AGGJJJJJJEEEEHJJJJJJJJJJJJA.............",
+    "..........AGGIJJJJEEEEEEEJJJJJJJJJJGA.............",
+    "..........AGGIIJJJEEEEEEEJJJJJJJJJGGA.............",
+    "..........AAGIIIJJEEEEEEEJJJJJJJJIGAA.............",
+    "...........AGGIIIJJEEEEEJJJJJJJJIGGA..............",
+    ".........AAABBBBBJJJEEEJJJJJJJBBBBBAA.............",
+    "........AABBBBBBBBJJJJJJJJJJJBBBBBBBAA............",
+    "........ABBBBBBBBBBJJJJJJJJJBBBBBBBBBA............",
+    "........ABBBBBBBBBBBIJJJJJIBBBBBBBBBBA............",
+    "........AABBBBBBBBBAIIIIIIIABBBBBBBBAA............",
+    ".........AAABBBBBAAAAAAAAAAAABBBBBBAA.............",
+    "...........AAAAAAA..........AAAAAAAA..............",
+    "..................................................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "墨黑",
+      "hex": "#222733",
+      "count": 189
+    },
+    "B": {
+      "name": "陶土红",
+      "hex": "#B94931",
+      "count": 179
+    },
+    "C": {
+      "name": "柿橙",
+      "hex": "#EF8640",
+      "count": 191
+    },
+    "D": {
+      "name": "蜜桃",
+      "hex": "#FBC7A7",
+      "count": 357
+    },
+    "E": {
+      "name": "珊瑚红",
+      "hex": "#F27778",
+      "count": 122
+    },
+    "F": {
+      "name": "雪白",
+      "hex": "#FFFCF5",
+      "count": 8
+    },
+    "G": {
+      "name": "焦可可",
+      "hex": "#52302E",
+      "count": 111
+    },
+    "H": {
+      "name": "苔藓绿",
+      "hex": "#7D943C",
+      "count": 21
+    },
+    "I": {
+      "name": "杏仁米",
+      "hex": "#D8AC76",
+      "count": 42
+    },
+    "J": {
+      "name": "朱砂红",
+      "hex": "#D3364F",
+      "count": 108
+    }
+  },
+  "beadCount": 1328,
+  "pieces": [
+    {
+      "id": "peach-monkey",
+      "name": "桃山灵猴",
+      "beadCount": 1328,
+      "bounds": {
+        "column": 3,
+        "row": 3,
+        "width": 44,
+        "height": 44
+      }
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "id": "saturn-rings",
+  "name": "土星冰环",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "...................AAAAAAAAA......................",
+    ".................AAABBBBBBBAAAA.......AAA.........",
+    "...............AAABBCCCCCCBBBDAA....AAAEA.........",
+    "..............AABBCCCCCCCCFCBBBAAAAAAEEEA.........",
+    ".............AABCCCFFFFFFFFFFCBBAAEEEEEEAA........",
+    ".............ABCCCFFFFFFFFFFFFFBBEEEEGGGGAAAA.....",
+    "............AACCCFFFFFFFFFFFFFFCBDEGGGGGGGGGAA....",
+    "...........AABCFFFFFFFFCCCCCCCCFBBDGGGGGGEGGGAA...",
+    "...........ABCFFFFFFFCCCCCCCCCCCCBBGGGGGEHEGGGA...",
+    "...........ABCCCFFFFCCCCCCCCCCCCCBIDGGGGEHHHEGA...",
+    "..........AACCCCCCFCCCCCCCIIIIIIIIIDGGGEHHHHHHAAA.",
+    "..........ABCCCCCCCIIIIIIIIIIIIIIIIIGGGEHHHHHEEEA.",
+    "..........ABCCCCIIIIIIIIIIIIIIIIIIIIDGEHHFHHHEEAA.",
+    "..........ABIIIIIIIIIIIIIIIIJJJJJJJJDEHHFHHHEEEA..",
+    "..........ABIIIIIIIIIIICCJJJJJJJJJJJEHHFHHEHEEAA..",
+    "..........ABIIIIIIIICJJJJJJJJJJJJJJHHFFHHHGEEEA...",
+    ".........AABIIIIIJJJJJJJJJJJJJJJJEHHFHHHHGEEEGA...",
+    ".......AAAEBJJJJJJJJJJJJJJJJJJJJEHHFHHHHGEEEAAA...",
+    ".....AAAEEEDJJJJJJJJJJJJJJJJJJEHHHFHHHGGEEEGA.....",
+    "....AAEEEGGGBJJJJJJJJJJJJJJJJEHHFFHHHGEEEEGAA.....",
+    "....AEEGGGGGBJJJJJJJJJJCCCCEHHFFHHHHGEEEGAAA......",
+    "....AEEGGGGGDJJJJCCCCCCCCEHHHFHHHHHGEEEGAA........",
+    "...AAEGGGGGGGDBBBBCCCCCCEHHFFHHHHGGEEEGAA.........",
+    "...AEGGGGGGGGDBBBBBBCCEHHFFHHHHHGEEEEAAA..........",
+    "...AEGGGGGGGGGDBBKKKKHHFFHHHHHGGEEEGAA............",
+    "..AAGGGGEGGGGGADBBHHHFFHHHHHHGEEEEAAA.............",
+    "..AGGGHEEEGGGGGGHHFFFHHHHHHGGEEEAAA...............",
+    "..AEEHHHHHHHHHHHFFHHHHHHHGGEEEDAA.................",
+    "..AAHHHFFFFFFFFFHHHHHHHGGEEEEDAA..................",
+    "..AEEHHHHHHHHHHHHHHHHGGEEEEAAAA...................",
+    ".AAGEEHHHHHHHHHHHHEGGEEEEEAA......................",
+    ".AGGEEEHHHHHHGGGGGGEEEEAAAA.......................",
+    ".AAGGEEEEGGGGEEEEEEEEAAA..........................",
+    "..AAGGEEEEEEEEEEEEAAAA............................",
+    "...AAAAEEEEEEEEEAAA...............................",
+    "......AAAAAAAAAAA.................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "墨黑",
+      "hex": "#222733",
+      "count": 172
+    },
+    "B": {
+      "name": "琥珀金",
+      "hex": "#EBA747",
+      "count": 55
+    },
+    "C": {
+      "name": "麦芽黄",
+      "hex": "#F8CA63",
+      "count": 111
+    },
+    "D": {
+      "name": "陶土红",
+      "hex": "#B94931",
+      "count": 15
+    },
+    "E": {
+      "name": "桑葚紫",
+      "hex": "#442849",
+      "count": 164
+    },
+    "F": {
+      "name": "奶油白",
+      "hex": "#FFF0D3",
+      "count": 94
+    },
+    "G": {
+      "name": "鸢尾紫",
+      "hex": "#7455A3",
+      "count": 145
+    },
+    "H": {
+      "name": "丁香紫",
+      "hex": "#BDA5E9",
+      "count": 172
+    },
+    "I": {
+      "name": "蜜桃",
+      "hex": "#FBC7A7",
+      "count": 87
+    },
+    "J": {
+      "name": "柿橙",
+      "hex": "#EF8640",
+      "count": 117
+    },
+    "K": {
+      "name": "珊瑚红",
+      "hex": "#F27778",
+      "count": 4
+    }
+  },
+  "beadCount": 1136,
+  "pieces": [
+    {
+      "id": "saturn-rings",
+      "name": "土星冰环",
+      "beadCount": 1136,
+      "bounds": {
+        "column": 1,
+        "row": 7,
+        "width": 48,
+        "height": 36
+      }
+    }
+  ]
+}

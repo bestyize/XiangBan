@@ -1,0 +1,125 @@
+{
+  "id": "eiffel-dusk",
+  "name": "巴黎铁塔日落",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "..................................................",
+    "....................AAAAAAAAAA....................",
+    "................AAAAABBBBBBBBAAAAA................",
+    "..............AAABBCCCCCCCCCCCCBBAAA..............",
+    "...........AAAACCCCCCCCCCCCCCCCCCCCAAAA...........",
+    ".........AAACCCCCCCCCCCCCDCCCCCCCCCCCCAAA.........",
+    "........AACCCCCCCCCCCCCCDDDCCCCCCCCCCCCCAA........",
+    ".......AACCCCCCCCCCCCCCCDEDCCCCCCCCCCCCCCAA.......",
+    "......AACCCCCCCCCCCCCCCDDEDDCCCCCCCCCCCCCCAA......",
+    ".....AACCCCCCCCCCCCCCCCDDEDDCCCCCCCCCCCCCCCAA.....",
+    ".....ACCCCCCCCCCCCCCCCCDEEEDCCCCCCCCCCCCCCCCA.....",
+    "....AACCCCCCCCCCCCCCCCDDEEEDDCCCCCCCCCCCCCCCAA....",
+    "....ACCCCCCCCCCCCCCCCCFFFFFFFCCCCGGGGCCCCCCCCA....",
+    "....ACCCCCCCCCCCCCCCCCDDEEEDDCCGGGGGGGGCCCCCCA....",
+    "....ACCCCCCCCCCCCCCCCCDEEEEEDCGGGGGGGGGGCCCCCA....",
+    "....ACCCCCCCCCCCCCCCCCDEEEEEDCGGGGGGGGGGCCCCCA....",
+    "....ABCCCCCCCCCCCCCCCDDEEEEEDDGGGGGGGGGGGCCCBA....",
+    "....ABCCCCCCCCCCCCCCCDDEEEEEDDGGGGGGGGGGGCCCBA....",
+    "...AABBCCCCCCCCCCCCCCDEEEEEEEDGGGGGGGGGGGCCBBAA...",
+    "...ABBBBCCCCCCCCCCCCCDEEEEEEEDGGGGGGGGGGGCBBBBA...",
+    "...ABBBBBCCCCCCCCCCCDDEEEHEEEDDGGGGGGGGGCBBBBBA...",
+    "...ABBBBBBCCCCCCCCCCDDEEHEHEEDDGGGGGGGGGBBBBBBA...",
+    "...ABBBBBBBBCCCCCCCCDEEEHEHEEEDGGGGGGGGBBBBBBBA...",
+    "...ABBBBBBBBBBBCCCCCDEEHEEEHEEDCCGGGGBBBBBBBBBA...",
+    "...ABBBBBBBBBBBBBBBDDHHEEEEHHEDDBBBBBBBBBBBBBBA...",
+    "...ABBBBBBBBBBBBBBBDDHHEEDEHHEDDBBBBBBBBBBBBBBA...",
+    "...ABBBBBBBBBIBBBBBDEHEHDDDHHEEDDBBBIBBBBBBBBBA...",
+    "...AABBBBBBIIIIBBBDDHEEEHDHEEHEDDBIIIIIIBBBBBAA...",
+    "....ABBBIIIIIIIIIDDDDDDDDDDDDDDDDDIIIIIIIIBBBA....",
+    "....ABIIIIIIIIIIIDDDDDDDDDDDDDDDDDIIIIIIIIIIIA....",
+    "....ABIIIIIIIIIIIDDGEEGDDDDDDGEEGDDIIIIIIIIIIA....",
+    "....AABIIIIIIIIIDDGEEEGDDDDDGEEEGDDDIIIIIIIIAA....",
+    ".....ABIIIIIIIIIDGEEEDDGGGGGDDEEEGDDIIIIIIIIA.....",
+    ".....AAIIIIIIIIDDEEEEDDIIIIIDDEEEEDDDIIIIIIAA.....",
+    "......AAIIIIIDDDDDDDDDDDDDDDDDDDDDDDDDIIIIIA......",
+    ".......AIIIIIDDDDDDDDDDDDDDDDDDDDDDDDDIIIIIA......",
+    ".......AIIIIIDDEEEEDDIIIIIIIIIDDEEEEDDDIIIAA......",
+    ".......AAIIIDDDEEEEDDIIIIIIIIIDDEEEEDDDIIIA.......",
+    "........AIIDDDEEEEDDIIIIIIIIIIIDDEEEEDDDJAA.......",
+    "........AJJJJJJJEEDDIIIIIIIIIIIDDEEEEJJJIA........",
+    "........AADJJJJJJJDDIIIIIIIIIIIDDJJJJJJDDA........",
+    ".........AAAAJJJJJJIIIIIIIIJJJJJJJJJJJJAAA........",
+    "............AAAJJJJJJJJJJJJJJJJJJJJJJJAA..........",
+    "..............AAAJJJJJJJJJJJJJJJJAAAAAA...........",
+    "................AAAJJJJJJJJJJAAAAA................",
+    "..................AAAAAAAAAAAA....................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "A": {
+      "name": "夜海蓝",
+      "hex": "#25396F",
+      "count": 174
+    },
+    "B": {
+      "name": "蜜桃",
+      "hex": "#FBC7A7",
+      "count": 194
+    },
+    "C": {
+      "name": "樱花粉",
+      "hex": "#F3A2BE",
+      "count": 440
+    },
+    "D": {
+      "name": "焦可可",
+      "hex": "#52302E",
+      "count": 232
+    },
+    "E": {
+      "name": "焦糖棕",
+      "hex": "#986041",
+      "count": 144
+    },
+    "F": {
+      "name": "奶油白",
+      "hex": "#FFF0D3",
+      "count": 7
+    },
+    "G": {
+      "name": "麦芽黄",
+      "hex": "#F8CA63",
+      "count": 121
+    },
+    "H": {
+      "name": "琥珀金",
+      "hex": "#EBA747",
+      "count": 23
+    },
+    "I": {
+      "name": "丁香紫",
+      "hex": "#BDA5E9",
+      "count": 221
+    },
+    "J": {
+      "name": "桑葚紫",
+      "hex": "#442849",
+      "count": 91
+    }
+  },
+  "beadCount": 1647,
+  "pieces": [
+    {
+      "id": "eiffel-dusk",
+      "name": "巴黎铁塔日落",
+      "beadCount": 1647,
+      "bounds": {
+        "column": 3,
+        "row": 3,
+        "width": 44,
+        "height": 45
+      }
+    }
+  ]
+}
