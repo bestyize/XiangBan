@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8ded3">
+  <title>口袋娃娃机</title>
+  <link rel="icon" type="image/webp" href="toys/duck.webp">
+  <link rel="stylesheet" href="style.css">
+  <script src="cabinet-save.js" defer></script>
+  <script src="scene.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <h1 id="page-title">口袋娃娃机</h1>
+  </header>
+
+  <main>
+    <section class="page arcade cabinet" data-page="play" data-title="口袋娃娃机" aria-label="娃娃机操作台">
+      <div class="marquee">
+        <div class="meters">
+          <div><label for="coin-count">试玩币</label><output id="coin-count">06</output></div>
+          <div><label for="credits">待玩次数</label><output id="credits">00</output></div>
+          <div><label for="countdown">倒计时</label><output id="countdown" role="timer" aria-live="off">--</output></div>
+        </div>
+      </div>
+
+      <div class="window">
+        <canvas id="glass" width="720" height="406" role="img"
+          aria-label="玻璃柜里的夹爪、毛绒玩偶和取物口"></canvas>
+      </div>
+
+      <div class="deck">
+        <div class="stick" id="stick" role="group" aria-label="摇杆和方向键">
+          <button type="button" data-move="up" aria-label="向后移动" aria-keyshortcuts="ArrowUp"><span></span></button>
+          <button type="button" data-move="left" aria-label="向左移动" aria-keyshortcuts="ArrowLeft"><span></span></button>
+          <div class="stick-ball" id="joystick" aria-hidden="true"></div>
+          <button type="button" data-move="right" aria-label="向右移动" aria-keyshortcuts="ArrowRight"><span></span></button>
+          <button type="button" data-move="down" aria-label="向前移动" aria-keyshortcuts="ArrowDown"><span></span></button>
+        </div>
+
+        <div class="instructions">
+          <p id="status" role="status">投入一枚试玩币，然后按开始。</p>
+          <p class="keys"><kbd>↑ ↓ ← →</kbd> 移动 <span aria-hidden="true">·</span> <kbd>空格</kbd> 确认</p>
+        </div>
+
+        <button class="grab" id="grab" type="button" aria-keyshortcuts="Space" disabled>
+          <span id="grab-label">开始</span>
+        </button>
+      </div>
+
+      <div class="base">
+        <button class="chute" id="chute" type="button" disabled>
+          <img id="last-toy" src="toys/bunny.webp" alt="" hidden>
+          <span id="chute-label">取物口</span>
+        </button>
+        <button class="coin-slot" id="coin-slot" type="button" disabled><span id="coin-label">投币</span></button>
+      </div>
+    </section>
+
+    <section class="page collection" data-page="collection" data-title="玩偶收藏" aria-label="玩偶收藏" hidden>
+      <div class="collection-heading">
+        <h2>收集进度</h2>
+        <output id="collection-count" aria-label="已收集的玩偶种类">0 / 4</output>
+      </div>
+      <ul class="collection-list" id="collection-list"></ul>
+    </section>
+
+    <section class="page profile" data-page="me" data-title="我的" aria-label="我的" hidden>
+      <div class="profile-block">
+        <h2>游玩记录</h2>
+        <dl class="records">
+          <div>
+            <dt>试玩币</dt>
+            <dd><output id="wallet" aria-label="试玩币余额">6</output> 枚</dd>
+          </div>
+          <div>
+            <dt>累计抓到</dt>
+            <dd><output id="total-caught" aria-label="累计抓到的玩偶">0</output> 只</dd>
+          </div>
+          <div>
+            <dt>玩偶种类</dt>
+            <dd><output id="total-kinds" aria-label="累计收集的玩偶种类">0 / 4</output></dd>
+          </div>
+        </dl>
+        <p class="profile-note" id="save-note">试玩进度和收藏保存在当前浏览器。</p>
+      </div>
+      <div class="profile-block setting">
+        <h2 id="sound-title">游戏音效</h2>
+        <button class="sound" id="sound" type="button" aria-pressed="false" aria-labelledby="sound-title">
+          <span id="sound-label">已关闭</span>
+        </button>
+      </div>
+      <div class="profile-block">
+        <h2>抓取提示</h2>
+        <ul class="aim-guide">
+          <li class="aim-guide-steady">绿圈对准，能抓稳</li>
+          <li class="aim-guide-edge">黄圈擦边，会滑落</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="底部导航">
+    <a href="#play" aria-current="page"><span class="tab-icon tab-play" aria-hidden="true"></span>抓娃娃</a>
+    <a href="#collection"><span class="tab-icon tab-collection" aria-hidden="true"></span>玩偶收藏</a>
+    <a href="#me"><span class="tab-icon tab-me" aria-hidden="true"></span>我的</a>
+  </nav>
+</body>
+</html>
