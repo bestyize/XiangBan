@@ -24,7 +24,6 @@ const emit = defineEmits<{
   'clear-expert': [];
   'toggle-connector': [item: { name: string; id: string }];
   'use-tool': [tool: BuiltinTool];
-  'check-computer-permissions': [];
   'computer-disabled': [];
 }>();
 const root = ref<HTMLElement | null>(null);
@@ -180,7 +179,7 @@ async function toggleComputer() {
   const current = requestId, enabled = !computerEnabled.value;
   try {
     const config = await invoke<AiConfigView>('save_ai_preferences', { openComputerUse: enabled });
-    props.store.notify(config.openComputerUse ? '已启用电脑控制，使用时按系统提示授权' : '已停用电脑控制');
+    props.store.notify(config.openComputerUse ? '已启用电脑控制' : '已停用电脑控制');
     if (current !== requestId || kind.value !== 'tools' || !panel.value || computerOwner !== props.store.chat?.draft) return;
     computerEnabled.value = config.openComputerUse;
     if (!config.openComputerUse) emit('computer-disabled');
@@ -194,9 +193,17 @@ function useTool(tool: BuiltinTool) {
   if (tool === 'computer') { void readComputer(true); return; }
   emit('use-tool', tool); close();
 }
-function checkComputerPermissions() {
+async function openComputerPermissions() {
+  if (computerBusy.value) return;
   if (computerOwner !== props.store.chat?.draft) { close(); return; }
-  emit('check-computer-permissions'); close();
+  computerBusy.value = true;
+  close();
+  try {
+    const { message } = await invoke<{ message: string }>('request_system_permissions');
+    props.store.notify(message);
+  } catch (error) {
+    props.store.notify(String(error), 'error');
+  } finally { computerBusy.value = false; }
 }
 </script>
 
@@ -220,8 +227,7 @@ function checkComputerPermissions() {
           </template>
           <div v-else class="wb-computer-info" data-testid="chat-computer-settings">
             <strong>电脑控制 · {{ computerEnabled ? '已启用' : '未启用' }}</strong>
-            <p>允许小伴操作电脑应用。首次使用时按系统提示授权屏幕录制和辅助功能，实际权限以系统为准。</p>
-            <button v-if="computerEnabled" type="button" class="wb-computer-check" data-testid="chat-computer-check" :disabled="computerBusy" @click="checkComputerPermissions">让小伴检查权限</button>
+            <button v-if="computerEnabled" type="button" class="wb-computer-check" data-testid="chat-computer-check" title="打开小伴缺失的系统权限设置" aria-description="打开小伴缺失的系统权限设置" :disabled="computerBusy" @click="openComputerPermissions">打开系统授权</button>
             <div class="wb-computer-actions"><button type="button" class="wb-computer-secondary" :disabled="computerBusy" @click="computerPanel = false">返回</button><button type="button" class="wb-computer-primary" data-testid="chat-computer-toggle" :disabled="computerBusy" @click="toggleComputer">{{ computerBusy ? '正在保存…' : computerEnabled ? '停用' : '启用' }}</button></div>
           </div>
         </div>
@@ -281,7 +287,7 @@ function checkComputerPermissions() {
 .wb-submenu{left:calc(100% + 7px);bottom:0;width:min(280px,calc(100vw - 210px));min-width:205px;max-height:360px;display:flex;flex-direction:column}
 .wb-builtin-tools{width:168px;min-width:0;max-height:none}
 .wb-computer-row{display:flex;align-items:center}.wb-computer-row>.wb-menu-item{min-width:0;flex:1}.wb-computer-manage{display:grid;place-items:center;flex:none;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:none;color:var(--ui-text-secondary);cursor:pointer}.wb-computer-manage:hover,.wb-computer-manage:focus-visible{background:var(--ui-surface-hover)}.wb-computer-manage:disabled{opacity:.45;cursor:not-allowed}
-.wb-computer-panel{width:min(260px,calc(100vw - 45px))}.wb-computer-info{padding:8px;color:var(--ui-text-primary);font-size:12px}.wb-computer-info strong{font-size:13px;font-weight:500}.wb-computer-info p{line-height:1.5;color:var(--ui-text-secondary);margin:8px 0}.wb-computer-check{padding:2px 0;border:0;background:none;color:var(--ui-ink);font:inherit;cursor:pointer}.wb-computer-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.wb-computer-actions button{border:0;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}.wb-computer-secondary{background:var(--ui-control);color:var(--ui-text-primary)}.wb-computer-primary{background:var(--ui-btn);color:#fff}.wb-computer-actions button:disabled{opacity:.5;cursor:not-allowed}
+.wb-computer-panel{width:min(260px,calc(100vw - 45px))}.wb-computer-info{padding:8px;color:var(--ui-text-primary);font-size:12px}.wb-computer-info strong{font-size:13px;font-weight:500}.wb-computer-check{display:block;margin-top:6px;padding:2px 0;border:0;background:none;color:var(--ui-ink);font:inherit;cursor:pointer}.wb-computer-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.wb-computer-actions button{border:0;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}.wb-computer-secondary{background:var(--ui-control);color:var(--ui-text-primary)}.wb-computer-primary{background:var(--ui-btn);color:#fff}.wb-computer-actions button:disabled{opacity:.5;cursor:not-allowed}
 .wb-search{display:flex;gap:7px;align-items:center;margin:3px 3px 5px;border-radius:8px;background:var(--ui-control);padding:7px 9px;color:var(--ui-text-tertiary)}
 .wb-search input{background:none;border:0;outline:none;min-width:0;flex:1;color:var(--ui-text-primary);font:inherit;font-size:12.5px}
 .wb-results{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}

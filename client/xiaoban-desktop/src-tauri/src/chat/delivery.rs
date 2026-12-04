@@ -42,7 +42,7 @@ fn output_verb(text: &str) -> bool {
 
 // Only take a filename immediately following a delivery verb. Other names in the
 // request may be required inputs or references to an existing document.
-fn named_outputs(text: &str) -> impl Iterator<Item = &str> {
+pub(super) fn named_outputs(text: &str) -> impl Iterator<Item = &str> {
     const VERBS: &[&str] = &["生成", "导出", "创建", "写入", "写出", "写 ", "输出", "交付",
         "generate ", "export ", "create ", "write ", "deliver ", "generated ", "exported ", "created "];
     let lower = text.to_ascii_lowercase();
@@ -79,6 +79,7 @@ fn stamp(path: &Path) -> Option<FileStamp> {
 struct Evidence {
     before: BTreeMap<PathBuf, Option<FileStamp>>,
     verified: Vec<PathBuf>,
+    recovery_ready: bool,
 }
 
 pub(super) struct FileDelivery {
@@ -93,7 +94,8 @@ impl FileDelivery {
     }
 
     pub(super) fn verified(&self) -> Vec<PathBuf> {
-        self.evidence.lock().unwrap_or_else(|e| e.into_inner()).verified.clone()
+        let evidence = self.evidence.lock().unwrap_or_else(|e| e.into_inner());
+        if evidence.recovery_ready { evidence.verified.clone() } else { Vec::new() }
     }
 
     fn successful_writes(&self, run: &[Message]) -> BTreeSet<PathBuf> {
@@ -139,6 +141,7 @@ impl Middleware for FileDelivery {
         let run = stop.history.get(stop.run_start..).unwrap_or_default();
         let mut evidence = self.evidence.lock().unwrap_or_else(|e| e.into_inner());
         evidence.verified.clear();
+        evidence.recovery_ready = false;
         if stop.finish != FinishReason::Stop || stop.waiting_for_user() || stop.pending_process().is_some() || run.iter().any(|m|
             m.is_error && m.structured_content.as_ref().is_some_and(|v| v["harness_status"] == "permission_denied")) {
             return StopDecision::Finish;
@@ -205,6 +208,11 @@ impl Middleware for FileDelivery {
             }
         }
         if missing.is_empty() {
+            // Do not let an unrelated completed file override an explicitly named
+            // output that the reply did not claim, or a plan that still has work.
+            evidence.recovery_ready = plan.iter().all(|item| item.status == agent_kernel::builtin::TodoStatus::Completed)
+                && named_outputs(&request).all(|file| output_path(&self.workspace, file)
+                    .is_some_and(|path| verified.contains(&path)));
             evidence.verified = verified;
             return StopDecision::Finish;
         }
@@ -243,6 +251,62 @@ mod tests {
         assert!(!outcome.allows_verification());
         assert!(check.verified().is_empty());
         assert_eq!(fs::read_to_string(root.join("report.csv")).unwrap(), "previous report");
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn alternative_lookup_plus_actual_file_delivery_recovers_the_task() {
+        use agent_kernel::{Tool, ToolCtx, ToolResult, ToolSpec};
+        struct Lookup(ToolSpec, bool);
+        impl Tool for Lookup {
+            fn spec(&self) -> &ToolSpec { &self.0 }
+            fn execute_result(&self, _: serde_json::Value, _: &ToolCtx) -> ToolResult {
+                if self.1 { ToolResult::error("source unavailable") } else { ToolResult::ok("source found") }
+            }
+        }
+        let root = std::env::temp_dir().join(format!("delivery-alternate-{}", std::process::id()));
+        fs::create_dir_all(&root).unwrap();
+        let write = serde_json::json!({"path":"report.csv","content":"complete report"});
+        let provider = Arc::new(ScriptedProvider::new(vec![
+            Step::tool_call("fetch", "web_fetch", r#"{"url":"https://example.com/unavailable"}"#),
+            Step::tool_call("search", "web_search", r#"{"query":"another source"}"#),
+            Step::tool_call("write", "write_file", &write.to_string()),
+            Step::text("已生成 [report.csv](report.csv)。"),
+        ]));
+        let check = Arc::new(FileDelivery::new(&root));
+        let mut builder = Agent::builder(provider, Arc::new(MemoryStore::new())).middleware(check.clone());
+        for (name, fails) in [("web_fetch", true), ("web_search", false)] {
+            builder = builder.tool(Lookup(ToolSpec::new(name, name, serde_json::json!({"type":"object"})), fails));
+        }
+        for tool in fs_write_tools(vec![root.clone()]).unwrap() { builder = builder.tool_arc(tool); }
+        let journal = agent_kernel::journal::JsonlRunLog::new(root.join("trace"));
+        let request = "生成 report.csv";
+        let summary = builder.build().unwrap().run_parts_observed("s",
+            vec![agent_kernel::Part::Text { text: request.into() }], Default::default(),
+            &mut |record| journal.append(&record), &Arc::new(AtomicBool::new(false))).unwrap();
+        let (outcome, _) = super::super::task_outcome::inspect_final(&journal, "s", &summary.run_id, request,
+            Some(super::super::task_outcome::FinalChecks { workspace_files: Some((&root, &check.verified())) })).unwrap();
+        assert_eq!(outcome.status, super::super::task_outcome::Status::Succeeded);
+        assert!(outcome.evidence.contains("tool_errors=1"));
+        assert_eq!(fs::read_to_string(root.join("report.csv")).unwrap(), "complete report");
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn an_extra_file_cannot_verify_an_omitted_named_output() {
+        let root = std::env::temp_dir().join(format!("delivery-omitted-{}", std::process::id()));
+        fs::create_dir_all(&root).unwrap();
+        let write = serde_json::json!({"path":"extra.csv", "content":"supplement"});
+        let provider = Arc::new(ScriptedProvider::new(vec![
+            Step::tool_call("w", "write_file", &write.to_string()),
+            Step::text("[下载补充材料](extra.csv)"),
+        ]));
+        let check = Arc::new(FileDelivery::new(&root));
+        let mut builder = Agent::builder(provider, Arc::new(MemoryStore::new())).middleware(check.clone());
+        for tool in fs_write_tools(vec![root.clone()]).unwrap() { builder = builder.tool_arc(tool); }
+        builder.build().unwrap().run("s", "生成 report.csv", &mut |_| {}, &Arc::new(AtomicBool::new(false))).unwrap();
+        assert!(root.join("extra.csv").is_file());
+        assert!(check.verified().is_empty());
         fs::remove_dir_all(root).unwrap();
     }
 

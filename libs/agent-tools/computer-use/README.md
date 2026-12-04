@@ -1,75 +1,38 @@
 # agent-computer-use-tools
 
-可复用的 Open Computer Use 原生引擎接入包，依赖 agent-kernel 的 MCP 客户端，不依赖 Tauri。宿主负责分发原生资源、启用开关、权限提示和工具注册。
+小伴桌面的 CUA Driver stdio MCP 接入。工具包负责启动和验证连接，保留 MCP 图片与结构化结果；宿主管理版本下载、权限、聊天审批和工具注册。
 
-## 原生运行环境
+## 分发与启动
 
-固定使用上游 `open-computer-use` **1.1.5**。`runtime-lock.json` 固定下载地址和 SHA-512，准备引擎时校验 npm 分发包。保留上游 MIT 许可和第三方声明。小伴桌面首次使用时从资源机下载原生引擎，缓存后直接在本机运行。
+当前固定 CUA Driver 0.73.0。源资产及 SHA-256 见 [runtime-lock.json](runtime-lock.json)。小伴桌面冷启动时，从自己的资源机后台准备对应版本。缓存缺失时验证 ZIP 的字节数、SHA-256 和解包后文件树，再原子写入桌面数据目录。
+
+从仓库根准备发布资源。
 
 ```sh
-# 从仓库根准备某个平台的资源。省略 --target 时优先使用 TAURI_ENV_TARGET_TRIPLE，然后才是构建机平台。
+node libs/agent-tools/computer-use/scripts/prepare-runtime.mjs --target aarch64-apple-darwin --output /path/to/staging/darwin-arm64
 node libs/agent-tools/computer-use/scripts/prepare-runtime.mjs --target x86_64-pc-windows-msvc --output /path/to/staging/win32-x64
 ```
 
-| 目标 | 只打包的原生资源 |
-| --- | --- |
-| Windows x64 / arm64 | 对应架构的 `open-computer-use.exe` |
-| macOS arm64 / x64 | `Open Computer Use.app`，主程序及所有辅助程序均裁剪成目标架构后重新签名 |
-| Linux x64 / arm64（工具包支持，桌面客户端未发布） | 对应架构的 ELF 程序 |
-| Android / 其他目标 | 不支持；Android 独立构建流程不调用本工具、不包含桌面引擎 |
+macOS 在 Mac 上裁剪到目标架构并检查 Cua AI 的原厂签名。Windows 包含主程序及 UI Automation 辅助程序，均校验 PE 架构。包内附上游 MIT 许可。打包上传及更新分发清单见[资源机部署说明](../../../infra/resource/README.md)。
 
-准备资源时只提取所选平台目录及许可文件，并整体替换输出目录。构建前检查 runtime.json、PE/ELF/Mach-O 文件格式和实际 CPU 架构；残留其他平台、缺少资源、错误架构均中止构建。macOS 必须在 Mac 构建，使用 `lipo` 裁剪通用二进制，并使用 `APPLE_SIGNING_IDENTITY` 或小伴的固定自签名证书从内到外签名；共享构建机设置见 [.github/signing](../../../.github/signing/README.md)。禁止 ad-hoc 回退，检查 designated requirement 不包含版本专属 `cdhash`。安装包内的辅助 App 保留独立 Bundle ID；macOS 权限条目以系统实际显示为准。
+启用后，小伴通过 `cua-driver mcp` 发现和调用工具。macOS 14 及以上由小伴启动 `serve --embedded` 私有进程，再用 stdio MCP 连接本地 socket。系统辅助功能和屏幕录制权限归属小伴。Windows 在当前已登录的图形桌面运行。小伴负责清理共享进程。客户端启动的驱动关闭自身遥测与更新检查，版本更新走小伴分发清单。
 
-小伴桌面从资源机按平台获取引擎缓存，发布目标为 macOS ARM64 和 Windows x64。缓存位于桌面数据目录的 `agent-tools/computer-use/<版本>/<平台>`。升级引擎时同步更新 lock、Rust `RUNTIME_VERSION` 及[桌面分发清单](../../../client/xiaoban-desktop/src-tauri/src/computer-runtime.json)，按[资源机部署说明](../../../infra/resource/README.md)发布并核验。
-
-## 运行接口
-
-```rust,ignore
-let root = verified_runtime_directory;
-let client = agent_computer_use_tools::spawn(&root)?;
-for tool in agent_computer_use_tools::checked_tools(&client, &root) {
-    builder = builder.tool_arc(tool);
-}
-```
-
-- `executable(root)` / `config(root)`：解析宿主传入的原生引擎目录，检查版本、平台、程序存在及 Unix 执行权限。
-- `spawn(root)`：启动原生 MCP 服务并发现工具；空工具列表视为失败，风险为 Exec、调用超时 60 秒。
-- `checked_tools(client, root)`：宿主使用这些包装后的工具注册到 Agent；macOS 每次桌面操作前运行内置引擎的 `doctor --json` 检查真实授权，缺失时明确报错并指向诊断/引导，不执行原始动作、不自动改走脚本。保留 MCP 图片、结构化输出和清理接口。
-- `permissions::diagnose(root)`：无弹窗检查真实权限、签名，以及只针对当前引擎的近期 TCC 签名冲突日志；以 `accessibilityTrusted` 和 `screenCaptureGranted` 判定权限，不能用退出码或 MCP 连接代替。`authorizationMismatch.services` 有项才表示找到对应旧签名冲突证据；日志不可用或空结果不证明授权有效。
-- `permissions::request_permissions(root)`：运行原生 `doctor` 引导并在 Finder 选中当前引擎，不自动批准或重置权限。`permissions::repair_permissions(root, permission)` 由宿主**逐次确认后**调用：仅执行固定 `com.ifuryst.opencomputeruse` 的 `tccutil reset Accessibility` 或 `ScreenCapture`，已生效的所选权限不重置；报告重置结果并打开重新授权入口，最终系统授权仍需用户点击。同标识独立安装版的所选权限也受影响。宿主即使完全信任也必须拦截确认，不能只依赖 `always_ask`。不提供全局重置或写权限数据库接口。诊断、引导和修复由宿主单独注册，MCP 启动失败时仍可排障。
-- 参数校验失败表示没执行工具，应修正并重试原调用；`list_apps` 最简参数是 `{}`，不能带 schema 未声明的 `reason` 或 `command`。不能因此重置权限或改用 Python/AppKit/AppleScript 绕过。
-- `SKILL` / `SKILL_NAME` / `SKILL_ORIGIN_MARKER`：随包操作规则与已有安装副本的识别标记。
-- macOS 引擎要求 14+ 及辅助功能、屏幕录制授权；不降低宿主自身对旧系统的兼容范围。Windows/Linux 需要已登录图形桌面。
-
-### macOS 同窗口连续落点
-
-带截图的 `get_app_state` 会在前后两次窗口查询一致时返回真实的 `window_id` 和截图尺寸。确认画布后，可以在原有的 `click` 中传入该编号和按执行顺序排列的 1–32 个截图坐标。已知绘图工具按钮名称时，可用 `prepare_buttons` 一次依次选取至多 3 个按钮。每个按钮都必须在目标窗口内有唯一的精确匹配。下面的例子在英文界面的无边记中用钢笔画一条线，实际使用时需换成当前截图中的编号、坐标和按钮名称。
-
-```json
-{
-  "app": "com.apple.freeform",
-  "window_id": 10290,
-  "freeform_new_stroke": true,
-  "prepare_buttons": ["Insert Shape", "Draw with Pen"],
-  "points": [{"x": 555, "y": 475}, {"x": 735, "y": 475, "click_count": 2}]
-}
-```
-
-`freeform_new_stroke` 用于无边记的独立钢笔路径。它在选择工具前和最后一个落点后各发送一次后台 Escape，避免将新线接到旧路径上。确认卡列出两次按键、工具按钮和坐标。桌面宿主在连续操作期间显示可穿透的电脑角标。每次输入前核对窗口标识和几何信息，使用无障碍按钮及后台 `sky_click`，并按原有权限策略处理取消或失败。上游坐标事件按应用派发，核对与派发之间仍有短暂竞争窗口。出现弹窗、窗口变化或结果不明时停止，重新观察再决定后续动作。引擎在本机逐步回图，只把最后一次画面和控件树传给模型。每个落点是一次单击或双击；持续按住鼠标的手势使用原有 `drag`。
+无边记连续落点沿用先定位、后执行、最后回读的流程。瞄准同一窗口后，用 CUA Driver 的 `run_steps` 顺序选笔、落点、退出钢笔，并回读结果。工具的实际参数以 MCP 清单为准。
 
 ## 验证
 
 ```sh
-cargo test --manifest-path libs/agent-tools/computer-use/Cargo.toml --locked
-node --test libs/agent-tools/computer-use/scripts/prepare-runtime.test.mjs
-node libs/agent-tools/computer-use/scripts/prepare-runtime.mjs --check --target x86_64-pc-windows-msvc --output <已准备目录>
-XIAOBAN_COMPUTER_USE_RUNTIME=<已准备目录> cargo test --manifest-path libs/agent-tools/computer-use/Cargo.toml --locked real_bundled_engine_discovers_tools -- --ignored --nocapture
-XIAOBAN_COMPUTER_USE_RUNTIME=<已准备目录> cargo test --manifest-path libs/agent-tools/computer-use/Cargo.toml --locked real_bundled_engine_permission_diagnosis -- --ignored --nocapture
+npm --prefix client/xiaoban-desktop run test:computer-use
+node tools/cargo.mjs test --locked --manifest-path libs/agent-tools/computer-use/Cargo.toml
+XIAOBAN_COMPUTER_USE_RUNTIME=/path/to/staging/darwin-arm64 node tools/cargo.mjs test --locked --manifest-path libs/agent-tools/computer-use/Cargo.toml real_bundled_engine_discovers_tools -- --ignored
+node tools/cargo.mjs test --locked --manifest-path client/xiaoban-desktop/src-tauri/Cargo.toml --bin xiaoban-desktop computer_runtime
 ```
 
-普通测试不启动控制服务。上面两项显式运行的测试分别检查真实 MCP 工具及参数、真实权限及签名。CI 仅手动触发，macOS 打包后还检查 App 内的资源、辅助程序架构及签名。
+真实握手测试在本机启动驱动，只读取工具目录和诊断权限状态。
 
 ### 1.1.5 实机验证
+
+以下是替换前 Open Computer Use 的历史记录。
 
 2026-11-23 在 Apple Silicon、macOS 27.2.1 上，通过小伴打包并签名的引擎测试。MCP 发现 11 项工具。引擎升级后，两项原有系统授权均有效。
 

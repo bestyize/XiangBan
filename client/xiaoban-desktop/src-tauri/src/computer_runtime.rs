@@ -1,4 +1,4 @@
-//! Install the pinned native engine only when a desktop feature needs it.
+//! Prefetch the pinned CUA Driver at cold start and repair the cache on demand.
 use crate::{
     app_runtime::pack,
     library::{self, Resource},
@@ -15,6 +15,7 @@ use std::{
         atomic::{AtomicBool, AtomicU64, Ordering},
         Mutex, OnceLock,
     },
+    time::Duration,
 };
 
 #[derive(Deserialize)]
@@ -56,12 +57,17 @@ fn target(base: &Path) -> PathBuf {
     base.join(RUNTIME_VERSION).join(runtime_target())
 }
 
-pub fn location(app: &tauri::AppHandle) -> Result<PathBuf, String> {
-    Ok(target(&base(app)?))
-}
-
 pub fn ensure(app: &tauri::AppHandle, cancel: &AtomicBool) -> Result<PathBuf, String> {
     install(&base(app)?, runtime()?, cancel)
+}
+
+pub fn start(app: &tauri::AppHandle) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        if let Err(error) = ensure(&app, &AtomicBool::new(false)) {
+            eprintln!("启动时准备 CUA Driver 失败：{error}");
+        }
+    });
 }
 
 fn valid(dir: &Path, runtime: &Runtime) -> bool {
@@ -71,7 +77,14 @@ fn valid(dir: &Path, runtime: &Runtime) -> bool {
 }
 
 fn install(base: &Path, runtime: &Runtime, cancel: &AtomicBool) -> Result<PathBuf, String> {
-    let _guard = INSTALL.lock().map_err(|_| "电脑控制引擎缓存暂不可用")?;
+    let _guard = loop {
+        if cancel.load(Ordering::Relaxed) { return Err(library::CANCELLED.into()); }
+        match INSTALL.try_lock() {
+            Ok(guard) => break guard,
+            Err(std::sync::TryLockError::WouldBlock) => std::thread::sleep(Duration::from_millis(25)),
+            Err(std::sync::TryLockError::Poisoned(_)) => return Err("电脑控制引擎缓存暂不可用".into()),
+        }
+    };
     if cancel.load(Ordering::Relaxed) {
         return Err(library::CANCELLED.into());
     }
@@ -137,18 +150,16 @@ mod tests {
             STAGING.fetch_add(1, Ordering::Relaxed)
         ));
         let source = base.join("source");
-        let program = match std::env::consts::OS {
-            "macos" => "Open Computer Use.app/Contents/MacOS/OpenComputerUse",
-            "windows" => "open-computer-use.exe",
-            _ => "open-computer-use",
-        };
+        let program = agent_computer_use_tools::executable_relative();
         let metadata =
             serde_json::json!({"version": RUNTIME_VERSION, "target": runtime_target()}).to_string();
         let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
-        for (path, bytes) in [
+        let mut files = vec![
             ("runtime.json", metadata.as_bytes()),
             (program, b"pinned test binary"),
-        ] {
+        ];
+        if cfg!(windows) { files.push(("cua-driver-uia.exe", b"test UI Automation helper")); }
+        for (path, bytes) in files {
             let file = source.join(path);
             fs::create_dir_all(file.parent().unwrap()).unwrap();
             fs::write(file, bytes).unwrap();
@@ -197,9 +208,9 @@ mod tests {
         let dir = install(&base, runtime, &cancel).unwrap();
         #[cfg(target_os = "macos")]
         assert!(std::process::Command::new("/usr/bin/codesign")
-            .args(["--verify", "--deep", "--strict",
-                "-R=identifier \"com.ifuryst.opencomputeruse\" and certificate root = H\"e8b36162292f910859dfdfd66d81d8d265764779\""])
-            .arg(dir.join("Open Computer Use.app")).status().unwrap().success());
+            .args(["--verify", "--strict",
+                "-R=anchor apple generic and identifier \"cua-driver\" and certificate leaf[subject.OU] = \"YCK386LBJ7\""])
+            .arg(executable(&dir).unwrap()).status().unwrap().success());
 
         fs::remove_file(base.join("cache").join(&runtime.resource.sha256)).unwrap();
         let offline = Runtime {

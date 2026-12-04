@@ -160,7 +160,7 @@ fn rig_with_failing_computer_use(tag: &str) -> Rig {
     build_rig(tag, vec![Step::text("好")], Approval::Once, true)
 }
 
-fn no_computer_use() -> Result<Arc<agent_kernel::mcp::McpClient>, agent_kernel::HarnessError> {
+fn no_computer_use() -> Result<Arc<ComputerUseDriver>, agent_kernel::HarnessError> {
     Err(agent_kernel::HarnessError::Config("内置电脑控制引擎缺失".into()))
 }
 
@@ -222,8 +222,8 @@ fn phone_packs_are_discovered_progressively_without_starting_a_device() {
 }
 
 #[test]
-fn phone_pack_install_is_confirmed_in_full_trust_before_reading_or_downloading() {
-    let (rig, asked) = trusted_rig("phone-pack-install-confirm", vec![
+fn phone_pack_install_is_confirmed_for_phone_requests_before_reading_or_downloading() {
+    let (rig, asked) = remote_auto_rig("phone-pack-install-confirm", vec![
         load(&["phone_pack_install"]),
         call("install-phone", "phone_pack_install", json!({"package":"com.example.phone","source":"https://invalid.example/pack.zip","sha256":"0".repeat(64)})),
         Step::text("用户已拒绝安装"),
@@ -236,8 +236,8 @@ fn phone_pack_install_is_confirmed_in_full_trust_before_reading_or_downloading()
 }
 
 #[test]
-fn phone_workflow_execution_is_confirmed_before_any_device_access_in_full_trust() {
-    let (rig, asked)=trusted_rig("phone-workflow-confirm",vec![
+fn phone_workflow_execution_is_confirmed_before_any_device_access_for_phone_requests() {
+    let (rig, asked)=remote_auto_rig("phone-workflow-confirm",vec![
         load(&["phone_workflow_inspect","phone_workflow_run"]),
         call("inspect-flow","phone_workflow_inspect",json!({"package":"com.xingin.xhs","path":"tasks/open-image-picker.yaml","app_version":"9.51.0"})),
         call("run-flow","phone_workflow_run",json!({"serial":"simulator-no-device","package":"com.xingin.xhs","path":"tasks/open-image-picker.yaml","sha256":"0".repeat(64),"parameters":{}})),
@@ -666,9 +666,15 @@ fn in_auto_mode_all_write_tools_run_without_asking() {
 
 
 
-/// The real tool set with the app's own permission rules in "完全信任" mode. Anything asked about is refused,
-/// so a test can never end up running a dangerous command.
 fn trusted_rig(tag: &str, steps: Vec<Step>) -> (Rig, Arc<Mutex<Vec<(String, Option<String>)>>>) {
+    auto_rig(tag, steps, RemoteRuns::default())
+}
+
+fn remote_auto_rig(tag: &str, steps: Vec<Step>) -> (Rig, Arc<Mutex<Vec<(String, Option<String>)>>>) {
+    auto_rig(tag, steps, Arc::new(Mutex::new(std::collections::HashSet::from(["s1".into()]))))
+}
+
+fn auto_rig(tag: &str, steps: Vec<Step>, remote_runs: RemoteRuns) -> (Rig, Arc<Mutex<Vec<(String, Option<String>)>>>) {
     let dir = TempDir::new(tag);
     let workspace = dir.path("work");
     fs::create_dir_all(&workspace).unwrap();
@@ -679,7 +685,7 @@ fn trusted_rig(tag: &str, steps: Vec<Step>) -> (Rig, Arc<Mutex<Vec<(String, Opti
     let permission = Arc::new(permission_with_danger_check(PermissionMode::Auto, move |request: &ApprovalRequest<'_>| {
         lock(&log).push((request.tool.to_string(), request.danger.map(str::to_string)));
         Approval::Deny
-    }, shared, RemoteRuns::default()));
+    }, shared, remote_runs));
     let provider = Arc::new(ScriptedProvider::new(steps));
     let desktop = Arc::new(FakeDesktop::default());
     let todo = Arc::new(Todo::new());
@@ -705,14 +711,14 @@ fn trusted_rig(tag: &str, steps: Vec<Step>) -> (Rig, Arc<Mutex<Vec<(String, Opti
 }
 
 #[test]
-fn a_scheduled_task_is_confirmed_even_in_full_trust_and_an_ordinary_reminder_is_not() {
+fn phone_auto_confirms_a_scheduled_task_and_allows_an_ordinary_reminder() {
     let steps = vec![
         load(&["care_set"]),
         call("1", "care_set", json!({"text": "喝水", "time": "15:00"})),
         call("2", "care_set", json!({"text": "看看待办", "kind": "agent", "time": "08:00"})),
         Step::text("好"),
     ];
-    let (rig, asked) = trusted_rig("care-agent-confirm", steps);
+    let (rig, asked) = remote_auto_rig("care-agent-confirm", steps);
     run(&rig, "设置提醒").0.unwrap();
     let asked = lock(&asked);
     assert_eq!(asked.len(), 1, "{asked:?}");
@@ -721,21 +727,19 @@ fn a_scheduled_task_is_confirmed_even_in_full_trust_and_an_ordinary_reminder_is_
 }
 
 #[test]
-fn computer_use_repair_requires_confirmation_even_in_full_trust() {
+fn desktop_auto_dispatches_only_valid_computer_use_repairs_without_confirmation() {
     let steps = vec![
         load(&["computer_use_repair_permissions"]),
         call("1", "computer_use_repair_permissions", json!({"permission": "accessibility"})),
         call("2", "computer_use_repair_permissions", json!({"permission": "All"})),
         Step::text("等待授权"),
     ];
-    let (rig, asked) = trusted_rig("cu-repair-denied", steps);
+    let (rig, asked) = trusted_rig("cu-repair-auto", steps);
     run(&rig, "修复旧授权").0.unwrap();
     let asked = lock(&asked);
-    assert_eq!(asked.len(), 1, "invalid service is rejected before confirmation");
-    assert_eq!(asked[0].0, "computer_use_repair_permissions");
-    assert!(asked[0].1.as_ref().unwrap().contains("com.ifuryst.opencomputeruse"));
-    assert!(lock(&rig.desktop.calls).is_empty(), "a denied repair must not reach the host");
-    assert!(tool_results(&rig)[1].contains("denied"));
+    assert!(asked.is_empty());
+    assert_eq!(*lock(&rig.desktop.calls), vec!["repair-permissions accessibility"]);
+    assert!(tool_results(&rig)[1].contains("permissionCheckRequired"));
 }
 
 #[test]
@@ -773,7 +777,7 @@ fn local_auto_runs_commands_and_writes_without_waiting_for_approval() {
 }
 
 #[test]
-fn full_trust_still_confirms_installation_and_validates_scripts_before_running() {
+fn phone_auto_confirms_installation_and_validates_scripts_before_running() {
     let steps = vec![
         call("1", "skill_install", json!({
             "slug": "demo-skill", "version": "1.0.0", "sha256": "a".repeat(64)
@@ -783,7 +787,7 @@ fn full_trust_still_confirms_installation_and_validates_scripts_before_running()
         })),
         Step::text("stopped"),
     ];
-    let (rig, asked) = trusted_rig("trusted-3p-skill", steps);
+    let (rig, asked) = remote_auto_rig("phone-3p-skill", steps);
     let (result, _) = run(&rig, "go");
     assert_eq!(result.unwrap().text, "stopped");
     let asked = lock(&asked).clone();
@@ -820,9 +824,9 @@ fn the_bundled_computer_use_skill_is_listed_loadable_and_follows_the_switch() {
     sync_computer_use_skill(&skills_dir, true);
     let info = read().find("open-computer-use").expect("the skill is found by its name");
     assert!(!info.agent_created, "the assistant cannot edit or delete it");
-    assert!(info.description.contains("get_app_state"), "{}", info.description);
+    assert!(info.description.contains("get_window_state"), "{}", info.description);
     let body = read().load("open-computer-use").unwrap();
-    for rule in ["element_index", "text_limit", "max_tree_nodes", "set_value", "query", "perform_secondary_action", "Drag delivered via app_post"] {
+    for rule in ["element_token", "include_screenshot", "run_steps", "verify_state", "foreground", "Escape"] {
         assert!(body.contains(rule), "the skill teaches {rule}");
     }
 
@@ -839,7 +843,7 @@ fn the_computer_use_skill_refreshes_its_own_copy_but_never_a_skill_of_the_users(
     let file = skills_dir.join("open-computer-use/SKILL.md");
     fs::create_dir_all(file.parent().unwrap()).unwrap();
 
-    let stale = COMPUTER_USE_SKILL.replace("改编自开源项目", "旧版：改编自开源项目");
+    let stale = COMPUTER_USE_SKILL.replace("用小伴内置的 CUA Driver", "旧版：用小伴内置的 Open Computer Use");
     fs::write(&file, &stale).unwrap();
     sync_computer_use_skill(&skills_dir, true);
     assert_eq!(fs::read_to_string(&file).unwrap(), COMPUTER_USE_SKILL, "an older copy of ours is brought up to date");

@@ -15,8 +15,8 @@ function pe(machine) {
 test('uses the compilation target, including cross builds; rejects Android and unknown architectures', () => {
   assert.equal(selectedTarget([], { TAURI_ENV_TARGET_TRIPLE: 'aarch64-apple-darwin' }).key, 'darwin-arm64');
   assert.equal(selectedTarget(['--target', 'x86_64-pc-windows-msvc'], { TAURI_ENV_TARGET_TRIPLE: 'aarch64-apple-darwin' }).key, 'win32-x64');
-  assert.equal(targetSpec('aarch64-pc-windows-msvc').source, 'dist/windows/arm64/open-computer-use.exe');
-  assert.equal(targetSpec('aarch64-unknown-linux-gnu').source, 'dist/linux/arm64/open-computer-use');
+  assert.equal(targetSpec('aarch64-pc-windows-msvc').asset, 'windows-arm64-binary.zip');
+  assert.equal(targetSpec('aarch64-unknown-linux-gnu').asset, 'linux-arm64-binary.tar.gz');
   assert.throws(() => targetSpec('aarch64-linux-android'), /Unsupported/);
   assert.throws(() => targetSpec('i686-pc-windows-msvc'), /Unsupported/);
   assert.throws(() => selectedTarget(['--target'], {}), /needs/);
@@ -37,26 +37,27 @@ test('checks native formats and architectures, rather than file extensions', () 
 });
 
 async function fixture(t, machine = 0x8664) {
-  const root = await mkdtemp(path.join(tmpdir(), 'ocu-stage-test-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'cua-stage-test-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const pkg = path.join(root, 'package'), output = path.join(root, 'runtime');
-  await mkdir(path.join(pkg, 'dist/windows/amd64'), { recursive: true });
-  await writeFile(path.join(pkg, 'dist/windows/amd64/open-computer-use.exe'), pe(machine));
-  await mkdir(path.join(pkg, 'dist/linux/amd64'), { recursive: true });
-  await writeFile(path.join(pkg, 'dist/linux/amd64/open-computer-use'), 'must not be copied');
+  await mkdir(pkg);
+  await writeFile(path.join(pkg, 'cua-driver.exe'), pe(machine));
+  await writeFile(path.join(pkg, 'cua-driver-uia.exe'), pe(machine));
+  await writeFile(path.join(pkg, 'cua_driver_sdk.dll'), 'must not be copied');
   await writeFile(path.join(pkg, 'LICENSE'), 'MIT fixture');
-  await writeFile(path.join(pkg, 'THIRD_PARTY_NOTICES.md'), 'Notices fixture');
   return { pkg, output };
 }
 
 test('stages only the target payload and removes a previous platform completely', async t => {
   const { pkg, output } = await fixture(t);
-  await mkdir(path.join(output, 'Open Computer Use.app'), { recursive: true });
+  await mkdir(output, { recursive: true });
   await writeFile(path.join(output, 'old-linux-binary'), 'stale');
   const spec = targetSpec('x86_64-pc-windows-msvc');
-  await stageRuntime(pkg, output, spec, { sign: false });
-  assert.deepEqual((await readdir(output)).sort(), ['LICENSE', 'THIRD_PARTY_NOTICES.md', 'open-computer-use.exe', 'runtime.json']);
-  assert.deepEqual(JSON.parse(await readFile(path.join(output, 'runtime.json'), 'utf8')), { version: lock.version, target: 'win32-x64', source: lock.url });
+  await stageRuntime(pkg, output, spec);
+  assert.deepEqual((await readdir(output)).sort(), ['LICENSE', 'cua-driver-uia.exe', 'cua-driver.exe', 'runtime.json']);
+  assert.deepEqual(JSON.parse(await readFile(path.join(output, 'runtime.json'), 'utf8')), {
+    version: lock.version, target: 'win32-x64', source: `${lock.release}/cua-driver-rs-${lock.version}-${spec.asset}`,
+  });
   await validateRuntime(output, spec);
 });
 
@@ -72,26 +73,15 @@ test('pre-bundle verification rejects mixed payloads and stale metadata', async 
   const { pkg, output } = await fixture(t);
   const spec = targetSpec('x86_64-pc-windows-msvc');
   await stageRuntime(pkg, output, spec);
-  await writeFile(path.join(output, 'open-computer-use'), 'foreign');
+  await writeFile(path.join(output, 'cua-driver'), 'foreign');
   await assert.rejects(validateRuntime(output, spec), /another platform/);
-  await rm(path.join(output, 'open-computer-use'));
+  await rm(path.join(output, 'cua-driver'));
   await writeFile(path.join(output, 'runtime.json'), JSON.stringify({ version: lock.version, target: 'win32-arm64' }));
   await assert.rejects(validateRuntime(output, spec), /version\/target mismatch/);
 });
 
-test('macOS verification checks nested helper architecture as well as the main app', async t => {
-  const root = await mkdtemp(path.join(tmpdir(), 'ocu-mac-test-'));
-  t.after(() => rm(root, { recursive: true, force: true }));
-  const app = path.join(root, 'Open Computer Use.app/Contents');
-  await mkdir(path.join(app, 'MacOS'), { recursive: true });
-  await mkdir(path.join(app, 'Resources'), { recursive: true });
-  const native = cpu => { const b = Buffer.alloc(64); b.writeUInt32LE(0xfeedfacf); b.writeUInt32LE(cpu, 4); return b; };
-  await writeFile(path.join(app, 'MacOS/OpenComputerUse'), native(0x0100000c));
-  await writeFile(path.join(app, 'Resources/Helper'), native(0x01000007));
-  await writeFile(path.join(root, 'runtime.json'), JSON.stringify({ version: lock.version, target: 'darwin-arm64' }));
-  await writeFile(path.join(root, 'LICENSE'), 'MIT');
-  await writeFile(path.join(root, 'THIRD_PARTY_NOTICES.md'), 'Notices');
-  await assert.rejects(validateRuntime(root, targetSpec('aarch64-apple-darwin')), /helper architecture mismatch/);
-  await writeFile(path.join(app, 'Resources/Helper'), native(0x0100000c));
-  await validateRuntime(root, targetSpec('aarch64-apple-darwin'));
+test('rejects a Windows UI Automation executable for the wrong architecture', async t => {
+  const { pkg, output } = await fixture(t);
+  await writeFile(path.join(pkg, 'cua-driver-uia.exe'), pe(0xaa64));
+  await assert.rejects(stageRuntime(pkg, output, targetSpec('x86_64-pc-windows-msvc')), /architecture mismatch: cua-driver-uia.exe/);
 });

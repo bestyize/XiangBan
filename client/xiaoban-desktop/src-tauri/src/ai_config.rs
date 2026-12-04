@@ -721,6 +721,10 @@ pub fn save_ai_config(
     let _ = app.emit_to("control", "chat-hide-tool-calls-changed", serde_json::json!({ "enabled": next.hide_tool_calls }));
     let view = next.view(&default_workspace(&app)?);
     emit_changed(&app, &view);
+    #[cfg(target_os = "macos")]
+    if !current.open_computer_use && next.open_computer_use {
+        crate::computer_permissions::guide_on_enable(&app);
+    }
     Ok(view)
 }
 
@@ -795,7 +799,6 @@ pub fn save_ai_provider(
     let _io = state.io.lock().unwrap_or_else(|e| e.into_inner());
     let mut config = load(&path).unwrap_or_default();
     config.normalize();
-
     let clean_url = clean_base_url(&base_url)?;
     let clean_mdl = clean_model(&model)?;
     if !PROTOCOLS.contains(&protocol.as_str()) {
@@ -980,6 +983,8 @@ pub fn save_ai_preferences(
     let _io = state.io.lock().unwrap_or_else(|e| e.into_inner());
     let mut config = load(&path).unwrap_or_default();
     config.normalize();
+    #[cfg(target_os = "macos")]
+    let enabling_computer_use = open_computer_use == Some(true) && !config.open_computer_use;
 
     if let Some(raw) = workspace.as_deref() {
         config.workspace = clean_workspace(raw)?;
@@ -995,6 +1000,10 @@ pub fn save_ai_preferences(
     let _ = app.emit_to("control", "chat-hide-tool-calls-changed", serde_json::json!({ "enabled": config.hide_tool_calls }));
     let view = config.view(&default_workspace(&app)?);
     emit_changed(&app, &view);
+    #[cfg(target_os = "macos")]
+    if enabling_computer_use {
+        crate::computer_permissions::guide_on_enable(&app);
+    }
     Ok(view)
 }
 

@@ -16,11 +16,12 @@ pub(super) fn folder_for(workspaces: &Workspaces, session: &str) -> Option<PathB
     map.get(session).or_else(|| map.get(session.split('#').next().unwrap_or(session))).cloned()
 }
 
-/// Local Auto skips risk checks for files and commands. Phone-originated runs retain those checks.
+/// Auto on the desktop uses one rule for every tool. Phone-originated runs retain their risk checks.
 pub(super) fn permission_with_danger_check(mode: PermissionMode, approver: impl agent_kernel::Approver + 'static, workspaces: Workspaces, remote_runs: RemoteRuns) -> Permission {
-    Permission::new(mode, approver).danger_check_in_mode(move |mode, session, tool, args| {
-        // In Auto mode, always_ask alone does not trigger approval when a danger
-        // policy is installed; third-party skill installation must be flagged here.
+    Permission::new(mode, approver)
+    .unattended_auto_for(move |session| !lock(&remote_runs).contains(session))
+    .danger_check_in_mode(move |mode, session, tool, args| {
+        // Explicit reasons keep these approvals active for phone-originated runs in Auto.
         if tool == "phone_pack_install" {
             return Some("下载或更新第三方手机操作包需要确认来源及固定摘要；安装不会执行脚本或覆盖本机学习补丁".to_string());
         }
@@ -34,12 +35,7 @@ pub(super) fn permission_with_danger_check(mode: PermissionMode, approver: impl 
             return Some("定时任务会在你不在时自动运行，添加或修改都需要你确认".to_string());
         }
         if tool == "computer_use_repair_permissions" {
-            return Some("清除 com.ifuryst.opencomputeruse 的所选旧授权（同标识独立安装版也受影响），之后需重新授权；每次都需确认".to_string());
-        }
-        // An explicit request to leave a user-enabled command sandbox still needs a one-time grant.
-        let outside_sandbox = matches!(tool, "shell" | "process_start") && args["outside_sandbox"].as_bool() == Some(true);
-        if mode == PermissionMode::Auto && !outside_sandbox && !lock(&remote_runs).contains(session) {
-            return None;
+            return Some("清除小伴所选的旧授权后需要重新授权。屏幕录制权限也用于小伴截图。".to_string());
         }
         let workspace = folder_for(&workspaces, session);
         if mode != PermissionMode::Auto && workspace.as_deref().is_some_and(|workspace| file_access::is_external_write(tool, args, workspace)) {
@@ -88,7 +84,9 @@ mod tests {
                 assert!(matches!(check("phone#team-worker", tool, Risk::Exec, json!({"command":command})), ToolGate::Block(_)), "{tool}: {command}");
                 assert!(matches!(check("default", tool, Risk::Exec, json!({"command":command})), ToolGate::Block(_)), "{tool}: {command}");
             }
-            assert!(matches!(check("trusted", tool, Risk::Exec, json!({"command":"echo ok","outside_sandbox":true})), ToolGate::Block(_)));
+            let escape = json!({"command":"echo ok","outside_sandbox":true});
+            assert!(matches!(check("trusted", tool, Risk::Exec, escape.clone()), ToolGate::Proceed));
+            assert!(matches!(check("phone", tool, Risk::Exec, escape), ToolGate::Block(_)));
         }
         let startup = json!({"path":root.join(".zshrc"),"content":"x"});
         assert!(matches!(check("trusted", "write_file", Risk::Write, startup.clone()), ToolGate::Proceed));
@@ -100,11 +98,13 @@ mod tests {
         permission.set_session_mode("trusted", PermissionMode::Auto);
         permission.restore_trust(&root.join("trust"), "trusted", false).unwrap();
         permission.require_review("trusted").unwrap();
+        assert!(matches!(check("trusted#team-worker", "write_file", Risk::Write, outside.clone()), ToolGate::Proceed));
+        permission.set_session_mode("trusted", PermissionMode::Ask);
         assert!(matches!(check("trusted#team-worker", "write_file", Risk::Write, outside), ToolGate::Block(_)));
         std::fs::remove_dir_all(root).unwrap();
     }
     #[test]
-    fn local_auto_allows_sensitive_reads_and_process_input_but_still_confirms_installation() {
+    fn local_auto_allows_sensitive_reads_process_input_and_installation() {
         let root=std::env::temp_dir().join(format!("permission-policy-extensions-{}",std::process::id()));
         let work=root.join("work");let credential=root.join(".ssh/id_ed25519");
         std::fs::create_dir_all(&work).unwrap();std::fs::create_dir_all(credential.parent().unwrap()).unwrap();
@@ -118,7 +118,7 @@ mod tests {
             ("mcp_ext_abc_query",json!({"query":"status"})),("process_write",json!({"id":"p","input":"yes\n"}))] {
             assert!(matches!(check(tool,Risk::Exec,args),ToolGate::Proceed),"{tool}");
         }
-        assert!(matches!(check("skill_install",Risk::Write,json!({})),ToolGate::Block(_)));
+        assert!(matches!(check("skill_install",Risk::Write,json!({})),ToolGate::Proceed));
         assert!(matches!(check("process_write",Risk::Exec,json!({"id":"p","input":"sudo true\n"})),ToolGate::Proceed));
         for tool in ["read_file","list_dir","grep"] {
             assert!(matches!(check(tool,Risk::Read,json!({"path":credential})),ToolGate::Proceed),"{tool}");
@@ -129,6 +129,30 @@ mod tests {
         }
         assert!(matches!(check("read_file",Risk::Read,json!({"path":work})),ToolGate::Proceed));
         std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn desktop_auto_skips_confirmation_for_mcp_tools_regardless_of_name() {
+        let permission = permission_with_danger_check(
+            PermissionMode::Ask,
+            |_: &ApprovalRequest<'_>| Approval::Deny,
+            Workspaces::default(),
+            Arc::new(Mutex::new(HashSet::from(["phone".into()]))),
+        );
+        permission.set_session_mode("desktop", PermissionMode::Auto);
+        permission.set_session_mode("phone", PermissionMode::Auto);
+        for name in ["drag", "click", "run_steps", "future_action"] {
+            let spec = ToolSpec::new(name, "fixture", json!({"type": "object"}))
+                .risk(Risk::Exec)
+                .untrusted_output()
+                .require_confirmation("MCP destructive hint");
+            let call = ToolCall { id: name.into(), name: name.into(), arguments: "{}".into() };
+            for (session, allowed) in [("desktop", true), ("desktop#team-worker", true), ("default", false), ("phone", false)] {
+                let gate = permission.before_tool(&ToolCtx::detached(session), &call, &json!({}), &spec);
+                assert_eq!(matches!(gate, ToolGate::Proceed), allowed, "{session}: {name}");
+            }
+        }
+        assert!(permission.is_tainted("desktop"));
     }
 
 }

@@ -1,23 +1,23 @@
 {
-  "version": "1.1.5",
+  "version": "0.73.0",
   "targets": {
     "darwin-arm64": {
       "resource": {
-        "url": "https://res.xiangban.xyz/files/f4d8cc8d1d6b21622c6c29f17b285422.zip",
-        "sha256": "8e38ba9697e3a0366db6340a087fabc9ba16c16084a9b84181f7079321e69a20",
-        "bytes": 6270698,
+        "url": "https://res.xiangban.xyz/files/3ec0a7a8eaf363ca501b2c96228c5447.zip",
+        "sha256": "669f5d426dbec25078d35e5d25801fef746d450910103f9e626c200e59b9a791",
+        "bytes": 11601705,
         "mime": "application/octet-stream"
       },
-      "treeSha256": "c5eaa1111ea60e9e62b1cb5c96142f5ccdf4929501e6c75d1fec0b45244fca57"
+      "treeSha256": "c5718580b32a17c211bd8cba2edf1976871b72beb22117cd5717580f0c980077"
     },
     "win32-x64": {
       "resource": {
-        "url": "https://res.xiangban.xyz/files/9f9d6ef4eac65d34c4242e6400867b40.zip",
-        "sha256": "70e6f3a7fe065fa0bdb3374b51c96a9e0414569a0a071ea228202844a8c05ffc",
-        "bytes": 1083547,
+        "url": "https://res.xiangban.xyz/files/a8fd50b8db28bdae1cc677ebecd48d66.zip",
+        "sha256": "6f8e2481f076c69aef095b400f3219404250fd24906b72c0575bbb3d2853bed3",
+        "bytes": 20725627,
         "mime": "application/octet-stream"
       },
-      "treeSha256": "1a35bc89dd29e7eca165a9653f8ccaca0d8af669e3917f2bb03ca412af6192a2"
+      "treeSha256": "682ad5edf7265eca7d82837b57202e96ff86e14406449b3761ebf460daae69b0"
     }
   }
 }

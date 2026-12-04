@@ -11,7 +11,13 @@ impl Middleware for DesktopObservationHistory {
         let mut latest = HashMap::new();
         for (index, message) in turn.messages.iter().enumerate() {
             for call in &message.tool_calls {
-                if matches!(
+                if call.name == "get_window_state" {
+                    if let Ok(args) = serde_json::from_str::<serde_json::Value>(&call.arguments) {
+                        if let (Some(pid), Some(window)) = (args["pid"].as_u64(), args["window_id"].as_u64()) {
+                            apps.insert(call.id.as_str(), format!("window/{pid}/{window}"));
+                        }
+                    }
+                } else if matches!(
                     call.name.as_str(),
                     "get_app_state"
                         | "click"
@@ -42,7 +48,7 @@ impl Middleware for DesktopObservationHistory {
             else {
                 continue;
             };
-            if !message.parts.iter().any(|p| matches!(p,Part::Text{text} if text.starts_with("App=") || text.starts_with("已顺序派发 "))) { continue; }
+            if !app.starts_with("window/") && !message.parts.iter().any(|p| matches!(p,Part::Text{text} if text.starts_with("App=") || text.starts_with("已顺序派发 "))) { continue; }
             latest.insert(app.clone(), index);
             observations.push((index, app));
         }

@@ -1,24 +1,25 @@
-//! Open Computer Use service integration. The host owns its switch, permissions and UI.
+//! CUA Driver stdio MCP integration. The host owns its switch, permissions and UI.
 //! The MCP transport and tool implementation stay in agent-kernel and the external server.
 pub mod permissions;
-mod click_path;
 mod history;
+#[cfg(target_os = "macos")]
+mod macos;
 pub use history::DesktopObservationHistory;
 use agent_kernel::{
     mcp::{McpClient, McpConfig},
-    HarnessError, Risk,
+    HarnessError, Risk, Tool, ToolCtx, ToolResult,
 };
 use std::{
     fs,
     path::{Path, PathBuf},
-    sync::Arc,
+    sync::{atomic::{AtomicBool, Ordering}, Arc},
     time::Duration,
 };
 
 pub const SKILL_NAME: &str = "open-computer-use";
 pub const SKILL: &str = include_str!("../skills/open-computer-use/SKILL.md");
 pub const SKILL_ORIGIN_MARKER: &str = "iFurySt/open-codex-computer-use";
-pub const RUNTIME_VERSION: &str = "1.1.5";
+pub const RUNTIME_VERSION: &str = "0.73.0";
 
 pub fn runtime_target() -> String {
     let platform = match std::env::consts::OS {
@@ -34,13 +35,11 @@ pub fn runtime_target() -> String {
     format!("{platform}-{arch}")
 }
 
-fn executable_relative() -> &'static str {
-    if cfg!(target_os = "macos") {
-        "Open Computer Use.app/Contents/MacOS/OpenComputerUse"
-    } else if cfg!(windows) {
-        "open-computer-use.exe"
+pub fn executable_relative() -> &'static str {
+    if cfg!(windows) {
+        "cua-driver.exe"
     } else {
-        "open-computer-use"
+        "cua-driver"
     }
 }
 
@@ -51,7 +50,7 @@ fn config_error(message: impl Into<String>) -> HarnessError {
 /// Resolve the native runtime in the host-provided directory.
 pub fn executable(root: &Path) -> Result<PathBuf, HarnessError> {
     let manifest = root.join("runtime.json");
-    let contents = fs::read_to_string(&manifest).map_err(|e| config_error(format!("电脑控制引擎清单读取失败（{}）：{e}", manifest.display())))?;
+    let contents = fs::read_to_string(&manifest).map_err(|e| config_error(format!("电脑控制引擎缺失或清单不可读（{}）：{e}", manifest.display())))?;
     let metadata: serde_json::Value = serde_json::from_str(&contents)
         .map_err(|e| config_error(format!("电脑控制引擎清单损坏：{e}")))?;
     if metadata["version"].as_str() != Some(RUNTIME_VERSION)
@@ -65,6 +64,9 @@ pub fn executable(root: &Path) -> Result<PathBuf, HarnessError> {
         .map_err(|e| config_error(format!("电脑控制程序缺失（{}）：{e}", root.display())))?;
     if !path.is_file() {
         return Err(config_error("电脑控制程序路径无效"));
+    }
+    if cfg!(windows) && !root.join("cua-driver-uia.exe").is_file() {
+        return Err(config_error("电脑控制程序缺失 Windows UI Automation 辅助程序"));
     }
     #[cfg(unix)]
     {
@@ -84,12 +86,16 @@ pub fn executable(root: &Path) -> Result<PathBuf, HarnessError> {
     Ok(path)
 }
 
-pub fn config(root: &Path) -> Result<McpConfig, HarnessError> {
+fn config(root: &Path, args: &[&str]) -> Result<McpConfig, HarnessError> {
     let executable = executable(root)?;
     let command = executable
         .to_str()
         .ok_or_else(|| config_error("电脑控制程序路径需要使用 UTF-8"))?;
-    let config = McpConfig::new(command, &["mcp"])
+    let state = root.with_file_name("cua-state");
+    let config = McpConfig::new(command, args)
+        .env("CUA_DRIVER_RS_HOME", state.to_str().ok_or_else(|| config_error("电脑控制数据路径需要使用 UTF-8"))?)
+        .env("CUA_DRIVER_RS_TELEMETRY_ENABLED", "0")
+        .env("CUA_DRIVER_RS_UPDATE_CHECK", "0")
         .default_risk(Risk::Exec)
         .timeout(Duration::from_secs(60));
     #[cfg(target_os = "linux")]
@@ -102,71 +108,108 @@ pub fn config(root: &Path) -> Result<McpConfig, HarnessError> {
     Ok(config)
 }
 
-/// The host supplies its installed resource directory. The native engine speaks MCP directly.
-pub fn spawn(root: &Path) -> Result<Arc<McpClient>, HarnessError> {spawn_cancellable(root,Arc::new(std::sync::atomic::AtomicBool::new(false)))}
-pub fn spawn_cancellable(root:&Path,cancel:Arc<std::sync::atomic::AtomicBool>)->Result<Arc<McpClient>,HarnessError>{
+pub struct Driver {
+    client: Arc<McpClient>,
     #[cfg(target_os = "macos")]
-    {
-        let version = std::process::Command::new("/usr/bin/sw_vers")
-            .arg("-productVersion")
-            .output()
-            .map_err(|e| config_error(format!("无法检测 macOS 版本：{e}")))?;
-        let version = String::from_utf8_lossy(&version.stdout);
-        if version
-            .trim()
-            .split('.')
-            .next()
-            .and_then(|v| v.parse::<u32>().ok())
-            .is_none_or(|v| v < 14)
-        {
-            return Err(config_error("内置电脑控制引擎需要 macOS 14 或更新版本。"));
-        }
-    }
-    let config = config(root)?;
-    let command = config.command.clone();
-    let client = McpClient::spawn_cancellable(config,cancel).map_err(|e| {
-        config_error(format!(
-            "内置电脑控制引擎启动失败（{command}）：{e}。macOS 请检查辅助功能和屏幕录制权限。"
-        ))
-    })?;
-    if client.tools().is_empty() {
-        return Err(config_error(
-            "内置电脑控制引擎未提供任何工具，请重新安装完整的小伴安装包。",
-        ));
-    }
-    Ok(client)
+    daemon: macos::EmbeddedDaemon,
 }
 
-/// Keep the MCP connection alive while checking actual OS access before every desktop tool.
-/// Diagnosis/onboarding are supplied separately by the host and remain usable when access is denied.
-pub fn checked_tools(client: &Arc<McpClient>, root: &Path) -> Vec<Arc<dyn agent_kernel::Tool>> {
-    checked_tools_with_activity(client, root, None)
+impl Driver {
+    pub fn is_connected(&self) -> bool {
+        #[cfg(target_os = "macos")]
+        if !self.daemon.is_running() { return false; }
+        self.client.is_connected()
+    }
+
+    pub fn close(&self) {
+        self.client.close();
+        #[cfg(target_os = "macos")]
+        self.daemon.close();
+    }
+
+    pub fn permissions(&self) -> Result<serde_json::Value, String> {
+        let deadline = std::time::Instant::now() + Duration::from_secs(8);
+        let client = self.client.clone();
+        let _watch = agent_kernel::StopWatch::new(move || std::time::Instant::now() >= deadline, move || client.close());
+        let ctx = ToolCtx::detached("computer-use-diagnose");
+        let result = self.client.call_tool_result("check_permissions", serde_json::json!({}), &ctx)?;
+        permissions::snapshot(&result)
+    }
+
+    pub fn tools(&self, activity: Option<WindowActivity>) -> Vec<Arc<dyn Tool>> {
+        let tools = self.client.tools();
+        #[cfg(target_os = "macos")]
+        let permission_probe = tools.iter().find(|tool| tool.spec().name == "check_permissions").cloned();
+        tools.into_iter().filter(|tool| expose(&tool.spec().name)).map(|inner| {
+            Arc::new(PermissionCheckedTool {
+                inner,
+                activity: activity.clone(),
+                #[cfg(target_os = "macos")]
+                permission_probe: permission_probe.clone(),
+            }) as Arc<dyn Tool>
+        }).collect()
+    }
+}
+
+impl Drop for Driver {
+    fn drop(&mut self) { self.close(); }
+}
+
+/// On macOS the host starts a private daemon. The Agent talks to the upstream stdio bridge.
+pub fn spawn_cancellable(root: &Path, bundle_id: &str, cancel: Arc<AtomicBool>) -> Result<Arc<Driver>, HarnessError> {
+    if cancel.load(Ordering::Acquire) { return Err(HarnessError::Cancelled); }
+    let config = config(root, &["mcp"])?;
+    #[cfg(target_os = "macos")]
+    let (config, daemon) = {
+        let state = root.with_file_name("cua-state");
+        let state = state.to_str().ok_or_else(|| config_error("电脑控制数据路径需要使用 UTF-8"))?;
+        let daemon = macos::EmbeddedDaemon::start(
+            Path::new(&config.command), state, bundle_id, &cancel,
+        ).map_err(|error| if cancel.load(Ordering::Acquire) { HarnessError::Cancelled } else { config_error(error) })?;
+        let socket = daemon.socket();
+        let socket = socket.to_str().ok_or_else(|| config_error("CUA Driver socket 路径无效"))?;
+        let mut config = config;
+        config.args.extend(["--embedded", "--socket", socket, "--host-bundle-id", bundle_id].map(str::to_owned));
+        (config, daemon)
+    };
+    #[cfg(not(target_os = "macos"))]
+    let _ = bundle_id;
+    let client = McpClient::spawn_cancellable(config, cancel)?;
+    let tools = client.tools();
+    for required in ["check_permissions", "get_window_state", "click", "run_steps"] {
+        if !tools.iter().any(|tool| tool.spec().name == required) {
+            client.close();
+            return Err(config_error(format!("CUA Driver 缺少 MCP 工具 {required}")));
+        }
+    }
+    Ok(Arc::new(Driver {
+        client,
+        #[cfg(target_os = "macos")]
+        daemon,
+    }))
 }
 
 /// The host may display a verified target for the lifetime of a canvas action.
 /// Dropping the returned guard dismisses that action's indicator, including on error.
 pub type WindowActivity = Arc<dyn Fn(u32) -> Box<dyn Send> + Send + Sync>;
 
-pub fn checked_tools_with_activity(client: &Arc<McpClient>, root: &Path, activity: Option<WindowActivity>) -> Vec<Arc<dyn agent_kernel::Tool>> {
-    let mut tools: Vec<_> = client.tools().into_iter().map(|inner| {
-        let mut spec = inner.spec().clone();
-        if spec.name == "list_apps" {
-            spec.description.push_str(" 最简调用参数为 {}，不得加入 schema 未声明的 reason 或 command。invalid arguments 表示未执行，应修正参数重试本工具，不要改用 Python/AppKit/AppleScript。");
-        }
-        Arc::new(PermissionCheckedTool { inner, spec, root: root.to_path_buf() }) as Arc<dyn agent_kernel::Tool>
-    }).collect();
-    click_path::install(&mut tools, activity);
-    tools
+fn expose(tool: &str) -> bool {
+    // XiaoBan owns runtime distribution and lifecycle. Those tools are for driver operators.
+    !matches!(tool, "set_config" | "get_config" | "check_for_update" | "install_extension"
+        | "install_ffmpeg" | "start_recording" | "stop_recording" | "get_recording_state"
+        | "replay_trajectory" | "parse_visual_regions"
+        | "start_session" | "get_session" | "list_sessions" | "end_session")
 }
 
 struct PermissionCheckedTool {
-    inner: Arc<dyn agent_kernel::Tool>,
-    spec: agent_kernel::ToolSpec,
-    root: std::path::PathBuf,
+    inner: Arc<dyn Tool>,
+    activity: Option<WindowActivity>,
+    #[cfg(target_os = "macos")]
+    permission_probe: Option<Arc<dyn Tool>>,
 }
 
-impl agent_kernel::Tool for PermissionCheckedTool {
-    fn spec(&self) -> &agent_kernel::ToolSpec { &self.spec }
+impl Tool for PermissionCheckedTool {
+    fn spec(&self) -> &agent_kernel::ToolSpec { self.inner.spec() }
     fn resource(&self, _: &serde_json::Value) -> Result<Option<agent_kernel::ToolResource>, String> {
         // Keep observe/click/type sequences together, without blocking unrelated file work.
         Ok(Some(agent_kernel::ToolResource::RunExclusive("computer".into())))
@@ -175,14 +218,21 @@ impl agent_kernel::Tool for PermissionCheckedTool {
         let result = self.execute_result(args, ctx);
         if result.is_error { Err(result.output) } else { Ok(result.output) }
     }
-    fn execute_result(&self, args: serde_json::Value, ctx: &agent_kernel::ToolCtx) -> agent_kernel::ToolResult {
-        if ctx.is_cancelled() { return agent_kernel::ToolResult::error("电脑控制已取消"); }
-        // The nine desktop operations (plus platform-specific query/select_text). Leave future
-        // diagnostic/onboarding MCP tools callable even before authorization.
-        if matches!(self.spec().name.as_str(), "list_apps" | "get_app_state" | "click" | "perform_secondary_action" | "scroll" | "drag" | "type_text" | "press_key" | "set_value" | "query" | "select_text") {
-            if let Err(error) = permissions::check_access(&self.root) { return agent_kernel::ToolResult::error(error); }
+    fn execute_result(&self, args: serde_json::Value, ctx: &ToolCtx) -> ToolResult {
+        if ctx.is_cancelled() { return ToolResult::error("电脑控制已取消"); }
+        #[cfg(target_os = "macos")]
+        if !matches!(self.spec().name.as_str(), "check_permissions" | "health_report" | "get_guide") {
+            let access = self.permission_probe.as_ref().ok_or_else(|| "CUA Driver 缺少系统权限检查工具".to_owned())
+                .and_then(|probe| permissions::check(&probe.execute_result(serde_json::json!({}), ctx)));
+            if let Err(error) = access { return ToolResult::error(error); }
         }
-        if ctx.is_cancelled() { return agent_kernel::ToolResult::error("电脑控制已取消"); }
+        if ctx.is_cancelled() { return ToolResult::error("电脑控制已取消"); }
+        let _indicator = if self.spec().name == "run_steps" {
+            self.activity.as_ref().and_then(|show| {
+                let window = u32::try_from(args["window_id"].as_u64()?).ok()?;
+                Some(show(window))
+            })
+        } else { None };
         self.inner.execute_result(args, ctx)
     }
     fn on_run_end(&self, end: &agent_kernel::RunEnd) -> Result<(), String> { self.inner.on_run_end(end) }
@@ -204,6 +254,7 @@ mod tests {
             let file = root.join(executable_relative());
             fs::create_dir_all(file.parent().unwrap()).unwrap();
             fs::write(&file, b"fixture").unwrap();
+            if cfg!(windows) { fs::write(root.join("cua-driver-uia.exe"), b"fixture").unwrap(); }
             #[cfg(unix)]
             {
                 use std::os::unix::fs::PermissionsExt;
@@ -226,7 +277,7 @@ mod tests {
     #[test]
     fn starts_only_the_bundled_native_executable() {
         let runtime = Runtime::new(&runtime_target());
-        let config = config(&runtime.0).unwrap();
+        let config = config(&runtime.0, &["mcp"]).unwrap();
         assert_eq!(
             Path::new(&config.command),
             runtime
@@ -243,12 +294,12 @@ mod tests {
     #[test]
     fn missing_or_wrong_platform_runtime_fails_without_external_fallback() {
         let runtime = Runtime::new("wrong-platform");
-        assert!(config(&runtime.0)
+        assert!(config(&runtime.0, &["mcp"])
             .unwrap_err()
             .to_string()
             .contains("平台不匹配"));
         fs::remove_file(runtime.0.join("runtime.json")).unwrap();
-        assert!(config(&runtime.0)
+        assert!(config(&runtime.0, &["mcp"])
             .unwrap_err()
             .to_string()
             .contains("引擎缺失"));
@@ -258,7 +309,7 @@ mod tests {
     fn missing_executable_is_reported() {
         let runtime = Runtime::new(&runtime_target());
         fs::remove_file(runtime.0.join(executable_relative())).unwrap();
-        assert!(config(&runtime.0)
+        assert!(config(&runtime.0, &["mcp"])
             .unwrap_err()
             .to_string()
             .contains("程序缺失"));
@@ -279,9 +330,10 @@ mod tests {
         struct Action(ToolSpec);
         impl Tool for Action { fn spec(&self) -> &ToolSpec { &self.0 } }
         let tool = PermissionCheckedTool {
-            spec: ToolSpec::new("click", "fixture", serde_json::json!({"type":"object"})),
             inner: Arc::new(Action(ToolSpec::new("click", "fixture", serde_json::json!({"type":"object"})))),
-            root: std::path::PathBuf::new(),
+            activity: None,
+            #[cfg(target_os = "macos")]
+            permission_probe: None,
         };
         assert_eq!(tool.resource(&serde_json::json!({})).unwrap(), Some(ToolResource::RunExclusive("computer".into())));
     }
@@ -299,17 +351,34 @@ mod tests {
                 ToolResult::ok("clicked").with_part(agent_kernel::Part::Image { url: "data:image/png;base64,AA==".into() })
             }
         }
-        let runtime = Runtime::new(&runtime_target());
-        let doctor = runtime.0.join(executable_relative());
+        struct Probe { spec: ToolSpec, granted: AtomicBool }
+        impl Tool for Probe {
+            fn spec(&self) -> &ToolSpec { &self.spec }
+            fn execute_result(&self, _: serde_json::Value, _: &ToolCtx) -> ToolResult {
+                let mut result = ToolResult::ok("");
+                result.structured_content = Some(serde_json::json!({
+                    "accessibility": self.granted.load(Ordering::SeqCst),
+                    "screen_recording": true,
+                }));
+                result
+            }
+        }
         let calls = Arc::new(AtomicUsize::new(0));
-        let tool = PermissionCheckedTool { root: runtime.0.clone(), spec: ToolSpec::new("click", "fixture", serde_json::json!({"type":"object"})), inner: Arc::new(Action {
-            calls: calls.clone(), spec: ToolSpec::new("click", "fixture", serde_json::json!({"type":"object"})),
-        }) };
-        fs::write(&doctor, "#!/bin/sh\n[ \"$1\" = doctor ] && [ \"$2\" = --json ] || exit 1\nprintf '%s' '{\"allGranted\":true,\"accessibilityTrusted\":false,\"screenCaptureGranted\":true}'\n").unwrap();
+        let probe = Arc::new(Probe {
+            spec: ToolSpec::new("check_permissions", "fixture", serde_json::json!({"type":"object"})),
+            granted: AtomicBool::new(false),
+        });
+        let tool = PermissionCheckedTool {
+            activity: None,
+            permission_probe: Some(probe.clone()),
+            inner: Arc::new(Action {
+                calls: calls.clone(), spec: ToolSpec::new("click", "fixture", serde_json::json!({"type":"object"})),
+            }),
+        };
         let denied = tool.execute_result(serde_json::json!({}), &ToolCtx::detached("test"));
         assert!(denied.is_error && denied.output.contains("computer_use_permission_required"));
         assert_eq!(calls.load(Ordering::SeqCst), 0);
-        fs::write(&doctor, "#!/bin/sh\nprintf '%s' '{\"accessibilityTrusted\":true,\"screenCaptureGranted\":true}'\n").unwrap();
+        probe.granted.store(true, Ordering::SeqCst);
         let granted = tool.execute_result(serde_json::json!({}), &ToolCtx::detached("test"));
         assert!(!granted.is_error);
         assert_eq!(calls.load(Ordering::SeqCst), 1);
@@ -317,35 +386,29 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires the prepared native runtime; read-only permission/signature diagnosis"]
-    fn real_bundled_engine_permission_diagnosis() {
-        let root = std::env::var_os("XIAOBAN_COMPUTER_USE_RUNTIME").expect("set XIAOBAN_COMPUTER_USE_RUNTIME");
-        let state = permissions::diagnose(Path::new(&root)).unwrap();
-        #[cfg(target_os = "macos")]
-        {
-            assert!(state["permissions"]["allGranted"].is_boolean());
-            assert_eq!(state["stableSigningIdentity"], true);
-        }
-        println!("{state}");
-    }
-
-    #[test]
     #[ignore = "requires the prepared native runtime; only discovers tools, does not control the desktop"]
     fn real_bundled_engine_discovers_tools() {
         let root = std::env::var_os("XIAOBAN_COMPUTER_USE_RUNTIME")
             .expect("set XIAOBAN_COMPUTER_USE_RUNTIME to the prepared runtime directory");
-        let client = spawn(Path::new(&root)).unwrap();
-        let tools = client.tools();
+        let driver = spawn_cancellable(Path::new(&root), "xyz.xiaban.desktop-wallpaper", Arc::new(AtomicBool::new(false))).unwrap();
+        let tools = driver.tools(None);
         let names: Vec<_> = tools.iter().map(|tool| tool.spec().name.as_str()).collect();
         assert!(names.contains(&"list_apps") && names.contains(&"click"), "{names:?}");
-        let state = tools.iter().find(|tool| tool.spec().name == "get_app_state")
+        let state = tools.iter().find(|tool| tool.spec().name == "get_window_state")
             .expect("the native engine must offer window observation");
         let properties = &state.spec().schema["properties"];
-        for option in ["include_ax", "include_screenshot"] {
+        for option in ["include_accessibility_tree", "include_screenshot"] {
             assert_eq!(properties[option]["type"], "boolean", "{option}");
         }
+        assert!(names.contains(&"list_windows") && names.contains(&"run_steps"), "{names:?}");
+        assert!(!names.contains(&"install_extension") && !names.contains(&"start_recording"));
         #[cfg(target_os = "macos")]
-        assert!(names.contains(&"query") && names.contains(&"select_text"), "{names:?}");
-        println!("Real bundled MCP tools: {names:?}");
+        {
+            assert_eq!(driver.permissions().unwrap()["source"]["attribution"], "host");
+            let socket = driver.daemon.socket();
+            driver.close();
+            assert!(!driver.is_connected());
+            assert!(std::os::unix::net::UnixStream::connect(socket).is_err());
+        }
     }
 }
