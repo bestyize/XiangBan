@@ -1,11 +1,10 @@
 // Build-time only. End users run the native engine, without npm/Node.js.
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { chmod, cp, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
+import { chmod, copyFile, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ensureSigningIdentity, signingKeychainArgs, verifyStableSignature } from '../../../../.github/signing/identity.mjs';
 
 export const lock = JSON.parse(await readFile(new URL('../runtime-lock.json', import.meta.url), 'utf8'));
 
@@ -13,10 +12,13 @@ export function targetSpec(triple) {
   const arch = /^(aarch64|arm64)-/.test(triple) ? 'arm64' : /^x86_64-/.test(triple) ? 'x64' : null;
   const platform = /-apple-darwin$/.test(triple) ? 'darwin' : /-pc-windows-msvc$/.test(triple) ? 'win32' : /-unknown-linux-gnu$/.test(triple) ? 'linux' : null;
   if (!arch || !platform) throw new Error(`Unsupported Computer Use target: ${triple}`);
-  const nativeArch = arch === 'x64' ? 'amd64' : 'arm64';
-  const source = platform === 'darwin' ? 'dist/Open Computer Use.app' : `dist/${platform === 'win32' ? 'windows' : 'linux'}/${nativeArch}/open-computer-use${platform === 'win32' ? '.exe' : ''}`;
-  const executable = platform === 'darwin' ? 'Open Computer Use.app/Contents/MacOS/OpenComputerUse' : path.basename(source);
-  return { triple, platform, arch, key: `${platform}-${arch}`, source, executable };
+  const nativeArch = arch === 'x64' ? 'x86_64' : 'arm64';
+  const executable = platform === 'win32' ? 'cua-driver.exe' : 'cua-driver';
+  const binaries = platform === 'win32' ? [executable, 'cua-driver-uia.exe'] : [executable];
+  const asset = platform === 'darwin' ? 'darwin-universal-binary.tar.gz'
+    : platform === 'win32' ? `windows-${nativeArch}-binary.zip`
+    : `linux-${nativeArch}-binary.tar.gz`;
+  return { triple, platform, arch, key: `${platform}-${arch}`, asset, binaries };
 }
 
 export function selectedTarget(args, env = process.env) {
@@ -54,85 +56,56 @@ function run(command, args, options = {}) {
   if (result.error || result.status !== 0) throw new Error(`${command} failed: ${result.error?.message || result.status}`);
 }
 
-async function filesIn(root) {
-  const files = [];
-  for (const item of await readdir(root, { withFileTypes: true })) {
-    const name = path.join(root, item.name);
-    if (item.isDirectory()) files.push(...await filesIn(name));
-    else if (item.isFile()) files.push(name);
-    else throw new Error(`Unexpected symbolic link in runtime: ${name}`);
-  }
-  return files;
+function verifyDriverSignature(file) {
+  run('/usr/bin/codesign', ['--verify', '--strict',
+    '-R=anchor apple generic and identifier "cua-driver" and certificate leaf[subject.OU] = "YCK386LBJ7"', file]);
 }
 
 export async function validateRuntime(root, spec) {
-  const entries = await readdir(root);
-  const allowed = new Set(['runtime.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', spec.platform === 'darwin' ? 'Open Computer Use.app' : spec.executable]);
-  if (entries.some(name => !allowed.has(name))) throw new Error(`Unexpected files or another platform in Computer Use runtime: ${entries.join(', ')}`);
+  const entries = await readdir(root, { withFileTypes: true });
+  const allowed = new Set(['runtime.json', 'LICENSE', ...spec.binaries]);
+  if (entries.some(entry => !entry.isFile() || !allowed.has(entry.name))) throw new Error('Unexpected files or another platform in Computer Use runtime');
   const metadata = JSON.parse(await readFile(path.join(root, 'runtime.json'), 'utf8'));
   if (metadata.version !== lock.version || metadata.target !== spec.key) throw new Error(`Computer Use runtime version/target mismatch (expected ${lock.version}, ${spec.key})`);
-  const arches = binaryArchitectures(await readFile(path.join(root, spec.executable)), spec.platform);
-  if (arches.length !== 1 || arches[0] !== spec.arch) throw new Error(`Computer Use binary architecture mismatch: ${arches} vs ${spec.arch}`);
-  if (spec.platform === 'darwin') {
-    for (const file of await filesIn(path.join(root, 'Open Computer Use.app'))) {
-      const data = await readFile(file);
-      if (data.length < 64 || !['cffaedfe', 'cafebabe', 'cafebabf'].includes(data.toString('hex', 0, 4))) continue;
-      const helpers = binaryArchitectures(data, 'darwin');
-      if (helpers.length !== 1 || helpers[0] !== spec.arch) throw new Error(`Computer Use helper architecture mismatch: ${file}`);
-    }
+  for (const name of spec.binaries) {
+    const arches = binaryArchitectures(await readFile(path.join(root, name)), spec.platform);
+    if (arches.length !== 1 || arches[0] !== spec.arch) throw new Error(`Computer Use binary architecture mismatch: ${name}: ${arches} vs ${spec.arch}`);
   }
   await readFile(path.join(root, 'LICENSE'));
-  await readFile(path.join(root, 'THIRD_PARTY_NOTICES.md'));
 }
 
 // Replace the entire output directory so a previous platform cannot leak into a new build.
-export async function stageRuntime(packageRoot, output, spec, { sign = true } = {}) {
+export async function stageRuntime(packageRoot, output, spec) {
   await mkdir(path.dirname(output), { recursive: true });
   const stage = await mkdtemp(`${output}.stage-`);
   try {
-    await cp(path.join(packageRoot, spec.source), path.join(stage, spec.platform === 'darwin' ? 'Open Computer Use.app' : spec.executable), { recursive: true });
-    for (const file of ['LICENSE', 'THIRD_PARTY_NOTICES.md']) await cp(path.join(packageRoot, file), path.join(stage, file));
+    for (const file of ['LICENSE', ...spec.binaries]) await copyFile(path.join(packageRoot, file), path.join(stage, file));
     if (spec.platform === 'darwin') {
-      if (process.platform !== 'darwin') throw new Error('Prepare macOS runtimes on macOS so architecture thinning and code signing can run');
-      const app = path.join(stage, 'Open Computer Use.app');
-      const nativeFiles = [];
-      for (const file of await filesIn(app)) {
-        const data = await readFile(file);
-        // All native helpers must also match the selected architecture.
-        if (data.length < 64 || !['cffaedfe', 'cafebabe', 'cafebabf'].includes(data.toString('hex', 0, 4))) continue;
-        const arches = binaryArchitectures(data, 'darwin');
-        if (!arches.includes(spec.arch)) throw new Error(`Wrong macOS helper architecture: ${file}`);
-        if (arches.length > 1) {
-          const thin = `${file}.thin`;
-          run('/usr/bin/lipo', [file, '-thin', spec.arch === 'x64' ? 'x86_64' : 'arm64', '-output', thin]);
-          await rename(thin, file);
-        }
-        await chmod(file, 0o755);
-        nativeFiles.push(file);
-      }
-      if (sign) {
-        const identity = ensureSigningIdentity();
-        // Sign inside out with the same identity as the containing XiaoBan app.
-        for (const file of nativeFiles) run('/usr/bin/codesign', ['--force', '--timestamp=none', '--sign', identity, ...signingKeychainArgs(), '--preserve-metadata=entitlements', file]);
-        const bundles = new Set();
-        for (const file of await filesIn(app)) {
-          let parent = path.dirname(file);
-          while (parent.startsWith(app)) {
-            if (/\.(app|bundle|framework|xpc)$/.test(parent)) bundles.add(parent);
-            if (parent === app) break;
-            parent = path.dirname(parent);
-          }
-        }
-        for (const bundle of [...bundles].sort((a, b) => b.length - a.length)) run('/usr/bin/codesign', ['--force', '--timestamp=none', '--sign', identity, ...signingKeychainArgs(), '--preserve-metadata=entitlements', bundle]);
-        run('/usr/bin/codesign', ['--verify', '--deep', '--strict', app]);
-        verifyStableSignature(app);
-      }
-    } else if (spec.platform === 'linux') await chmod(path.join(stage, spec.executable), 0o755);
-    await writeFile(path.join(stage, 'runtime.json'), JSON.stringify({ version: lock.version, target: spec.key, source: lock.url }, null, 2) + '\n');
+      if (process.platform !== 'darwin') throw new Error('Prepare macOS runtimes on macOS');
+      const file = path.join(stage, spec.binaries[0]);
+      const thin = `${file}.thin`;
+      run('/usr/bin/lipo', [file, '-thin', spec.arch === 'x64' ? 'x86_64' : 'arm64', '-output', thin]);
+      await rename(thin, file);
+      verifyDriverSignature(file);
+    }
+    if (spec.platform !== 'win32') await chmod(path.join(stage, spec.binaries[0]), 0o755);
+    const source = `${lock.release}/cua-driver-rs-${lock.version}-${spec.asset}`;
+    await writeFile(path.join(stage, 'runtime.json'), JSON.stringify({ version: lock.version, target: spec.key, source }, null, 2) + '\n');
     await validateRuntime(stage, spec);
     await rm(output, { recursive: true, force: true });
     await rename(stage, output);
   } finally { await rm(stage, { recursive: true, force: true }); }
+}
+
+async function verifiedDownload(url, sha256, destination) {
+  const valid = data => data && createHash('sha256').update(data).digest('hex') === sha256;
+  const cached = await readFile(destination).catch(() => null);
+  if (valid(cached)) return;
+  const response = await fetch(url, { signal: AbortSignal.timeout(180_000) });
+  if (!response.ok) throw new Error(`CUA Driver download failed: HTTP ${response.status}`);
+  const data = Buffer.from(await response.arrayBuffer());
+  if (!valid(data)) throw new Error(`CUA Driver SHA-256 mismatch: ${url}`);
+  await writeFile(destination, data);
 }
 
 export async function prepareRuntime(args = process.argv.slice(2)) {
@@ -143,35 +116,25 @@ export async function prepareRuntime(args = process.argv.slice(2)) {
   if (args.includes('--check')) {
     await validateRuntime(output, spec);
     if (spec.platform === 'darwin' && process.platform === 'darwin') {
-      run('/usr/bin/codesign', ['--verify', '--deep', '--strict', path.join(output, 'Open Computer Use.app')]);
-      verifyStableSignature(path.join(output, 'Open Computer Use.app'));
+      verifyDriverSignature(path.join(output, spec.binaries[0]));
     }
-    console.log(`Verified Open Computer Use ${lock.version}: ${spec.key}`);
+    console.log(`Verified CUA Driver ${lock.version}: ${spec.key}`);
     return;
   }
-  // A cached download is always checked again against the committed integrity.
-  const cache = path.join(tmpdir(), 'xiaoban-computer-use', lock.version);
-  const archive = path.join(cache, 'package.tgz');
+  const cache = path.join(tmpdir(), 'xiaoban-cua-driver-artifacts', lock.version);
+  const name = `cua-driver-rs-${lock.version}-${spec.asset}`;
   await mkdir(cache, { recursive: true });
-  let data;
-  try { data = await readFile(archive); } catch {}
-  const valid = value => value && `sha512-${createHash('sha512').update(value).digest('base64')}` === lock.integrity;
-  if (!valid(data)) {
-    console.log(`Downloading Open Computer Use ${lock.version} for ${spec.key} (build time only)…`);
-    const response = await fetch(lock.url, { signal: AbortSignal.timeout(180_000) });
-    if (!response.ok) throw new Error(`Runtime download failed: HTTP ${response.status}`);
-    data = Buffer.from(await response.arrayBuffer());
-    if (!valid(data)) throw new Error('Open Computer Use archive integrity mismatch');
-    await writeFile(archive, data);
-  }
   const unpack = await mkdtemp(path.join(cache, 'extract-'));
   try {
-    // Extract only the selected native artifact plus attribution. Never run npm lifecycle scripts.
-    // Use relative archive path, forward slashes and cwd to avoid Windows drive colon (e.g. C:)
-    // and backslashes being parsed as escape sequences by GNU tar.
-    run('tar', ['-xzf', path.basename(archive), '-C', unpack.replaceAll('\\', '/'), `package/${spec.source}`, 'package/LICENSE', 'package/THIRD_PARTY_NOTICES.md'], { cwd: cache });
-    await stageRuntime(path.join(unpack, 'package'), output, spec);
-    console.log(`Bundled Open Computer Use ${lock.version}: ${spec.key}`);
+    await Promise.all([
+      verifiedDownload(`${lock.release}/${name}`, lock.assets[spec.asset], path.join(cache, name)),
+      verifiedDownload(lock.license.url, lock.license.sha256, path.join(cache, 'LICENSE')),
+    ]);
+    // Select just the MCP executable and the Windows UI Automation process from the official archives.
+    run('tar', ['-xf', name, '-C', unpack.replaceAll('\\', '/'), ...spec.binaries], { cwd: cache });
+    await copyFile(path.join(cache, 'LICENSE'), path.join(unpack, 'LICENSE'));
+    await stageRuntime(unpack, output, spec);
+    console.log(`Prepared CUA Driver ${lock.version}: ${spec.key}`);
   } finally { await rm(unpack, { recursive: true, force: true }); }
 }
 

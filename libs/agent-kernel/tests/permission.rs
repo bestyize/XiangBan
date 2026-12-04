@@ -508,6 +508,36 @@ fn changing_modes_resumes_only_ordinary_pending_calls_in_that_session() {
 }
 
 #[test]
+fn switching_to_unattended_auto_resumes_a_flagged_call_without_a_user_reply() {
+    use std::sync::mpsc;
+    use std::time::Duration;
+
+    let (ready_tx, ready_rx) = mpsc::channel();
+    let (_answer_tx, answer_rx) = mpsc::channel();
+    let (decision_tx, decision_rx) = mpsc::channel();
+    let answers = Mutex::new(answer_rx);
+    let permission = Arc::new(Permission::new(PermissionMode::Ask, move |request: &ApprovalRequest<'_>| {
+        ready_tx.send(()).unwrap();
+        let answer = request.wait_for_approval_with_source(&answers.lock().unwrap());
+        decision_tx.send(answer).unwrap();
+        answer.map_or(Approval::Deny, |(approval, _)| approval)
+    }).unattended_auto_for(|session| session == "desktop").deny_tool("disabled"));
+    let pending = permission.clone();
+    let worker = std::thread::spawn(move || {
+        let spec = spec("drag").require_confirmation("MCP destructive hint");
+        let call = ToolCall { id: "call".into(), name: spec.name.clone(), arguments: "{}".into() };
+        pending.before_tool(&ToolCtx::detached("desktop"), &call, &serde_json::json!({}), &spec)
+    });
+    ready_rx.recv_timeout(Duration::from_secs(2)).unwrap();
+    permission.set_session_mode("desktop", PermissionMode::Auto);
+    assert_eq!(decision_rx.recv_timeout(Duration::from_secs(2)).unwrap(), Some((Approval::Once, true)));
+    assert!(matches!(worker.join().unwrap(), ToolGate::Proceed));
+
+    let disabled = ToolCall { id: "disabled".into(), name: "disabled".into(), arguments: "{}".into() };
+    assert!(matches!(permission.before_tool(&ToolCtx::detached("desktop"), &disabled, &serde_json::json!({}), &spec("disabled")), ToolGate::Block(_)));
+}
+
+#[test]
 fn dynamic_dispatch_validates_and_authorizes_the_pinned_target_before_resources() {
     struct Target { spec:ToolSpec, resources:Arc<AtomicUsize>, runs:Arc<AtomicUsize> }
     impl Tool for Target {

@@ -22,7 +22,8 @@ const TOOL_LABELS: Record<string, string> = {
   request_accessibility_permission: '打开系统权限设置',
   computer_use_diagnose: '检查电脑控制权限',
   computer_use_repair_permissions: '修复电脑控制旧授权',
-  list_apps: '查看应用列表', get_app_state: '获取窗口状态', click: '模拟点击',
+  list_apps: '查看应用列表', list_windows: '查看窗口列表', get_app_state: '获取窗口状态', get_window_state: '获取窗口状态', click: '模拟点击',
+  run_steps: '操作电脑', run_script: '操作电脑', verify_state: '验证窗口状态',
   type_text: '模拟键盘打字', press_key: '模拟按键', scroll: '模拟滚动',
   drag: '模拟拖拽', set_value: '设置控件值', perform_secondary_action: '触发辅助动作',
 };

@@ -68,15 +68,21 @@ describe('add-capability menu hover interaction', () => {
     expect(wrapper.emitted('use-tool')).toEqual([['computer']]);
     expect(store.navigate).not.toHaveBeenCalled(); wrapper.unmount();
   });
-  it('manages enabled computer control and can request a permission check', async () => {
+  it('opens missing system permissions directly from the enabled tool', async () => {
     const original = vi.mocked(invoke).getMockImplementation()!;
-    vi.mocked(invoke).mockImplementation(async (command, args) => command === 'get_ai_config' ? { openComputerUse: true } as never : command === 'save_ai_preferences' ? { openComputerUse: false } as never : original(command, args));
+    vi.mocked(invoke).mockImplementation(async (command, args) => {
+      if (command === 'get_ai_config') return { openComputerUse: true } as never;
+      if (command === 'save_ai_preferences') return { openComputerUse: false } as never;
+      if (command === 'request_system_permissions') return { message: '已打开「辅助功能」。' } as never;
+      return original(command, args);
+    });
     const { wrapper } = setup(true);
     await wrapper.get('[data-testid=chat-add-menu]').trigger('click'); await wrapper.get('[data-testid=chat-add-tools]').trigger('click');
     await wrapper.get('[data-testid=chat-tool-computer-manage]').trigger('click'); await flushPromises();
     expect(wrapper.get('[data-testid=chat-computer-settings]').text()).toContain('已启用');
-    await wrapper.get('[data-testid=chat-computer-check]').trigger('click');
-    expect(wrapper.emitted('check-computer-permissions')).toHaveLength(1);
+    await wrapper.get('[data-testid=chat-computer-check]').trigger('click'); await flushPromises();
+    expect(invoke).toHaveBeenCalledWith('request_system_permissions');
+    expect(wrapper.props('store').notify).toHaveBeenCalledWith('已打开「辅助功能」。');
     await wrapper.get('[data-testid=chat-add-menu]').trigger('click'); await wrapper.get('[data-testid=chat-add-tools]').trigger('click');
     await wrapper.get('[data-testid=chat-tool-computer-manage]').trigger('click'); await flushPromises();
     await wrapper.get('[data-testid=chat-computer-toggle]').trigger('click'); await flushPromises();

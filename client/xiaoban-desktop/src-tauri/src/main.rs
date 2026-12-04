@@ -1071,6 +1071,7 @@ fn main() {
                 });
                 return Ok(());
             }
+            computer_runtime::start(app.handle());
             chat::goals::resume_pending(app.handle());
             phone_link::start(app.handle());
             voice_service::start(app.handle());

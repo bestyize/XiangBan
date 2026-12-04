@@ -33,6 +33,7 @@ pub mod image_generation;
 mod web_search;
 pub mod assets;
 mod delivery;
+mod computer_outcome;
 mod tool_discovery;
 mod game_draft;
 pub mod delegation_tools;
@@ -63,7 +64,7 @@ pub(crate) mod store_market;
 mod sessions;
 pub mod search;
 
-use agent_computer_use_tools::{SKILL as COMPUTER_USE_SKILL, SKILL_NAME as COMPUTER_USE_SKILL_NAME, SKILL_ORIGIN_MARKER};
+use agent_computer_use_tools::{Driver as ComputerUseDriver, SKILL as COMPUTER_USE_SKILL, SKILL_NAME as COMPUTER_USE_SKILL_NAME, SKILL_ORIGIN_MARKER};
 use agent_kernel::builtin::fs::{fs_tools, fs_write_tools};
 use agent_file_tools::{Attachment, AttachmentInput, AttachmentStore, AttachmentHistory, AttachmentContext, ReadFile};
 use agent_kernel::builtin::{AskUser, Question, Shell, Subagent, TimeNow, Todo, WebFetch};
@@ -206,7 +207,7 @@ pub struct ChatState {
     pub(crate) delegation: Arc<agent_bridge::delegation::DelegationManager>,
     /// The computer-control server, started once and shared by answers while it stays connected, instead of a
     /// new process for every message.
-    computer_use: Mutex<Option<Arc<agent_kernel::mcp::McpClient>>>,
+    computer_use: Mutex<Option<Arc<ComputerUseDriver>>>,
 }
 
 impl ChatState {
@@ -320,7 +321,7 @@ fn ask_approval(app: &tauri::AppHandle, broker: &Broker, request: &ApprovalReque
             "externalPath": external_path,
         }),
     );
-    let decision = request.wait_for_approval(&rx).unwrap_or(Approval::Deny);
+    let (decision, automatic) = request.wait_for_approval_with_source(&rx).unwrap_or((Approval::Deny, false));
     broker.close_approval(&id);
     if external_path && decision != Approval::Deny && !request.is_cancelled() {
         if let Some(path) = approved_target {
@@ -340,7 +341,7 @@ fn ask_approval(app: &tauri::AppHandle, broker: &Broker, request: &ApprovalReque
     }
     // A pending local command can resume automatically when the user switches modes. That alone does
     // not authorize leaving the optional sandbox. Phone runs keep their existing flagged-command grants.
-    if decision == Approval::Once && !request.is_cancelled() && request.danger.is_some()
+    if decision == Approval::Once && !automatic && !request.is_cancelled() && request.danger.is_some()
         && matches!(request.tool, "shell" | "process_start")
         && (request.arguments["outside_sandbox"].as_bool() == Some(true)
             || lock(&app.state::<ChatState>().remote_runs).contains(request.session))
@@ -589,7 +590,7 @@ struct Parts<'a> {
     utc_offset_minutes: i32,
     open_computer_use: bool,
     /// Starts the computer-control server; a parameter so tests never launch a real one.
-    spawn_computer_use: &'a dyn Fn() -> Result<Arc<agent_kernel::mcp::McpClient>, agent_kernel::HarnessError>,
+    spawn_computer_use: &'a dyn Fn() -> Result<Arc<ComputerUseDriver>, agent_kernel::HarnessError>,
     /// Estimated tokens kept in a request before old tool output and old turns are dropped.
     budget: TokenBudget,
     /// Background process tools; `None` in tests that do not need them.
@@ -762,13 +763,13 @@ fn assemble_with_connectors(parts: Parts<'_>, attachments: Vec<Attachment>, conn
             builder.deferred_trusted_tool_arc(tool)
         } else { builder.tool_arc(tool) };
     }
-    if let Some(Ok(mcp_client)) = &computer_use {
+    if let Some(Ok(driver)) = &computer_use {
         #[cfg(target_os = "macos")]
         let activity: Option<agent_computer_use_tools::WindowActivity> = Some(Arc::new(crate::macos::computer_window_activity));
         #[cfg(not(target_os = "macos"))]
         let activity = None;
-        for tool in agent_computer_use_tools::checked_tools_with_activity(mcp_client, &desktop.computer_use_runtime_root()?, activity) {
-            builder = if matches!(tool.spec().name.as_str(), "get_app_state" | "click") {
+        for tool in driver.tools(activity) {
+            builder = if matches!(tool.spec().name.as_str(), "list_windows" | "get_window_state" | "click" | "run_steps") {
                 builder.tool_arc(tool)
             } else { builder.deferred_tool_arc(tool) };
         }
@@ -851,7 +852,33 @@ pub(crate) fn has_active_runs(app: &tauri::AppHandle) -> bool {
 pub fn shutdown_connectors(app:&tauri::AppHandle){
     if let Some(manager)=lock(&app.state::<ChatState>().connectors).as_ref(){manager.shutdown();}
     for (_, manager) in lock(&app.state::<ChatState>().processes).drain(){let _=manager.shutdown();}
-    if let Some(client)=lock(&app.state::<ChatState>().computer_use).take(){client.close();}
+    close_computer_use(app);
+}
+
+pub(crate) fn close_computer_use(app: &tauri::AppHandle) {
+    if let Some(driver) = lock(&app.state::<ChatState>().computer_use).take() { driver.close(); }
+}
+
+pub(crate) fn computer_use_driver(
+    app: &tauri::AppHandle,
+    cancel: &Arc<AtomicBool>,
+) -> Result<Arc<ComputerUseDriver>, agent_kernel::HarnessError> {
+    let state = app.state::<ChatState>();
+    let mut slot = match state.computer_use.try_lock() {
+        Ok(slot) => slot,
+        Err(std::sync::TryLockError::Poisoned(error)) => error.into_inner(),
+        Err(std::sync::TryLockError::WouldBlock) => return Err(agent_kernel::HarnessError::Config(
+            "电脑控制正在其他任务中初始化；基础聊天仍可使用，请稍后再试电脑控制。".into(),
+        )),
+    };
+    if let Some(driver) = slot.as_ref().filter(|driver| driver.is_connected()) {
+        return Ok(driver.clone());
+    }
+    if let Some(driver) = slot.take() { driver.close(); }
+    let root = crate::computer_runtime::ensure(app, cancel).map_err(agent_kernel::HarnessError::Config)?;
+    let driver = agent_computer_use_tools::spawn_cancellable(&root, &app.config().identifier, cancel.clone())?;
+    *slot = Some(driver.clone());
+    Ok(driver)
 }
 
 /// The process manager for `workspace`, made the first time a conversation works there. Conversations in other
@@ -904,22 +931,7 @@ fn build_agent(app: &tauri::AppHandle, config: &AiConfig, key_source: Option<Key
             if let Some(client) = slot.take() { client.close(); }
         }
     }
-    let spawn_computer_use = || {
-        let mut slot = match state.computer_use.try_lock() {
-            Ok(slot) => slot,
-            Err(std::sync::TryLockError::Poisoned(error)) => error.into_inner(),
-            Err(std::sync::TryLockError::WouldBlock) => return Err(agent_kernel::HarnessError::Config(
-                "电脑控制正在其他任务中初始化；基础聊天仍可使用，请稍后再试电脑控制。".into())),
-        };
-        if let Some(client) = slot.as_ref().filter(|client| client.is_connected()) {
-            return Ok(client.clone());
-        }
-        let root = crate::computer_runtime::ensure(app, cancel)
-            .map_err(agent_kernel::HarnessError::Config)?;
-        let client = agent_computer_use_tools::spawn_cancellable(&root,cancel.clone())?;
-        *slot = Some(client.clone());
-        Ok(client)
-    };
+    let spawn_computer_use = || computer_use_driver(app, cancel);
     if cancel.load(Ordering::SeqCst){return Err("任务已取消".into());}
     let connectors=connector_manager(app)?;
     if let Err(e)=connectors::restore_for_chat(&connectors, cancel){if cancel.load(Ordering::SeqCst){return Err("任务已取消".into());}eprintln!("部分 MCP 能力暂不可用：{e}");}
@@ -1626,14 +1638,15 @@ fn send_prepared(app: tauri::AppHandle, session_id: String, text: String, images
                 } else {
                     agent.run_parts_observed(&id, parts_owned, options, &mut observe, &cancel)
                 };
-                // The trace is the source of truth. Do not turn a successful model reply into
-                // a verified business success automatically.
+                // Evaluate final evidence only after a successful stop. Retain the trace for
+                // paused, cancelled and unfinished runs.
                 if let Some(run) = observed_run_id {
                     if journal.inspect(&run).is_ok_and(|i|!i.incomplete_tools.is_empty()){if let Err(e)=handle.state::<ChatState>().permission.require_review(&id){eprintln!("无法保存结果复核要求：{e}");}}
-                    if let Ok((mut outcome, recovered_video)) = task_outcome::inspect_request(&journal, &id, &run, &run_request) {
-                        if executed.is_ok() {
-                            outcome.accept_recovered_delivery(&file_delivery.verified());
-                        }
+                    let verified = file_delivery.verified();
+                    let checks = executed.as_ref().is_ok_and(|summary|
+                        summary.finish == agent_kernel::FinishReason::Stop && !summary.waiting_for_user)
+                        .then_some(task_outcome::FinalChecks { workspace_files: Some((&workspace_owned, &verified)) });
+                    if let Ok((mut outcome, recovered_video)) = task_outcome::inspect_final(&journal, &id, &run, &run_request, checks) {
                         let mut goal_accepted = !is_goal;
                         if let Ok(Some(goal)) = agent_kernel::goals::GoalStore::new(dirs.chat.join("goals")).load(&id) {
                             if goal.state == agent_kernel::goals::GoalState::Completed && goal.last_run_id.as_deref() == Some(&run) {
@@ -1728,7 +1741,7 @@ pub fn chat_run_history(
     if events.iter().any(|event| event.session_id != session_id && !event.session_id.starts_with(&child_prefix)) {
         return Err("运行轨迹与会话不匹配".into());
     }
-    let outcome = task_outcome::load(&Dirs::of(&app)?.outcomes(), &session_id, &run_id)?;
+    let outcome = task_outcome::restored(&Dirs::of(&app)?.outcomes(), &log, &session_id, &run_id)?;
     Ok(json!({ "inspection": inspection, "events": events, "outcome": outcome }))
 }
 

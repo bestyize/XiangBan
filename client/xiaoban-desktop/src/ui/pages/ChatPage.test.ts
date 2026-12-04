@@ -162,14 +162,14 @@ describe('compact task execution cards', () => {
 });
 
 describe('chat workbench composer actions', () => {
-  it('prepares a permission check without sending or erasing the current draft', async () => {
+  it('opens system permission settings without changing the chat draft', async () => {
     vi.spyOn(builtinTools, 'shouldShowComputerUse').mockReturnValue(true);
-    const h = await open({ get_ai_config: () => ({ openComputerUse: true, model: 'coding-model', activeProvider: 'demo', providers: [{ id: 'demo', name: '演示模型' }] }), chat_invocable_skills: () => [], ai_store_experts_installed: () => [], ai_store_connector_status: () => [] });
+    const h = await open({ get_ai_config: () => ({ openComputerUse: true, model: 'coding-model', activeProvider: 'demo', providers: [{ id: 'demo', name: '演示模型' }] }), request_system_permissions: () => ({ message: '已打开「辅助功能」。' }), chat_invocable_skills: () => [], ai_store_experts_installed: () => [], ai_store_connector_status: () => [] });
     await type('现有草稿'); await click('chat-add-menu'); await click('chat-add-tools'); await click('chat-tool-computer-manage');
     await click('chat-computer-check');
-    expect(textarea().value).toContain('请检查电脑控制所需的系统权限');
-    expect(textarea().value).toContain('现有草稿');
-    expect(q('chat-selected-tool')?.textContent).toContain('操作电脑');
+    expect(textarea().value).toBe('现有草稿');
+    expect(q('chat-selected-tool')).toBeNull();
+    expect(h.commands()).toContain('request_system_permissions');
     expect(h.commands()).not.toContain('chat_send');
   });
   it('keeps a tool selection with the draft and sends it with the task', async () => {

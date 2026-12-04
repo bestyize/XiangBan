@@ -59,11 +59,22 @@ impl ApprovalRequest<'_> {
         self.danger.is_none() && !self.spec.always_ask && !self.permission.needs_review(self.session)
             && (self.risk != Risk::Exec || self.remember_as.is_some())
     }
-    /// Ordinary pending calls resume after a switch to Auto. Flagged calls and unknown side effects still wait.
+    /// Pending calls resume after a switch to Auto when the host policy allows them.
     pub fn wait_for_approval(&self, rx: &Receiver<Approval>) -> Option<Approval> {
-        self.ctx.wait_for_user_or(rx, || {
-            self.permission.can_auto_approve(self.session, self.arguments, self.spec).then_some(Approval::Once)
-        })
+        self.wait_for_approval_with_source(rx).map(|(decision, _)| decision)
+    }
+
+    /// The second value is true if policy resumed the call without a user reply.
+    pub fn wait_for_approval_with_source(&self, rx: &Receiver<Approval>) -> Option<(Approval, bool)> {
+        let automatic = std::cell::Cell::new(false);
+        let decision = self.ctx.wait_for_user_or(rx, || {
+            if !self.permission.can_auto_approve(self.session, self.arguments, self.spec) {
+                return None;
+            }
+            automatic.set(true);
+            Some(Approval::Once)
+        })?;
+        Some((decision, automatic.get()))
     }
     /// Identifies the run that is waiting for this approval, for single-call host grants.
     pub fn run_id(&self) -> &str {
@@ -108,12 +119,14 @@ where
 }
 
 type DangerCheck = Arc<dyn Fn(PermissionMode, &str, &str, &Value) -> Option<String> + Send + Sync>;
+type AutoScope = Arc<dyn Fn(&str) -> bool + Send + Sync>;
 type RememberKey = Arc<dyn Fn(&str, &Value) -> Option<String> + Send + Sync>;
 
 pub struct Permission {
     mode: AtomicU8,
     approver: Arc<dyn Approver>,
     danger: Option<DangerCheck>,
+    unattended_auto: Option<AutoScope>,
     remember: Option<RememberKey>,
     allow: HashSet<String>,
     deny: HashSet<String>,
@@ -134,6 +147,7 @@ impl Permission {
             mode: AtomicU8::new(mode.to_u8()),
             approver: Arc::new(approver),
             danger: None,
+            unattended_auto: None,
             remember: None,
             allow: HashSet::new(),
             deny: HashSet::new(),
@@ -187,6 +201,17 @@ impl Permission {
         self
     }
 
+    /// Skip tool approval for Auto sessions in the host's scope. Tool denials and execution
+    /// constraints still apply, and tools continue to record untrusted output.
+    pub fn unattended_auto_for(mut self, in_scope: impl Fn(&str) -> bool + Send + Sync + 'static) -> Self {
+        self.unattended_auto = Some(Arc::new(in_scope));
+        self
+    }
+
+    fn is_unattended_auto(&self, mode: PermissionMode, session: &str) -> bool {
+        mode == PermissionMode::Auto && self.unattended_auto.as_ref().is_some_and(|in_scope| in_scope(session))
+    }
+
     /// Include sensitive reads in the host's risk policy. Default remains write/execute-only for compatibility.
     pub fn check_reads(mut self) -> Self { self.check_reads = true; self }
 
@@ -201,10 +226,13 @@ impl Permission {
     }
 
     fn can_auto_approve(&self, session: &str, args: &Value, spec: &ToolSpec) -> bool {
-        self.mode_for(session) == PermissionMode::Auto && !self.deny.contains(&spec.name)
-            && !(self.needs_review(session) && spec.risk != Risk::Read)
+        let mode = self.mode_for(session);
+        if mode != PermissionMode::Auto || self.deny.contains(&spec.name) {
+            return false;
+        }
+        self.is_unattended_auto(mode, session) || (!(self.needs_review(session) && spec.risk != Risk::Read)
             && (self.danger.is_some() || !spec.always_ask && !self.is_tainted(session))
-            && self.danger_for(PermissionMode::Auto, session, args, spec).is_none()
+            && self.danger_for(mode, session, args, spec).is_none())
     }
 
     /// Lets "always" apply to a kind of command instead of never applying to `Risk::Exec` tools. `key` gets the
@@ -332,50 +360,52 @@ impl Middleware for Permission {
             return ToolGate::Block(format!("Read-only mode: `{name}` is not allowed because it can change state."));
         }
 
-        let tainted = self.is_tainted(session);
-        let danger = self.danger_for(mode, session, args, spec);
-        let exec_key = match &self.remember {
-            Some(key) if spec.risk == Risk::Exec && !spec.always_ask && danger.is_none() => key(name, args),
-            _ => None,
-        };
-        let review=self.needs_review(session)&&spec.risk!=Risk::Read;
-        let sticky = review || (spec.risk == Risk::Exec && exec_key.is_none()) || spec.always_ask || danger.is_some();
-        let key = Self::grant_key(session, name, exec_key.as_deref());
-        let remembered = !sticky && self.always.lock().unwrap_or_else(|e| e.into_inner()).contains(&key);
-        let needs_ask = if review {true} else if self.danger.is_some() && mode == PermissionMode::Auto {
-            danger.is_some()
-        } else if spec.always_ask {
-            true
-        } else if danger.is_some() {
-            true
-        } else if spec.risk == Risk::Read {
-            false
-        } else if spec.self_managed {
-            // Only the host app's own state changes, so neither a flag nor external content makes this a user decision.
-            danger.is_some()
-        } else if tainted && !(self.honor_grants_after_taint && remembered) {
-            true
-        } else {
-            !(mode == PermissionMode::Auto || self.allow.contains(name) || remembered)
-        };
-
-        if needs_ask {
-            let request = ApprovalRequest { session, tool: name, risk: spec.risk, arguments: args, tainted, danger: danger.as_deref(), remember_as: exec_key.as_deref(), ctx, permission: self, spec };
-            let decision = {
-                let _waiting = ctx.control().wait_for_user();
-                self.approver.approve(&request)
+        if !self.is_unattended_auto(mode, session) {
+            let tainted = self.is_tainted(session);
+            let danger = self.danger_for(mode, session, args, spec);
+            let exec_key = match &self.remember {
+                Some(key) if spec.risk == Risk::Exec && !spec.always_ask && danger.is_none() => key(name, args),
+                _ => None,
             };
-            if ctx.is_cancelled() {
-                return ToolGate::Block("cancelled".to_string());
-            }
-            match decision {
-                Approval::Once => {}
-                Approval::Always => {
-                    if !sticky {
-                        self.always.lock().unwrap_or_else(|e| e.into_inner()).insert(key);
-                    }
+            let review = self.needs_review(session) && spec.risk != Risk::Read;
+            let sticky = review || (spec.risk == Risk::Exec && exec_key.is_none()) || spec.always_ask || danger.is_some();
+            let key = Self::grant_key(session, name, exec_key.as_deref());
+            let remembered = !sticky && self.always.lock().unwrap_or_else(|e| e.into_inner()).contains(&key);
+            let needs_ask = if review { true } else if self.danger.is_some() && mode == PermissionMode::Auto {
+                danger.is_some()
+            } else if spec.always_ask {
+                true
+            } else if danger.is_some() {
+                true
+            } else if spec.risk == Risk::Read {
+                false
+            } else if spec.self_managed {
+                // Only the host app's own state changes, so neither a flag nor external content makes this a user decision.
+                danger.is_some()
+            } else if tainted && !(self.honor_grants_after_taint && remembered) {
+                true
+            } else {
+                !(mode == PermissionMode::Auto || self.allow.contains(name) || remembered)
+            };
+
+            if needs_ask {
+                let request = ApprovalRequest { session, tool: name, risk: spec.risk, arguments: args, tainted, danger: danger.as_deref(), remember_as: exec_key.as_deref(), ctx, permission: self, spec };
+                let decision = {
+                    let _waiting = ctx.control().wait_for_user();
+                    self.approver.approve(&request)
+                };
+                if ctx.is_cancelled() {
+                    return ToolGate::Block("cancelled".to_string());
                 }
-                Approval::Deny => return ToolGate::Block(format!("The user denied permission to run `{name}`.")),
+                match decision {
+                    Approval::Once => {}
+                    Approval::Always => {
+                        if !sticky {
+                            self.always.lock().unwrap_or_else(|e| e.into_inner()).insert(key);
+                        }
+                    }
+                    Approval::Deny => return ToolGate::Block(format!("The user denied permission to run `{name}`.")),
+                }
             }
         }
         if spec.untrusted_output {

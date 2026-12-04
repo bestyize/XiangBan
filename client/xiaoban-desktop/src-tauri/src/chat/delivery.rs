@@ -42,7 +42,7 @@ fn output_verb(text: &str) -> bool {
 
 // Only take a filename immediately following a delivery verb. Other names in the
 // request may be required inputs or references to an existing document.
-fn named_outputs(text: &str) -> impl Iterator<Item = &str> {
+pub(super) fn named_outputs(text: &str) -> impl Iterator<Item = &str> {
     const VERBS: &[&str] = &["生成", "导出", "创建", "写入", "写出", "写 ", "输出", "交付",
         "generate ", "export ", "create ", "write ", "deliver ", "generated ", "exported ", "created "];
     let lower = text.to_ascii_lowercase();
@@ -284,8 +284,8 @@ mod tests {
         let summary = builder.build().unwrap().run_parts_observed("s",
             vec![agent_kernel::Part::Text { text: request.into() }], Default::default(),
             &mut |record| journal.append(&record), &Arc::new(AtomicBool::new(false))).unwrap();
-        let (mut outcome, _) = super::super::task_outcome::inspect_request(&journal, "s", &summary.run_id, request).unwrap();
-        outcome.accept_recovered_delivery(&check.verified());
+        let (outcome, _) = super::super::task_outcome::inspect_final(&journal, "s", &summary.run_id, request,
+            Some(super::super::task_outcome::FinalChecks { workspace_files: Some((&root, &check.verified())) })).unwrap();
         assert_eq!(outcome.status, super::super::task_outcome::Status::Succeeded);
         assert!(outcome.evidence.contains("tool_errors=1"));
         assert_eq!(fs::read_to_string(root.join("report.csv")).unwrap(), "complete report");

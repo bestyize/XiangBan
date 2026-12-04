@@ -25,8 +25,12 @@
 
 回滚时以同样方式原子发布上次的清单。桌面精选作品使用各自的分发描述，Android 随 APK 安装的作品也独立维护。
 
-小伴桌面从同一公开目录下载溟月、锦鲤模型和电脑控制引擎。模型文件及哈希见[桌面模型清单](../../client/xiaoban-desktop/builtin-models.json)。引擎使用 [prepare-runtime.mjs](../../libs/agent-tools/computer-use/scripts/prepare-runtime.mjs) 分别准备 macOS ARM64 和 Windows x64，再打包为 ZIP。包根放 `runtime.json`、许可和第三方声明，以及对应的 `Open Computer Use.app` 或 `open-computer-use.exe`，保留 macOS App 签名及执行权限。
+### 发布桌面 CUA Driver
 
-上传后从公开 HTTPS 地址逐一回读，核对字节数及 SHA-256，再发布携带新清单的客户端。更新[引擎清单](../../client/xiaoban-desktop/src-tauri/src/computer-runtime.json)时，`treeSha256` 按 ZIP 内普通文件的路径排序，依次对「UTF-8 相对路径、一个 NUL 字节、文件 SHA-256 的 32 字节原始值」计算 SHA-256。资源目录保留旧哈希文件供已发布的客户端使用。
+小伴桌面冷启动从公开目录下载 CUA Driver，缓存命中直接复用。用 [prepare-runtime.mjs](../../libs/agent-tools/computer-use/scripts/prepare-runtime.mjs) 从固定官方版本准备 macOS ARM64 和 Windows x64。ZIP 根目录包含 `runtime.json`、`LICENSE` 和驱动程序，Windows 额外保留同目录的 `cua-driver-uia.exe`。Mac 只保留 ARM64，保留上游代码签名和执行权限。
+
+用 ZIP 文件内容的 MD5 命名，按上面的公开文件流程同步到 `/var/www/res.xiangban.xyz/files/`。从公开 HTTPS 地址逐一回读，核对字节数及 SHA-256。更新[引擎清单](../../client/xiaoban-desktop/src-tauri/src/computer-runtime.json)时，`treeSha256` 按 ZIP 内普通文件的相对路径排序，依次写入 UTF-8 路径、一个 NUL 字节和文件 SHA-256 的 32 字节原始值，再对结果计算 SHA-256。资源目录保留旧哈希文件供已发布客户端使用。
+
+溟月、锦鲤模型仍从同一公开目录分发，文件及哈希见[桌面模型清单](../../client/xiaoban-desktop/builtin-models.json)。
 
 论坛公开网页资源更新后，同样对 `forum-web/` 运行索引脚本；不要对包含私有附件的 `forum-content/` 建立公开索引。更换网页产物时先同步资源机，再更新论坛的 HTML 并重启论坛，保留旧的带哈希文件以供已打开的页面使用。

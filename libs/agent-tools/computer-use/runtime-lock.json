@@ -1,5 +1,15 @@
 {
-  "version": "1.1.5",
-  "url": "https://registry.npmjs.org/open-computer-use/-/open-computer-use-1.1.5.tgz",
-  "integrity": "sha512-ZYUy2qhtbF6zNqIQody57J/1tIOuETOCNTJHn/LqA6mmO1ckJw1hknvn9gJpNuatENOFF8FE9lMc5zDnGe60dQ=="
+  "version": "0.73.0",
+  "release": "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.73.0",
+  "license": {
+    "url": "https://raw.githubusercontent.com/trycua/cua/cua-driver-rs-v0.73.0/LICENSE.md",
+    "sha256": "c0779290c1d4783169aa3dbfb55feb505e563ef8a004bbf55298ceffcfbda8d9"
+  },
+  "assets": {
+    "darwin-universal-binary.tar.gz": "0997559cdde4679cfa2df7cca1f2aff5f4c8927e25d488d9447a027cc7232a81",
+    "windows-x86_64-binary.zip": "39302a75c925a7ac842d9b9941f23415d50b8a3151d6d8f69997300902d41b37",
+    "windows-arm64-binary.zip": "42adb4c6538de72ad2fdde7110f1a7cf7d15736783912908e51b823b862d373b",
+    "linux-x86_64-binary.tar.gz": "9822c6744b1f1dc7f48702c6b06dfc08dd116b1772e97fcf5369f6e1dedcac00",
+    "linux-arm64-binary.tar.gz": "ba4a77b75989ded2fd88aecdd67edcc76f3adbae3aa385b7624dc2b1f69a083b"
+  }
 }
