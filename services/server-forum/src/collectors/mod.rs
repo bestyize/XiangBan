@@ -98,7 +98,7 @@ pub async fn start(s: AppState, source: String, scheduled: bool) -> AppResult<Uu
             } else if source == "official_news" {
                 news_sources::collect(&http, &config).await
             } else if source == quota_resets::SOURCE {
-                quota_resets::collect(&http).await
+                quota_resets::collect(&s.pool, &http).await
             } else {
                 model_sources::collect(&source, &secret, &http).await
             }

@@ -6,6 +6,8 @@ use reqwest::Client;
 use serde::Deserialize;
 use serde_json::{json, Value};
 
+mod social;
+
 pub const SOURCE: &str = "quota_resets";
 const MAX_BODY: usize = 1024 * 1024;
 const BACKFILL: &str = include_str!("../../editorial/quota-reset-announcements.json");
@@ -65,7 +67,11 @@ pub fn is_reviewed_backfill(data: &Value) -> bool {
 
 async fn fetch(http: &Client, feed: Feed) -> Result<Vec<u8>, &'static str> {
     let endpoint = format!("https://{}{}", feed.host, feed.path);
-    let mut response = http.get(&endpoint).timeout(std::time::Duration::from_secs(15))
+    fetch_bytes(http, &endpoint).await
+}
+
+async fn fetch_bytes(http: &Client, endpoint: &str) -> Result<Vec<u8>, &'static str> {
+    let mut response = http.get(endpoint).header("User-Agent", "XiangBan-QuotaReset/1.0 (+https://aireset.xiaban.xyz/)").timeout(std::time::Duration::from_secs(15))
         .send().await.map_err(|_| "连接超时或失败")?;
     if !response.status().is_success() || response.url().as_str() != endpoint {
         return Err("来源返回错误或重定向");
@@ -143,7 +149,11 @@ fn parse(feed: Feed, body: &[u8], now: DateTime<Utc>) -> Result<Vec<CollectedIte
     Ok(items)
 }
 
-pub async fn collect(http: &Client) -> Result<Vec<CollectedItem>, String> {
+pub fn can_auto_publish(data: &Value) -> bool {
+    is_reviewed_backfill(data) || social::is_verified_social(data)
+}
+
+pub async fn collect(pool: &sqlx::PgPool, http: &Client) -> Result<Vec<CollectedItem>, String> {
     let now = Utc::now();
     let mut items: Vec<_> = serde_json::from_str::<Vec<Value>>(BACKFILL)
         .map_err(|_| "首批官方公告格式错误")?.into_iter()
@@ -160,7 +170,11 @@ pub async fn collect(http: &Client) -> Result<Vec<CollectedItem>, String> {
             Err(error) => tracing::warn!(source = feed.name, error, "重置监控来源暂不可用"),
         }
     }
-    if available { Ok(items) } else { Err("三个官方状态来源均不可用，稍后重试".into()) }
+    match social::collect(pool, http, now, &items).await {
+        Ok(social) => { available = true; items.extend(social); }
+        Err(error) => tracing::warn!(error, "公开重置公告采集暂不可用"),
+    }
+    if available { Ok(items) } else { Err("重置公告来源均不可用，稍后重试".into()) }
 }
 
 #[cfg(test)]

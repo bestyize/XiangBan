@@ -922,7 +922,7 @@ async fn store_collected_batch(
             if old.is_some() || owned.is_some() || live { continue; }
         }
         let auto_publish = auto_publish || (source == crate::collectors::quota_resets::SOURCE
-            && crate::collectors::quota_resets::is_reviewed_backfill(&item.data));
+            && crate::collectors::quota_resets::can_auto_publish(&item.data));
         let mut input = Input {
             data: item.data,
             sort_order: item.sort_order,

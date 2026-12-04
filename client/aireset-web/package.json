@@ -6,6 +6,6 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node scripts/build.mjs && node scripts/verify-dist.mjs"
+    "test": "node --test scripts/reset-feed.test.mjs && node scripts/build.mjs && node scripts/verify-dist.mjs"
   }
 }

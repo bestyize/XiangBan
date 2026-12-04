@@ -38,7 +38,7 @@ const PAGES = [
     priority: '1.0',
     title: 'AI订阅测评 QuotaReset — ChatGPT Codex、反重力 Antigravity、Claude 额度重置雷达与订阅实测',
     description:
-      'AI订阅测评（QuotaReset）实时追踪 ChatGPT/Codex、反重力 Antigravity 与 Claude 的官方额度全局重置与重置卡动态，并对比各档 AI 订阅的 Token 容量与官方 API 等值。',
+      'AI订阅测评（QuotaReset）汇总公开可核验的 ChatGPT/Codex、反重力 Antigravity 与 Claude 的官方额度全局重置与重置卡动态，并对比各档 AI 订阅的 Token 容量与官方 API 等值。',
     ogTitle: 'AI订阅测评 QuotaReset — ChatGPT Codex、反重力、Claude 额度重置雷达',
     ogDescription:
       '一站追踪 ChatGPT/Codex、反重力 Antigravity、Claude 额度重置动态与主流 AI 订阅套餐实测性价比。',
@@ -192,7 +192,11 @@ function write(rel, content) {
 }
 
 function main() {
-  const src = fs.readFileSync(SRC, 'utf8');
+  const template = fs.readFileSync(SRC, 'utf8');
+  const seed = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'reset-seed.json'), 'utf8'));
+  const encoded = JSON.stringify(seed).replaceAll('<', '\\u003c');
+  const src = template.replace('/* RESET_FEED_BOOTSTRAP */', () =>
+    'const RESET_SEED = ' + encoded + ';\n' + fs.readFileSync(path.join(ROOT, 'src', 'reset-feed.js'), 'utf8'));
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(DIST, { recursive: true });
 

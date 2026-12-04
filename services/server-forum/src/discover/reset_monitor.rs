@@ -60,7 +60,7 @@ impl Platform {
     }
 }
 
-#[derive(Deserialize, PartialEq, Serialize)]
+#[derive(Clone, Copy, Deserialize, Eq, Hash, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 enum EventType {
     Global,
@@ -76,10 +76,14 @@ struct Event {
     kind: EventType,
     at: DateTime<Utc>,
     title: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    title_en: String,
     #[serde(default)]
     summary: String,
     #[serde(default)]
     scope: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    scope_en: String,
     interval_days: Option<f64>,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     source_name: String,
@@ -168,6 +172,8 @@ impl Check for Snapshot {
                 return Err(AppError::BadRequest("记录标识不能重复".into()));
             }
             event.title = clean(&event.title, "记录标题", 160, true)?;
+            event.title_en = clean(&event.title_en, "英文记录标题", 160, false)?;
+            event.scope_en = clean(&event.scope_en, "英文影响范围", 160, false)?;
             event.summary = clean(&event.summary, "记录摘要", 500, false)?;
             event.scope = clean(&event.scope, "影响范围", 160, false)?;
             check_evidence(event, false)?;
@@ -224,6 +230,8 @@ impl Check for Event {
             return Err(AppError::BadRequest("记录标识或公告日期无效".into()));
         }
         self.title = clean(&self.title, "记录标题", 160, true)?;
+        self.title_en = clean(&self.title_en, "英文记录标题", 160, false)?;
+        self.scope_en = clean(&self.scope_en, "英文影响范围", 160, false)?;
         self.summary = clean(&self.summary, "记录摘要", 500, false)?;
         self.scope = clean(&self.scope, "影响范围", 160, false)?;
         check_interval(self.interval_days)?;
@@ -237,7 +245,10 @@ pub fn validate_event(data: Value) -> AppResult<Value> {
 
 fn merge_official(snapshot: &mut Snapshot, events: Vec<Event>) {
     let mut ids: HashSet<_> = snapshot.events.iter().map(|event| event.id.clone()).collect();
-    snapshot.events.extend(events.into_iter().filter(|event| ids.insert(event.id.clone())));
+    let mut urls: HashSet<_> = snapshot.events.iter().filter(|event| !event.source_url.is_empty())
+        .map(|event| (event.platform, event.kind, event.source_url.clone())).collect();
+    snapshot.events.extend(events.into_iter().filter(|event| ids.insert(event.id.clone())
+        && (event.source_url.is_empty() || urls.insert((event.platform, event.kind, event.source_url.clone())))));
     snapshot.events.sort_by(|a, b| b.at.cmp(&a.at).then_with(|| a.id.cmp(&b.id)));
     let today = snapshot.as_of.with_timezone(&Shanghai).date_naive();
     for platform in &mut snapshot.platforms {
@@ -250,15 +261,18 @@ fn merge_official(snapshot: &mut Snapshot, events: Vec<Event>) {
             .collect();
         if platform.source.is_empty() {
             platform.source = latest.source_name.clone();
-            platform.summary = latest.title.clone();
-            platform.count_30d = global.iter().filter(|event| {
-                (0..30).contains(&today.signed_duration_since(event.at.with_timezone(&Shanghai).date_naive()).num_days())
-            }).count() as u16;
-            if platform.average_interval_days.is_none() && global.len() >= 2 {
-                let span_days = (global.first().unwrap().at - global.last().unwrap().at).num_seconds() as f64 / 86_400.0;
-                platform.average_interval_days = Some((span_days / (global.len() - 1) as f64 * 10.0).round() / 10.0);
-            }
         }
+        if platform.summary.is_empty() || global.first().is_some_and(|e| platform.last_global_reset_at.is_none_or(|at| e.at > at)) {
+            platform.summary = latest.title.clone();
+        }
+        let recent: Vec<_> = global.iter().copied().filter(|event| {
+            (0..30).contains(&today.signed_duration_since(event.at.with_timezone(&Shanghai).date_naive()).num_days())
+        }).collect();
+        platform.count_30d = recent.len() as u16;
+        platform.average_interval_days = if recent.len() >= 2 {
+            let span_days = (recent[0].at - recent[recent.len()-1].at).num_seconds() as f64 / 86_400.0;
+            Some((span_days / (recent.len() - 1) as f64 * 10.0).round() / 10.0)
+        } else { None };
         if let Some(last) = global.first().copied().filter(|event| platform.last_global_reset_at.is_none_or(|at| event.at > at)) {
             platform.last_global_reset_at = Some(last.at);
             platform.status = if snapshot.as_of.signed_duration_since(last.at).num_hours() < 72 {

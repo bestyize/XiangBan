@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>AI订阅测评 QuotaReset — ChatGPT Codex、反重力 Antigravity、Claude 额度重置雷达与订阅实测</title>
-<meta name="description" content="AI订阅测评（QuotaReset）实时追踪 ChatGPT/Codex、反重力 Antigravity 与 Claude 的官方额度全局重置与重置卡动态，并对比各档 AI 订阅的 Token 容量与官方 API 等值。" />
+<meta name="description" content="AI订阅测评（QuotaReset）汇总已核验的 ChatGPT/Codex、反重力 Antigravity 与 Claude 的官方额度全局重置与重置卡动态，并对比各档 AI 订阅的 Token 容量与官方 API 等值。" />
 <meta name="robots" content="index,follow,max-image-preview:large" />
 <meta name="theme-color" content="#F5F6F8" />
 <link rel="canonical" href="https://aireset.xiaban.xyz/" />
@@ -1464,10 +1464,10 @@ a.nav-tab { font-family: inherit; }
         <div class="page-head">
           <div>
             <h1 class="page-title" data-i18n="overviewTitle">御三家重置雷达与实测速览</h1>
-            <p class="page-desc" data-i18n="overviewDesc">实时追踪 ChatGPT / Codex、反重力（Antigravity）与 Claude 的官方额度重置、重置卡动态及各档订阅等效 API 实测。</p>
+            <p class="page-desc" data-i18n="overviewDesc">汇总已核验的 ChatGPT / Codex、反重力（Antigravity）与 Claude 的官方额度重置、重置卡动态及各档订阅等效 API 实测。</p>
           </div>
           <div class="head-meta">
-            <span class="live-pill"><span class="live-dot"></span><span data-i18n="livePolling">自动轮询正常 · 60s</span></span>
+            <span class="live-pill"><span class="live-dot"></span><span data-i18n="livePolling">正在读取已核验快照</span></span>
             <div class="tz-switch" role="group" aria-label="时区切换" data-i18n-aria="ariaTz">
               <button type="button" data-tz="UTC+8" class="active" data-i18n="tzBeijing">北京时间</button>
               <button type="button" data-tz="UTC">UTC</button>
@@ -1475,7 +1475,7 @@ a.nav-tab { font-family: inherit; }
           </div>
         </div>
 
-        <p class="notice" data-i18n-html="overviewNotice"><strong>数据说明：</strong>下方重置时间轴与历史记录目前为<strong>演示数据</strong>，官方信源自动接入与人工核验上线前，请勿作为真实重置时间依据；官方公告以 OpenAI、Google、Anthropic 为准。</p>
+        <p class="notice" data-i18n-html="overviewNotice"><strong>数据说明：</strong>自动读取小伴已发布的公开重置记录。时间为官方公告或完成确认的发布时间，不代表每个账户的实际到账时间；手动重置卡不计入自动重置。</p>
 
         <!-- 3-Platform Live Reset Summary Cards -->
         <div class="radar-grid" id="radarGrid"></div>
@@ -1502,7 +1502,7 @@ a.nav-tab { font-family: inherit; }
                 <span class="status-chip ok" id="inspBadge">ChatGPT / Codex · 全局重置</span>
                 <strong id="inspTitle">Codex 额度全局刷新 + 发放 1 张 Banked Reset</strong>
               </div>
-              <span class="inspector-time" id="inspTime">2026-11-27 11:16 (UTC+8)</span>
+              <span class="inspector-time" id="inspTime">—</span>
             </div>
           </div>
         </div>
@@ -1679,14 +1679,14 @@ const I18N = {
     portalTitle: '前往小伴产品门户（xiaban.xyz）',
     langSwitchLabel: 'EN',
     ariaHome: 'AI订阅测评 首页',
-    overviewNotice: '<strong>数据说明：</strong>下方重置时间轴与历史记录目前为<strong>演示数据</strong>，官方信源自动接入与人工核验上线前，请勿作为真实重置时间依据；官方公告以 OpenAI、Google、Anthropic 为准。',
+    overviewNotice: '<strong>数据说明：</strong>自动读取小伴已发布的公开重置记录。时间为官方公告或完成确认的发布时间，不代表每个账户的实际到账时间；手动重置卡不计入自动重置。',
     benchNotice: '<strong>数据来源：</strong>订阅额度数据整理自 <a href="https://modeldial.com/subscriptions" target="_blank" rel="noopener nofollow">ModelDial 订阅额度实测</a>（快照 2026-11-25），本站为独立整理，与 ModelDial 及各厂商无关联；套餐与额度随时可能调整，请以官方为准。',
     footerLinks: '<a href="https://chat.xiangban.xyz/contact" target="_blank" rel="noopener">联系我们</a> · <a href="https://xiaban.xyz" target="_blank" rel="noopener">小伴产品门户</a> · 订阅额度参考 <a href="https://modeldial.com/subscriptions" target="_blank" rel="noopener nofollow">ModelDial</a>',
     overviewTitle: '御三家重置雷达与实测速览',
-    overviewDesc: '实时追踪 ChatGPT / Codex、反重力（Antigravity）与 Claude 的官方额度重置、重置卡动态及各档订阅等效 API 实测。',
-    livePolling: '自动轮询正常 · 60s',
+    overviewDesc: '汇总已核验的 ChatGPT / Codex、反重力（Antigravity）与 Claude 的官方额度重置、重置卡动态及各档订阅等效 API 实测。',
+    livePolling: '最近读取', resetSnapshot:'已核验快照', resetStale:'暂未同步 · 保留上次记录',
     tzBeijing: '北京时间',
-    elapsedLabel: '距上次全局重置已过',
+    elapsedLabel: '距上次确认重置已过',
     filterHint: '筛选记录 ↓',
     filteredHint: '已筛选 · 点此还原',
     timelineTitle: '近 30 天三轨同步重置时间轴',
@@ -1740,7 +1740,7 @@ const I18N = {
     benchFootnote: '说明：单模型满跑口径（OpenAI 默认 97% 缓存命中，Claude 基于高缓存 Agent 负载）；API 等值不直接等同于任务数。',
     benchRefLabel: '参考对照：',
     footerLeft: 'AI订阅测评 QuotaReset · 独立社区项目，与 OpenAI、Google、Anthropic 无官方关联。',
-    footerRight: '注：重置记录为设计稿演示数据；订阅额度按 2026-11-25 公开实测参考口径展示。',
+    footerRight: '注：重置记录来自小伴发布的已核验公告；订阅额度按 2026-11-25 公开实测参考口径展示。',
     mainPrefix: '主力：',
     curBudgetTag: '当前预算档',
     collapse: '收起 ▲',
@@ -1782,14 +1782,14 @@ const I18N = {
     portalTitle: 'Open Xiaoban Product Portal (xiaban.xyz)',
     langSwitchLabel: '中文',
     ariaHome: 'QuotaReset Home',
-    overviewNotice: '<strong>Demo Data Notice:</strong> The reset timeline and history records below are currently <strong>demo data</strong> before automated official feed ingestion &amp; verification go live. Refer to OpenAI, Google, and Anthropic directly for official notices.',
+    overviewNotice: '<strong>Data note:</strong> Automatically reads Xiaoban’s published public reset records. Times are announcement or confirmation times, not individual account refill times. Manual credits do not count as automatic resets.',
     benchNotice: '<strong>Data Source:</strong> Plan quota benchmarks are compiled from <a href="https://modeldial.com/subscriptions" target="_blank" rel="noopener nofollow">ModelDial Subscriptions</a> (2026-11-25 snapshot). Independent compilation with no affiliation to ModelDial or AI vendors; check official sites for live limits.',
     footerLinks: '<a href="https://chat.xiangban.xyz/contact" target="_blank" rel="noopener">Contact</a> · <a href="https://xiaban.xyz" target="_blank" rel="noopener">Xiaoban Portal</a> · Benchmarks ref: <a href="https://modeldial.com/subscriptions" target="_blank" rel="noopener nofollow">ModelDial</a>',
     overviewTitle: 'Big-Three Reset Radar & Snapshot',
-    overviewDesc: 'Live tracking of global quota resets, banked reset cards, and API-equivalent subscription benchmarks across ChatGPT / Codex, Google Antigravity, and Claude.',
-    livePolling: 'Live polling · 60s',
+    overviewDesc: 'Verified records of public quota resets, banked reset cards, and API-equivalent subscription benchmarks across ChatGPT / Codex, Google Antigravity, and Claude.',
+    livePolling: 'Last checked', resetSnapshot:'Verified snapshot', resetStale:'Sync unavailable · keeping prior data',
     tzBeijing: 'UTC+8',
-    elapsedLabel: 'Time since last global reset',
+    elapsedLabel: 'Time since last confirmed reset',
     filterHint: 'Filter logs ↓',
     filteredHint: 'Filtered · Reset',
     timelineTitle: '30-Day Synchronized 3-Track Reset Timeline',
@@ -1843,7 +1843,7 @@ const I18N = {
     benchFootnote: 'Note: Single-model full consumption (OpenAI assumes 97% cached input; Claude uses high-cache agent load). API value ≠ task count.',
     benchRefLabel: 'Reference:',
     footerLeft: 'QuotaReset · AI Plan Review — Independent community project, not affiliated with OpenAI, Google, or Anthropic.',
-    footerRight: 'Note: Reset logs are prototype demo data; plan quotas reflect 2026-11-25 public benchmark estimates.',
+    footerRight: 'Note: Reset records are verified public announcements; plan quotas reflect 2026-11-25 public benchmark estimates.',
     mainPrefix: 'Model: ',
     curBudgetTag: 'Selected tier',
     collapse: 'Hide ▲',
@@ -1872,84 +1872,84 @@ const I18N = {
 const HOUR = 3600 * 1000;
 const DAY = 24 * HOUR;
 
+/* RESET_FEED_BOOTSTRAP */
+const local = (zh,en) => ({zh,en});
 const PLATFORMS = {
-  chatgpt: {
-    id: 'chatgpt',
-    name: { zh: 'ChatGPT / Codex', en: 'ChatGPT / Codex' },
-    trackName: { zh: 'ChatGPT', en: 'ChatGPT' },
-    short: 'GPT',
-    dotClass: 'gpt',
-    sourceHandle: { zh: '信源 @thsottiaux · OpenAI Status', en: 'Source @thsottiaux · OpenAI Status' },
-    lastResetTs: Date.parse('2026-11-27T11:16:00+08:00'),
-    footStats: { zh: '近 30 天重置 4 次 · 平均 7.2 天', en: '4 resets in 30d · Avg 7.2d' },
-    quote: {
-      zh: '「已为 Plus / Pro 订阅触发一次全局 Codex 用量重置，外加 1 张 30 天内可手动激活的重置卡。」',
-      en: '"Triggered a global Codex usage reset for Plus & Pro plans, plus 1 banked reset card valid for 30 days."'
-    },
-    history: [
-      { id: 'gpt-1', date: '2026-11-27 11:16', type: 'global', typeLabel: { zh: '全局重置', en: 'Global Reset' }, scope: { zh: 'Plus / Pro / Team', en: 'Plus / Pro / Team' }, title: { zh: 'Codex 负载扩容完成，全局清零已用额度并赠 1 张重置卡', en: 'Codex capacity expanded: global quota cleared + 1 banked reset card issued' }, source: 'X @thsottiaux', interval: { zh: '6.8 天', en: '6.8d' } },
-      { id: 'gpt-2', date: '2026-11-20 16:05', type: 'banked', typeLabel: { zh: '重置卡', en: 'Reset Card' }, scope: { zh: 'Plus / Pro', en: 'Plus / Pro' }, title: { zh: '周末编码峰值补偿：所有受限流账号发放 1 张免费重置卡', en: 'Weekend peak compensation: 1 free reset card granted to rate-limited accounts' }, source: 'OpenAI Help', interval: { zh: '7.4 天', en: '7.4d' } },
-      { id: 'gpt-3', date: '2026-11-13 06:40', type: 'global', typeLabel: { zh: '全局重置', en: 'Global Reset' }, scope: { zh: '全量订阅', en: 'All Paid Tiers' }, title: { zh: 'GPT-5 Codex 新推理档位上线，同步触发全局额度刷新', en: 'New Codex reasoning tier launched alongside a full global quota refresh' }, source: 'X @thsottiaux', interval: { zh: '8.1 天', en: '8.1d' } },
-      { id: 'gpt-4', date: '2026-11-05 03:20', type: 'policy', typeLabel: { zh: '政策调整', en: 'Policy' }, scope: { zh: 'Pro ($200)', en: 'Pro ($200)' }, title: { zh: '调整长上下文缓存折扣计费口径，同等任务消耗下降约 18%', en: 'Updated long-context cache discount metering; equivalent task burn dropped ~18%' }, source: 'Changelog', interval: { zh: '6.5 天', en: '6.5d' } },
-      { id: 'gpt-5', date: '2026-10-29 14:50', type: 'global', typeLabel: { zh: '全局重置', en: 'Global Reset' }, scope: { zh: 'Plus / Pro', en: 'Plus / Pro' }, title: { zh: '月底集中算力释放，重置当前周限额计数', en: 'Month-end compute release: active weekly quota counters reset' }, source: 'X @thsottiaux', interval: { zh: '—', en: '—' } }
-    ]
-  },
-  antigravity: {
-    id: 'antigravity',
-    name: { zh: '反重力 Antigravity', en: 'Google Antigravity' },
-    trackName: { zh: '反重力', en: 'Antigravity' },
-    short: 'AGY',
-    dotClass: 'ag',
-    sourceHandle: { zh: '信源 @varunmohan · Google AI', en: 'Source @varunmohan · Google AI' },
-    lastResetTs: Date.parse('2026-11-24T02:30:00+08:00'),
-    footStats: { zh: '近 30 天重置 3 次 · 平均 9.8 天', en: '3 resets in 30d · Avg 9.8d' },
-    quote: {
-      zh: '「针对 Gemini 池与 Claude 共享池的 429 抖动完成扩容，已清空受影响账号的周限冷却。」',
-      en: '"Scaled capacity after 429 spikes; weekly cooldowns cleared across both Gemini and shared Claude pools."'
-    },
-    history: [
-      { id: 'ag-1', date: '2026-11-24 02:30', type: 'global', typeLabel: { zh: '全局重置', en: 'Global Reset' }, scope: { zh: 'Pro / Ultra 双池', en: 'Pro / Ultra Pools' }, title: { zh: '集群扩容完成，清空 Gemini 池与 Claude 共享池周限冷却', en: 'Cluster scaling complete: cleared weekly cooldowns for Gemini & shared Claude pools' }, source: 'X @varunmohan', interval: { zh: '9.5 天', en: '9.5d' } },
-      { id: 'ag-2', date: '2026-11-14 14:10', type: 'policy', typeLabel: { zh: '池化调整', en: 'Pool Rule' }, scope: { zh: 'Google AI Pro', en: 'Google AI Pro' }, title: { zh: 'Gemini 4 Neon 纳入 5 小时高频池，降低非峰值消耗倍率', en: 'Gemini 4 Neon added to 5h rolling pool with lower off-peak burn multiplier' }, source: 'Google Blog', interval: { zh: '10.2 天', en: '10.2d' } },
-      { id: 'ag-3', date: '2026-11-04 09:00', type: 'global', typeLabel: { zh: '全局重置', en: 'Global Reset' }, scope: { zh: '全量 Antigravity', en: 'All Antigravity' }, title: { zh: 'IDE 重大版本推送后触发全量额度刷新', en: 'Major IDE release triggered a platform-wide quota refresh' }, source: 'Release Notes', interval: { zh: '9.6 天', en: '9.6d' } },
-      { id: 'ag-4', date: '2026-10-25 19:20', type: 'banked', typeLabel: { zh: '应急点数', en: 'Bonus Credits' }, scope: { zh: 'Ultra 订阅', en: 'Ultra Tier' }, title: { zh: '因跨区认证短暂异常，额外赠送 200 AI Credits 应急额度', en: 'Granted 200 bonus AI Credits following brief cross-region auth disruption' }, source: 'Status Page', interval: { zh: '—', en: '—' } }
-    ]
-  },
-  claude: {
-    id: 'claude',
-    name: { zh: 'Claude / Claude Code', en: 'Claude / Claude Code' },
-    trackName: { zh: 'Claude', en: 'Claude' },
-    short: 'CLD',
-    dotClass: 'claude',
-    sourceHandle: { zh: '信源 Anthropic Status · 社区核验', en: 'Source Anthropic Status · Verified' },
-    lastResetTs: Date.parse('2026-11-17T04:50:00+08:00'),
-    footStats: { zh: '近 30 天重置 2 次 · 1 张补偿卡待领', en: '2 resets in 30d · 1 voucher active' },
-    quote: {
-      zh: '「上次为 Opus 新版发布同步发放的周限额全额重置；目前 Pro / Max 维持常规 5 小时滚动窗口。」',
-      en: '"Last global weekly reset shipped with the Opus update; Pro & Max currently run on standard 5h rolling windows."'
-    },
-    history: [
-      { id: 'cl-1', date: '2026-11-19 22:15', type: 'banked', typeLabel: { zh: '补偿重置', en: 'Voucher' }, scope: { zh: '受影响 Pro / Max', en: 'Impacted Pro / Max' }, title: { zh: '推理节点短暂超时，向受影响账户发放 1 次手动免费重置按钮', en: 'Brief inference timeout: granted 1 manual "Reset for free" voucher in Usage settings' }, source: 'Anthropic Status', interval: { zh: '2.7 天', en: '2.7d' } },
-      { id: 'cl-2', date: '2026-11-17 04:50', type: 'global', typeLabel: { zh: '全局重置', en: 'Global Reset' }, scope: { zh: 'Pro / Max / Ultra', en: 'Pro / Max / Ultra' }, title: { zh: '新版本 Opus 开放体验，全量清零当前 5 小时与周限额', en: 'New Opus release rollout: cleared active 5-hour and weekly usage caps' }, source: 'X @AnthropicAI', interval: { zh: '14.8 天', en: '14.8d' } },
-      { id: 'cl-3', date: '2026-11-02 09:30', type: 'policy', typeLabel: { zh: '限额说明', en: 'Policy' }, scope: { zh: 'Claude Code', en: 'Claude Code' }, title: { zh: '明确 Extended Thinking 计入周限额权重，建议常规任务用默认档', en: 'Clarified Extended Thinking weighting against weekly cap; default effort advised for routine work' }, source: 'Docs Update', interval: { zh: '14.2 天', en: '14.2d' } },
-      { id: 'cl-4', date: '2026-10-19 05:15', type: 'global', typeLabel: { zh: '全局重置', en: 'Global Reset' }, scope: { zh: 'Max / Ultra 订阅', en: 'Max / Ultra' }, title: { zh: '计费口径迁移完成，一次性重置所有 Max 档位周额度', en: 'Billing migration complete: one-time weekly quota reset across Max & Ultra tiers' }, source: 'Email Notice', interval: { zh: '—', en: '—' } }
-    ]
-  }
+  chatgpt: {id:'chatgpt', name:local('ChatGPT / Codex','ChatGPT / Codex'), trackName:local('ChatGPT','ChatGPT'), short:'GPT', dotClass:'gpt', sourceHandle:local('官方出处 · OpenAI','Original sources · OpenAI')},
+  antigravity: {id:'antigravity', name:local('反重力 Antigravity','Google Antigravity'), trackName:local('反重力','Antigravity'), short:'AGY', dotClass:'ag', sourceHandle:local('官方出处 · Google','Original sources · Google')},
+  claude: {id:'claude', name:local('Claude / Claude Code','Claude / Claude Code'), trackName:local('Claude','Claude'), short:'CLD', dotClass:'claude', sourceHandle:local('官方出处 · Anthropic','Original sources · Anthropic')},
 };
+const RESET_API = 'https://chat.xiangban.xyz/api/discover/reset-monitor';
+const RESET_CACHE = 'quota-reset-verified-feed-v1';
+const escReset = ResetFeed.escape;
+const EMPTY_NOTICE = local('暂无可核验记录','No verified records');
+let TIMELINE_EVENTS = [];
+let currentResetData = [];
+let resetFetchBusy = false;
+let resetFetchState = 'snapshot';
+let resetFetchTime = null;
 
-// 30-day Synchronized Timeline Events (dayIndex: 0 = 29 days ago, 29 = today)
-const TIMELINE_EVENTS = [
-  { track: 'chatgpt', day: 1, kind: 'global', label: { zh: 'ChatGPT / Codex · 全局重置', en: 'ChatGPT / Codex · Global Reset' }, title: { zh: '月底算力释放，重置周限额', en: 'Month-end compute release: weekly limits reset' }, time: '2026-10-29 14:50' },
-  { track: 'chatgpt', day: 14, kind: 'global', label: { zh: 'ChatGPT / Codex · 全局重置', en: 'ChatGPT / Codex · Global Reset' }, title: { zh: 'GPT-5 Codex 新推理档位上线全量重置', en: 'New Codex reasoning tier global quota refresh' }, time: '2026-11-13 06:40' },
-  { track: 'chatgpt', day: 21, kind: 'banked', label: { zh: 'ChatGPT / Codex · 重置卡', en: 'ChatGPT / Codex · Reset Card' }, title: { zh: '周末峰值补偿发放 1 张 Banked Reset', en: 'Weekend peak compensation: 1 banked reset card issued' }, time: '2026-11-20 16:05' },
-  { track: 'chatgpt', day: 28, kind: 'global', label: { zh: 'ChatGPT / Codex · 全局重置', en: 'ChatGPT / Codex · Global Reset' }, title: { zh: 'Codex 额度全局刷新 + 发放 1 张 Banked Reset', en: 'Global Codex quota refresh + 1 banked reset card' }, time: '2026-11-27 11:16' },
-
-  { track: 'antigravity', day: 6, kind: 'global', label: { zh: '反重力 Antigravity · 全局重置', en: 'Google Antigravity · Global Reset' }, title: { zh: 'IDE 重大版本推送后触发全量额度刷新', en: 'Platform-wide quota refresh after major IDE update' }, time: '2026-11-04 09:00' },
-  { track: 'antigravity', day: 16, kind: 'banked', label: { zh: '反重力 Antigravity · 政策/池化', en: 'Google Antigravity · Pool Rule' }, title: { zh: 'Gemini 4 Neon 纳入 5h 高频池，降低消耗倍率', en: 'Gemini 4 Neon added to 5h rolling pool with lower burn' }, time: '2026-11-14 14:10' },
-  { track: 'antigravity', day: 25, kind: 'global', label: { zh: '反重力 Antigravity · 全局重置', en: 'Google Antigravity · Global Reset' }, title: { zh: '集群扩容完成，清空 Gemini / Claude 双池周限冷却', en: 'Cluster scaling complete: Gemini & Claude pool cooldowns cleared' }, time: '2026-11-24 02:30' },
-
-  { track: 'claude', day: 18, kind: 'global', label: { zh: 'Claude · 全局重置', en: 'Claude · Global Reset' }, title: { zh: '新版 Opus 开放体验，全量清零 5h 与周限额', en: 'Opus release rollout: 5h and weekly limits cleared' }, time: '2026-11-17 04:50' },
-  { track: 'claude', day: 20, kind: 'banked', label: { zh: 'Claude · 补偿重置卡', en: 'Claude · Voucher' }, title: { zh: '节点超时补偿：发放 1 次手动免费重置券', en: 'Latency incident compensation: 1 manual free reset voucher' }, time: '2026-11-19 22:15' }
-];
+function applyResetData(rows) {
+  const selected = TIMELINE_EVENTS[state.selectedEventIdx]?.id;
+  const merged = ResetFeed.merge(rows, RESET_SEED);
+  for (const p of Object.values(PLATFORMS)) {
+    p.history = merged.filter(r => r.track === p.id);
+    const confirmed = p.history.filter(r => r.type === 'global' && r.date.includes(' '));
+    const recent = confirmed.filter(r => ResetFeed.index(r.at) >= 0 && ResetFeed.index(r.at) <= 29);
+    p.lastResetTs = confirmed.length ? Date.parse(confirmed[0].at) : null;
+    p.quote = p.history[0]?.title || EMPTY_NOTICE;
+    const gaps = recent.length > 1 ? ((Date.parse(recent[0].at) - Date.parse(recent.at(-1).at)) / DAY / (recent.length-1)).toFixed(1) : null;
+    p.footStats = local(
+      '近 30 天确认 '+ recent.length +' 次'+(gaps ? ' · 平均间隔 '+gaps+' 天' : ''),
+      recent.length+' confirmed in 30d'+(gaps ? ' · avg gap '+gaps+'d' : ''),
+    );
+  }
+  TIMELINE_EVENTS = merged.map(r => ({
+    ...r, day:ResetFeed.index(r.at), time:r.date,
+    label:local(PLATFORMS[r.track].name.zh+' · '+r.typeLabel.zh,PLATFORMS[r.track].name.en+' · '+r.typeLabel.en),
+  })).filter(r => r.day >= 0 && r.day <= 29);
+  state.selectedEventIdx = Math.max(0, TIMELINE_EVENTS.findIndex(r => r.id === selected));
+}
+function renderResetFetchState() {
+  const el = document.querySelector('[data-i18n="livePolling"]');
+  if (!el) return;
+  if (resetFetchState === 'live' && resetFetchTime) {
+    const stamp = new Date(resetFetchTime + (state.tz === 'UTC+8' ? 8*HOUR : 0)).toISOString().slice(0,16).replace('T',' ');
+    el.textContent = t('livePolling')+' · '+stamp+' ('+state.tz+')';
+  } else {
+    el.textContent = t(resetFetchState === 'stale' ? 'resetStale' : 'resetSnapshot');
+  }
+}
+function resetSource(row) {
+  return '<a href="' + escReset(row.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' + escReset(row.source) + '</a>';
+}
+async function refreshResetData() {
+  if (location.protocol === 'file:' || state.activeTab !== 'overview' || document.hidden || resetFetchBusy) return;
+  resetFetchBusy = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch(RESET_API, {cache:'no-store', credentials:'omit', signal:controller.signal});
+    if (!response.ok) throw Error('feed unavailable');
+    const rows = ResetFeed.acceptSnapshot(await response.json());
+    if (!rows) throw Error('unusable snapshot');
+    currentResetData = rows;
+    resetFetchTime = Date.now();
+    resetFetchState = 'live';
+    try { localStorage.setItem(RESET_CACHE, JSON.stringify({sample:false,events:rows})); } catch {}
+    applyResetData(currentResetData);
+    renderRadarCards();
+    renderTimeline();
+    renderUnifiedHistory();
+  } catch {
+    // Network/format errors never replace valid history with an empty result.
+    resetFetchState = 'stale';
+  } finally {
+    clearTimeout(timeout);
+    resetFetchBusy = false;
+    renderResetFetchState();
+  }
+}
 
 // Subscription Benchmark Data (Aligned with 2026-11-25 ModelDial /subscriptions scale)
 const BENCHMARKS = [
@@ -2231,7 +2231,7 @@ const state = {
   logPlat: 'all',
   logType: 'all',
   logSearch: '',
-  selectedEventIdx: 3
+  selectedEventIdx: 0
 };
 
 /* ==========================================================================
@@ -2248,6 +2248,7 @@ function L(val) {
 }
 
 function formatElapsed(ts) {
+  if (ts == null) return state.lang === "en" ? "Not confirmed" : "暂无确认";
   const diff = Math.max(0, Date.now() - ts);
   const d = Math.floor(diff / DAY);
   const h = Math.floor((diff % DAY) / HOUR);
@@ -2261,6 +2262,7 @@ function formatElapsed(ts) {
 }
 
 function formatDateByTz(str) {
+  if (!str.includes(' ')) return str;
   if (state.tz === 'UTC+8') return `${str} (UTC+8)`;
   const [datePart, timePart] = str.split(' ');
   if (!timePart) return str;
@@ -2281,13 +2283,14 @@ function agoText(ts) {
 }
 
 function statusChipInfo(ts) {
+  if (ts == null) return {tone:"neutral", text:state.lang === "en" ? "No confirmed automatic reset" : "暂无确认自动重置"};
   const days = (Date.now() - ts) / DAY;
   const tone = days < 2 ? 'ok' : days < 7 ? 'warn' : 'alert';
   let text;
   if (state.lang === 'en') {
     text = tone === 'alert' ? `No reset for ${Math.floor(days)}d` : `Reset ${agoText(ts)}`;
   } else {
-    text = tone === 'alert' ? `${Math.floor(days)} 天未全局重置` : `${agoText(ts)}全局重置`;
+    text = tone === 'alert' ? `${Math.floor(days)} 天未确认重置` : `${agoText(ts)}确认重置`;
   }
   return { tone, text };
 }
@@ -2329,6 +2332,7 @@ function applyI18n() {
   if (TAB_META[state.lang] && TAB_META[state.lang][state.activeTab]) {
     document.title = TAB_META[state.lang][state.activeTab].title;
   }
+  renderResetFetchState();
 }
 
 /* ==========================================================================
@@ -2356,7 +2360,7 @@ function renderRadarCards() {
           <span class="elapsed-label">${t('elapsedLabel')}</span>
           <span class="elapsed-clock mono" data-live-since="${id}">${formatElapsed(p.lastResetTs)}</span>
         </div>
-        <p class="radar-quote">${L(p.quote)}</p>
+        <p class="radar-quote">${escReset(L(p.quote))}</p>
         <div class="radar-foot">
           <span class="num">${L(p.footStats)}</span>
           <span class="radar-link" data-card-hint="${id}">${active ? t('filteredHint') : t('filterHint')}</span>
@@ -2387,7 +2391,7 @@ function renderTimeline() {
         const ev = TIMELINE_EVENTS[evIdx];
         const cls = ev.kind === 'banked' ? 'ev-banked' : `ev-${tr.dot}`;
         const sel = evIdx === state.selectedEventIdx ? 'is-selected' : '';
-        html += `<button type="button" class="day-cell has-event ${cls} ${sel}" data-ev-idx="${evIdx}" title="${L(ev.title)}" aria-label="${L(ev.label)}: ${L(ev.title)}"></button>`;
+        html += `<button type="button" class="day-cell has-event ${cls} ${sel}" data-ev-idx="${evIdx}" title="${escReset(L(ev.title))}" aria-label="${escReset(L(ev.label))}: ${escReset(L(ev.title))}"></button>`;
       } else {
         html += `<div class="day-cell" aria-hidden="true"></div>`;
       }
@@ -2399,10 +2403,10 @@ function renderTimeline() {
   matrix.innerHTML = html;
 
   const ev = TIMELINE_EVENTS[state.selectedEventIdx] || TIMELINE_EVENTS[0];
-  document.getElementById('inspBadge').textContent = L(ev.label);
-  document.getElementById('inspBadge').className = `status-chip ${ev.kind === 'banked' ? 'warn' : 'ok'}`;
-  document.getElementById('inspTitle').textContent = L(ev.title);
-  document.getElementById('inspTime').textContent = formatDateByTz(ev.time);
+  document.getElementById('inspBadge').textContent = (ev ? L(ev.label) : L(EMPTY_NOTICE));
+  document.getElementById('inspBadge').className = `status-chip ${ev?.kind === 'banked' ? 'warn' : 'ok'}`;
+  document.getElementById('inspTitle').textContent = (ev ? L(ev.title) : "—");
+  document.getElementById('inspTime').textContent = (ev ? formatDateByTz(ev.time) : "—");
 }
 
 /* ==========================================================================
@@ -2427,7 +2431,7 @@ function renderUnifiedHistory() {
   const rows = allRows.filter(r => {
     const matchPlat = state.logPlat === 'all' || r.platId === state.logPlat;
     const matchType = state.logType === 'all' || r.type === state.logType;
-    const hay = `${L(r.title)} ${L(r.scope)} ${r.source} ${r.platName}`.toLowerCase();
+    const hay = `${escReset(L(r.title))} ${escReset(L(r.scope))} ${r.source} ${r.platName}`.toLowerCase();
     const matchQ = !q || hay.includes(q);
     return matchPlat && matchType && matchQ;
   });
@@ -2443,11 +2447,11 @@ function renderUnifiedHistory() {
           <span class="tab-dot ${r.platDot}"></span>${r.platName}
         </span>
       </td>
-      <td><span class="status-chip ${r.type === 'global' ? 'ok' : r.type === 'banked' ? 'warn' : 'neutral'}">${L(r.typeLabel)}</span></td>
-      <td style="white-space:nowrap">${L(r.scope)}</td>
-      <td style="font-weight:500">${L(r.title)}</td>
+      <td><span class="status-chip ${r.type === 'global' ? 'ok' : r.type === 'banked' ? 'warn' : 'neutral'}">${escReset(L(r.typeLabel))}</span></td>
+      <td style="white-space:nowrap">${escReset(L(r.scope))}</td>
+      <td style="font-weight:500">${escReset(L(r.title))}</td>
       <td class="mono" style="white-space:nowrap;color:var(--text-muted)">${L(r.interval)}</td>
-      <td class="mono" style="font-size:12px;color:var(--text-muted);white-space:nowrap">${r.source}</td>
+      <td class="mono" style="font-size:12px;color:var(--text-muted);white-space:nowrap">${resetSource(r)}</td>
     </tr>
   `).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:28px">${t('emptyDesktop')}</td></tr>`;
 
@@ -2456,14 +2460,14 @@ function renderUnifiedHistory() {
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
         <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px">
           <span class="tab-dot ${r.platDot}"></span>${r.platName}
-          <span class="status-chip ${r.type === 'global' ? 'ok' : r.type === 'banked' ? 'warn' : 'neutral'}">${L(r.typeLabel)}</span>
+          <span class="status-chip ${r.type === 'global' ? 'ok' : r.type === 'banked' ? 'warn' : 'neutral'}">${escReset(L(r.typeLabel))}</span>
         </span>
         <span class="mono" style="font-size:11.5px;color:var(--text-muted)">${formatDateByTz(r.date)}</span>
       </div>
-      <div style="font-weight:600;font-size:13.5px">${L(r.title)}</div>
+      <div style="font-weight:600;font-size:13.5px">${escReset(L(r.title))}</div>
       <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted)">
-        <span>${t('scopePrefix')}${L(r.scope)}</span>
-        <span class="mono">${t('gapPrefix')}${L(r.interval)} · ${r.source}</span>
+        <span>${t('scopePrefix')}${escReset(L(r.scope))}</span>
+        <span class="mono">${t('gapPrefix')}${L(r.interval)} · ${resetSource(r)}</span>
       </div>
     </div>
   `).join('') : `<div class="m-hist-card" style="text-align:center;color:var(--text-muted)">${t('emptyMobile')}</div>`;
@@ -2876,6 +2880,10 @@ const isHttp = location.protocol.indexOf('http') === 0;
 state.lang = isHttp ? langFromPath() : (document.body.dataset.initialLang || 'zh');
 const initTab = isHttp ? tabFromPath() : (document.body.dataset.initialTab || 'overview');
 state.activeTab = initTab;
+if (location.protocol !== 'file:') try {
+  currentResetData = ResetFeed.acceptSnapshot(JSON.parse(localStorage.getItem(RESET_CACHE) || 'null')) || [];
+} catch {}
+applyResetData(currentResetData);
 applyI18n();
 renderRadarCards();
 renderTimeline();
@@ -2884,6 +2892,11 @@ renderBenchmark();
 updateLiveClocks();
 switchTab(initTab);
 setInterval(updateLiveClocks, 1000);
+void refreshResetData();
+setInterval(refreshResetData, 15*60*1000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && (!resetFetchTime || Date.now()-resetFetchTime >= 15*60*1000)) void refreshResetData();
+});
 </script>
 </body>
 </html>

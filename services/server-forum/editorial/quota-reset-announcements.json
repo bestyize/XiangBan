@@ -1,5 +1,31 @@
 [
   {
+    "id": "chatgpt-x-2128395632465576043",
+    "platform": "chatgpt",
+    "type": "global",
+    "at": "2026-12-03T07:47:17Z",
+    "title": "Tibo 确认第二次 Codex 全局重置完成",
+    "title_en": "Tibo confirmed the second Codex global reset was complete",
+    "scope": "Codex；个人额度到账以用量页为准",
+    "scope_en": "Codex; verify account-level availability in Usage",
+    "source_name": "@thsottiaux (X)",
+    "source_url": "https://x.com/thsottiaux/status/2128395632465576043",
+    "summary": "时间为官方完成公告的发布时间，不代表各账户的实际到账时间。"
+  },
+  {
+    "id": "chatgpt-x-2127987172976529572",
+    "platform": "chatgpt",
+    "type": "global",
+    "at": "2026-12-02T04:44:12Z",
+    "title": "Tibo 确认首次 Codex 全局重置传播完成",
+    "title_en": "Tibo confirmed the first Codex global reset had propagated",
+    "scope": "Codex；后续同帖预告不另计一次",
+    "scope_en": "Codex; the preview for the next reset is not a separate completion",
+    "source_name": "@thsottiaux (X)",
+    "source_url": "https://x.com/thsottiaux/status/2127987172976529572",
+    "summary": "时间为官方完成公告的发布时间，不代表各账户的实际到账时间。"
+  },
+  {
     "id": "antigravity-global-20261201",
     "platform": "antigravity",
     "type": "global",

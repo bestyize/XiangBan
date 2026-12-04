@@ -43,9 +43,9 @@ for (const [name, html, canonical, hrefZh, hrefEn, htmlLang] of pages) {
 // 中文页校验
 check('中文首页品牌为 AI订阅测评', homeZh.includes('AI订阅测评'));
 check('中文首页 title 独立', /<title>AI订阅测评 QuotaReset — ChatGPT Codex/.test(homeZh));
-check('中文首页预渲染 13 条历史记录', count(homeZh, '<td class="mono" style="white-space:nowrap">20') >= 13);
+check('中文首页预渲染至少 14 条已核验记录', count(homeZh, '<td class="mono" style="white-space:nowrap">20') >= 14);
 check('中文首页平台状态标签已生成', /status-chip (ok|warn|alert)" data-status-chip="chatgpt"[^>]*>[^<]+</.test(homeZh));
-check('中文首页含演示数据声明', homeZh.includes('演示数据'));
+check('中文首页含数据说明、无演示数据', homeZh.includes('自动读取小伴已发布') && !homeZh.includes('演示数据'));
 check('中文实测页 title 独立', /<title>AI订阅额度实测对比/.test(benchZh));
 check('中文实测页预渲染 10 档套餐', count(benchZh, 'class="bench-row') >= 10);
 check('中文实测页含 ModelDial 来源声明', benchZh.includes('modeldial.com/subscriptions'));
@@ -53,12 +53,16 @@ check('中文实测页含 ModelDial 来源声明', benchZh.includes('modeldial.c
 // 英文页校验
 check('英文首页 title 为英文', /<title>QuotaReset — ChatGPT Codex, Google Antigravity/.test(homeEn));
 check('英文首页 h1 为英文', homeEn.includes('Big-Three Reset Radar'));
-check('英文首页预渲染 13 条历史记录', count(homeEn, '<td class="mono" style="white-space:nowrap">20') >= 13);
-check('英文首页含英文演示数据声明', homeEn.includes('demo data'));
+check('英文首页预渲染至少 14 条已核验记录', count(homeEn, '<td class="mono" style="white-space:nowrap">20') >= 14);
+check('英文首页含数据说明、无演示数据', homeEn.includes('Automatically reads Xiaoban') && !homeEn.includes('demo data'));
 check('英文实测页 title 为英文', /<title>AI Subscription Quota Benchmarks/.test(benchEn));
 check('英文实测页预渲染 10 档套餐', count(benchEn, 'class="bench-row') >= 10);
 check('英文实测页使用 B/M 单位 (2.9B / 145M)', benchEn.includes('2.9B') && benchEn.includes('145M'));
 check('英文实测页含 ModelDial 来源声明', benchEn.includes('modeldial.com/subscriptions'));
+
+for (const id of ['2127987172976529572', '2128395632465576043', '2127648858826223888', '2120275296637321476']) {
+  check('中英文预渲染包含原始公告 ' + id, [homeZh, homeEn].every(s => new RegExp('href="https://x.com/[^"]+/status/' + id + '"').test(s)));
+}
 
 // 静态辅助文件
 check('robots.txt 含 sitemap', read('robots.txt').includes('Sitemap: https://aireset.xiaban.xyz/sitemap.xml'));
