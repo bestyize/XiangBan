@@ -20,6 +20,8 @@ const isIdea = computed(() => route.name === 'idea-run')
 const ideaId = computed(() => isIdea.value ? ideaPlayerId(route.params.slug) : undefined)
 const builtin = computed(() => typeof route.params.gameId === 'string' ? builtinGame(route.params.gameId) : undefined)
 const fullscreenOrientation = computed(() => {
+  const idea = ideaId.value ? ideaPlayers[ideaId.value] : undefined
+  if (idea && 'orientation' in idea) return idea.orientation
   const game = builtin.value
   if (!game || game.id === 'mbti') return
   return game.orientation === 'landscape' ? 'landscape' : 'portrait'
