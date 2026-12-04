@@ -1,0 +1,123 @@
+{
+  "formatVersion": 1,
+  "stage": {
+    "canvasPx": [
+      1280,
+      1280
+    ],
+    "columns": 50,
+    "rows": 50,
+    "pitchPx": 24,
+    "firstPegCenterPx": [
+      52,
+      52
+    ],
+    "miniBeadMm": 2.6
+  },
+  "shared": {
+    "wood": {
+      "path": "shared/workbench/wood.png",
+      "canvasPx": [
+        1920,
+        1080
+      ]
+    },
+    "pegboard": {
+      "path": "shared/workbench/pegboard.png",
+      "canvasPx": [
+        1280,
+        1280
+      ]
+    },
+    "tubeBead": {
+      "path": "shared/beads/soft-rim/bead.png",
+      "canvasPx": [
+        384,
+        384
+      ],
+      "anchorPx": [
+        192,
+        192
+      ],
+      "drawSizePx": [
+        32,
+        32
+      ],
+      "tint": "multiply",
+      "highlight": {
+        "path": "shared/beads/soft-rim/bead-highlight.png",
+        "blend": "source-over"
+      }
+    },
+    "fusedCell": {
+      "path": "shared/beads/soft-rim/fused-cell.png",
+      "canvasPx": [
+        384,
+        384
+      ],
+      "anchorPx": [
+        192,
+        192
+      ],
+      "drawSizePx": [
+        32,
+        32
+      ],
+      "tint": "multiply"
+    }
+  },
+  "levels": [
+    {
+      "id": "strawberry-corgi",
+      "name": "草莓柯基",
+      "theme": {
+        "accent": "#E6A050",
+        "secondary": "#E94350"
+      },
+      "layout": "levels/strawberry-corgi/layout.json",
+      "placed": "levels/strawberry-corgi/placed.png",
+      "fused": "levels/strawberry-corgi/fused.png",
+      "beadCount": 1389,
+      "colorCount": 12
+    },
+    {
+      "id": "strawberry-bunny",
+      "name": "草莓兔",
+      "theme": {
+        "accent": "#F46D8F",
+        "secondary": "#97D794"
+      },
+      "layout": "levels/strawberry-bunny/layout.json",
+      "placed": "levels/strawberry-bunny/placed.png",
+      "fused": "levels/strawberry-bunny/fused.png",
+      "beadCount": 1225,
+      "colorCount": 7
+    },
+    {
+      "id": "red-rose",
+      "name": "红玫瑰",
+      "theme": {
+        "accent": "#AE1538",
+        "secondary": "#527E51"
+      },
+      "layout": "levels/red-rose/layout.json",
+      "placed": "levels/red-rose/placed.png",
+      "fused": "levels/red-rose/fused.png",
+      "beadCount": 1250,
+      "colorCount": 8
+    },
+    {
+      "id": "clockwork-puppet",
+      "name": "鲁班七号主题机关木偶",
+      "theme": {
+        "accent": "#FAB33F",
+        "secondary": "#2C6270"
+      },
+      "layout": "levels/clockwork-puppet/layout.json",
+      "placed": "levels/clockwork-puppet/placed.png",
+      "fused": "levels/clockwork-puppet/fused.png",
+      "beadCount": 1199,
+      "colorCount": 10
+    }
+  ]
+}

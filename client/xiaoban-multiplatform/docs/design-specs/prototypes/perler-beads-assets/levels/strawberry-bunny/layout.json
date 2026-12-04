@@ -1,0 +1,110 @@
+{
+  "id": "strawberry-bunny",
+  "name": "草莓兔",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    ".............KKKKK................................",
+    "............KKKCCKK...............................",
+    "............KCCCCCK...............................",
+    "...........KKCCCCCKK..............................",
+    "...........KCCCCCCCK..............................",
+    "..........KKCCPPPCCK............KKKKKK............",
+    "..........KCCCPPPCCK...........KKKKKKKKK..........",
+    "..........KCCPPPPPCKK.........KKCCCCCCCKKK........",
+    ".........KKCCPPPPPCKK.........KCCCCCCCCCKKK.......",
+    ".........KCCCPPPPPCCK........KKCACCCCCCCCCKK......",
+    ".........KCCCPPPPPCCK........KCCAAACCCCCCCCK......",
+    ".........KCCCPPPPPCCK.......KKCCPAAACCCCCCCK......",
+    ".........KCCCPPPPPCCKKKKKK..KCCPPPKAAACCCCCK......",
+    ".........KKCCPPPPPCCKKKCCCKKKCCPPPPKKAAAAAKK......",
+    "..........KCCCPPPPCKKCCCCCKKKCPPPPPAKKKKKKK.......",
+    "..........KKCCPPPCCKCCCCCACCKCPPPPAAK.............",
+    "...........KCCCPPCACCCCCCCACCCCPPAAKK.............",
+    "...........KKCCCCCCCCAACCCACCCCCCCKK..............",
+    "............KAACCCCCCAACAAACCCCCCKK...............",
+    "...........KKKCCCCCCCCCAACCCCCCCCCKK..............",
+    "...........KCCCCCCCCCCCCCCCCCKKCCCCK..............",
+    "..........KKCCCCCCKKCCCCCCCCKKWKCCCKK.............",
+    ".........KKCCCCCCKKWKCCCCCCCKKWKCCCCKKK...........",
+    ".........KCCCCCCCKKKKCCCCCCCKKKKCCCCCCK...........",
+    ".........KKCACCCCKKKKCCCPPCCKKWKPPCCCKK...........",
+    ".........KKACCCPPKKKKCCCPCCCCKKPPPPCAKK...........",
+    "........KKCCCCPPPPCCCCCKCKKCCCCPPPPCKK............",
+    "........KCCCCCPPPPCCCCCKCKCCCCCCPPCCK.............",
+    "........KKCCAACCCCCCCCCCCCCCCKGKCCKKKKK...........",
+    ".........KKKAACCCCCCCCCCCCKKKGGGKKKCCCCK..........",
+    "..........KKAAAACCACCCKKKKGGGGGGGGCCCCCK..........",
+    "...........KKAAAAACCKKCCCKGGGKGGGGKCCCCAK.........",
+    "............KKKKACCKCCCCCCKKKKGGGGKKCCCAK.........",
+    "..............KCCCKCCCCCCCKRRKGGKKGKKKAKK.........",
+    "........KKKKKKCCCCKCCCCCCCKRRKKKRKGGKRKK..........",
+    ".......KKKCCKKCCCAACCCCCKKRRRRRRRRKKKRRK..........",
+    ".......KCCCKKCCCCCAAAAAKKRRRRCRRRRRRRRRKK.........",
+    "......KKCCCKCCCCCCCKKKKRRRRRRRRRRRCRRRRRK.........",
+    "......KCCCCACCKKKCCCAKRRRRCRRRRRRRRRRRRKK.........",
+    "......KCCCAACKKCCKCCAKRRRRRRRRCCRRKKKKKK..........",
+    "......KKCCAAKKCCPCKCCKKRRRRRRRRRRKKCCCK...........",
+    ".......KAAAAKCPCPCCKCCKRRRRCCRRRRKCPPCCK..........",
+    ".......KKAAAKCPCCCCKACAKRRRRRRRRKCPCCPCK..........",
+    "........KKKKKCCPPPCKAAAKKRRRRRRKKCCPPCKK..........",
+    "...........KKKCPPCCKAAAAKKKRRKKKCCCPPCK...........",
+    ".............KKKKKKKKKKKKKKKKKKKKKKKKK............",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "K": {
+      "name": "可可棕",
+      "hex": "#592722",
+      "count": 377
+    },
+    "C": {
+      "name": "奶油白",
+      "hex": "#FFF0CB",
+      "count": 514
+    },
+    "A": {
+      "name": "饼干棕",
+      "hex": "#DEA777",
+      "count": 86
+    },
+    "P": {
+      "name": "桃粉",
+      "hex": "#F46D8F",
+      "count": 111
+    },
+    "R": {
+      "name": "草莓红",
+      "hex": "#E52F58",
+      "count": 105
+    },
+    "G": {
+      "name": "薄荷绿",
+      "hex": "#97D794",
+      "count": 28
+    },
+    "W": {
+      "name": "亮白",
+      "hex": "#FFFDFB",
+      "count": 4
+    }
+  },
+  "beadCount": 1225,
+  "pieces": [
+    {
+      "id": "bunny",
+      "name": "草莓兔",
+      "beadCount": 1225,
+      "bounds": {
+        "column": 6,
+        "row": 2,
+        "width": 38,
+        "height": 46
+      }
+    }
+  ]
+}

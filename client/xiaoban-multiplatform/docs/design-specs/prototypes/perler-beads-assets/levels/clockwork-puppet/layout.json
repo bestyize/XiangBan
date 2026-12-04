@@ -1,0 +1,125 @@
+{
+  "id": "clockwork-puppet",
+  "name": "鲁班七号主题机关木偶",
+  "columns": 50,
+  "rows": 50,
+  "empty": ".",
+  "grid": [
+    "..................................................",
+    "..................................................",
+    "...................KKKKK.....KK..KK...............",
+    "..................KYYYYYKK..KOK.KOOK..............",
+    "..................KOKKKKKKKKOOOKOOOOK.............",
+    "................KKKKYYYYYYKKKOOOOOOK..............",
+    ".............KKKYYOYYYYYYKOOOOOKKKOOKKK...........",
+    "............KYYYYYOYYYYYYKOOOOKYYKKOOOK...........",
+    "...........KYOYYYYOYYYYYYKOOOOKYYYKOOOK...........",
+    "...........KOYYYYYOYYYYYYKKKOOOYYYOOKK............",
+    "..........KYOYYYYKKKKTTTTTKOOOOOOOOOK.............",
+    "........KKYYYYYKKTKTTTTTTTKKOOKOOOOOOKK...........",
+    "........KYYOYYYTYYTTTTKKKKKKKKKOOOKOKYK...........",
+    "........KYYOOOOTYYKKKYYOOOOOOYYYKKKYKYYK..........",
+    ".......KYYYOOOOKKKYYYOOOOOOOOOOOYYKYKYOK..........",
+    "......KOOYOOOOKYYYYOOOOKKKKKKKOOOOYKKOOK..........",
+    "......KOOOOOKYYYYOOOKKKBBBBKPPKKOOOOYKOK..........",
+    "......KOOOOKYYYOOKKKPKBBBKBKKKPKKKOOOKOK..........",
+    "......KOOOKYYYOKKKPKKPBBBKBPPPPKBBKOOKK...........",
+    ".......KOOKYOKKBBKPYYYYKKKKPKYYYYBKOOK............",
+    "........KKOOKKKBBPCYKKYYPPPPCYKKYYPKKK............",
+    "........KKOKMMKBKYKWKKKKYPPYKWKKKKYK..............",
+    "..........KMMMMKYYKWKKKKYYYYKWKKKKYMK.............",
+    "........KKKMYMMKYYKKKKKKYOOYKKKKKKYMK.............",
+    "........KBKMYYMKKYKKBBBKYPPYKKBBBKYMK.............",
+    "........KBKMMMMKBPYYBBYYPPPPYYBBYYMK.KKK..........",
+    ".........KKKMMMBBKPYYYYPKRRKPYYYYBKKKPK.KKK.......",
+    "...........KKKKBBKPPPPPPKRRKPOOPKBK.KPKKKPK.......",
+    ".............KKKBBKPPPPPPRRPPPPKBBK.KPPPPPK.......",
+    "..........KKKKOKKKKKKKPPPPPPPKKKKK...KPPPKK.......",
+    "..........KOOYOOBKKCKTOKPPKOKK......KPPKKK........",
+    "..........KOOOKOKKCCCTOTKKKTKCKK..KKKPPK..........",
+    "..........KOOOKKKCCCCTYYTTTYYKCKKKOOOOKK..........",
+    "..........KKOKPPPKCCKTKKTTTTKKCPPKOKKOOK..........",
+    "...........KKKPPPPKKTYTTYYYYTKKPPOOKOOOK..........",
+    "...........KOOKPOKKTOOTTYYTYTTKKKOKOOOOK..........",
+    "..........KOOOOKKKYKYKTTYYYYTTK..KPKOOK...........",
+    "..........KOOOOK.KYYYOTTTKYTTTTK.KPPKK............",
+    "..........KOOOKK.KKYKYTTTTTTTTYK.KPPK.............",
+    "..........KKOOK.KOOOKTTMMTTMMTYTKKKK..............",
+    "...........KKK..KOOBYYTTTTTTTYYOK.................",
+    ".................KKKKKYYYYYYKKKK..................",
+    "................KKCCCCKKKKKCCCKK..................",
+    "................KOOOOOK..KOOOOOOK.................",
+    "...............KOBOYOK...KOOYYOOKK................",
+    "..............KOOOOOOOK..KOOOOOOOK................",
+    "..............KOOOOOKKK..KKKOOOOOK................",
+    "..............KKKKKKKKK..KKKKKKKKK................",
+    "..................................................",
+    ".................................................."
+  ],
+  "palette": {
+    "K": {
+      "name": "深栗棕",
+      "hex": "#39241E",
+      "count": 464
+    },
+    "B": {
+      "name": "木棕",
+      "hex": "#884D35",
+      "count": 46
+    },
+    "Y": {
+      "name": "金黄",
+      "hex": "#FAB33F",
+      "count": 211
+    },
+    "O": {
+      "name": "铜橙",
+      "hex": "#DB7234",
+      "count": 257
+    },
+    "P": {
+      "name": "肤粉",
+      "hex": "#FBC498",
+      "count": 89
+    },
+    "C": {
+      "name": "浅沙色",
+      "hex": "#FFE5B0",
+      "count": 22
+    },
+    "M": {
+      "name": "松石绿",
+      "hex": "#77B99C",
+      "count": 26
+    },
+    "T": {
+      "name": "深青",
+      "hex": "#2C6270",
+      "count": 74
+    },
+    "R": {
+      "name": "暖珊瑚",
+      "hex": "#E57467",
+      "count": 6
+    },
+    "W": {
+      "name": "亮白",
+      "hex": "#FFFDF8",
+      "count": 4
+    }
+  },
+  "beadCount": 1199,
+  "pieces": [
+    {
+      "id": "puppet",
+      "name": "机关木偶",
+      "beadCount": 1199,
+      "bounds": {
+        "column": 6,
+        "row": 2,
+        "width": 37,
+        "height": 46
+      }
+    }
+  ]
+}
