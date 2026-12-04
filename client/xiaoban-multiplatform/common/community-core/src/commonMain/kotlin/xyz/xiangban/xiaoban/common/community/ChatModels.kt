@@ -143,7 +143,10 @@ fun unresolvedCalls(calls: List<ToolCallInfo>): List<ToolCallInfo> {
  * 这一轮的任务进度；没有计划就是 `null`。
  * [running] 这一轮是否还在跑，[waiting] 在等用户：`question`（回答问题）或 `approval`（授权），[stopped] 是不是被用户停掉的。
  */
-fun taskProgress(calls: List<ToolCallInfo>, running: Boolean, waiting: String? = null, stopped: Boolean = false, error: String? = null): TaskProgress? {
+fun taskProgress(
+    calls: List<ToolCallInfo>, running: Boolean, waiting: String? = null,
+    stopped: Boolean = false, error: String? = null, truncated: Boolean = false, delivery: MobileTaskDelivery? = null,
+): TaskProgress? {
     val plan = taskPlan(calls) ?: return null
     val unresolved = unresolvedCalls(calls)
     return when {
@@ -151,9 +154,10 @@ fun taskProgress(calls: List<ToolCallInfo>, running: Boolean, waiting: String? =
         running && waiting == "question" -> TaskProgress(plan, TaskState.Waiting)
         running -> TaskProgress(plan, TaskState.Running)
         error != null -> TaskProgress(plan, TaskState.Blocked, error)
-        unresolved.isNotEmpty() -> TaskProgress(plan, TaskState.Blocked, unresolved.last().output.lineSequence().firstOrNull().orEmpty().take(120))
-        stopped -> TaskProgress(plan, TaskState.Paused)
-        calls.any { it.status == ToolStatus.Running } -> TaskProgress(plan, TaskState.Paused)
+        stopped || truncated || calls.any { it.status == ToolStatus.Running } -> TaskProgress(plan, TaskState.Paused)
+        unresolved.isNotEmpty() && !(plan.completed == plan.steps.size &&
+            delivery?.coversOptionalFailures(calls, unresolved) == true) ->
+            TaskProgress(plan, TaskState.Blocked, unresolved.last().output.lineSequence().firstOrNull().orEmpty().take(120))
         plan.completed == plan.steps.size -> TaskProgress(plan, TaskState.Completed)
         else -> TaskProgress(plan, TaskState.Paused)
     }

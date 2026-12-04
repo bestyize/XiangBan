@@ -58,6 +58,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import xyz.xiangban.xiaoban.common.community.MobileTaskDelivery
 import xyz.xiangban.xiaoban.common.community.ChangedFile
 import xyz.xiangban.xiaoban.common.community.ChatRecord
 import xyz.xiangban.xiaoban.common.community.MdBlock
@@ -310,7 +311,7 @@ private fun UnifiedTraceCard(
             if (hasThink) add(TraceTab.Think)
         }
     }
-    val completed = !live && (progress == null || progress.state == TaskState.Completed) && summary.errors == 0
+    val completed = !live && (progress?.state == TaskState.Completed || (progress == null && summary.errors == 0))
     val needsAttention = progress != null && (progress.state == TaskState.Blocked || progress.state == TaskState.Paused || progress.state == TaskState.Approval || progress.state == TaskState.Waiting)
     var open by rememberSaveable(completed) { mutableStateOf(!creationDetails && (live || needsAttention)) }
     var activeTab by rememberSaveable(hasSteps, hasTodo, hasThink) {
@@ -387,7 +388,7 @@ private fun UnifiedTraceCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                if (summary.errors > 0 && !live) {
+                if (summary.errors > 0 && !live && (open || !completed)) {
                     Text(
                         "· ${summary.errors} 次异常",
                         style = XType.Caption.copy(fontSize = 12.sp),
@@ -981,6 +982,7 @@ class TurnExtras(
     val onSave: (() -> Unit)? = null,
     val saved: Boolean = false,
     val onSwitchModel: (() -> Unit)? = null,
+    val mobileDelivery: MobileTaskDelivery? = null,
 )
 
 internal data class ChatMarkdownPart(
@@ -1038,8 +1040,11 @@ internal fun AssistantTurnCards(
     val stopped = error == TurnCancelled
     val failure = error?.takeIf { !stopped }
     var replyActionsOpen by rememberSaveable { mutableStateOf(false) }
-    val progress = if (part == null || part.first || part.last) remember(tools, streaming, waiting, stopped, failure) {
-        taskProgress(tools, running = streaming, waiting = waiting, stopped = stopped, error = failure)
+    val progress = if (part == null || part.first || part.last) remember(
+        tools, streaming, waiting, stopped, failure, extras.truncated, extras.mobileDelivery,
+    ) {
+        taskProgress(tools, running = streaming, waiting = waiting, stopped = stopped, error = failure,
+            truncated = extras.truncated, delivery = extras.mobileDelivery)
     } else null
     if (part == null || part.first) {
         UnifiedTraceCard(

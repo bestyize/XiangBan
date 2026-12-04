@@ -74,6 +74,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import xyz.xiangban.xiaoban.common.community.MobileTaskDelivery
 import xyz.xiangban.xiaoban.common.community.creationInterrupted
 import xyz.xiangban.xiaoban.common.community.creationDeliveryProgress
 import xyz.xiangban.xiaoban.common.community.creationProgress
@@ -889,7 +890,8 @@ private fun CloudMessages(
                     val latest = !readOnly && turn.id == last?.id && !sending
                     AgentChatTurn(turn, messages, platform, resolveImage, onPreview, offsetMinutes = offsetMinutes,
                         waiting = if (turn.streaming) waiting else null, onStop = onStop.takeUnless { readOnly }, onSend = onSend,
-                        creation = creation, part = part, actionsOpen = actionsForTurn == turn.id, toggleActions = toggleActions,
+                        creation = creation, validatedWorkId = deliveredWork?.id?.takeIf { delivery?.lastActionTurnId == turn.id },
+                        part = part, actionsOpen = actionsForTurn == turn.id, toggleActions = toggleActions,
                         onRetry = onRetry.takeIf { latest && !creation && turn.error != null && !turn.imageGeneration },
                         onRegenerate = onRegenerate.takeIf { latest && !creation && !turn.streaming && !turn.imageGeneration },
                         onContinue = if (latest && !creation) ({ onSend("请继续上一次任务，先核对已有结果，不要重复执行已完成的操作。") }) else null,
@@ -917,7 +919,7 @@ private fun AgentChatTurn(
     onPreview: (ChatImagePreview) -> Unit, offsetMinutes: Int, waiting: String? = null, onStop: (() -> Unit)? = null,
     onSend: (String) -> Unit = {}, onRetry: (() -> Unit)? = null, onRegenerate: (() -> Unit)? = null,
     onContinue: (() -> Unit)? = null, onRecover: (() -> Unit)? = null, onReviewed: (() -> Unit)? = null, onQuota: (() -> Unit)? = null,
-    creation: Boolean = false, part: ChatMarkdownPart? = null, actionsOpen: Boolean = false, toggleActions: (() -> Unit)? = null,
+    creation: Boolean = false, validatedWorkId: String? = null, part: ChatMarkdownPart? = null, actionsOpen: Boolean = false, toggleActions: (() -> Unit)? = null,
 ) {
     if (turn.role == "user") {
         AgentUserMessage((if (turn.imageGeneration) "生成图片 · " else "") + turn.text +
@@ -944,6 +946,11 @@ private fun AgentChatTurn(
             AgentReminderResult(title, time, offsetMinutes) { details = !details }
             if (details) ToolGroup(listOf(call), live = false)
         }
+        val originalRequest = remember(messages, turn.id) {
+            messages.indexOfFirst { it.id == turn.id }.takeIf { it >= 0 }?.let { index ->
+                messages.subList(0, index).lastOrNull { it.role == "user" }?.text
+            }
+        }
         AssistantTurnCards(
             text = turn.text, streaming = turn.streaming, error = if (turn.cancelled) "已取消" else turn.error,
             reasoning = turn.reasoning, tools = turn.tools.filterNot { tool -> reminders.any { it.first.id == tool.id } },
@@ -954,7 +961,8 @@ private fun AgentChatTurn(
             creationDetails = creation,
             extras = TurnExtras(promptTokens = turn.promptTokens.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
                 completionTokens = turn.completionTokens.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
-                truncated = turn.truncated, onContinue = onContinue),
+                truncated = turn.truncated, onContinue = onContinue,
+                mobileDelivery = originalRequest?.let { MobileTaskDelivery(it, turn.records, validatedWorkId) }),
         )
         if (part != null && !part.last) return@AgentReply
         if (turn.generatedImages.isNotEmpty()) {
