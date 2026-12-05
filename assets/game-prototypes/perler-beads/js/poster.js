@@ -386,9 +386,18 @@ function drawPolaroidCard(ctx, opts, charmImage) {
   const titleText = String(opts.title || '我的拼豆作品').trim() || '我的拼豆作品';
   const authorName = String(opts.authorName || '手作玩家').trim() || '手作玩家';
   const partnerName = opts.partnerName ? String(opts.partnerName).trim() : '';
-  const creditText = partnerName
-    ? `双人合拼：${authorName} × ${partnerName}`
-    : `作者：${authorName}`;
+  const contributors = Array.isArray(opts.contributors) ? opts.contributors.filter((c) => c && c.name) : [];
+  let creditText = `作者：${authorName}`;
+  if (contributors.length > 1) {
+    const names = contributors
+      .slice(0, 4)
+      .map((c) => (c.ratio ? `${c.name} ${c.ratio}%` : c.name))
+      .join(' · ');
+    const more = contributors.length > 4 ? ` 等${contributors.length}人` : '';
+    creditText = `多人共创：${names}${more}`;
+  } else if (partnerName) {
+    creditText = `双人合拼：${authorName} × ${partnerName}`;
+  }
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

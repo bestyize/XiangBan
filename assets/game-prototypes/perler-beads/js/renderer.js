@@ -228,8 +228,8 @@ export class BeadBoardRenderer {
     // 镊子拖豆浮空预览
     this.dragPreview = null; // { clientX, clientY, hex, colorKey, snapCell: {col,row}|null, isMatch }
 
-    // 搭子实时光标与气泡（双人合拼）
-    this.partnerCursor = null; // { col, row, name, color, colorHex, updatedAt }
+    // 多人搭子实时光标与气泡（2-8 人合拼，闲置 6 秒自动淡出防遮挡）
+    this.partnerCursors = new Map(); // id -> { id, col, row, name, color, updatedAt }
     this.stickers = []; // { col, row, text, color, born, life }
 
     // 熨烫 & 揭纸阶段
@@ -287,7 +287,7 @@ export class BeadBoardRenderer {
     this.focusColorKey = null;
     this.highlightCell = null;
     this.dragPreview = null;
-    this.partnerCursor = null;
+    this.partnerCursors.clear();
     this.stickers = [];
     this.stage = 'placing';
     this.paperAlpha = 0;
@@ -567,7 +567,30 @@ export class BeadBoardRenderer {
   }
 
   setPartnerCursor(cursor) {
-    this.partnerCursor = cursor;
+    if (!cursor) {
+      this.partnerCursors.clear();
+      return;
+    }
+    const id = cursor.id || cursor.name || 'peer';
+    this.partnerCursors.set(id, {
+      ...cursor,
+      id,
+      updatedAt: cursor.updatedAt || performance.now(),
+    });
+  }
+
+  removePartnerCursor(id) {
+    this.partnerCursors.delete(id);
+  }
+
+  setPartnerCursorsList(list) {
+    this.partnerCursors.clear();
+    if (!Array.isArray(list)) return;
+    for (const item of list) {
+      if (item && typeof item.col === 'number' && typeof item.row === 'number') {
+        this.partnerCursors.set(item.id || item.name || 'peer', item);
+      }
+    }
   }
 
   enterIroning() {
@@ -889,7 +912,7 @@ export class BeadBoardRenderer {
         ctx.stroke();
       }
 
-      // 钉位（视口裁剪）
+      // 钉位（视口裁剪，大尺寸全景时自动跳过微小钉位保持 60fps）
       const viewMin = this.screenToWorld(0, 0);
       const viewMax = this.screenToWorld(this.width, this.height);
       const minC = Math.max(0, Math.floor((viewMin.x - this.firstCenter) / this.pitch) - 1);
@@ -897,18 +920,20 @@ export class BeadBoardRenderer {
       const minR = Math.max(0, Math.floor((viewMin.y - this.firstCenter) / this.pitch) - 1);
       const maxR = Math.min(this.rows - 1, Math.ceil((viewMax.y - this.firstCenter) / this.pitch) + 1);
 
-      for (let r = minR; r <= maxR; r += 1) {
-        const cy = this.firstCenter + r * this.pitch;
-        for (let c = minC; c <= maxC; c += 1) {
-          const cx = this.firstCenter + c * this.pitch;
-          ctx.beginPath();
-          ctx.arc(cx, cy, 4.1, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(220, 212, 200, 0.72)';
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(cx - 0.8, cy - 0.8, 2.2, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-          ctx.fill();
+      if ((maxC - minC + 1) * (maxR - minR + 1) <= 4200) {
+        for (let r = minR; r <= maxR; r += 1) {
+          const cy = this.firstCenter + r * this.pitch;
+          for (let c = minC; c <= maxC; c += 1) {
+            const cx = this.firstCenter + c * this.pitch;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 4.1, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(220, 212, 200, 0.72)';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(cx - 0.8, cy - 0.8, 2.2, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.fill();
+          }
         }
       }
       ctx.restore();
@@ -1123,39 +1148,49 @@ export class BeadBoardRenderer {
   }
 
   drawPartnerCursor(ctx) {
-    const cur = this.partnerCursor;
-    if (!cur || typeof cur.col !== 'number' || typeof cur.row !== 'number') return;
-    if (performance.now() - (cur.updatedAt || 0) > 12000) return;
-
-    const pos = this.getCellWorldCenter(cur.col, cur.row);
+    if (!this.partnerCursors || this.partnerCursors.size === 0) return;
+    const now = performance.now();
     const invZ = 1 / this.camera.zoom;
-    ctx.save();
-    // 搭子选中格柔光环
-    ctx.strokeStyle = cur.color || '#4B8FD9';
-    ctx.lineWidth = Math.max(2.4, 2.6 * invZ);
-    ctx.beginPath();
-    ctx.arc(pos.x, pos.y, this.pitch * 0.62, 0, Math.PI * 2);
-    ctx.stroke();
 
-    // 搭子名字小标签
-    const label = cur.name || '搭子';
-    const fontSize = clamp(11 * invZ, 10, 26);
-    ctx.font = `700 ${fontSize}px ui-rounded, sans-serif`;
-    const padX = fontSize * 0.65;
-    const tw = ctx.measureText(label).width;
-    const bw = tw + padX * 2;
-    const bh = fontSize * 1.75;
-    const bx = pos.x + this.pitch * 0.55;
-    const by = pos.y - bh - this.pitch * 0.35;
+    for (const [id, cur] of this.partnerCursors.entries()) {
+      if (!cur || typeof cur.col !== 'number' || typeof cur.row !== 'number') continue;
+      const age = now - (cur.updatedAt || 0);
+      if (age > 9000) {
+        this.partnerCursors.delete(id);
+        continue;
+      }
+      const alpha = age > 5500 ? clamp(1 - (age - 5500) / 3500, 0, 1) : 1;
+      const pos = this.getCellWorldCenter(cur.col, cur.row);
 
-    ctx.fillStyle = cur.color || '#4B8FD9';
-    roundRectPath(ctx, bx, by, bw, bh, bh / 2);
-    ctx.fill();
-    ctx.fillStyle = '#FFFFFF';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(label, bx + bw / 2, by + bh / 2 + 0.5);
-    ctx.restore();
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      // 搭子选中格柔光环
+      ctx.strokeStyle = cur.color || '#4B8FD9';
+      ctx.lineWidth = Math.max(2.4, 2.6 * invZ);
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, this.pitch * 0.62, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 搭子名字小标签
+      const label = (cur.name || '搭子').replace(/（.*）/, '');
+      const fontSize = clamp(11 * invZ, 10, 24);
+      ctx.font = `700 ${fontSize}px ui-rounded, sans-serif`;
+      const padX = fontSize * 0.62;
+      const tw = ctx.measureText(label).width;
+      const bw = tw + padX * 2;
+      const bh = fontSize * 1.72;
+      const bx = pos.x + this.pitch * 0.55;
+      const by = pos.y - bh - this.pitch * 0.35;
+
+      ctx.fillStyle = cur.color || '#4B8FD9';
+      roundRectPath(ctx, bx, by, bw, bh, bh / 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, bx + bw / 2, by + bh / 2 + 0.5);
+      ctx.restore();
+    }
   }
 
   drawFloatingStickers(ctx) {
@@ -1401,10 +1436,17 @@ export class BeadBoardRenderer {
   }
 }
 
-// 渲染带网格与坐标的高清参考图（用于工坊左上角参考小卡与点击放大对照弹窗）
+// 渲染带网格与坐标的高清参考图（支持缩放、平移、吸边坐标尺与色块高亮）
 export function renderReferenceCard(canvas, pattern, options = {}) {
   if (!canvas || !pattern?.grid) return;
-  const { showGrid = true, showCoords = false, highlightColor = null } = options;
+  const {
+    showGrid = true,
+    showCoords = false,
+    highlightColor = null,
+    zoom = 1,
+    panX = 0,
+    panY = 0,
+  } = options;
   const ctx = canvas.getContext('2d');
   const w = canvas.width;
   const h = canvas.height;
@@ -1415,43 +1457,74 @@ export function renderReferenceCard(canvas, pattern, options = {}) {
 
   const cols = pattern.columns || pattern.grid[0]?.length || 1;
   const rows = pattern.rows || pattern.grid.length || 1;
-  const margin = showCoords ? Math.round(w * 0.08) : Math.round(w * 0.05);
-  const avail = Math.min(w, h) - margin * 2;
-  const cell = avail / Math.max(cols, rows);
-  const startX = (w - cols * cell) / 2;
-  const startY = (h - rows * cell) / 2;
+  const ruler = showCoords ? Math.round(Math.min(w, h) * 0.068) : 0;
+  const pad = showCoords ? Math.round(Math.min(w, h) * 0.025) : Math.round(Math.min(w, h) * 0.05);
+  const viewX = ruler;
+  const viewY = ruler;
+  const viewW = Math.max(40, w - viewX);
+  const viewH = Math.max(40, h - viewY);
 
-  // 绘制网格线
+  const baseAvail = Math.min(viewW - pad * 2, viewH - pad * 2);
+  const safeZoom = clamp(Number(zoom) || 1, 1, 12);
+  const cell = (baseAvail / Math.max(cols, rows)) * safeZoom;
+  const totalW = cols * cell;
+  const totalH = rows * cell;
+  const startX = viewX + (viewW - totalW) / 2 + panX;
+  const startY = viewY + (viewH - totalH) / 2 + panY;
+
+  const minC = Math.max(0, Math.floor((viewX - startX) / cell) - 1);
+  const maxC = Math.min(cols - 1, Math.ceil((w - startX) / cell) + 1);
+  const minR = Math.max(0, Math.floor((viewY - startY) / cell) - 1);
+  const maxR = Math.min(rows - 1, Math.ceil((h - startY) / cell) + 1);
+
+  ctx.save();
+  if (showCoords) {
+    ctx.beginPath();
+    ctx.rect(viewX, viewY, viewW, viewH);
+    ctx.clip();
+  }
+
+  // 绘制网格线（按当前实际像素格宽自适应，放大后自动显现逐格细线）
   if (showGrid) {
-    ctx.strokeStyle = 'rgba(130, 96, 66, 0.14)';
-    ctx.lineWidth = Math.max(0.5, cell * 0.04);
-    for (let c = 0; c <= cols; c += 1) {
-      const isMajor = c % 5 === 0;
-      ctx.strokeStyle = isMajor ? 'rgba(130, 96, 66, 0.34)' : 'rgba(130, 96, 66, 0.10)';
+    const dense = cell < 5.5;
+    const majorStep = cell < 5 ? 10 : 5;
+    ctx.lineWidth = Math.max(0.6, Math.min(1.6, cell * 0.045));
+    const endGridC = Math.min(cols, maxC + 1);
+    const endGridR = Math.min(rows, maxR + 1);
+    const gridTop = Math.max(startY, viewY);
+    const gridBot = Math.min(startY + totalH, h);
+    const gridLeft = Math.max(startX, viewX);
+    const gridRight = Math.min(startX + totalW, w);
+
+    for (let c = Math.max(0, minC); c <= endGridC; c += 1) {
+      const isMajor = c % majorStep === 0 || c === cols;
+      if (dense && !isMajor) continue;
+      ctx.strokeStyle = isMajor ? 'rgba(130, 96, 66, 0.36)' : 'rgba(130, 96, 66, 0.12)';
       const x = startX + c * cell;
       ctx.beginPath();
-      ctx.moveTo(x, startY);
-      ctx.lineTo(x, startY + rows * cell);
+      ctx.moveTo(x, gridTop);
+      ctx.lineTo(x, gridBot);
       ctx.stroke();
     }
-    for (let r = 0; r <= rows; r += 1) {
-      const isMajor = r % 5 === 0;
-      ctx.strokeStyle = isMajor ? 'rgba(130, 96, 66, 0.34)' : 'rgba(130, 96, 66, 0.10)';
+    for (let r = Math.max(0, minR); r <= endGridR; r += 1) {
+      const isMajor = r % majorStep === 0 || r === rows;
+      if (dense && !isMajor) continue;
+      ctx.strokeStyle = isMajor ? 'rgba(130, 96, 66, 0.36)' : 'rgba(130, 96, 66, 0.12)';
       const y = startY + r * cell;
       ctx.beginPath();
-      ctx.moveTo(startX, y);
-      ctx.lineTo(startX + cols * cell, y);
+      ctx.moveTo(gridLeft, y);
+      ctx.lineTo(gridRight, y);
       ctx.stroke();
     }
   }
 
-  // 绘制豆粒圆点
+  // 绘制可见区域豆粒
   const radius = Math.max(1.1, cell * 0.43);
-  const holeR = Math.max(0.35, cell * 0.15);
-  for (let r = 0; r < rows; r += 1) {
+  const holeR = Math.max(0.45, cell * 0.15);
+  for (let r = minR; r <= maxR; r += 1) {
     const rowStr = pattern.grid[r] || '';
     const cy = startY + (r + 0.5) * cell;
-    for (let c = 0; c < cols; c += 1) {
+    for (let c = minC; c <= maxC; c += 1) {
       const ch = rowStr[c];
       if (!ch || ch === '.') continue;
       const entry = pattern.palette?.[ch];
@@ -1459,7 +1532,7 @@ export function renderReferenceCard(canvas, pattern, options = {}) {
       const cx = startX + (c + 0.5) * cell;
       ctx.save();
       if (highlightColor && ch !== highlightColor) {
-        ctx.globalAlpha = 0.16;
+        ctx.globalAlpha = 0.14;
       }
       ctx.fillStyle = entry.hex;
       ctx.beginPath();
@@ -1474,18 +1547,43 @@ export function renderReferenceCard(canvas, pattern, options = {}) {
       ctx.restore();
     }
   }
+  ctx.restore();
 
-  // 每 5 格标号
+  // 吸边行列坐标尺（放大任意倍数都清晰可见当前行列号！）
   if (showCoords) {
-    ctx.fillStyle = '#7C5B42';
-    ctx.font = `700 ${Math.max(10, Math.round(margin * 0.42))}px ui-rounded, sans-serif`;
+    ctx.fillStyle = '#F7EFE0';
+    ctx.fillRect(0, 0, w, ruler);
+    ctx.fillRect(0, 0, ruler, h);
+    ctx.strokeStyle = 'rgba(164, 118, 72, 0.22)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(ruler, 0);
+    ctx.lineTo(ruler, h);
+    ctx.moveTo(0, ruler);
+    ctx.lineTo(w, ruler);
+    ctx.stroke();
+
+    const coordStep = cell >= 22 ? 1 : (cell >= 10 ? 2 : (cell >= 4.5 ? 5 : 10));
+    const fontSize = clamp(Math.round(ruler * 0.38), 10, 14);
+    ctx.fillStyle = '#6D4E35';
+    ctx.font = `700 ${fontSize}px ui-rounded, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    for (let c = 0; c < cols; c += 5) {
-      ctx.fillText(String(c + 1), startX + (c + 0.5) * cell, startY - margin * 0.45);
+
+    for (let c = minC; c <= maxC; c += 1) {
+      const num = c + 1;
+      if (coordStep > 1 && num !== 1 && num % coordStep !== 0) continue;
+      const cx = startX + (c + 0.5) * cell;
+      if (cx < ruler + 8 || cx > w - 6) continue;
+      ctx.fillText(String(num), cx, ruler / 2);
     }
-    for (let r = 0; r < rows; r += 5) {
-      ctx.fillText(String(r + 1), startX - margin * 0.48, startY + (r + 0.5) * cell);
+
+    for (let r = minR; r <= maxR; r += 1) {
+      const num = r + 1;
+      if (coordStep > 1 && num !== 1 && num % coordStep !== 0) continue;
+      const cy = startY + (r + 0.5) * cell;
+      if (cy < ruler + 8 || cy > h - 6) continue;
+      ctx.fillText(String(num), ruler / 2, cy);
     }
   }
 }

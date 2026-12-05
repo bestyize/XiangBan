@@ -379,7 +379,7 @@ export function createStore(host) {
       return true;
     },
 
-    recordShare(collectionItem) {
+    recordShare(collectionItem, extra = {}) {
       const targetId = typeof collectionItem === 'string'
         ? collectionItem
         : (collectionItem?.id ? String(collectionItem.id) : null);
@@ -390,6 +390,9 @@ export function createStore(host) {
 
       if (storedItem) {
         storedItem.sharedCount = (Number(storedItem.sharedCount) || 0) + 1;
+        if (extra.shareToken && !storedItem.shareToken) {
+          storedItem.shareToken = extra.shareToken;
+        }
       }
       if (isPlainObject(collectionItem) && collectionItem !== storedItem) {
         collectionItem.sharedCount = (Number(collectionItem.sharedCount) || 0) + 1;
@@ -400,11 +403,12 @@ export function createStore(host) {
       const shareRecord = {
         id: generateId('share'),
         shareCode: generateShareCode(),
+        shareToken: extra.shareToken || sourceItem?.shareToken || null,
         workId: sourceItem?.id || targetId || null,
-        title: sourceItem?.title || '我的拼豆作品',
-        mode: sourceItem?.mode || (sourceItem?.isCoop ? 'coop' : 'official'),
-        beadCount: Number(sourceItem?.beadCount) || 0,
-        colorCount: Number(sourceItem?.colorCount) || 0,
+        title: sourceItem?.title || extra.title || '我的拼豆作品',
+        mode: sourceItem?.mode || extra.mode || (sourceItem?.isCoop ? 'coop' : 'official'),
+        beadCount: Number(sourceItem?.beadCount ?? extra.beadCount) || 0,
+        colorCount: Number(sourceItem?.colorCount ?? extra.colorCount) || 0,
         sharedAt: Date.now(),
       };
 
@@ -412,6 +416,21 @@ export function createStore(host) {
       persistNow();
       notify();
       return shareRecord;
+    },
+
+    clearEmptyDrafts() {
+      let removed = 0;
+      for (const [id, d] of Object.entries(state.drafts)) {
+        if (!d || (Number(d.beadCount) || 0) === 0) {
+          delete state.drafts[id];
+          removed += 1;
+        }
+      }
+      if (removed > 0) {
+        persistNow();
+        notify();
+      }
+      return removed;
     },
 
     recordBeadsPlaced(delta = 1) {

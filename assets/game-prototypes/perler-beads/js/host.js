@@ -1,20 +1,82 @@
-// 小伴运行时协议 2 宿主桥（同时支持在普通浏览器中独立运行）
+// 小伴运行时协议 2 宿主桥（一套代码同时适配小伴 App 宿主与独立网页版）
+// App 宿主优先使用 xb.storage / xb.user.profile / xb.files / xb.share；
+// 独立网页版自动使用 IndexedDB（大容量、不卡 localStorage 5MB 墙）并兼容迁移旧 localStorage。
 const STORAGE_KEY = 'perler-bead-studio-v2';
 const LEGACY_STORAGE_KEY = 'perler-bead-studio-v1';
+const IDB_NAME = 'xiaoban-perler-studio';
+const IDB_STORE = 'kv';
 
 const sdk = typeof globalThis !== 'undefined' ? globalThis.xb : null;
 let readyCalled = false;
 let saveQueue = Promise.resolve();
 let lastStorageError = null;
+let idbPromise = null;
 
 function notifyStorageStatus(ok, err) {
   lastStorageError = ok ? null : err;
   globalThis.dispatchEvent(new CustomEvent('pb-storage-status', { detail: { ok, error: err } }));
 }
 
+function openWebDb() {
+  if (idbPromise) return idbPromise;
+  if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+  idbPromise = new Promise((resolve) => {
+    try {
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch (_) {
+      resolve(null);
+    }
+  });
+  return idbPromise;
+}
+
+async function idbGet(key) {
+  const db = await openWebDb();
+  if (!db) return null;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(key);
+      req.onsuccess = () => resolve(req.result ?? null);
+      req.onerror = () => resolve(null);
+    } catch (_) {
+      resolve(null);
+    }
+  });
+}
+
+async function idbSet(key, val) {
+  const db = await openWebDb();
+  if (!db) return false;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(val, key);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch (_) {
+      resolve(false);
+    }
+  });
+}
+
 export const host = {
   get isNativeHost() {
     return Boolean(sdk);
+  },
+
+  get storageBackend() {
+    if (sdk?.storage?.get) return 'xb.storage';
+    if (typeof indexedDB !== 'undefined') return 'IndexedDB';
+    return 'localStorage';
   },
 
   get storageError() {
@@ -59,6 +121,13 @@ export const host = {
       for (const [k, v] of search.entries()) {
         params[k] = v;
       }
+      if (window.location.hash && window.location.hash.length > 1) {
+        const hashStr = window.location.hash.slice(1);
+        const hashParams = new URLSearchParams(hashStr.startsWith('?') ? hashStr.slice(1) : hashStr);
+        for (const [k, v] of hashParams.entries()) {
+          if (!(k in params)) params[k] = v;
+        }
+      }
       if (sdk?.info?.query && typeof sdk.info.query === 'object') {
         Object.assign(params, sdk.info.query);
       }
@@ -78,9 +147,20 @@ export const host = {
         notifyStorageStatus(true, null);
         return legacy || null;
       }
+
+      // 网页版优先从 IndexedDB 读取（容错降级到 localStorage）
+      const fromIdb = await idbGet(STORAGE_KEY);
+      if (fromIdb) {
+        notifyStorageStatus(true, null);
+        return fromIdb;
+      }
       const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed) {
+        idbSet(STORAGE_KEY, parsed).catch(() => {});
+      }
       notifyStorageStatus(true, null);
-      return raw ? JSON.parse(raw) : null;
+      return parsed;
     } catch (err) {
       notifyStorageStatus(false, err);
       return null;
@@ -96,7 +176,12 @@ export const host = {
           if (sdk?.storage?.set) {
             await sdk.storage.set(STORAGE_KEY, snapshot);
           } else {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+            const wroteIdb = await idbSet(STORAGE_KEY, snapshot);
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+            } catch (_) {
+              if (!wroteIdb) throw new Error('本地存储空间已满');
+            }
           }
           notifyStorageStatus(true, null);
         } catch (err) {
@@ -172,8 +257,10 @@ export const host = {
       return { ok: true };
     }
     if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(str);
-      return { ok: true };
+      try {
+        await navigator.clipboard.writeText(str);
+        return { ok: true };
+      } catch (_) {}
     }
     const ta = document.createElement('textarea');
     ta.value = str;
@@ -194,14 +281,14 @@ export const host = {
     );
   },
 
-  async share({ title, text, query }) {
+  async share({ title, text, query, url }) {
     if (sdk?.can?.('share') && typeof sdk.share === 'function') {
       return sdk.share({ title, text, query });
     }
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-      return navigator.share({ title, text });
+      return navigator.share({ title, text, url });
     }
-    throw Object.assign(new Error('当前环境不支持系统直享，已为你生成分享口令'), { code: 'unsupported' });
+    throw Object.assign(new Error('当前环境不支持系统直享，已为你复制分享链接'), { code: 'unsupported' });
   },
 
   canSaveFile() {

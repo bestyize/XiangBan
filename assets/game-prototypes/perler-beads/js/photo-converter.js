@@ -526,7 +526,9 @@ export function convertImageToBeadPattern(sourceImage, options = {}) {
     throw new Error('options.palette must be a non-empty array');
   }
 
-  const gridSize = clamp(Math.round(Number(options.gridSize) || 24), 4, 64);
+  const fallbackSize = Math.round(Number(options.gridSize) || 36);
+  const gridWidth = clamp(Math.round(Number(options.gridWidth) || fallbackSize), 8, 150);
+  const gridHeight = clamp(Math.round(Number(options.gridHeight) || fallbackSize), 8, 150);
   const maxColors = clamp(Math.round(Number(options.maxColors) || 10), 4, 18);
   const contrast = clamp(Number(options.contrast) || 0, -40, 40);
   const saturation = clamp(Number(options.saturation) || 0, -40, 40);
@@ -543,25 +545,29 @@ export function convertImageToBeadPattern(sourceImage, options = {}) {
     throw new Error('sourceImage has invalid dimensions');
   }
 
-  // Step A: 方形居中裁剪并绘制到 gridSize × gridSize 离屏画布
-  const baseSize = Math.min(sw, sh);
-  const cropSize = baseSize / zoom;
-  const maxShiftX = Math.max(0, sw - cropSize);
-  const maxShiftY = Math.max(0, sh - cropSize);
+  // Step A: 按目标网格宽高比居中裁剪并绘制到 gridWidth × gridHeight 离屏画布
+  const targetRatio = gridWidth / gridHeight;
+  const srcRatio = sw / sh;
+  const baseCropW = srcRatio > targetRatio ? sh * targetRatio : sw;
+  const baseCropH = srcRatio > targetRatio ? sh : sw / targetRatio;
+  const cropW = baseCropW / zoom;
+  const cropH = baseCropH / zoom;
+  const maxShiftX = Math.max(0, sw - cropW);
+  const maxShiftY = Math.max(0, sh - cropH);
   const sx = clamp(maxShiftX * (0.5 + offsetX), 0, maxShiftX);
   const sy = clamp(maxShiftY * (0.5 + offsetY), 0, maxShiftY);
 
   const canvas = document.createElement('canvas');
-  canvas.width = gridSize;
-  canvas.height = gridSize;
+  canvas.width = gridWidth;
+  canvas.height = gridHeight;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  ctx.clearRect(0, 0, gridSize, gridSize);
-  ctx.drawImage(sourceImage, sx, sy, cropSize, cropSize, 0, 0, gridSize, gridSize);
+  ctx.clearRect(0, 0, gridWidth, gridHeight);
+  ctx.drawImage(sourceImage, sx, sy, cropW, cropH, 0, 0, gridWidth, gridHeight);
 
-  const { data } = ctx.getImageData(0, 0, gridSize, gridSize);
-  const totalCells = gridSize * gridSize;
+  const { data } = ctx.getImageData(0, 0, gridWidth, gridHeight);
+  const totalCells = gridWidth * gridHeight;
 
   // Step B: 逐像素应用对比度(-40..40)与饱和度(-40..40)，alpha < 128 记为空 '.'
   const contrastAdj = contrast * 2.55;
@@ -593,12 +599,12 @@ export function convertImageToBeadPattern(sourceImage, options = {}) {
   if (removeBg) {
     const corners = [
       [0, 0],
-      [gridSize - 1, 0],
-      [0, gridSize - 1],
-      [gridSize - 1, gridSize - 1],
+      [gridWidth - 1, 0],
+      [0, gridHeight - 1],
+      [gridWidth - 1, gridHeight - 1],
     ];
     for (const [cx, cy] of corners) {
-      const startIdx = cy * gridSize + cx;
+      const startIdx = cy * gridWidth + cx;
       if (isEmpty[startIdx]) continue;
       const seedLab = cellLabs[startIdx];
       isEmpty[startIdx] = 1;
@@ -606,8 +612,8 @@ export function convertImageToBeadPattern(sourceImage, options = {}) {
       let head = 0;
       while (head < queue.length) {
         const idx = queue[head++];
-        const x = idx % gridSize;
-        const y = (idx - x) / gridSize;
+        const x = idx % gridWidth;
+        const y = (idx - x) / gridWidth;
 
         if (x > 0) {
           const n = idx - 1;
@@ -616,7 +622,7 @@ export function convertImageToBeadPattern(sourceImage, options = {}) {
             queue.push(n);
           }
         }
-        if (x + 1 < gridSize) {
+        if (x + 1 < gridWidth) {
           const n = idx + 1;
           if (!isEmpty[n] && deltaE(cellLabs[n], seedLab) < 24) {
             isEmpty[n] = 1;
@@ -624,14 +630,14 @@ export function convertImageToBeadPattern(sourceImage, options = {}) {
           }
         }
         if (y > 0) {
-          const n = idx - gridSize;
+          const n = idx - gridWidth;
           if (!isEmpty[n] && deltaE(cellLabs[n], seedLab) < 24) {
             isEmpty[n] = 1;
             queue.push(n);
           }
         }
-        if (y + 1 < gridSize) {
-          const n = idx + gridSize;
+        if (y + 1 < gridHeight) {
+          const n = idx + gridWidth;
           if (!isEmpty[n] && deltaE(cellLabs[n], seedLab) < 24) {
             isEmpty[n] = 1;
             queue.push(n);
@@ -735,10 +741,10 @@ export function convertImageToBeadPattern(sourceImage, options = {}) {
   }
 
   const grid = [];
-  for (let y = 0; y < gridSize; y += 1) {
+  for (let y = 0; y < gridHeight; y += 1) {
     let row = '';
-    const rowOffset = y * gridSize;
-    for (let x = 0; x < gridSize; x += 1) {
+    const rowOffset = y * gridWidth;
+    for (let x = 0; x < gridWidth; x += 1) {
       const idx = rowOffset + x;
       row += isEmpty[idx] ? '.' : indexToCharKey.get(mappedPaletteIdx[idx]);
     }
@@ -746,8 +752,8 @@ export function convertImageToBeadPattern(sourceImage, options = {}) {
   }
 
   return {
-    width: gridSize,
-    height: gridSize,
+    width: gridWidth,
+    height: gridHeight,
     grid,
     palette,
     paletteList,
@@ -911,14 +917,15 @@ export function renderBlueprintPng(patternResult, title = '照片拼豆图纸') 
     ctx.stroke();
   }
 
-  // 每 5 格的行列坐标编号（含起点 1）
+  // 行列坐标编号（大尺寸自动按每 10 格标注防止拥挤）
+  const coordStep = Math.max(cols, rows) > 55 ? 10 : 5;
   ctx.fillStyle = '#7C6A56';
   ctx.font = '600 13px ui-monospace, SFMono-Regular, Menlo, monospace';
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
   for (let x = 1; x <= cols; x += 1) {
-    if (x === 1 || x % 5 === 0) {
+    if (x === 1 || x % coordStep === 0) {
       const lx = gridX + (x - 0.5) * cellSize;
       ctx.fillText(String(x), lx, gridY - 12);
     }
@@ -927,7 +934,7 @@ export function renderBlueprintPng(patternResult, title = '照片拼豆图纸') 
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   for (let y = 1; y <= rows; y += 1) {
-    if (y === 1 || y % 5 === 0) {
+    if (y === 1 || y % coordStep === 0) {
       const ly = gridY + (y - 0.5) * cellSize;
       ctx.fillText(String(y), gridX - 14, ly);
     }

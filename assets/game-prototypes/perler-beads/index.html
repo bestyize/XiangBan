@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#E6C396">
   <title>豆豆工坊 · 拼豆手作小程序</title>
   <link rel="icon" href="./icon.webp" type="image/webp">
-  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/style.css?v=2.1">
 </head>
 <body>
   <div class="wood-backdrop" aria-hidden="true"></div>
@@ -53,7 +53,7 @@
           </div>
         </section>
 
-        <!-- 三大创意玩法入口（自由拼 / 照片转拼豆 / 双人在线拼） -->
+        <!-- 三大创意玩法入口（自由拼 / 照片转拼豆 / 多人在线拼） -->
         <section class="feature-trio" aria-label="创意工坊入口">
           <button class="trio-card trio-free" id="btnEntryFree">
             <span class="trio-badge coral">无限格</span>
@@ -70,16 +70,16 @@
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 15l-4.5-4.5a1.5 1.5 0 0 0-2.1 0L7 18"/></svg>
             </div>
             <strong>照片转拼豆</strong>
-            <span>选图生成专属图纸</span>
+            <span>36~100 格自由定制</span>
           </button>
 
           <button class="trio-card trio-coop" id="btnEntryCoop">
-            <span class="trio-badge sage">实时</span>
+            <span class="trio-badge sage">多人实时</span>
             <div class="trio-icon">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a4.5 4.5 0 0 1 5 4.5"/></svg>
             </div>
-            <strong>双人在线拼</strong>
-            <span>同屏合拼 · 贴纸互动</span>
+            <strong>多人在线拼</strong>
+            <span>自由拼/选照/审批</span>
           </button>
         </section>
 
@@ -100,7 +100,7 @@
               <h2>官方精品图纸</h2>
               <p>四款 50×50 高精 2.6mm 迷你豆大作</p>
             </div>
-            <span class="section-chip">4 款精选</span>
+            <button class="section-chip clickable" id="btnLobbyImportCode" type="button">导入图纸口令</button>
           </div>
           <div class="official-grid" id="officialGrid" aria-label="官方精品拼豆图纸"></div>
         </section>
@@ -124,7 +124,7 @@
         <button class="filter-pill" data-filter="official">官方精品</button>
         <button class="filter-pill" data-filter="free">自由创作</button>
         <button class="filter-pill" data-filter="photo">照片转豆</button>
-        <button class="filter-pill" data-filter="coop">双人合拼</button>
+        <button class="filter-pill" data-filter="coop">多人合拼</button>
       </nav>
 
       <div class="tab-scroll collection-scroll">
@@ -135,7 +135,7 @@
               <span>✨</span>
             </div>
             <strong>软木板还空着呢</strong>
-            <p>拼完任意图纸或自由创作后，点击「熨烫」即可定型入墙并导出透明挂件 PNG 与纪念海报。</p>
+            <p>拼完任意图纸或自由创作后，点击「熨烫」即可定型入墙，导出透明挂件 PNG 与拍立得纪念海报。</p>
             <div class="empty-actions">
               <button class="primary-btn" id="btnEmptyGoOfficial">去拼草莓柯基</button>
               <button class="secondary-btn" id="btnEmptyGoFree">开一板自由拼</button>
@@ -145,67 +145,111 @@
       </div>
     </main>
 
-    <!-- ==================== 主 Tab 3：我的 ==================== -->
+    <!-- ==================== 主 Tab 3：我的（焕新升级） ==================== -->
     <main class="view view-tab" id="viewMine" data-view="mine">
       <header class="tab-header">
         <div class="page-title-block">
           <h1>我的手作间</h1>
-          <span>云端草稿、拼豆足迹与偏好设置</span>
+          <span>手作档案、自动保存草稿与分享口令</span>
+        </div>
+        <div class="header-actions capsule-avoid">
+          <span class="count-chip" id="mineStorageBackendChip">本地存档</span>
         </div>
       </header>
 
       <div class="tab-scroll mine-scroll">
-        <!-- 登录与账号卡片 -->
-        <section class="account-card" id="accountCard">
-          <div class="account-avatar" id="accountAvatar">手</div>
-          <div class="account-meta">
-            <div class="account-name-row">
-              <strong id="accountName">手作访客</strong>
-              <span class="account-badge" id="accountBadge">未登录</span>
+        <!-- 手作名片卡（含等级头衔、编辑资料与存储压缩概览） -->
+        <section class="profile-hero-card" id="accountCard">
+          <div class="profile-top-row">
+            <div class="account-avatar" id="accountAvatar">手</div>
+            <div class="account-meta">
+              <div class="account-name-row">
+                <strong id="accountName">手作访客</strong>
+                <span class="account-badge" id="accountBadge">本地访客</span>
+              </div>
+              <p id="accountDesc">登录后自动合并本地草稿与软木板收藏，多人合拼与纪念海报自动署名。</p>
             </div>
-            <p id="accountDesc">登录后自动合并本地拼豆草稿与软木板收藏，随时续拼与分享署名。</p>
           </div>
-          <button class="primary-btn compact" id="btnAccountAction">登录</button>
+
+          <!-- 手作匠人成长条 -->
+          <div class="craft-rank-box">
+            <div class="craft-rank-head">
+              <span class="craft-rank-title" id="craftRankTitle">🌱 初学豆匠</span>
+              <span class="craft-rank-next" id="craftRankNext">再摆 100 颗升级</span>
+            </div>
+            <div class="craft-rank-bar">
+              <span id="craftRankFill" style="width: 8%"></span>
+            </div>
+          </div>
+
+          <div class="profile-bottom-row">
+            <span class="storage-summary-text" id="mineStorageSummary">二进制压缩存档已就绪</span>
+            <div class="profile-btn-group">
+              <button class="secondary-btn compact" id="btnEditProfile" hidden>编辑资料</button>
+              <button class="primary-btn compact" id="btnAccountAction">立即登录</button>
+            </div>
+          </div>
         </section>
 
-        <!-- 四项核心数据 -->
+        <!-- 四项核心数据（点击可直达对应区域） -->
         <section class="stats-grid" aria-label="拼豆统计">
-          <div class="stat-tile">
+          <button class="stat-tile interactive" id="statBtnCompleted" type="button">
             <strong id="statCompleted">0</strong>
             <span>已定型</span>
-          </div>
+          </button>
           <div class="stat-tile">
             <strong id="statBeads">0</strong>
             <span>累计摆豆</span>
           </div>
           <div class="stat-tile">
             <strong id="statCoop">0</strong>
-            <span>双人合拼</span>
+            <span>多人合拼</span>
           </div>
-          <div class="stat-tile">
+          <button class="stat-tile interactive" id="statBtnShared" type="button">
             <strong id="statShared">0</strong>
             <span>已分享</span>
-          </div>
+          </button>
         </section>
 
-        <!-- 自动保存草稿箱 -->
+        <!-- 快捷导入好友分享图纸 / 作品口令 -->
+        <section class="import-banner-card">
+          <div class="import-banner-copy">
+            <strong>导入好友图纸或分享口令</strong>
+            <span>粘贴 DDB1:... 口令或链接，秒开预览并「拼同款」</span>
+          </div>
+          <button class="primary-btn compact" id="btnOpenImportShare" type="button">导入图纸</button>
+        </section>
+
+        <!-- 自动保存草稿箱（带模式筛选、进度条与快捷分享） -->
         <section class="mine-card">
           <div class="mine-card-head">
             <div>
               <h3>自动保存草稿</h3>
-              <p>每放一颗豆子都会实时保存进度</p>
+              <p>每落一颗豆实时保存，支持随时续拼或分享图纸</p>
             </div>
-            <span class="mini-pill" id="draftCountPill">0 份</span>
+            <div class="mine-head-right">
+              <span class="mini-pill" id="draftCountPill">0 份</span>
+              <button class="text-btn" id="btnCleanEmptyDrafts" type="button">清空白</button>
+            </div>
           </div>
+
+          <div class="draft-filter-row" id="mineDraftFilters">
+            <button class="mini-filter active" data-draft-filter="all">全部</button>
+            <button class="mini-filter" data-draft-filter="official">官方</button>
+            <button class="mini-filter" data-draft-filter="free">自由拼</button>
+            <button class="mini-filter" data-draft-filter="photo">照片</button>
+            <button class="mini-filter" data-draft-filter="coop">合拼</button>
+          </div>
+
           <div class="drafts-list" id="mineDraftsList"></div>
         </section>
 
-        <!-- 我的分享记录 -->
-        <section class="mine-card">
+        <!-- 我的分享足迹 -->
+        <section class="mine-card" id="mineSharedCard">
           <div class="mine-card-head">
             <div>
-              <h3>分享足迹</h3>
-              <p>导出海报与分享过的拼豆作品</p>
+              <h3>我的分享足迹</h3>
+              <p>生成过的图纸口令与拍立得海报，支持一键复发或拼同款</p>
             </div>
           </div>
           <div class="shared-list" id="mineSharedList"></div>
@@ -216,6 +260,7 @@
           <div class="mine-card-head">
             <div>
               <h3>手作偏好</h3>
+              <p>App 与网页版均自动生效</p>
             </div>
           </div>
           <div class="settings-list">
@@ -240,12 +285,19 @@
               </div>
               <input type="checkbox" class="toggle-switch" id="setCoords" checked>
             </label>
+            <label class="setting-row">
+              <div>
+                <strong>进图默认垫底图</strong>
+                <span>关闭时为真实纯净白豆板（推荐关闭）</span>
+              </div>
+              <input type="checkbox" class="toggle-switch" id="setDefaultUnderlay">
+            </label>
           </div>
         </section>
       </div>
     </main>
 
-    <!-- ==================== 二级全屏：拼豆制作台（官方 / 自由拼 / 照片 / 双人统一） ==================== -->
+    <!-- ==================== 二级全屏：拼豆制作台（官方 / 自由拼 / 照片 / 多人统一） ==================== -->
     <main class="view view-sub view-studio" id="viewStudio" data-view="studio">
       <header class="sub-topbar">
         <div class="sub-topbar-left">
@@ -266,6 +318,9 @@
         </div>
 
         <div class="sub-topbar-right capsule-avoid">
+          <button class="round-btn" id="btnShareStudioPattern" aria-label="分享当前图纸" title="分享图纸口令">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          </button>
           <button class="round-btn" id="btnMuteStudio" aria-label="切换音效">
             <svg class="icon-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
             <svg class="icon-sound-off" hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
@@ -276,14 +331,17 @@
         </div>
       </header>
 
-      <!-- 双人实时合拼状态条（仅双人模式显示） -->
+      <!-- 多人实时合拼状态条（仅合拼模式显示） -->
       <div class="coop-ribbon" id="coopRibbon" hidden>
         <div class="coop-ribbon-left">
           <button class="room-code-chip" id="btnCopyRoomCode" title="点击复制邀请链接">
             <span class="live-dot" id="coopLiveDot"></span>
             <span id="coopRoomLabel">房间 0000</span>
           </button>
-          <span class="coop-score-pill" id="coopScoreText">我 0 · 搭子 0</span>
+          <button class="coop-members-pill" id="btnOpenCoopMembers" title="查看成员贡献与房间权限">
+            <span class="member-dots" id="coopMemberDots"></span>
+            <span id="coopScoreText">1人在线</span>
+          </button>
         </div>
         <div class="coop-ribbon-right">
           <button class="mini-action-btn" id="btnToggleDemoPartner">搭子体验</button>
@@ -291,130 +349,147 @@
         </div>
       </div>
 
-      <!-- 双人快捷贴纸栏 -->
+      <!-- 房主进房审批浮条（有人申请进房时弹出） -->
+      <div class="approval-ribbon" id="coopApprovalBanner" hidden>
+        <span class="approval-text" id="coopApprovalText">「小橘」申请加入多人合拼</span>
+        <div class="approval-actions">
+          <button class="mini-approve-btn" id="btnApproveJoin">同意</button>
+          <button class="mini-reject-btn" id="btnRejectJoin">拒绝</button>
+        </div>
+      </div>
+
+      <!-- 访客等待房主审批只读条 -->
+      <div class="pending-ribbon" id="coopPendingBanner" hidden>
+        <span>⏳ 正在等待房主同意加入房间（当前为只读预览）</span>
+      </div>
+
+      <!-- 多人快捷贴纸栏 -->
       <div class="sticker-drawer" id="stickerDrawer" hidden></div>
 
-      <!-- 豆板画布舞台 -->
-      <section class="board-stage" id="boardStage">
-        <!-- 官方 / 照片 / 双人模式：左上参考图卡 + 垫底图开关 -->
-        <div class="studio-ref-bar" id="studioRefBar">
-          <button class="ref-card-pin" id="btnRefCard" aria-label="放大查看高清参考图纸与豆单">
-            <span class="ref-tape" aria-hidden="true"></span>
-            <canvas id="refMiniCanvas" width="128" height="128"></canvas>
-            <span class="ref-zoom-badge" aria-hidden="true">⤢</span>
-          </button>
-          <div class="ref-bar-right">
-            <button class="underlay-toggle" id="btnToggleUnderlay" aria-pressed="false">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-              <span id="underlayBtnLabel">垫底图：关</span>
+      <!-- 制作台主体（手机竖屏上下布局，PC 宽屏自动左右分栏！） -->
+      <div class="studio-workspace">
+        <!-- 豆板画布舞台 -->
+        <section class="board-stage" id="boardStage">
+          <!-- 官方 / 照片 / 合拼图纸模式：左上参考图卡 + 垫底图开关 -->
+          <div class="studio-ref-bar" id="studioRefBar">
+            <button class="ref-card-pin" id="btnRefCard" aria-label="放大查看高清参考图纸与豆单">
+              <span class="ref-tape" aria-hidden="true"></span>
+              <canvas id="refMiniCanvas" width="128" height="128"></canvas>
+              <span class="ref-zoom-badge" aria-hidden="true">⤢</span>
             </button>
-            <span class="ref-tip-text" id="refTipText">白板看图摆豆 · 点小图可放大</span>
-          </div>
-        </div>
-
-        <!-- 自由拼专属顶部浮条（无限格尺寸 + 左右镜像对称轴开关） -->
-        <div class="free-float-bar" id="freeFloatBar" hidden>
-          <span class="free-size-pill" id="freeSizePill">无限格 · 0×0 格</span>
-          <button class="underlay-toggle" id="btnToggleSymmetry" aria-pressed="false">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="3 3"/><path d="M5 8l4 4-4 4"/><path d="M19 8l-4 4 4 4"/></svg>
-            <span id="symmetryBtnLabel">镜像轴：关</span>
-          </button>
-        </div>
-
-        <canvas id="beadCanvas" aria-label="拼豆豆板画布"></canvas>
-
-        <!-- 轻柔自动淡出操作提示 -->
-        <div class="stage-hint" id="stageBanner" hidden>
-          <span id="stageBannerText">单指轻点放一颗豆，拖动空白处移动豆板</span>
-        </div>
-
-        <!-- 左下：全景 / 聚焦切换（或自由拼适应作品） -->
-        <button class="corner-pill corner-left" id="btnZoomToggle" aria-label="切换全景或聚焦视图">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-          <span id="zoomToggleLabel">聚焦细节</span>
-        </button>
-
-        <!-- 右下：定位当前色（开垫底图时） + 手动「熨烫」主按钮 -->
-        <div class="corner-right-stack">
-          <button class="corner-fab" id="btnLocate" hidden title="定位当前色待摆位" aria-label="定位当前色">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
-          </button>
-
-          <button class="iron-fab empty" id="btnStartIron" aria-label="铺助烫纸并熨烫定型">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18v-2a6 6 0 0 0-6-6H8l-4.2 5.2A2 2 0 0 0 3 15.5V17z"/><path d="M9 9V6.5A1.5 1.5 0 0 1 10.5 5H17"/><line x1="3" y1="20" x2="21" y2="20"/></svg>
-            <span id="btnStartIronLabel">熨烫</span>
-          </button>
-        </div>
-
-        <!-- 揭纸呼唤 -->
-        <div class="peel-prompt" id="peelPrompt" hidden>
-          <button class="peel-btn" id="btnPeelPaper">✨ 揭开助烫纸，看看成品！</button>
-        </div>
-      </section>
-
-      <!-- 底部手作豆盒托盘 -->
-      <aside class="craft-tray" id="craftDock">
-        <!-- 摆豆工具栏 + 分格豆盒 -->
-        <div class="tray-placing" id="dockPlacing">
-          <div class="tray-toolbar">
-            <div class="mode-switch" role="group" aria-label="摆豆工具">
-              <button class="mode-btn active" id="toolPlace" data-tool="place">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.8"/></svg>
-                <span>摆豆</span>
+            <div class="ref-bar-right">
+              <button class="underlay-toggle" id="btnToggleUnderlay" aria-pressed="false">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                <span id="underlayBtnLabel">垫底图：关</span>
               </button>
-              <button class="mode-btn" id="toolErase" data-tool="erase">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.2 3c.8-.8 2-.8 2.8 0L21 8c.8.8.8 2 0 2.8L12 20"/></svg>
-                <span>取豆</span>
-              </button>
-              <button class="mode-btn" id="toolPicker" data-tool="picker" hidden>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22l4-1 11-11-3-3L3 18l-1 4z"/><path d="M14 7l3 3"/><path d="M16 5l2-2 3 3-2 2"/></svg>
-                <span>吸管</span>
-              </button>
-            </div>
-
-            <span class="drag-cue-label" id="dragCueLabel">↑ 拖豆 · 轻点单放</span>
-
-            <div class="tray-quick-actions">
-              <button class="tray-icon-btn" id="btnToggleFocus" title="只高亮当前选色" aria-label="只高亮当前选色">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
-              </button>
-              <button class="tray-icon-btn" id="btnUndo" title="撤销" aria-label="撤销">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
-              </button>
-              <button class="tray-icon-btn" id="btnRedo" hidden title="重做" aria-label="重做">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
-              </button>
+              <span class="ref-tip-text" id="refTipText">白板看图摆豆 · 点小图可放大</span>
             </div>
           </div>
 
-          <!-- 自由拼色系分类条 -->
-          <div class="palette-cats" id="paletteCats" hidden></div>
+          <!-- 自由拼专属顶部浮条（无限格尺寸 + 左右镜像对称轴开关） -->
+          <div class="free-float-bar" id="freeFloatBar" hidden>
+            <span class="free-size-pill" id="freeSizePill">无限格 · 0×0 格</span>
+            <button class="underlay-toggle" id="btnToggleSymmetry" aria-pressed="false">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="3 3"/><path d="M5 8l4 4-4 4"/><path d="M19 8l-4 4 4 4"/></svg>
+              <span id="symmetryBtnLabel">镜像轴：关</span>
+            </button>
+          </div>
 
-          <!-- 透明分格豆盒 -->
-          <div class="bead-box" id="beadBox" role="listbox" aria-label="拼豆色盒"></div>
-        </div>
+          <canvas id="beadCanvas" aria-label="拼豆豆板画布"></canvas>
 
-        <!-- 熨烫阶段托盘 -->
-        <div class="tray-ironing" id="dockIroning" hidden>
-          <div class="iron-status-card">
-            <div class="iron-ring-wrap">
-              <svg class="iron-ring" viewBox="0 0 64 64">
-                <circle class="ring-bg" cx="32" cy="32" r="26"/>
-                <circle class="ring-fill" id="ironRingFill" cx="32" cy="32" r="26" stroke-dasharray="163.36" stroke-dashoffset="163.36"/>
-              </svg>
-              <span class="iron-pct" id="ironPctText">0%</span>
+          <!-- 轻柔自动淡出操作提示 -->
+          <div class="stage-hint" id="stageBanner" hidden>
+            <span id="stageBannerText">单指轻点放一颗豆，拖动空白处移动豆板</span>
+          </div>
+
+          <!-- 左下：全景 / 聚焦切换（或自由拼适应作品） -->
+          <button class="corner-pill corner-left" id="btnZoomToggle" aria-label="切换全景或聚焦视图">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            <span id="zoomToggleLabel">聚焦细节</span>
+          </button>
+
+          <!-- 右下：定位当前色（开垫底图时） + 手动「熨烫」主按钮 -->
+          <div class="corner-right-stack">
+            <button class="corner-fab" id="btnLocate" hidden title="定位当前色待摆位" aria-label="定位当前色">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+            </button>
+
+            <button class="iron-fab empty" id="btnStartIron" aria-label="铺助烫纸并熨烫定型">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18v-2a6 6 0 0 0-6-6H8l-4.2 5.2A2 2 0 0 0 3 15.5V17z"/><path d="M9 9V6.5A1.5 1.5 0 0 1 10.5 5H17"/><line x1="3" y1="20" x2="21" y2="20"/></svg>
+              <span id="btnStartIronLabel">熨烫</span>
+            </button>
+          </div>
+
+          <!-- 揭纸呼唤 -->
+          <div class="peel-prompt" id="peelPrompt" hidden>
+            <button class="peel-btn" id="btnPeelPaper">✨ 揭开助烫纸，看看成品！</button>
+          </div>
+        </section>
+
+        <!-- 底部（手机）/ 右侧（PC 宽屏）手作豆盒托盘 -->
+        <aside class="craft-tray" id="craftDock">
+          <!-- 摆豆工具栏 + 分格豆盒 -->
+          <div class="tray-placing" id="dockPlacing">
+            <div class="tray-toolbar">
+              <div class="mode-switch" role="group" aria-label="摆豆工具">
+                <button class="mode-btn active" id="toolPlace" data-tool="place">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.8"/></svg>
+                  <span>摆豆</span>
+                </button>
+                <button class="mode-btn" id="toolErase" data-tool="erase">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.2 3c.8-.8 2-.8 2.8 0L21 8c.8.8.8 2 0 2.8L12 20"/></svg>
+                  <span>取豆</span>
+                </button>
+                <button class="mode-btn" id="toolPicker" data-tool="picker" hidden>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22l4-1 11-11-3-3L3 18l-1 4z"/><path d="M14 7l3 3"/><path d="M16 5l2-2 3 3-2 2"/></svg>
+                  <span>吸管</span>
+                </button>
+              </div>
+
+              <span class="drag-cue-label" id="dragCueLabel">↑ 拖豆 · 轻点单放</span>
+
+              <div class="tray-quick-actions">
+                <button class="tray-icon-btn" id="btnToggleFocus" title="只高亮当前选色" aria-label="只高亮当前选色">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+                <button class="tray-icon-btn" id="btnUndo" title="撤销" aria-label="撤销">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                </button>
+                <button class="tray-icon-btn" id="btnRedo" hidden title="重做" aria-label="重做">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+                </button>
+              </div>
             </div>
-            <div class="iron-copy">
-              <strong id="ironStageTitle">按住豆板缓慢画圈熨烫</strong>
-              <p id="ironStageDesc">豆粒受热融合成圆角方块，达到 92% 即可揭纸</p>
-            </div>
-            <div class="iron-actions">
-              <button class="primary-btn compact" id="btnAutoIron">匀速代熨</button>
-              <button class="secondary-btn compact" id="btnCancelIron">改豆</button>
+
+            <!-- 自由拼色系分类条 -->
+            <div class="palette-cats" id="paletteCats" hidden></div>
+
+            <!-- 透明分格豆盒 -->
+            <div class="bead-box" id="beadBox" role="listbox" aria-label="拼豆色盒"></div>
+          </div>
+
+          <!-- 熨烫阶段托盘 -->
+          <div class="tray-ironing" id="dockIroning" hidden>
+            <div class="iron-status-card">
+              <div class="iron-ring-wrap">
+                <svg class="iron-ring" viewBox="0 0 64 64">
+                  <circle class="ring-bg" cx="32" cy="32" r="26"/>
+                  <circle class="ring-fill" id="ironRingFill" cx="32" cy="32" r="26" stroke-dasharray="163.36" stroke-dashoffset="163.36"/>
+                </svg>
+                <span class="iron-pct" id="ironPctText">0%</span>
+              </div>
+              <div class="iron-copy">
+                <strong id="ironStageTitle">按住豆板缓慢画圈熨烫</strong>
+                <p id="ironStageDesc">豆粒受热融合成圆角方块，达到 92% 即可揭纸</p>
+              </div>
+              <div class="iron-actions">
+                <button class="primary-btn compact" id="btnAutoIron">匀速代熨</button>
+                <button class="secondary-btn compact" id="btnCancelIron">改豆</button>
+              </div>
             </div>
           </div>
-        </div>
-      </aside>
+        </aside>
+      </div>
     </main>
 
     <!-- ==================== 二级全屏：照片转拼豆 ==================== -->
@@ -426,20 +501,24 @@
           </button>
           <div class="studio-title-wrap">
             <strong>照片转拼豆</strong>
-            <span class="sub-desc">本地 CIELAB 智能配色 · 无需上传隐私</span>
+            <span class="sub-desc">本地 CIELAB 智能配色 · 原图不上传</span>
           </div>
         </div>
         <div class="sub-topbar-right capsule-avoid">
-          <button class="secondary-btn compact" id="btnExportBlueprint">存图纸 PNG</button>
+          <button class="secondary-btn compact" id="btnSharePhotoBlueprint">分享图纸</button>
+          <button class="secondary-btn compact" id="btnExportBlueprint">存 PNG</button>
         </div>
       </header>
 
       <div class="sub-scroll photo-scroll">
-        <!-- 实时拼豆化预览画布 -->
+        <!-- 实时拼豆化预览画布（轻点可放大缩放看细节） -->
         <section class="photo-preview-card">
-          <canvas id="photoPreviewCanvas" width="360" height="360"></canvas>
+          <div class="photo-preview-stage" id="photoPreviewStage">
+            <canvas id="photoPreviewCanvas" width="360" height="360"></canvas>
+            <button class="preview-zoom-pill" id="btnZoomPhotoBlueprint" type="button" aria-label="放大查看拼豆图纸">⤢ 放大图纸</button>
+          </div>
           <div class="photo-preview-badges">
-            <span id="photoSizeBadge">24×24 格</span>
+            <span id="photoSizeBadge">36×36 格</span>
             <span id="photoBeadCountBadge">0 颗豆</span>
             <span id="photoColorCountBadge">0 色</span>
           </div>
@@ -460,10 +539,22 @@
           <div class="control-group">
             <label>拼豆板规格</label>
             <div class="seg-pills" id="photoGridPills">
-              <button class="seg-pill" data-size="16">16×16</button>
-              <button class="seg-pill active" data-size="24">24×24</button>
-              <button class="seg-pill" data-size="29">29×29</button>
-              <button class="seg-pill" data-size="40">40×40</button>
+              <button class="seg-pill active" data-size="36">36×36</button>
+              <button class="seg-pill" data-size="50">50×50</button>
+              <button class="seg-pill" data-size="100">100×100</button>
+              <button class="seg-pill" data-size="custom">自定义</button>
+            </div>
+            <div class="custom-grid-row" id="photoCustomGridRow" hidden>
+              <label class="custom-grid-field">
+                <span>宽</span>
+                <input type="number" id="photoCustomW" min="8" max="150" value="60" inputmode="numeric">
+              </label>
+              <span class="custom-grid-sep">×</span>
+              <label class="custom-grid-field">
+                <span>高</span>
+                <input type="number" id="photoCustomH" min="8" max="150" value="60" inputmode="numeric">
+              </label>
+              <button class="secondary-btn compact" id="btnApplyCustomGrid" type="button">应用</button>
             </div>
           </div>
 
@@ -518,13 +609,14 @@
           <div class="bill-chips" id="photoBillChips"></div>
         </section>
 
-        <div class="photo-bottom-cta">
-          <button class="primary-btn full-width" id="btnLaunchPhotoPattern">生成图纸，马上开拼！</button>
+        <div class="action-pair photo-bottom-cta">
+          <button class="primary-btn" id="btnLaunchPhotoPattern">自己开拼</button>
+          <button class="secondary-btn" id="btnLaunchPhotoCoop">建房多人一起拼</button>
         </div>
       </div>
     </main>
 
-    <!-- ==================== 二级全屏：双人在线拼大厅 ==================== -->
+    <!-- ==================== 二级全屏：多人在线拼大厅（官方 / 自由拼 / 房主选照） ==================== -->
     <main class="view view-sub view-coop-lobby" id="viewCoopLobby" data-view="coop-lobby">
       <header class="sub-topbar">
         <div class="sub-topbar-left">
@@ -532,28 +624,69 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
           </button>
           <div class="studio-title-wrap">
-            <strong>双人在线合拼</strong>
-            <span class="sub-desc">同屏实时落豆 · 搭子光标 · 贴纸互动</span>
+            <strong>多人在线合拼</strong>
+            <span class="sub-desc">2–8 人同屏 · 官方图 / 无限自由拼 / 房主选照</span>
           </div>
         </div>
       </header>
 
       <div class="sub-scroll coop-scroll">
+        <!-- 1. 三种建房底板模式 -->
         <section class="mine-card">
           <div class="mine-card-head">
             <div>
-              <h3>1. 选择合拼图纸</h3>
-              <p>四款 50×50 大作分工合拼更解压</p>
+              <h3>1. 选择合拼玩法</h3>
+              <p>支持精品大图分工、无限格共创或房主选照片生成图纸</p>
             </div>
           </div>
-          <div class="coop-pattern-picker" id="coopPatternPicker"></div>
+
+          <div class="coop-mode-tabs" id="coopModeTabs">
+            <button class="seg-pill active" data-coop-mode="official">官方精品</button>
+            <button class="seg-pill" data-coop-mode="free">无限自由拼</button>
+            <button class="seg-pill" data-coop-mode="photo">选照片建房</button>
+          </div>
+
+          <!-- 模式 A：官方 4 款 -->
+          <div id="coopModeOfficial">
+            <div class="coop-pattern-picker" id="coopPatternPicker"></div>
+          </div>
+
+          <!-- 模式 B：无限格自由拼 -->
+          <div id="coopModeFree" hidden>
+            <div class="coop-free-setup">
+              <label for="coopFreeTitleInput">自由共创房间名称</label>
+              <input type="text" id="coopFreeTitleInput" class="text-input" maxlength="20" value="午后自由共创板" placeholder="给你们的自由拼房间起个名">
+              <p class="sheet-sub">无限格稀疏画布 · 24 色全色盒 · 成员各自独立光标与按人撤销，定型后全员入墙署名。</p>
+            </div>
+          </div>
+
+          <!-- 模式 C：房主自选照片转图纸 -->
+          <div id="coopModePhoto" hidden>
+            <div class="coop-photo-setup">
+              <div class="coop-photo-preview-row">
+                <canvas id="coopPhotoMiniCanvas" width="120" height="120"></canvas>
+                <div class="coop-photo-meta">
+                  <strong id="coopPhotoTitle">落日橘猫 · 36×36</strong>
+                  <span id="coopPhotoSub">自动压缩为 ~1 KB 豆阵发给成员，原图不上传</span>
+                  <div class="coop-photo-btns">
+                    <label class="secondary-btn compact" for="coopPhotoFileInput">
+                      选照片
+                      <input type="file" id="coopPhotoFileInput" accept="image/*" hidden>
+                    </label>
+                    <button class="secondary-btn compact" id="btnCoopConfigPhoto" type="button">调格数/配色</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
 
+        <!-- 2. 创建房间与房主权限开关 -->
         <section class="mine-card">
           <div class="mine-card-head">
             <div>
               <h3>2. 创建合拼房间</h3>
-              <p>支持同浏览器多标签即时同步，或进房开启搭子体验</p>
+              <p>房主可审批进房、锁定房间、按成员撤销及发起熨烫</p>
             </div>
           </div>
           <div class="coop-create-box">
@@ -562,10 +695,18 @@
               <strong id="coopPreviewCode">4829</strong>
               <button class="text-btn" id="btnRefreshRoomCode">换一个</button>
             </div>
-            <button class="primary-btn full-width" id="btnCreateCoopRoom">创建房间并进入</button>
+            <label class="setting-row">
+              <div>
+                <strong>进房需房主同意</strong>
+                <span>开启后访客先只读等待，房主同意才可摆豆</span>
+              </div>
+              <input type="checkbox" class="toggle-switch" id="coopRequireApproval" checked>
+            </label>
+            <button class="primary-btn full-width" id="btnCreateCoopRoom">创建多人房并进入</button>
           </div>
         </section>
 
+        <!-- 3. 加入已有房间 -->
         <section class="mine-card">
           <div class="mine-card-head">
             <div>
@@ -574,7 +715,7 @@
           </div>
           <div class="coop-join-row">
             <input type="text" id="coopJoinInput" inputmode="numeric" maxlength="4" placeholder="输入 4 位房间号" class="text-input">
-            <button class="secondary-btn" id="btnJoinCoopRoom">加入房间</button>
+            <button class="secondary-btn" id="btnJoinCoopRoom">申请加入</button>
           </div>
         </section>
       </div>
@@ -631,9 +772,10 @@
       <div class="complete-actions">
         <button class="primary-btn full-width" id="btnGenPoster">生成纪念海报 & 分享</button>
         <div class="action-pair">
+          <button class="secondary-btn" id="btnCopyWorkShare">复制图纸分享码</button>
           <button class="secondary-btn" id="btnSaveTransparentPng">存透明 PNG</button>
-          <button class="secondary-btn" id="btnGoCollectionWall">看软木板</button>
         </div>
+        <button class="text-btn full-width" id="btnGoCollectionWall">去软木板收藏墙看看 →</button>
       </div>
     </div>
   </div>
@@ -646,9 +788,10 @@
       <div class="poster-img-wrap">
         <img id="posterPreviewImg" alt="拼豆纪念海报">
       </div>
+      <p class="ref-modal-tip">App 可点下方保存 · 手机浏览器亦可长按海报直接存相册</p>
       <div class="action-pair">
         <button class="primary-btn" id="btnDownloadPoster">保存海报 PNG</button>
-        <button class="secondary-btn" id="btnSharePoster">分享作品</button>
+        <button class="secondary-btn" id="btnSharePoster">分享作品 & 口令</button>
       </div>
     </div>
   </div>
@@ -661,11 +804,64 @@
         <h3 id="refModalTitle">草莓柯基 · 50×50 图纸</h3>
         <span id="refModalMeta">1389 颗 · 12 色</span>
       </div>
-      <div class="ref-canvas-wrap">
-        <canvas id="refModalCanvas" width="560" height="560"></canvas>
+      <div class="ref-canvas-wrap" id="refCanvasWrap">
+        <canvas id="refModalCanvas" width="640" height="640"></canvas>
+        <div class="ref-zoom-controls" aria-label="图纸缩放控制">
+          <button class="ref-zoom-btn" id="btnRefZoomOut" type="button" aria-label="缩小图纸">−</button>
+          <button class="ref-zoom-pct" id="btnRefZoomReset" type="button" title="重置缩放">100%</button>
+          <button class="ref-zoom-btn" id="btnRefZoomIn" type="button" aria-label="放大图纸">+</button>
+        </div>
       </div>
-      <p class="ref-modal-tip">轻点下方色块可在参考图中高亮该颜色位置</p>
+      <p class="ref-modal-tip">支持双指/滚轮/按钮缩放与单指拖动 · 轻点色块可高亮</p>
       <div class="bill-chips" id="refModalBill"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗：导入 / 预览好友分享图纸（拼同款） ==================== -->
+  <div class="modal-backdrop" id="modalShareImport" hidden>
+    <div class="modal-sheet import-sheet">
+      <button class="sheet-close" data-close="modalShareImport" aria-label="关闭">✕</button>
+      <h3 id="importModalTitle">导入好友分享图纸</h3>
+      <p class="sheet-sub" id="importModalSub">粘贴好友发来的分享链接或 DDB1:... 图纸口令，离线即可无损还原整张图纸并开拼同款。</p>
+      <div class="import-input-row" id="importInputRow">
+        <input type="text" id="importShareInput" class="text-input" placeholder="粘贴分享链接或 DDB1:... 口令">
+        <button class="secondary-btn compact" id="btnParseShareInput" type="button">解析</button>
+      </div>
+      <div class="import-preview-box" id="importPreviewBox" hidden>
+        <canvas id="importPreviewCanvas" width="320" height="320"></canvas>
+        <strong id="importPreviewName">好友分享拼豆</strong>
+        <p class="complete-stats" id="importPreviewStats">0×0 格 · 0 颗豆 · 0 色</p>
+        <div class="action-pair">
+          <button class="primary-btn" id="btnPlayImported">拼同款 ✨</button>
+          <button class="secondary-btn" id="btnCopyImportedLink">复制链接</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗：多人房间成员、贡献榜与房主权限 ==================== -->
+  <div class="modal-backdrop" id="modalCoopMembers" hidden>
+    <div class="modal-sheet members-sheet">
+      <button class="sheet-close" data-close="modalCoopMembers" aria-label="关闭">✕</button>
+      <h3 id="coopMembersTitle">合拼房间成员与权限</h3>
+      <div class="host-policy-box" id="hostPolicyBox">
+        <label class="setting-row">
+          <div>
+            <strong>进房需房主同意</strong>
+            <span>访客申请进房需房主点头</span>
+          </div>
+          <input type="checkbox" class="toggle-switch" id="inRoomRequireApproval">
+        </label>
+        <label class="setting-row">
+          <div>
+            <strong>锁定房间</strong>
+            <span>禁止其他新成员加入当前房间</span>
+          </div>
+          <input type="checkbox" class="toggle-switch" id="inRoomLockToggle">
+        </label>
+        <button class="secondary-btn compact full-width" id="btnSimJoinRequest" type="button">模拟一位新成员申请进房（体验审批）</button>
+      </div>
+      <div class="members-list" id="coopMembersList"></div>
     </div>
   </div>
 
@@ -683,19 +879,20 @@
       <div class="complete-actions">
         <button class="primary-btn full-width" id="btnDetailPoster">生成纪念海报 & 分享</button>
         <div class="action-pair">
+          <button class="secondary-btn" id="btnDetailShareToken">分享同款口令</button>
           <button class="secondary-btn" id="btnDetailSavePng">导出透明 PNG</button>
-          <button class="danger-btn" id="btnDetailDelete">移除收藏</button>
         </div>
+        <button class="danger-btn full-width" id="btnDetailDelete">移除收藏</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 弹窗：账号登录 ==================== -->
+  <!-- ==================== 弹窗：账号登录 / 编辑资料 ==================== -->
   <div class="modal-backdrop" id="modalLogin" hidden>
     <div class="modal-sheet login-sheet">
       <button class="sheet-close" data-close="modalLogin" aria-label="关闭">✕</button>
-      <h3>登录豆豆工坊</h3>
-      <p class="sheet-sub">登录后自动保留并合并你的全部本地草稿与软木板作品，并在双人合拼与分享海报中署名。</p>
+      <h3 id="loginModalHeading">登录豆豆工坊</h3>
+      <p class="sheet-sub" id="loginModalSub">登录后自动保留并合并你的全部本地草稿与软木板作品，并在多人合拼与分享海报中署名。</p>
       <button class="primary-btn full-width" id="btnXbQuickLogin" hidden>使用小伴账号一键登录</button>
       <div class="login-form">
         <label for="loginNicknameInput">手作昵称</label>
@@ -721,6 +918,7 @@
       <div class="menu-action-list">
         <button class="menu-row-btn" id="menuFitView">重置视角到最佳大小</button>
         <button class="menu-row-btn" id="menuToggleCoords">切换 5 格刻度线显示</button>
+        <button class="menu-row-btn" id="menuShareCurrentBoard">生成当前图纸分享链接 / 口令</button>
         <button class="menu-row-btn" id="menuExportCurrentPng">直接导出当前画板透明 PNG</button>
         <button class="menu-row-btn danger" id="menuClearBoard">清空当前豆板（点击两次确认）</button>
       </div>
@@ -730,6 +928,6 @@
   <!-- 轻提示 Toast -->
   <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./js/app.js?v=2.1"></script>
 </body>
 </html>
