@@ -1,0 +1,22 @@
+[Unit]
+Description=XiangBan Perler Beads Service (pindou.xiaban.xyz)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=xb-pindou
+Group=xb-pindou
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/xiangban-pindou/data
+PrivateTmp=true
+WorkingDirectory=/srv/xiangban-pindou
+EnvironmentFile=/srv/xiangban-pindou/.env
+ExecStart=/srv/xiangban-pindou/current/app
+Restart=always
+RestartSec=3
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

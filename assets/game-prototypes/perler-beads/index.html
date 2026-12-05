@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#E6C396">
   <title>豆豆工坊 · 拼豆手作小程序</title>
   <link rel="icon" href="./icon.webp" type="image/webp">
-  <link rel="stylesheet" href="./css/style.css?v=2.1">
+  <link rel="stylesheet" href="./css/style.css?v=2.2">
 </head>
 <body>
   <div class="wood-backdrop" aria-hidden="true"></div>
@@ -215,7 +215,7 @@
         <section class="import-banner-card">
           <div class="import-banner-copy">
             <strong>导入好友图纸或分享口令</strong>
-            <span>粘贴 DDB1:... 口令或链接，秒开预览并「拼同款」</span>
+            <span>粘贴 pindou.xiaban.xyz/s/... 链接或口令，秒开预览并「拼同款」</span>
           </div>
           <button class="primary-btn compact" id="btnOpenImportShare" type="button">导入图纸</button>
         </section>
@@ -822,18 +822,19 @@
     <div class="modal-sheet import-sheet">
       <button class="sheet-close" data-close="modalShareImport" aria-label="关闭">✕</button>
       <h3 id="importModalTitle">导入好友分享图纸</h3>
-      <p class="sheet-sub" id="importModalSub">粘贴好友发来的分享链接或 DDB1:... 图纸口令，离线即可无损还原整张图纸并开拼同款。</p>
+      <p class="sheet-sub" id="importModalSub">粘贴独立作品链接（pindou.xiaban.xyz/s/...）或 DDB1:... 口令，立即预览并开拼同款。</p>
       <div class="import-input-row" id="importInputRow">
-        <input type="text" id="importShareInput" class="text-input" placeholder="粘贴分享链接或 DDB1:... 口令">
+        <input type="text" id="importShareInput" class="text-input" placeholder="粘贴独立分享链接或 DDB1:... 口令">
         <button class="secondary-btn compact" id="btnParseShareInput" type="button">解析</button>
       </div>
       <div class="import-preview-box" id="importPreviewBox" hidden>
         <canvas id="importPreviewCanvas" width="320" height="320"></canvas>
         <strong id="importPreviewName">好友分享拼豆</strong>
         <p class="complete-stats" id="importPreviewStats">0×0 格 · 0 颗豆 · 0 色</p>
+        <p class="complete-stats" id="importPreviewCredit" hidden></p>
         <div class="action-pair">
           <button class="primary-btn" id="btnPlayImported">拼同款 ✨</button>
-          <button class="secondary-btn" id="btnCopyImportedLink">复制链接</button>
+          <button class="secondary-btn" id="btnCopyImportedLink">复制独立链接</button>
         </div>
       </div>
     </div>
@@ -928,6 +929,6 @@
   <!-- 轻提示 Toast -->
   <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/app.js?v=2.1"></script>
+  <script type="module" src="./js/app.js?v=2.2"></script>
 </body>
 </html>

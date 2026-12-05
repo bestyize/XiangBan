@@ -1059,7 +1059,11 @@ export class CoopSession {
       }
     }
 
-    if (this.wsUrl && this.wsUrl.startsWith('wss://') && typeof WebSocket !== 'undefined') {
+    const validWsUrl = this.wsUrl && (
+      this.wsUrl.startsWith('wss://') ||
+      /^ws:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//i.test(this.wsUrl)
+    );
+    if (validWsUrl && typeof WebSocket !== 'undefined') {
       try {
         const ws = new WebSocket(this.wsUrl);
         this._ws = ws;

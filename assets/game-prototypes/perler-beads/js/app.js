@@ -1,8 +1,8 @@
 // 豆豆工坊主控制器 · 一套代码通吃小伴 App 与独立网页版
 // 支持：3 底 Tab、50×50 官方精品、无限格自由拼、照片转拼豆（36/50/100/自定义）、
 // 2–8 人多人合拼（官方/自由拼/房主选照 + 房主审批 + 按人撤销）、紧凑二进制编解码与离线图纸分享
-import { host, bindSafeAreaAndCapsule } from './host.js?v=2.1';
-import { sound } from './audio.js?v=2.1';
+import { host, bindSafeAreaAndCapsule } from './host.js?v=2.2';
+import { sound } from './audio.js?v=2.2';
 import {
   OFFICIAL_LEVEL_META,
   FREE_PALETTE,
@@ -10,24 +10,37 @@ import {
   FREE_PALETTE_CATEGORIES,
   loadOfficialLevel,
   createCustomPattern,
-} from './patterns.js?v=2.1';
-import { BeadBoardRenderer, preloadSharedSprites, renderReferenceCard } from './renderer.js?v=2.1';
+} from './patterns.js?v=2.2';
+import { BeadBoardRenderer, preloadSharedSprites, renderReferenceCard } from './renderer.js?v=2.2';
 import {
   SAMPLE_PHOTOS,
   generateSampleImage,
   loadImageFromFile,
   convertImageToBeadPattern,
   renderBlueprintPng,
-} from './photo-converter.js?v=2.1';
-import { generateSharePoster } from './poster.js?v=2.1';
-import { createStore, formatElapsed } from './store.js?v=2.1';
-import { CoopSession, COOP_STICKERS, generateRoomCode } from './coop.js?v=2.1';
+} from './photo-converter.js?v=2.2';
+import { generateSharePoster } from './poster.js?v=2.2';
+import { createStore, formatElapsed } from './store.js?v=2.2';
+import { CoopSession, COOP_STICKERS, generateRoomCode } from './coop.js?v=2.2';
 import {
   encodeShareBundle,
   decodeShareBundle,
   encodeCellsCompact,
   formatByteSize,
-} from './board-codec.js?v=2.1';
+} from './board-codec.js?v=2.2';
+import {
+  initCloudBridge,
+  getCloudStatus,
+  buildIndependentShareUrl,
+  buildOfflineShareUrl,
+  buildRoomInviteUrl,
+  getRoomWebSocketUrl,
+  parsePathRoute,
+  createIndependentShare,
+  fetchIndependentShare,
+  recordShareFork,
+  extractShareShortCode,
+} from './cloud.js?v=2.2';
 
 const MODE_LABELS = {
   official: '官方精品',
@@ -107,6 +120,8 @@ let refView = { zoom: 1, panX: 0, panY: 0 };
 let detailDeleteArmedUntil = 0;
 let importedShareData = null;
 let importedShareRawCode = null;
+let importedShareUrl = null;
+let importedShareShortCode = null;
 let loginEditMode = false;
 let pickedAvatarColor = '#E66858';
 
@@ -398,7 +413,10 @@ function renderMine() {
   const state = store.getState();
   const acc = state.account;
 
-  $('mineStorageBackendChip').textContent = host.isNativeHost ? 'App 宿主' : `网页 · ${host.storageBackend}`;
+  const cloud = getCloudStatus();
+  $('mineStorageBackendChip').textContent = host.isNativeHost
+    ? 'App 宿主'
+    : (cloud.available ? 'pindou 云端' : `网页 · ${host.storageBackend}`);
 
   const avatar = $('accountAvatar');
   avatar.style.background = acc.avatarColor || '#E66858';
@@ -507,23 +525,28 @@ function renderMine() {
       row.innerHTML = `
         <div class="draft-row-info">
           <strong>${escapeHtml(s.title)}</strong>
-          <span>${MODE_LABELS[s.mode] || '手作'} · ${s.beadCount ? `${s.beadCount} 颗 · ` : ''}码 ${s.shareCode} · ${formatRelativeTime(s.sharedAt)}</span>
+          <span>${MODE_LABELS[s.mode] || '手作'} · ${s.beadCount ? `${s.beadCount} 颗 · ` : ''}${s.shareUrl ? '独立链接' : `码 ${s.shareCode}`} · ${formatRelativeTime(s.sharedAt)}</span>
         </div>
         <div class="draft-row-actions">
-          ${s.shareToken ? `<button class="secondary-btn compact" data-open-token="${s.id}">拼同款</button>` : ''}
+          ${(s.shortCode || s.shareToken) ? `<button class="secondary-btn compact" data-open-token="${s.id}">拼同款</button>` : ''}
           <button class="text-btn" data-copy-share="${s.id}">复制</button>
         </div>
       `;
       const openBtn = row.querySelector('[data-open-token]');
       if (openBtn) {
-        openBtn.addEventListener('click', () => openImportModalWithToken(s.shareToken));
+        openBtn.addEventListener('click', () => {
+          if (s.shortCode) openCloudShareByCode(s.shortCode);
+          else openImportModalWithToken(s.shareToken);
+        });
       }
       row.querySelector('[data-copy-share]').addEventListener('click', async () => {
-        const text = s.shareToken
-          ? buildShareMessage(s.title, s.shareToken)
-          : `我在《豆豆工坊》完成了拼豆作品「${s.title}」(${s.shareCode})！`;
+        const text = s.shareUrl
+          ? `我在《豆豆工坊》分享了拼豆作品「${s.title}」，点开独立链接即可预览并拼同款：${s.shareUrl}`
+          : (s.shareToken
+            ? buildShareMessage(s.title, s.shareToken)
+            : `我在《豆豆工坊》完成了拼豆作品「${s.title}」(${s.shareCode})！`);
         await host.copyText(text);
-        showToast('已复制分享链接与图纸口令');
+        showToast(s.shareUrl ? '已复制独立分享链接' : '已复制分享链接与图纸口令');
       });
       sharedWrap.appendChild(row);
     });
@@ -536,27 +559,62 @@ function renderMine() {
   $('setDefaultUnderlay').checked = Boolean(state.settings.defaultUnderlay);
 }
 
-// ==================== 分享与「拼同款」核心闭环 ====================
+// ==================== 独立域名分享链接（pindou.xiaban.xyz/s/<code>）与「拼同款」 ====================
 function buildShareUrl(token) {
-  const base = `${window.location.origin}${window.location.pathname}`;
-  return `${base}#share=${encodeURIComponent(token)}`;
+  return buildOfflineShareUrl(token);
 }
 
-function buildShareMessage(title, token) {
+function buildShareMessage(title, token, independentUrl = null) {
+  if (independentUrl) {
+    return `我在《豆豆工坊》分享了拼豆作品「${title}」，点开独立链接即可查看并拼同款：${independentUrl}`;
+  }
   return `我在《豆豆工坊》分享了拼豆图纸「${title}」，点开链接或复制口令即可拼同款：${buildShareUrl(token)}  口令：${token}`;
 }
 
-async function copyOrShareBundle({ title, mode, cells, grid, palette, width, height, collectionItem = null }) {
+async function copyOrShareBundle({
+  title,
+  mode,
+  boardMode = null,
+  patternId = null,
+  gridLabel = null,
+  cells,
+  grid,
+  palette,
+  width,
+  height,
+  contributors = [],
+  collectionItem = null,
+}) {
   try {
     const encoded = await encodeShareBundle({ title, mode, cells, grid, palette, width, height });
-    const msg = buildShareMessage(title, encoded.code);
-    const url = buildShareUrl(encoded.code);
     const beadCount = cells
       ? (cells instanceof Map ? cells.size : Object.keys(cells).length)
       : (grid ? grid.join('').replace(/\./g, '').length : 0);
+    const colorCount = Object.keys(palette || {}).length;
+    const acc = store.getState().account;
+    const authorName = acc.loggedIn ? acc.nickname : '手作玩家';
 
-    store.recordShare(collectionItem || { title, mode, beadCount, colorCount: Object.keys(palette || {}).length }, {
+    // 后端在线时自动生成独立短链 https://pindou.xiaban.xyz/s/<code>，离线降级为 DDB1 链接
+    const cloudRes = await createIndependentShare({
+      title,
+      mode: mode || 'free',
+      boardMode: boardMode || (mode === 'official' ? 'official' : (mode === 'photo' ? 'photo' : 'free')),
+      patternId,
+      gridLabel: gridLabel || (width && height ? `${width}×${height}` : '50×50'),
+      beadCount,
+      colorCount,
+      token: encoded.code,
+      authorName,
+      contributors,
+    });
+
+    const url = cloudRes.url;
+    const msg = buildShareMessage(title, encoded.code, cloudRes.isCloud ? url : null);
+
+    store.recordShare(collectionItem || { title, mode, beadCount, colorCount }, {
       shareToken: encoded.code,
+      shareUrl: cloudRes.isCloud ? url : null,
+      shortCode: cloudRes.code || null,
       title,
       mode,
       beadCount,
@@ -566,14 +624,19 @@ async function copyOrShareBundle({ title, mode, cells, grid, palette, width, hei
     try {
       if (host.canShare()) {
         await host.share({ title: `豆豆工坊 · ${title}`, text: msg, url });
-        showToast(`已调起分享（二进制豆阵仅 ${formatByteSize(encoded.binaryBytes)}）`);
-        return encoded;
+        showToast(cloudRes.isCloud ? `已生成独立链接：${url}` : `已调起分享（豆阵 ${formatByteSize(encoded.binaryBytes)}）`);
+        return { ...encoded, ...cloudRes };
       }
     } catch (_) {}
 
     await host.copyText(msg);
-    showToast(`已复制分享链接与口令（仅 ${formatByteSize(encoded.binaryBytes)}）`, 2800);
-    return encoded;
+    showToast(
+      cloudRes.isCloud
+        ? `已复制独立链接 ${url}`
+        : `已复制分享链接与口令（仅 ${formatByteSize(encoded.binaryBytes)}）`,
+      3000
+    );
+    return { ...encoded, ...cloudRes };
   } catch (err) {
     showToast(err?.message || '当前图纸为空，先摆几颗豆子再分享吧');
     return null;
@@ -602,8 +665,11 @@ async function shareDraftAsBundle(draft) {
 async function openImportModalWithToken(rawInput = '') {
   importedShareData = null;
   importedShareRawCode = null;
+  importedShareUrl = null;
+  importedShareShortCode = null;
   $('importShareInput').value = rawInput;
   $('importPreviewBox').hidden = true;
+  $('importPreviewCredit').hidden = true;
   $('importModalTitle').textContent = rawInput ? '好友分享的拼豆图纸' : '导入好友分享图纸';
   openModal('modalShareImport');
   if (rawInput) {
@@ -611,24 +677,72 @@ async function openImportModalWithToken(rawInput = '') {
   }
 }
 
+async function openCloudShareByCode(code) {
+  importedShareData = null;
+  importedShareRawCode = null;
+  importedShareUrl = buildIndependentShareUrl(code);
+  importedShareShortCode = code;
+  $('importShareInput').value = importedShareUrl;
+  $('importPreviewBox').hidden = true;
+  $('importPreviewCredit').hidden = true;
+  $('importModalTitle').textContent = '独立分享拼豆作品';
+  openModal('modalShareImport');
+
+  try {
+    const data = await fetchIndependentShare(code);
+    const decoded = await decodeShareBundle(data.token);
+    importedShareData = { ...decoded, title: data.title || decoded.title };
+    importedShareRawCode = data.token;
+    importedShareUrl = data.url || buildIndependentShareUrl(code);
+
+    $('importPreviewBox').hidden = false;
+    $('importPreviewName').textContent = importedShareData.title;
+    $('importPreviewStats').textContent = `${data.gridLabel || `${decoded.width}×${decoded.height}`} 格 · ${data.beadCount || decoded.beadCount} 颗豆 · ${data.colorCount || decoded.colorCount} 色`;
+
+    const contribs = Array.isArray(data.contributors) ? data.contributors : [];
+    const authorLine = contribs.length > 1
+      ? `多人共创：${contribs.map((c) => `${c.name}${c.ratio ? ` ${c.ratio}%` : ''}`).join(' · ')}`
+      : `作者：${data.authorName || '手作玩家'}`;
+    const metricsLine = `浏览 ${data.views || 1} · 拼同款 ${data.forks || 0}`;
+    $('importPreviewCredit').textContent = `${authorLine} · ${metricsLine}`;
+    $('importPreviewCredit').hidden = false;
+
+    renderReferenceCard($('importPreviewCanvas'), {
+      columns: decoded.width,
+      rows: decoded.height,
+      grid: decoded.grid,
+      palette: decoded.palette,
+    }, { showGrid: true, showCoords: false });
+  } catch (err) {
+    showToast(err?.message || '读取独立分享链接失败');
+  }
+}
+
 async function parseShareInput(raw) {
   const input = String(raw || '').trim();
   if (!input) {
-    showToast('请先粘贴分享链接或 DDB1: 口令');
+    showToast('请先粘贴独立分享链接或 DDB1: 口令');
+    return;
+  }
+  const shortCode = extractShareShortCode(input);
+  if (shortCode) {
+    await openCloudShareByCode(shortCode);
     return;
   }
   try {
     const decoded = await decodeShareBundle(input);
     importedShareData = decoded;
-    // 提取规范口令
     const match = input.match(/DDB1:[A-Za-z0-9_-]+/);
     importedShareRawCode = match ? match[0] : (await encodeShareBundle({
       title: decoded.title,
       cells: decoded.cells,
       palette: decoded.palette,
     })).code;
+    importedShareUrl = null;
+    importedShareShortCode = null;
 
     $('importPreviewBox').hidden = false;
+    $('importPreviewCredit').hidden = true;
     $('importPreviewName').textContent = decoded.title || '好友分享拼豆';
     $('importPreviewStats').textContent = `${decoded.width}×${decoded.height} 格 · ${decoded.beadCount} 颗豆 · ${decoded.colorCount} 色`;
 
@@ -638,16 +752,19 @@ async function parseShareInput(raw) {
       grid: decoded.grid,
       palette: decoded.palette,
     }, { showGrid: true, showCoords: false });
-  } catch (err) {
+  } catch (_) {
     importedShareData = null;
     $('importPreviewBox').hidden = true;
-    showToast('未能识别该分享口令，请确认完整粘贴了 DDB1: 内容');
+    showToast('未能识别该分享链接或口令，请确认完整粘贴');
   }
 }
 
 async function launchImportedPattern() {
   if (!importedShareData) return;
   const d = importedShareData;
+  if (importedShareShortCode) {
+    recordShareFork(importedShareShortCode).catch(() => {});
+  }
   closeModal('modalShareImport');
   const pat = createCustomPattern({
     id: `shared-${Date.now().toString(36)}`,
@@ -995,6 +1112,7 @@ function startCoopConnection({ roomCode, role, boardMode, patternId, patternToke
     requireApproval,
     selfName,
     selfColor,
+    wsUrl: getRoomWebSocketUrl(roomCode),
     getSnapshot: () => ({
       boardMode: studio?.boardMode || boardMode,
       patternId: studio?.pattern?.source === 'official' ? studio.pattern.id : null,
@@ -2619,9 +2737,13 @@ function bindUIEvents() {
   $('btnParseShareInput').addEventListener('click', () => parseShareInput($('importShareInput').value));
   $('btnPlayImported').addEventListener('click', launchImportedPattern);
   $('btnCopyImportedLink').addEventListener('click', async () => {
-    if (!importedShareRawCode || !importedShareData) return;
-    await host.copyText(buildShareMessage(importedShareData.title, importedShareRawCode));
-    showToast('已复制该图纸分享链接与口令');
+    if (!importedShareData) return;
+    const text = importedShareUrl
+      ? buildShareMessage(importedShareData.title, importedShareRawCode, importedShareUrl)
+      : (importedShareRawCode ? buildShareMessage(importedShareData.title, importedShareRawCode) : '');
+    if (!text) return;
+    await host.copyText(text);
+    showToast(importedShareUrl ? '已复制独立分享链接' : '已复制该图纸分享链接与口令');
   });
 
   // 制作台顶栏与工具
@@ -2802,16 +2924,12 @@ function bindUIEvents() {
   // 多人房顶部条、审批条与成员治理弹窗
   $('btnCopyRoomCode').addEventListener('click', async () => {
     if (!studio?.roomCode) return;
-    const q = new URLSearchParams({
-      room: studio.roomCode,
-      mode: studio.boardMode,
+    const url = buildRoomInviteUrl(studio.roomCode, {
+      boardMode: studio.boardMode,
+      patternId: studio.boardMode === 'official' ? studio.pattern?.id : null,
     });
-    if (studio.boardMode === 'official' && studio.pattern?.id) {
-      q.set('pattern', studio.pattern.id);
-    }
-    const url = `${window.location.origin}${window.location.pathname}?${q.toString()}`;
     await host.copyText(`快来和我多人合拼「${studio.title}」，房间号 ${studio.roomCode}：${url}`);
-    showToast(`已复制房间 ${studio.roomCode} 邀请链接`);
+    showToast(`已复制独立房间链接（${studio.roomCode}）`);
   });
 
   $('btnOpenCoopMembers').addEventListener('click', () => {
@@ -3285,6 +3403,7 @@ async function boot() {
   bindUIEvents();
 
   await store.init();
+  await initCloudBridge();
   syncSoundUI();
 
   preloadSharedSprites();
@@ -3309,9 +3428,24 @@ async function boot() {
     renderer?.resize();
   }, { passive: true });
 
-  // 处理启动路由参数（分享图纸 ?share=DDB1:... 或 多人房邀请 ?room=XXXX&mode=...）
+  // 处理独立域名路由 (/s/<code>、/r/<room>) 与离线参数 (#share=DDB1:...、?room=XXXX)
+  const pathRoute = parsePathRoute();
   const query = host.getLaunchQuery();
-  if (query.share && query.share.includes('DDB1:')) {
+  if (pathRoute.kind === 'share') {
+    openCloudShareByCode(pathRoute.code);
+  } else if (pathRoute.kind === 'room') {
+    const bm = query.mode === 'free' || query.mode === 'photo' ? query.mode : 'official';
+    const patId = OFFICIAL_LEVEL_META.some((m) => m.id === query.pattern)
+      ? query.pattern
+      : OFFICIAL_LEVEL_META[0].id;
+    openCoopStudio({
+      boardMode: bm,
+      patternId: patId,
+      roomCode: pathRoute.roomCode,
+      role: 'guest',
+      requireApproval: false,
+    });
+  } else if (query.share && query.share.includes('DDB1:')) {
     openImportModalWithToken(query.share);
   } else if (query.room && /^\d{4}$/.test(query.room)) {
     const bm = query.mode === 'free' || query.mode === 'photo' ? query.mode : 'official';

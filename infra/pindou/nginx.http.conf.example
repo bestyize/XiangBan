@@ -1,0 +1,16 @@
+# 豆豆工坊首次申请 HTTPS 证书前使用的 HTTP 配置
+# 部署路径：/etc/nginx/conf.d/pindou.xiaban.xyz.conf
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name pindou.xiaban.xyz;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}

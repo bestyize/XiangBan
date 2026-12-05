@@ -1,0 +1,80 @@
+# 香港云服务器宿主机 Nginx 配置：pindou.xiaban.xyz（豆豆工坊）
+# 部署路径：/etc/nginx/conf.d/pindou.xiaban.xyz.conf
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name pindou.xiaban.xyz;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name pindou.xiaban.xyz;
+
+    ssl_certificate     /etc/letsencrypt/live/pindou.xiaban.xyz/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/pindou.xiaban.xyz/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_ciphers         HIGH:!aNULL:!MD5;
+    ssl_session_cache   shared:SSL:10m;
+    ssl_session_timeout 10m;
+
+    client_max_body_size 16m;
+
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    # 多人实时合拼房间 WebSocket 长连接
+    location ^~ /ws/ {
+        proxy_pass http://127.0.0.1:55030;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+        proxy_buffering off;
+    }
+
+    # 相伴统一账号中心同源代理（避免跨子域 CORS 预检）
+    location ^~ /account-api/auth/ {
+        proxy_pass https://account.xiangban.xyz/api/auth/;
+        proxy_ssl_server_name on;
+        proxy_ssl_verify on;
+        proxy_ssl_verify_depth 4;
+        proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+        proxy_set_header Host account.xiangban.xyz;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_pass_header Retry-After;
+        proxy_connect_timeout 10s;
+        proxy_read_timeout 20s;
+    }
+
+    # 后端 API（/api/*）、作品分享页（/s/:code）、多人房间（/r/:room）与静态前端托管
+    location / {
+        proxy_pass http://127.0.0.1:55030;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}

@@ -393,6 +393,12 @@ export function createStore(host) {
         if (extra.shareToken && !storedItem.shareToken) {
           storedItem.shareToken = extra.shareToken;
         }
+        if (extra.shareUrl) {
+          storedItem.shareUrl = extra.shareUrl;
+        }
+        if (extra.shortCode) {
+          storedItem.shortCode = extra.shortCode;
+        }
       }
       if (isPlainObject(collectionItem) && collectionItem !== storedItem) {
         collectionItem.sharedCount = (Number(collectionItem.sharedCount) || 0) + 1;
@@ -402,7 +408,9 @@ export function createStore(host) {
 
       const shareRecord = {
         id: generateId('share'),
-        shareCode: generateShareCode(),
+        shareCode: extra.shortCode || generateShareCode(),
+        shortCode: extra.shortCode || null,
+        shareUrl: extra.shareUrl || sourceItem?.shareUrl || null,
         shareToken: extra.shareToken || sourceItem?.shareToken || null,
         workId: sourceItem?.id || targetId || null,
         title: sourceItem?.title || extra.title || '我的拼豆作品',
