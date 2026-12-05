@@ -8,6 +8,7 @@ pub struct AppConfig {
     pub static_dir: PathBuf,
     pub account_issuer: String,
     pub account_jwks_url: String,
+    pub account_api_base: String,
     pub account_client_id: String,
     pub account_extra_clients: Vec<String>,
 }
@@ -28,9 +29,12 @@ impl AppConfig {
             "PINDOU_ACCOUNT_JWKS_URL",
             "https://account.xiangban.xyz/.well-known/jwks.json",
         );
-        let account_client_id = env_or("PINDOU_ACCOUNT_CLIENT_ID", "pindou");
+        let account_api_base = env_or("PINDOU_ACCOUNT_API_BASE", "/account-api")
+            .trim_end_matches('/')
+            .to_string();
+        let account_client_id = env_or("PINDOU_ACCOUNT_CLIENT_ID", "xiaban-web");
         let account_extra_clients = std::env::var("PINDOU_ACCOUNT_EXTRA_CLIENTS")
-            .unwrap_or_else(|_| "xiaoban,vote".to_string())
+            .unwrap_or_else(|_| "pindou,xiaoban,vote".to_string())
             .split(',')
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty())
@@ -43,6 +47,7 @@ impl AppConfig {
             static_dir,
             account_issuer,
             account_jwks_url,
+            account_api_base,
             account_client_id,
             account_extra_clients,
         }

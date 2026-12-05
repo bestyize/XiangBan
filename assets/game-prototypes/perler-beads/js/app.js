@@ -1,8 +1,8 @@
 // 豆豆工坊主控制器 · 一套代码通吃小伴 App 与独立网页版
 // 支持：3 底 Tab、50×50 官方精品、无限格自由拼、照片转拼豆（36/50/100/自定义）、
 // 2–8 人多人合拼（官方/自由拼/房主选照 + 房主审批 + 按人撤销）、紧凑二进制编解码与离线图纸分享
-import { host, bindSafeAreaAndCapsule } from './host.js?v=2.2';
-import { sound } from './audio.js?v=2.2';
+import { host, bindSafeAreaAndCapsule } from './host.js?v=2.3';
+import { sound } from './audio.js?v=2.3';
 import {
   OFFICIAL_LEVEL_META,
   FREE_PALETTE,
@@ -10,24 +10,24 @@ import {
   FREE_PALETTE_CATEGORIES,
   loadOfficialLevel,
   createCustomPattern,
-} from './patterns.js?v=2.2';
-import { BeadBoardRenderer, preloadSharedSprites, renderReferenceCard } from './renderer.js?v=2.2';
+} from './patterns.js?v=2.3';
+import { BeadBoardRenderer, preloadSharedSprites, renderReferenceCard } from './renderer.js?v=2.3';
 import {
   SAMPLE_PHOTOS,
   generateSampleImage,
   loadImageFromFile,
   convertImageToBeadPattern,
   renderBlueprintPng,
-} from './photo-converter.js?v=2.2';
-import { generateSharePoster } from './poster.js?v=2.2';
-import { createStore, formatElapsed } from './store.js?v=2.2';
-import { CoopSession, COOP_STICKERS, generateRoomCode } from './coop.js?v=2.2';
+} from './photo-converter.js?v=2.3';
+import { generateSharePoster } from './poster.js?v=2.3';
+import { createStore, formatElapsed } from './store.js?v=2.3';
+import { CoopSession, COOP_STICKERS, generateRoomCode } from './coop.js?v=2.3';
 import {
   encodeShareBundle,
   decodeShareBundle,
   encodeCellsCompact,
   formatByteSize,
-} from './board-codec.js?v=2.2';
+} from './board-codec.js?v=2.3';
 import {
   initCloudBridge,
   getCloudStatus,
@@ -40,7 +40,23 @@ import {
   fetchIndependentShare,
   recordShareFork,
   extractShareShortCode,
-} from './cloud.js?v=2.2';
+  fetchCloudDrafts,
+  pushCloudDraft,
+  deleteCloudDraft,
+  fetchCloudWorks,
+  pushCloudWork,
+  deleteCloudWork,
+} from './cloud.js?v=2.3';
+import {
+  configureAccountAuth,
+  loadAuthSession,
+  ensureFreshAuthSession,
+  sendVerifyCode,
+  loginWithCode,
+  completeRegistration,
+  loginWithPassword,
+  logoutAccountSession,
+} from './account-auth.js?v=2.3';
 
 const MODE_LABELS = {
   official: '官方精品',
@@ -124,6 +140,11 @@ let importedShareUrl = null;
 let importedShareShortCode = null;
 let loginEditMode = false;
 let pickedAvatarColor = '#E66858';
+let authMode = 'code'; // 'code' | 'password'
+let pendingRegistrationToken = null;
+let authCodeCooldown = 0;
+let authCodeTimer = null;
+let cloudDraftSyncTimer = null;
 
 // 豆盒分类（自由拼）
 let freePaletteCategory = 'all';
@@ -423,13 +444,16 @@ function renderMine() {
   avatar.textContent = (acc.nickname || '手').trim().slice(0, 1);
 
   $('accountName').textContent = acc.nickname || '手作访客';
+  const hasRealSession = Boolean(loadAuthSession());
   const badge = $('accountBadge');
-  badge.textContent = acc.loggedIn ? '云端已同步' : '本地访客';
+  badge.textContent = acc.loggedIn ? (hasRealSession ? '相伴统一账号' : '本地已登录') : '本地访客';
   badge.classList.toggle('synced', acc.loggedIn);
 
   $('accountDesc').textContent = acc.loggedIn
-    ? `已合并本地草稿与收藏 · 多人合拼与纪念海报自动署名「${acc.nickname}」。`
-    : '登录后自动合并本地草稿与软木板收藏，支持跨设备续拼与署名分享。';
+    ? (hasRealSession
+      ? `已接入相伴统一账号 · 草稿与软木板作品自动同步云端，海报署名「${acc.nickname}」。`
+      : `本地体验登录中 · 联网部署 pindou.xiaban.xyz 后可无缝绑定相伴统一账号。`)
+    : '登录相伴统一账号后自动合并本地草稿与软木板收藏，支持跨设备续拼与独立链接管理。';
 
   $('btnEditProfile').hidden = !acc.loggedIn;
   const actionBtn = $('btnAccountAction');
@@ -503,8 +527,12 @@ function renderMine() {
       if (shareBtn) {
         shareBtn.addEventListener('click', () => shareDraftAsBundle(d));
       }
-      row.querySelector('[data-del-draft]').addEventListener('click', () => {
+      row.querySelector('[data-del-draft]').addEventListener('click', async () => {
         store.deleteDraft(d.id);
+        const session = await ensureFreshAuthSession();
+        if (session?.accessToken) {
+          deleteCloudDraft(session.accessToken, d.id).catch(() => {});
+        }
         showToast('已删除该草稿');
         renderMine();
         renderLobby();
@@ -594,6 +622,7 @@ async function copyOrShareBundle({
     const acc = store.getState().account;
     const authorName = acc.loggedIn ? acc.nickname : '手作玩家';
 
+    const session = await ensureFreshAuthSession();
     // 后端在线时自动生成独立短链 https://pindou.xiaban.xyz/s/<code>，离线降级为 DDB1 链接
     const cloudRes = await createIndependentShare({
       title,
@@ -606,6 +635,7 @@ async function copyOrShareBundle({
       token: encoded.code,
       authorName,
       contributors,
+      accessToken: session?.accessToken || null,
     });
 
     const url = cloudRes.url;
@@ -1587,6 +1617,167 @@ function persistCurrentDraft() {
     symmetry: studio.symmetry,
   };
   store.saveDraft(draft);
+  scheduleCloudDraftSync(draft, studio.paletteMap);
+}
+
+// ==================== 相伴统一账号云端双向同步 ====================
+function renderThumbFromDecoded(decoded, size = 360) {
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  renderReferenceCard(c, {
+    columns: decoded.width,
+    rows: decoded.height,
+    grid: decoded.grid,
+    palette: decoded.palette,
+  }, { showGrid: false, showCoords: false });
+  return c.toDataURL('image/png');
+}
+
+function scheduleCloudDraftSync(draft, paletteMap) {
+  if (!getCloudStatus().available || !loadAuthSession()) return;
+  clearTimeout(cloudDraftSyncTimer);
+  cloudDraftSyncTimer = setTimeout(async () => {
+    try {
+      const session = await ensureFreshAuthSession();
+      if (!session?.accessToken || !draft || (draft.beadCount || 0) === 0) return;
+      const enc = await encodeShareBundle({
+        title: draft.title || '拼豆草稿',
+        mode: draft.mode || 'free',
+        cells: draft.cells || {},
+        palette: paletteMap || FREE_PALETTE_MAP,
+      });
+      await pushCloudDraft(session.accessToken, draft.id, {
+        mode: draft.mode || 'free',
+        boardMode: draft.boardMode || (draft.mode === 'official' ? 'official' : 'free'),
+        title: draft.title || '拼豆草稿',
+        patternId: draft.patternId || null,
+        token: enc.code,
+        beadCount: draft.beadCount || 0,
+        targetCount: draft.targetCount || 0,
+      });
+    } catch (_) {}
+  }, 1500);
+}
+
+async function syncAccountCloudData() {
+  if (!getCloudStatus().available) return;
+  const session = await ensureFreshAuthSession();
+  if (!session?.accessToken) return;
+  const accessToken = session.accessToken;
+
+  try {
+    // 1. 拉取云端草稿并与本地按 updatedAt 合并
+    const cloudDrafts = await fetchCloudDrafts(accessToken);
+    const localDraftMap = store.getState().drafts || {};
+    const cloudDraftIds = new Set();
+
+    for (const cd of cloudDrafts) {
+      cloudDraftIds.add(cd.draftId);
+      const local = localDraftMap[cd.draftId];
+      const cloudTs = Number(cd.updatedAt) || 0;
+      const localTs = Number(local?.updatedAt) || 0;
+      if (!local || cloudTs > localTs) {
+        try {
+          const decoded = await decodeShareBundle(cd.token);
+          store.saveDraft({
+            id: cd.draftId,
+            mode: cd.mode || 'free',
+            boardMode: cd.boardMode || 'free',
+            title: cd.title || decoded.title,
+            patternId: cd.patternId || null,
+            cells: decoded.cells,
+            beadCount: cd.beadCount || decoded.beadCount,
+            targetCount: cd.targetCount || 0,
+            updatedAt: cloudTs || Date.now(),
+          });
+        } catch (_) {}
+      }
+    }
+
+    // 上传本地新增或更新的草稿到云端
+    for (const local of store.listDrafts()) {
+      if ((Number(local.beadCount) || 0) === 0) continue;
+      if (!cloudDraftIds.has(local.id)) {
+        try {
+          let palette = FREE_PALETTE_MAP;
+          if (local.patternSnapshot?.palette) palette = local.patternSnapshot.palette;
+          else if (local.patternId) {
+            const pat = await loadOfficialLevel(local.patternId).catch(() => null);
+            if (pat) palette = pat.palette;
+          }
+          const enc = await encodeShareBundle({
+            title: local.title || '拼豆草稿',
+            mode: local.mode || 'free',
+            cells: local.cells || {},
+            palette,
+          });
+          await pushCloudDraft(accessToken, local.id, {
+            mode: local.mode || 'free',
+            boardMode: local.boardMode || 'free',
+            title: local.title || '拼豆草稿',
+            patternId: local.patternId || null,
+            token: enc.code,
+            beadCount: local.beadCount || 0,
+            targetCount: local.targetCount || 0,
+          });
+        } catch (_) {}
+      }
+    }
+
+    // 2. 拉取云端软木板作品并合并，同时推送本地有豆阵的作品
+    const cloudWorks = await fetchCloudWorks(accessToken);
+    const localCol = store.getState().collection || [];
+    const localIds = new Set(localCol.map((w) => w.id));
+    const cloudIds = new Set(cloudWorks.map((w) => w.workId));
+
+    for (const cw of cloudWorks) {
+      if (localIds.has(cw.workId)) continue;
+      try {
+        const decoded = await decodeShareBundle(cw.token);
+        const thumbDataUrl = renderThumbFromDecoded(decoded, 360);
+        store.addCollectionItem({
+          id: cw.workId,
+          title: cw.personalTitle || cw.title || decoded.title,
+          mode: cw.mode || 'official',
+          boardMode: cw.boardMode || 'official',
+          patternId: cw.patternId || null,
+          beadCount: cw.beadCount || decoded.beadCount,
+          colorCount: cw.colorCount || decoded.colorCount,
+          gridLabel: cw.gridLabel || `${decoded.width}×${decoded.height}`,
+          colors: decoded.paletteList || [],
+          thumbDataUrl,
+          shareToken: cw.token,
+          authorName: cw.authorName || session.user.username,
+          contributors: Array.isArray(cw.contributors) ? cw.contributors : [],
+          createdAt: cw.createdAt || Date.now(),
+        });
+      } catch (_) {}
+    }
+
+    for (const lw of localCol) {
+      if (cloudIds.has(lw.id) || !lw.shareToken) continue;
+      await pushCloudWork(accessToken, {
+        workId: lw.id,
+        title: lw.title,
+        personalTitle: lw.title,
+        mode: lw.mode || 'official',
+        boardMode: lw.boardMode || 'official',
+        patternId: lw.patternId || null,
+        gridLabel: lw.gridLabel || '50×50',
+        beadCount: lw.beadCount || 0,
+        colorCount: lw.colorCount || 0,
+        token: lw.shareToken,
+        authorName: lw.authorName || session.user.username,
+        contributors: lw.contributors || [],
+        shareCode: lw.shortCode || null,
+      });
+    }
+
+    renderLobby();
+    renderCollection();
+    renderMine();
+  } catch (_) {}
 }
 
 // ==================== 制作台 HUD & 豆盒渲染 ====================
@@ -2123,6 +2314,27 @@ async function finalizeWorkToCollection() {
     elapsedSec,
   });
 
+  // 若已登录真实相伴统一账号，后台同步成品到云端软木板
+  if (savedItem.shareToken && getCloudStatus().available) {
+    ensureFreshAuthSession().then((session) => {
+      if (!session?.accessToken) return;
+      pushCloudWork(session.accessToken, {
+        workId: savedItem.id,
+        title: savedItem.title,
+        personalTitle: savedItem.title,
+        mode: savedItem.mode,
+        boardMode: savedItem.boardMode,
+        patternId: savedItem.patternId,
+        gridLabel: savedItem.gridLabel,
+        beadCount: savedItem.beadCount,
+        colorCount: savedItem.colorCount,
+        token: savedItem.shareToken,
+        authorName: savedItem.authorName,
+        contributors: savedItem.contributors || [],
+      }).catch(() => {});
+    }).catch(() => {});
+  }
+
   host.gameResult(studio.placed.size);
   latestCompletedItem = { ...savedItem, fullPng: charmDataUrl };
 
@@ -2545,20 +2757,92 @@ function formatRelativeTime(ts) {
   return `${d.getMonth() + 1}/${d.getDate()}`;
 }
 
+function setAuthError(msg = '') {
+  const el = $('authErrorText');
+  if (!el) return;
+  if (!msg) {
+    el.hidden = true;
+    el.textContent = '';
+  } else {
+    el.textContent = msg;
+    el.hidden = false;
+  }
+}
+
+function setAuthPanelMode(mode) {
+  authMode = mode;
+  pendingRegistrationToken = null;
+  setAuthError('');
+  $('authModeTabs').querySelectorAll('.seg-pill').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.authMode === mode);
+  });
+  $('authCodePanel').hidden = mode !== 'code';
+  $('authPasswordPanel').hidden = mode !== 'password';
+  $('authRegisterStep').hidden = true;
+}
+
+function startAuthCodeCooldown(seconds = 60) {
+  clearInterval(authCodeTimer);
+  authCodeCooldown = Math.max(1, Math.round(seconds));
+  const btn = $('btnSendAuthCode');
+  const tick = () => {
+    if (authCodeCooldown <= 0) {
+      clearInterval(authCodeTimer);
+      btn.disabled = false;
+      btn.textContent = '获取验证码';
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = `${authCodeCooldown}s 后重发`;
+    authCodeCooldown -= 1;
+  };
+  tick();
+  authCodeTimer = setInterval(tick, 1000);
+}
+
+async function onRealAuthSuccess(session, isNewUser = false) {
+  const displayName = session.user.username || '相伴手作玩家';
+  store.login({
+    nickname: displayName,
+    openId: session.user.uid,
+    avatar: session.user.avatar_url || null,
+    avatarColor: pickedAvatarColor,
+  });
+  closeModal('modalLogin');
+  showToast(isNewUser ? `注册成功，欢迎 ${displayName}！正在同步云端数据…` : `登录成功，欢迎回来 ${displayName}！`);
+  renderMine();
+  renderLobby();
+  await syncAccountCloudData();
+}
+
 function openLoginModal(editOnly = false) {
   loginEditMode = Boolean(editOnly);
   const acc = store.getState().account;
-  $('loginModalHeading').textContent = loginEditMode ? '编辑手作资料' : '登录豆豆工坊';
-  $('loginModalSub').textContent = loginEditMode
-    ? '修改后的昵称与头像色将自动同步到多人合拼与纪念海报署名。'
-    : '登录后自动保留并合并你的全部本地草稿与软木板作品，并在多人合拼与分享海报中署名。';
-  $('btnSubmitLogin').textContent = loginEditMode ? '保存资料' : '登录并同步本地数据';
+  setAuthError('');
+  pendingRegistrationToken = null;
+
   $('btnXbQuickLogin').hidden = loginEditMode || !host.canProfile();
   $('loginNicknameInput').value = acc.loggedIn ? acc.nickname : '';
   pickedAvatarColor = acc.avatarColor || '#E66858';
   $('loginAvatarColors').querySelectorAll('.color-dot').forEach((d) => {
     d.classList.toggle('active', d.dataset.color === pickedAvatarColor);
   });
+
+  if (loginEditMode) {
+    $('loginModalHeading').textContent = '编辑手作资料';
+    $('loginModalSub').textContent = '修改后的昵称与头像色将自动同步到多人合拼与纪念海报署名。';
+    $('authUnifiedWrap').hidden = true;
+    $('authLocalForm').hidden = false;
+    $('btnSubmitLogin').textContent = '保存资料';
+    $('btnBackToUnifiedAuth').hidden = true;
+  } else {
+    $('loginModalHeading').textContent = '登录 / 注册相伴账号';
+    $('loginModalSub').textContent = '登录相伴统一账号（account.xiangban.xyz），本地草稿与软木板作品自动同步上云。';
+    $('authUnifiedWrap').hidden = false;
+    $('authLocalForm').hidden = true;
+    $('btnBackToUnifiedAuth').hidden = false;
+    setAuthPanelMode('code');
+  }
   openModal('modalLogin');
 }
 
@@ -2644,8 +2928,9 @@ function bindUIEvents() {
 
   // 我的页交互
   $('btnEditProfile').addEventListener('click', () => openLoginModal(true));
-  $('btnAccountAction').addEventListener('click', () => {
+  $('btnAccountAction').addEventListener('click', async () => {
     if (store.getState().account.loggedIn) {
+      await logoutAccountSession();
       store.logout();
       showToast('已退出登录，本地草稿与作品仍完整保留');
       renderMine();
@@ -2693,7 +2978,142 @@ function bindUIEvents() {
     store.updateSettings({ defaultUnderlay: e.target.checked });
   });
 
-  // 登录 / 编辑资料弹窗
+  // 相伴统一账号登录 / 注册弹窗交互
+  $('authModeTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-pill');
+    if (!btn) return;
+    setAuthPanelMode(btn.dataset.authMode);
+  });
+
+  $('btnToggleLocalLogin').addEventListener('click', () => {
+    setAuthError('');
+    $('authUnifiedWrap').hidden = true;
+    $('authLocalForm').hidden = false;
+    $('btnSubmitLogin').textContent = '使用本地昵称体验';
+    $('btnBackToUnifiedAuth').hidden = false;
+  });
+
+  $('btnBackToUnifiedAuth').addEventListener('click', () => {
+    setAuthError('');
+    $('authLocalForm').hidden = true;
+    $('authUnifiedWrap').hidden = false;
+  });
+
+  $('btnSendAuthCode').addEventListener('click', async () => {
+    const identifier = ($('authCodeIdentifier').value || '').trim();
+    if (!identifier) {
+      setAuthError('请先输入邮箱地址');
+      return;
+    }
+    setAuthError('');
+    const btn = $('btnSendAuthCode');
+    btn.disabled = true;
+    btn.textContent = '发送中…';
+    try {
+      await sendVerifyCode(identifier);
+      startAuthCodeCooldown(60);
+      showToast('验证码已发送，请查收邮箱');
+    } catch (err) {
+      if (err.retryAfter) {
+        startAuthCodeCooldown(err.retryAfter);
+      } else {
+        btn.disabled = false;
+        btn.textContent = '获取验证码';
+      }
+      setAuthError(err.message || '验证码发送失败');
+    }
+  });
+
+  $('btnSubmitCodeLogin').addEventListener('click', async () => {
+    const identifier = ($('authCodeIdentifier').value || '').trim();
+    const code = ($('authCodeInput').value || '').trim();
+    if (!identifier || !code) {
+      setAuthError('请输入邮箱和 6 位验证码');
+      return;
+    }
+    setAuthError('');
+    const btn = $('btnSubmitCodeLogin');
+    btn.disabled = true;
+    btn.textContent = '验证中…';
+    try {
+      const res = await loginWithCode(identifier, code);
+      if (res.registrationRequired) {
+        pendingRegistrationToken = res.registrationToken;
+        $('authCodePanel').hidden = true;
+        $('authRegisterStep').hidden = false;
+        $('authRegUsername').focus();
+      } else if (res.session) {
+        await onRealAuthSuccess(res.session, false);
+      }
+    } catch (err) {
+      setAuthError(err.message || '验证码校验失败');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '验证并登录 / 注册';
+    }
+  });
+
+  $('btnBackToCodeStep').addEventListener('click', () => {
+    pendingRegistrationToken = null;
+    $('authRegisterStep').hidden = true;
+    $('authCodePanel').hidden = false;
+    setAuthError('');
+  });
+
+  $('btnCompleteRegister').addEventListener('click', async () => {
+    const username = ($('authRegUsername').value || '').trim();
+    const password = $('authRegPassword').value || '';
+    if (!pendingRegistrationToken) {
+      setAuthError('注册凭证已过期，请重新验证邮箱验证码');
+      return;
+    }
+    if (username.length < 2 || username.length > 20) {
+      setAuthError('用户名长度需为 2~20 位');
+      return;
+    }
+    if (password.length < 8) {
+      setAuthError('登录密码至少需要 8 位字符');
+      return;
+    }
+    setAuthError('');
+    const btn = $('btnCompleteRegister');
+    btn.disabled = true;
+    btn.textContent = '注册中…';
+    try {
+      const session = await completeRegistration(pendingRegistrationToken, username, password);
+      pendingRegistrationToken = null;
+      await onRealAuthSuccess(session, true);
+    } catch (err) {
+      setAuthError(err.message || '注册失败，请重试');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '完成注册并同步';
+    }
+  });
+
+  $('btnSubmitPwdLogin').addEventListener('click', async () => {
+    const identifier = ($('authPwdIdentifier').value || '').trim();
+    const password = $('authPwdPassword').value || '';
+    if (!identifier || !password) {
+      setAuthError('请输入邮箱/用户名和密码');
+      return;
+    }
+    setAuthError('');
+    const btn = $('btnSubmitPwdLogin');
+    btn.disabled = true;
+    btn.textContent = '登录中…';
+    try {
+      const session = await loginWithPassword(identifier, password);
+      await onRealAuthSuccess(session, false);
+    } catch (err) {
+      setAuthError(err.message || '账号或密码错误');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '密码登录并同步';
+    }
+  });
+
+  // 登录 / 编辑资料弹窗（头像色 & 本地体验）
   $('loginAvatarColors').addEventListener('click', (e) => {
     const dot = e.target.closest('.color-dot');
     if (!dot) return;
@@ -3345,7 +3765,7 @@ function bindUIEvents() {
     showToast('已导出透明挂件 PNG');
   });
 
-  $('btnDetailDelete').addEventListener('click', () => {
+  $('btnDetailDelete').addEventListener('click', async () => {
     if (!activeDetailItemId) return;
     const now = Date.now();
     if (now > detailDeleteArmedUntil) {
@@ -3353,7 +3773,12 @@ function bindUIEvents() {
       $('btnDetailDelete').textContent = '再点一次确认移除';
       return;
     }
-    store.deleteCollectionItem(activeDetailItemId);
+    const targetId = activeDetailItemId;
+    store.deleteCollectionItem(targetId);
+    const session = await ensureFreshAuthSession();
+    if (session?.accessToken) {
+      deleteCloudWork(session.accessToken, targetId).catch(() => {});
+    }
     closeModal('modalCharmDetail');
     showToast('已从软木板移除');
     renderCollection();
@@ -3403,7 +3828,23 @@ async function boot() {
   bindUIEvents();
 
   await store.init();
-  await initCloudBridge();
+  const cloudCfg = await initCloudBridge();
+  configureAccountAuth({
+    apiBase: cloudCfg.accountApiBase,
+    clientId: cloudCfg.accountClientId,
+  });
+
+  // 自动恢复已保存的相伴统一账号会话并刷新云端数据
+  const existingSession = await ensureFreshAuthSession();
+  if (existingSession?.user?.username) {
+    store.login({
+      nickname: existingSession.user.username,
+      openId: existingSession.user.uid,
+      avatar: existingSession.user.avatar_url || null,
+    });
+    syncAccountCloudData().catch(() => {});
+  }
+
   syncSoundUI();
 
   preloadSharedSprites();

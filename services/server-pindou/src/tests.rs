@@ -33,7 +33,7 @@ fn test_app() -> (axum::Router, Arc<AppState>, String) {
     let claims = TestClaims {
         sub: Uuid::new_v4().to_string(),
         iss: "https://account.xiangban.xyz".into(),
-        aud: "pindou".into(),
+        aud: "xiaban-web".into(),
         exp: (chrono::Utc::now().timestamp() + 3600) as usize,
     };
     let token = encode(&Header::new(Algorithm::EdDSA), &claims, &encoding).unwrap();
@@ -47,8 +47,9 @@ fn test_app() -> (axum::Router, Arc<AppState>, String) {
         static_dir,
         account_issuer: "https://account.xiangban.xyz".into(),
         account_jwks_url: "https://account.xiangban.xyz/.well-known/jwks.json".into(),
-        account_client_id: "pindou".into(),
-        account_extra_clients: vec!["xiaoban".into(), "vote".into()],
+        account_api_base: "/account-api".into(),
+        account_client_id: "xiaban-web".into(),
+        account_extra_clients: vec!["pindou".into(), "xiaoban".into(), "vote".into()],
     };
 
     let state = Arc::new(AppState {
@@ -56,7 +57,7 @@ fn test_app() -> (axum::Router, Arc<AppState>, String) {
         store: PindouStore::open_in_memory().unwrap(),
         verifier: JwksVerifier::with_static_key(
             "https://account.xiangban.xyz".into(),
-            "pindou".into(),
+            "xiaban-web".into(),
             decoding,
         ),
         rooms: RoomHubManager::new(),

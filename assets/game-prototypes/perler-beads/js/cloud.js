@@ -1,6 +1,6 @@
 // 豆豆工坊独立域名云端桥接（https://pindou.xiaban.xyz）
-// 支持独立作品分享链接 (/s/<code>)、独立多人房间链接 (/r/<room>) 与 WebSocket 真联机；
-// 在纯静态预览或离线 App 环境下自动优雅降级为离线口令/链接 (#share=DDB1:...)，零报错。
+// 支持独立作品分享链接 (/s/<code>)、独立多人房间链接 (/r/<room>)、WebSocket 真联机，
+// 以及统一账号 Bearer JWT 云端草稿/收藏双向同步；纯静态预览或离线 App 环境自动优雅降级。
 
 export const CANONICAL_ORIGIN = 'https://pindou.xiaban.xyz';
 
@@ -10,6 +10,8 @@ const cloudState = {
   publicOrigin: CANONICAL_ORIGIN,
   wsEnabled: false,
   apiBase: '',
+  accountApiBase: '/account-api',
+  accountClientId: 'xiaban-web',
 };
 
 function getCurrentOrigin() {
@@ -30,17 +32,11 @@ export async function initCloudBridge() {
   cloudState.probed = true;
 
   const currentOrigin = getCurrentOrigin();
-  const candidates = [];
-  // 如果当前就在独立域名或本地后端上运行，优先探测同源 /api/config
   if (/^https?:/i.test(currentOrigin)) {
-    candidates.push('');
-  }
-
-  for (const base of candidates) {
     try {
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const timer = ctrl ? setTimeout(() => ctrl.abort(), 1800) : null;
-      const res = await fetch(`${base}/api/config`, {
+      const res = await fetch('/api/config', {
         method: 'GET',
         headers: { Accept: 'application/json' },
         signal: ctrl?.signal,
@@ -50,18 +46,19 @@ export async function initCloudBridge() {
         const cfg = await res.json();
         if (cfg && typeof cfg === 'object' && cfg.publicOrigin) {
           cloudState.available = true;
-          cloudState.apiBase = base;
+          cloudState.apiBase = '';
           cloudState.publicOrigin = isLocalhostOrigin(currentOrigin)
             ? currentOrigin
             : String(cfg.publicOrigin).replace(/\/+$/, '');
           cloudState.wsEnabled = Boolean(cfg.wsEnabled);
+          if (cfg.accountApiBase) cloudState.accountApiBase = String(cfg.accountApiBase);
+          if (cfg.accountClientId) cloudState.accountClientId = String(cfg.accountClientId);
           return cloudState;
         }
       }
     } catch (_) {}
   }
 
-  // 静态预览或离线 App 兜底：对外展示规范域名 pindou.xiaban.xyz
   cloudState.available = false;
   cloudState.publicOrigin = CANONICAL_ORIGIN;
   cloudState.wsEnabled = false;
@@ -108,23 +105,24 @@ export function getRoomWebSocketUrl(roomCode) {
   }
 }
 
-// 解析当前路径里的独立路由：/s/<code> 或 /r/<roomCode>
 export function parsePathRoute() {
   try {
     const path = window.location.pathname || '/';
     const shareMatch = path.match(/^\/s\/([A-Za-z0-9_-]{4,32})\/?$/);
-    if (shareMatch) {
-      return { kind: 'share', code: shareMatch[1] };
-    }
+    if (shareMatch) return { kind: 'share', code: shareMatch[1] };
     const roomMatch = path.match(/^\/r\/(\d{4,6})\/?$/);
-    if (roomMatch) {
-      return { kind: 'room', roomCode: roomMatch[1] };
-    }
+    if (roomMatch) return { kind: 'room', roomCode: roomMatch[1] };
   } catch (_) {}
   return { kind: 'home' };
 }
 
-// 创建独立短链作品分享（后端在线时生成 https://pindou.xiaban.xyz/s/<code>，离线自动降级为 DDB1 链接）
+function authHeaders(accessToken) {
+  const headers = { 'Content-Type': 'application/json', Accept: 'application/json' };
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  return headers;
+}
+
+// ==================== 独立分享链接 API ====================
 export async function createIndependentShare({
   title,
   mode = 'free',
@@ -136,15 +134,14 @@ export async function createIndependentShare({
   token,
   authorName = '手作玩家',
   contributors = [],
+  accessToken = null,
 }) {
-  if (!cloudState.probed) {
-    await initCloudBridge();
-  }
+  if (!cloudState.probed) await initCloudBridge();
   if (cloudState.available) {
     try {
       const res = await fetch(`${cloudState.apiBase}/api/shares`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(accessToken),
         body: JSON.stringify({
           title,
           mode,
@@ -183,9 +180,7 @@ export async function createIndependentShare({
 
 export async function fetchIndependentShare(code) {
   if (!code) throw new Error('无效的分享链接');
-  if (!cloudState.probed) {
-    await initCloudBridge();
-  }
+  if (!cloudState.probed) await initCloudBridge();
   const base = cloudState.available ? cloudState.apiBase : '';
   const res = await fetch(`${base}/api/shares/${encodeURIComponent(code)}`, {
     method: 'GET',
@@ -208,10 +203,90 @@ export async function recordShareFork(code) {
   return null;
 }
 
-// 从用户输入中提取 /s/<code> 独立短链（支持粘贴 https://pindou.xiaban.xyz/s/xxxx）
 export function extractShareShortCode(rawText) {
   const str = String(rawText || '').trim();
   const m = str.match(/https?:\/\/[^\s/]+\/s\/([A-Za-z0-9_-]{4,32})/i)
     || str.match(/^\/s\/([A-Za-z0-9_-]{4,32})$/i);
   return m ? m[1] : null;
+}
+
+// ==================== 登录账号云端草稿 & 收藏双向同步 API ====================
+export async function fetchCloudDrafts(accessToken) {
+  if (!cloudState.available || !accessToken) return [];
+  const res = await fetch(`${cloudState.apiBase}/api/me/drafts`, {
+    method: 'GET',
+    headers: authHeaders(accessToken),
+  });
+  if (!res.ok) return [];
+  const data = await res.json().catch(() => ({}));
+  return Array.isArray(data.items) ? data.items : [];
+}
+
+export async function pushCloudDraft(accessToken, draftId, payload) {
+  if (!cloudState.available || !accessToken || !draftId || !payload?.token) return null;
+  try {
+    const res = await fetch(`${cloudState.apiBase}/api/me/drafts/${encodeURIComponent(draftId)}`, {
+      method: 'PUT',
+      headers: authHeaders(accessToken),
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => ({}));
+    return data.draft || null;
+  } catch (_) {
+    return null;
+  }
+}
+
+export async function deleteCloudDraft(accessToken, draftId) {
+  if (!cloudState.available || !accessToken || !draftId) return false;
+  try {
+    const res = await fetch(`${cloudState.apiBase}/api/me/drafts/${encodeURIComponent(draftId)}`, {
+      method: 'DELETE',
+      headers: authHeaders(accessToken),
+    });
+    return res.ok;
+  } catch (_) {
+    return false;
+  }
+}
+
+export async function fetchCloudWorks(accessToken) {
+  if (!cloudState.available || !accessToken) return [];
+  const res = await fetch(`${cloudState.apiBase}/api/me/works`, {
+    method: 'GET',
+    headers: authHeaders(accessToken),
+  });
+  if (!res.ok) return [];
+  const data = await res.json().catch(() => ({}));
+  return Array.isArray(data.items) ? data.items : [];
+}
+
+export async function pushCloudWork(accessToken, payload) {
+  if (!cloudState.available || !accessToken || !payload?.token) return null;
+  try {
+    const res = await fetch(`${cloudState.apiBase}/api/me/works`, {
+      method: 'POST',
+      headers: authHeaders(accessToken),
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => ({}));
+    return data.work || null;
+  } catch (_) {
+    return null;
+  }
+}
+
+export async function deleteCloudWork(accessToken, workId) {
+  if (!cloudState.available || !accessToken || !workId) return false;
+  try {
+    const res = await fetch(`${cloudState.apiBase}/api/me/works/${encodeURIComponent(workId)}`, {
+      method: 'DELETE',
+      headers: authHeaders(accessToken),
+    });
+    return res.ok;
+  } catch (_) {
+    return false;
+  }
 }

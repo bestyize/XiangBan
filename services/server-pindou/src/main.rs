@@ -84,6 +84,8 @@ async fn api_config(State(state): State<Arc<AppState>>) -> Json<Value> {
         "publicOrigin": state.config.public_origin,
         "wsEnabled": true,
         "accountIssuer": state.config.account_issuer,
+        "accountApiBase": state.config.account_api_base,
+        "accountClientId": state.config.account_client_id,
         "storage": "sqlite-wal"
     }))
 }

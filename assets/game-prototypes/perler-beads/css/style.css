@@ -2879,6 +2879,63 @@ input[type="range"] {
   flex-shrink: 0;
 }
 
+/* 统一账号登录 / 注册弹窗增强样式 */
+.auth-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.code-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.code-input-row .secondary-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.auth-error-banner {
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(201, 72, 59, 0.12);
+  border: 1px solid rgba(201, 72, 59, 0.30);
+  color: var(--danger);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.register-hint-box {
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(78, 157, 100, 0.14);
+  color: #2B6D3F;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 4px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--cream-line);
+}
+
 /* ==================== 制作台容器：手机竖屏上下，PC 宽屏左右工作台 ==================== */
 .studio-workspace {
   flex: 1 1 auto;

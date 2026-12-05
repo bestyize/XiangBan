@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#E6C396">
   <title>豆豆工坊 · 拼豆手作小程序</title>
   <link rel="icon" href="./icon.webp" type="image/webp">
-  <link rel="stylesheet" href="./css/style.css?v=2.2">
+  <link rel="stylesheet" href="./css/style.css?v=2.3">
 </head>
 <body>
   <div class="wood-backdrop" aria-hidden="true"></div>
@@ -888,14 +888,63 @@
     </div>
   </div>
 
-  <!-- ==================== 弹窗：账号登录 / 编辑资料 ==================== -->
+  <!-- ==================== 弹窗：相伴统一账号登录 / 注册 & 资料编辑 ==================== -->
   <div class="modal-backdrop" id="modalLogin" hidden>
     <div class="modal-sheet login-sheet">
       <button class="sheet-close" data-close="modalLogin" aria-label="关闭">✕</button>
-      <h3 id="loginModalHeading">登录豆豆工坊</h3>
-      <p class="sheet-sub" id="loginModalSub">登录后自动保留并合并你的全部本地草稿与软木板作品，并在多人合拼与分享海报中署名。</p>
+      <h3 id="loginModalHeading">登录 / 注册相伴账号</h3>
+      <p class="sheet-sub" id="loginModalSub">登录相伴统一账号后，本地拼豆草稿与软木板作品自动同步上云，换设备无缝续拼。</p>
+      <div class="auth-error-banner" id="authErrorText" hidden></div>
+
       <button class="primary-btn full-width" id="btnXbQuickLogin" hidden>使用小伴账号一键登录</button>
-      <div class="login-form">
+
+      <!-- 统一账号登录 / 注册主区域 -->
+      <div id="authUnifiedWrap">
+        <div class="auth-mode-tabs" id="authModeTabs">
+          <button class="seg-pill active" type="button" data-auth-mode="code">验证码登录 / 注册</button>
+          <button class="seg-pill" type="button" data-auth-mode="password">密码登录</button>
+        </div>
+
+        <!-- 方式 1：邮箱验证码登录（首次自动引导设用户名密码完成注册） -->
+        <div class="login-form" id="authCodePanel">
+          <label for="authCodeIdentifier">邮箱</label>
+          <input type="email" id="authCodeIdentifier" class="text-input" autocomplete="email" placeholder="输入邮箱地址（未注册将自动进入注册）">
+          <label for="authCodeInput">验证码</label>
+          <div class="code-input-row">
+            <input type="text" id="authCodeInput" class="text-input" inputmode="numeric" maxlength="8" placeholder="输入 6 位验证码">
+            <button class="secondary-btn compact" id="btnSendAuthCode" type="button">获取验证码</button>
+          </div>
+          <button class="primary-btn full-width" id="btnSubmitCodeLogin" type="button">验证并登录 / 注册</button>
+        </div>
+
+        <!-- 首次验证码通过后的完善注册步骤 -->
+        <div class="login-form" id="authRegisterStep" hidden>
+          <div class="register-hint-box">验证通过！设置你的相伴用户名与登录密码即可完成注册。</div>
+          <label for="authRegUsername">用户名</label>
+          <input type="text" id="authRegUsername" class="text-input" maxlength="20" placeholder="2~20 位中文、字母、数字或下划线">
+          <label for="authRegPassword">设置密码</label>
+          <input type="password" id="authRegPassword" class="text-input" autocomplete="new-password" placeholder="至少 8 位字符">
+          <div class="action-pair">
+            <button class="secondary-btn" id="btnBackToCodeStep" type="button">返回修改</button>
+            <button class="primary-btn" id="btnCompleteRegister" type="button">完成注册并同步</button>
+          </div>
+        </div>
+
+        <!-- 方式 2：账号密码登录 -->
+        <div class="login-form" id="authPasswordPanel" hidden>
+          <label for="authPwdIdentifier">邮箱或用户名</label>
+          <input type="text" id="authPwdIdentifier" class="text-input" autocomplete="username" placeholder="输入已注册的邮箱或用户名">
+          <label for="authPwdPassword">密码</label>
+          <input type="password" id="authPwdPassword" class="text-input" autocomplete="current-password" placeholder="输入登录密码">
+          <button class="primary-btn full-width" id="btnSubmitPwdLogin" type="button">密码登录并同步</button>
+        </div>
+
+        <div class="auth-divider"><span>或</span></div>
+        <button class="text-btn full-width" id="btnToggleLocalLogin" type="button">离线 / 本地预览？改用本地昵称体验</button>
+      </div>
+
+      <!-- 本地体验 / 编辑资料表单 -->
+      <div class="login-form" id="authLocalForm" hidden>
         <label for="loginNicknameInput">手作昵称</label>
         <input type="text" id="loginNicknameInput" class="text-input" maxlength="16" placeholder="给自己起个温暖的工坊昵称">
         <label>专属头像色</label>
@@ -906,7 +955,8 @@
           <button class="color-dot" data-color="#4B8FD9" style="--dot:#4B8FD9" aria-label="晴空蓝"></button>
           <button class="color-dot" data-color="#9A6BD4" style="--dot:#9A6BD4" aria-label="薰衣草紫"></button>
         </div>
-        <button class="primary-btn full-width" id="btnSubmitLogin">登录并同步本地数据</button>
+        <button class="primary-btn full-width" id="btnSubmitLogin" type="button">保存本地资料</button>
+        <button class="text-btn full-width" id="btnBackToUnifiedAuth" type="button">返回相伴统一账号登录 / 注册</button>
       </div>
     </div>
   </div>
@@ -929,6 +979,6 @@
   <!-- 轻提示 Toast -->
   <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/app.js?v=2.2"></script>
+  <script type="module" src="./js/app.js?v=2.3"></script>
 </body>
 </html>
