@@ -1,33 +1,35 @@
 // 豆豆工坊主控制器 · 一套代码通吃小伴 App 与独立网页版
 // 支持：3 底 Tab、50×50 官方精品、无限格自由拼、照片转拼豆（36/50/100/自定义）、
 // 2–8 人多人合拼（官方/自由拼/房主选照 + 房主审批 + 按人撤销）、紧凑二进制编解码与离线图纸分享
-import { host, bindSafeAreaAndCapsule } from './host.js?v=2.3';
-import { sound } from './audio.js?v=2.3';
+import { host, bindSafeAreaAndCapsule } from './host.js?v=2.4';
+import { sound } from './audio.js?v=2.4';
 import {
   OFFICIAL_LEVEL_META,
+  getAllOfficialLevelMeta,
+  setCloudOfficialPatternMeta,
   FREE_PALETTE,
   FREE_PALETTE_MAP,
   FREE_PALETTE_CATEGORIES,
   loadOfficialLevel,
   createCustomPattern,
-} from './patterns.js?v=2.3';
-import { BeadBoardRenderer, preloadSharedSprites, renderReferenceCard } from './renderer.js?v=2.3';
+} from './patterns.js?v=2.4';
+import { BeadBoardRenderer, preloadSharedSprites, renderReferenceCard } from './renderer.js?v=2.4';
 import {
   SAMPLE_PHOTOS,
   generateSampleImage,
   loadImageFromFile,
   convertImageToBeadPattern,
   renderBlueprintPng,
-} from './photo-converter.js?v=2.3';
-import { generateSharePoster } from './poster.js?v=2.3';
-import { createStore, formatElapsed } from './store.js?v=2.3';
-import { CoopSession, COOP_STICKERS, generateRoomCode } from './coop.js?v=2.3';
+} from './photo-converter.js?v=2.4';
+import { generateSharePoster } from './poster.js?v=2.4';
+import { createStore, formatElapsed } from './store.js?v=2.4';
+import { CoopSession, COOP_STICKERS, generateRoomCode } from './coop.js?v=2.4';
 import {
   encodeShareBundle,
   decodeShareBundle,
   encodeCellsCompact,
   formatByteSize,
-} from './board-codec.js?v=2.3';
+} from './board-codec.js?v=2.4';
 import {
   initCloudBridge,
   getCloudStatus,
@@ -46,7 +48,8 @@ import {
   fetchCloudWorks,
   pushCloudWork,
   deleteCloudWork,
-} from './cloud.js?v=2.3';
+  fetchCloudOfficialPatterns,
+} from './cloud.js?v=2.4';
 import {
   configureAccountAuth,
   loadAuthSession,
@@ -56,7 +59,7 @@ import {
   completeRegistration,
   loginWithPassword,
   logoutAccountSession,
-} from './account-auth.js?v=2.3';
+} from './account-auth.js?v=2.4';
 
 const MODE_LABELS = {
   official: '官方精品',
@@ -335,7 +338,7 @@ function renderLobby() {
   grid.innerHTML = '';
   const doneIds = new Set(state.collection.filter((c) => c.patternId).map((c) => c.patternId));
 
-  OFFICIAL_LEVEL_META.forEach((meta) => {
+  getAllOfficialLevelMeta().forEach((meta) => {
     const draft = store.getDraft(`official:${meta.id}`);
     const placedCount = draft?.beadCount || 0;
     const pct = meta.beadCount > 0 ? Math.min(100, Math.round((placedCount / meta.beadCount) * 100)) : 0;
@@ -346,7 +349,7 @@ function renderLobby() {
     card.dataset.levelId = meta.id;
     card.innerHTML = `
       <div class="pattern-thumb-wrap">
-        <span class="pattern-tag-pill">${meta.tag}</span>
+        <span class="pattern-tag-pill">${meta.isCloudOfficial ? '✨ ' : ''}${meta.tag}</span>
         ${isDone ? '<span class="pattern-done-pill">已定型 ✓</span>' : ''}
         <img src="${meta.fusedSrc}" alt="${meta.name}" loading="lazy">
       </div>
@@ -1390,6 +1393,7 @@ function evaluatePatternCompletion() {
   let exactMatched = 0;
   for (let r = 0; r < pat.rows; r += 1) {
     const rowStr = pat.grid[r];
+    if (!rowStr) continue;
     for (let c = 0; c < pat.columns; c += 1) {
       const want = rowStr[c];
       if (!want || want === '.') continue;
@@ -2652,7 +2656,7 @@ function renderCoopLobby() {
 
   const picker = $('coopPatternPicker');
   picker.innerHTML = '';
-  OFFICIAL_LEVEL_META.forEach((meta) => {
+  getAllOfficialLevelMeta().forEach((meta) => {
     const btn = document.createElement('button');
     btn.className = `coop-pick-item${meta.id === coopLobbyState.patternId ? ' active' : ''}`;
     btn.innerHTML = `
@@ -3834,6 +3838,14 @@ async function boot() {
     clientId: cloudCfg.accountClientId,
   });
 
+  // 拉取后台发布的云端官方精品图纸，与内置保底图纸融合展示
+  try {
+    const cloudPatterns = await fetchCloudOfficialPatterns();
+    if (cloudPatterns.length > 0) {
+      setCloudOfficialPatternMeta(cloudPatterns);
+    }
+  } catch (_) {}
+
   // 自动恢复已保存的相伴统一账号会话并刷新云端数据
   const existingSession = await ensureFreshAuthSession();
   if (existingSession?.user?.username) {
@@ -3869,16 +3881,17 @@ async function boot() {
     renderer?.resize();
   }, { passive: true });
 
-  // 处理独立域名路由 (/s/<code>、/r/<room>) 与离线参数 (#share=DDB1:...、?room=XXXX)
+  // 处理独立域名路由 (/s/<code>、/r/<room>) 与离线参数 (#share=DDB1:...、?room=XXXX、?official=<id>)
   const pathRoute = parsePathRoute();
   const query = host.getLaunchQuery();
+  const allOfficialMeta = getAllOfficialLevelMeta();
   if (pathRoute.kind === 'share') {
     openCloudShareByCode(pathRoute.code);
   } else if (pathRoute.kind === 'room') {
     const bm = query.mode === 'free' || query.mode === 'photo' ? query.mode : 'official';
-    const patId = OFFICIAL_LEVEL_META.some((m) => m.id === query.pattern)
+    const patId = allOfficialMeta.some((m) => m.id === query.pattern)
       ? query.pattern
-      : OFFICIAL_LEVEL_META[0].id;
+      : allOfficialMeta[0].id;
     openCoopStudio({
       boardMode: bm,
       patternId: patId,
@@ -3886,13 +3899,15 @@ async function boot() {
       role: 'guest',
       requireApproval: false,
     });
+  } else if (query.official) {
+    openOfficialStudio(query.official);
   } else if (query.share && query.share.includes('DDB1:')) {
     openImportModalWithToken(query.share);
   } else if (query.room && /^\d{4}$/.test(query.room)) {
     const bm = query.mode === 'free' || query.mode === 'photo' ? query.mode : 'official';
-    const patId = OFFICIAL_LEVEL_META.some((m) => m.id === query.pattern)
+    const patId = allOfficialMeta.some((m) => m.id === query.pattern)
       ? query.pattern
-      : OFFICIAL_LEVEL_META[0].id;
+      : allOfficialMeta[0].id;
     openCoopStudio({
       boardMode: bm,
       patternId: patId,

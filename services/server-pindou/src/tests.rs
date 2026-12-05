@@ -30,8 +30,9 @@ fn test_app() -> (axum::Router, Arc<AppState>, String) {
     let decoding = DecodingKey::from_ed_components(&pub_b64).unwrap();
     let encoding = EncodingKey::from_ed_der(pkcs8.as_ref());
 
+    let test_uid = Uuid::new_v4().to_string();
     let claims = TestClaims {
-        sub: Uuid::new_v4().to_string(),
+        sub: test_uid.clone(),
         iss: "https://account.xiangban.xyz".into(),
         aud: "xiaban-web".into(),
         exp: (chrono::Utc::now().timestamp() + 3600) as usize,
@@ -50,6 +51,10 @@ fn test_app() -> (axum::Router, Arc<AppState>, String) {
         account_api_base: "/account-api".into(),
         account_client_id: "xiaban-web".into(),
         account_extra_clients: vec!["pindou".into(), "xiaoban".into(), "vote".into()],
+        admin_user: "admin".into(),
+        admin_password: Some("pindou-secret-2026".into()),
+        admin_jwt_secret: "test-admin-jwt-secret".into(),
+        admin_user_ids: vec![test_uid],
     };
 
     let state = Arc::new(AppState {
@@ -446,4 +451,203 @@ async fn authenticated_drafts_and_works_roundtrip() {
         .unwrap();
     let works_after = read_json(resp).await;
     assert_eq!(works_after["items"].as_array().unwrap().len(), 0);
+}
+
+#[tokio::test]
+async fn admin_official_patterns_publish_and_public_api() {
+    let (app, _state, xb_admin_token) = test_app();
+
+    // 1. 未登录禁止访问管理接口
+    let resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/api/admin/patterns")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::UNAUTHORIZED);
+
+    // 2. 错误密码拒绝登录
+    let resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri("/api/admin/login")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({ "username": "admin", "password": "wrong" }).to_string(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::UNAUTHORIZED);
+
+    // 3. 正确账密登录拿 Admin JWT
+    let resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri("/api/admin/login")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({ "username": "admin", "password": "pindou-secret-2026" }).to_string(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::OK);
+    let login_json = read_json(resp).await;
+    let admin_jwt = login_json["token"].as_str().unwrap().to_string();
+
+    // 4. 白名单相伴账号也可免密校验 /api/admin/me
+    let resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/api/admin/me")
+                .header(header::AUTHORIZATION, format!("Bearer {xb_admin_token}"))
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::OK);
+    let me_json = read_json(resp).await;
+    assert_eq!(me_json["via"], "xiangban_allowlist");
+
+    // 5. 创建一张草稿官方精品图纸（未上架时公开接口不可见）
+    let resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri("/api/admin/patterns")
+                .header(header::CONTENT_TYPE, "application/json")
+                .header("x-admin-token", &admin_jwt)
+                .body(Body::from(
+                    json!({
+                        "id": "matcha-shiba",
+                        "name": "抹茶柴犬",
+                        "subtitle": "圆滚滚的柴犬端着抹茶杯",
+                        "tag": "春季上新 · 36×36",
+                        "difficulty": "官方精选",
+                        "width": 36,
+                        "height": 36,
+                        "beadCount": 520,
+                        "colorCount": 8,
+                        "themeAccent": "#6DA36D",
+                        "themeSecondary": "#E5A158",
+                        "coverDataUrl": "data:image/png;base64,iVBORw0KGgo=",
+                        "token": "DDB1:eJztwTEBAAAAwqD1T20ND6AAAAAA4NcAARAA",
+                        "palette": [{"key":"A","code":"F5","name":"抹茶绿","hex":"#4FA867","count":200}],
+                        "status": "draft",
+                        "sortOrder": 5
+                    })
+                    .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::CREATED);
+
+    let resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/api/patterns")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::OK);
+    let pub_list = read_json(resp).await;
+    assert_eq!(pub_list["items"].as_array().unwrap().len(), 0);
+
+    // 6. 后台一键上架为 published → 公开列表 & 详情立即可见
+    let resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("PUT")
+                .uri("/api/admin/patterns/matcha-shiba")
+                .header(header::CONTENT_TYPE, "application/json")
+                .header("x-admin-token", &admin_jwt)
+                .body(Body::from(
+                    json!({ "status": "published", "sortOrder": 1 }).to_string(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::OK);
+
+    let resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/api/patterns")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::OK);
+    let pub_list = read_json(resp).await;
+    assert_eq!(pub_list["items"].as_array().unwrap().len(), 1);
+    assert_eq!(pub_list["items"][0]["id"], "matcha-shiba");
+    assert_eq!(pub_list["items"][0]["name"], "抹茶柴犬");
+
+    let resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/api/patterns/matcha-shiba")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::OK);
+    let detail = read_json(resp).await;
+    assert_eq!(detail["pattern"]["id"], "matcha-shiba");
+    assert!(detail["pattern"]["token"]
+        .as_str()
+        .unwrap()
+        .starts_with("DDB1:"));
+
+    // 7. 删除官方图纸后不再可见
+    let resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("DELETE")
+                .uri("/api/admin/patterns/matcha-shiba")
+                .header("x-admin-token", &admin_jwt)
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::OK);
+
+    let resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/api/patterns/matcha-shiba")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::NOT_FOUND);
 }

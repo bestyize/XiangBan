@@ -1,3 +1,4 @@
+mod admin_auth;
 mod auth;
 mod config;
 mod db;
@@ -5,9 +6,10 @@ mod db;
 mod tests;
 mod ws;
 
+use admin_auth::{constant_time_eq, issue_admin_token, AdminIdentity};
 use auth::{AuthUser, JwksVerifier, OptionalUser};
 use axum::{
-    extract::{Path, State},
+    extract::{DefaultBodyLimit, Path, State},
     http::{header, StatusCode},
     response::IntoResponse,
     routing::{delete, get, post, put},
@@ -15,9 +17,10 @@ use axum::{
 };
 use config::AppConfig;
 use db::{
-    CreateShareInput, CreateWorkInput, PindouStore, ShareDetail, StoreError, UpsertDraftInput,
+    CreateOfficialPatternInput, CreateShareInput, CreateWorkInput, PindouStore, ShareDetail,
+    StoreError, UpdateOfficialPatternInput, UpsertDraftInput,
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::sync::Arc;
 use tower_http::{
@@ -86,8 +89,151 @@ async fn api_config(State(state): State<Arc<AppState>>) -> Json<Value> {
         "accountIssuer": state.config.account_issuer,
         "accountApiBase": state.config.account_api_base,
         "accountClientId": state.config.account_client_id,
+        "adminEnabled": true,
+        "adminPasswordConfigured": state.config.admin_password.is_some(),
         "storage": "sqlite-wal"
     }))
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct AdminLoginInput {
+    username: String,
+    password: String,
+}
+
+async fn admin_login(
+    State(state): State<Arc<AppState>>,
+    Json(body): Json<AdminLoginInput>,
+) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
+    let Some(expected_password) = state.config.admin_password.as_deref() else {
+        return Err((
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(json!({
+                "error": true,
+                "code": "admin_not_configured",
+                "message": "服务端尚未配置 PINDOU_ADMIN_PASSWORD，无法使用密码登录后台"
+            })),
+        ));
+    };
+    let user_ok = constant_time_eq(body.username.trim(), state.config.admin_user.trim());
+    let pass_ok = constant_time_eq(&body.password, expected_password);
+    if !user_ok || !pass_ok {
+        return Err((
+            StatusCode::UNAUTHORIZED,
+            Json(json!({
+                "error": true,
+                "code": "invalid_credentials",
+                "message": "管理员用户名或密码错误"
+            })),
+        ));
+    }
+    let (token, expires_at) = issue_admin_token(&state.config.admin_jwt_secret, &state.config.admin_user)
+        .map_err(|msg| map_err(StoreError::Internal(msg)))?;
+    Ok(Json(json!({
+        "token": token,
+        "username": state.config.admin_user,
+        "expiresAt": expires_at,
+    })))
+}
+
+async fn admin_me(admin: AdminIdentity) -> Json<Value> {
+    Json(json!({
+        "ok": true,
+        "username": admin.username,
+        "via": admin.via,
+    }))
+}
+
+async fn list_public_patterns(
+    State(state): State<Arc<AppState>>,
+) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
+    let items: Vec<_> = state
+        .store
+        .list_official_patterns(false)
+        .map_err(map_err)?
+        .into_iter()
+        .map(|detail| detail.summary)
+        .collect();
+    Ok(Json(json!({ "items": items })))
+}
+
+async fn get_public_pattern(
+    State(state): State<Arc<AppState>>,
+    Path(id): Path<String>,
+) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
+    let pattern = state
+        .store
+        .get_official_pattern(&id, false)
+        .map_err(map_err)?
+        .ok_or_else(|| map_err(StoreError::NotFound("该官方精品图纸不存在或尚未上架".into())))?;
+    Ok(Json(json!({ "pattern": pattern })))
+}
+
+async fn admin_list_patterns(
+    State(state): State<Arc<AppState>>,
+    _admin: AdminIdentity,
+) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
+    let items = state
+        .store
+        .list_official_patterns(true)
+        .map_err(map_err)?;
+    Ok(Json(json!({ "items": items })))
+}
+
+async fn admin_create_pattern(
+    State(state): State<Arc<AppState>>,
+    admin: AdminIdentity,
+    Json(body): Json<CreateOfficialPatternInput>,
+) -> Result<(StatusCode, Json<Value>), (StatusCode, Json<Value>)> {
+    let pattern = state
+        .store
+        .create_official_pattern(body, &admin.username)
+        .map_err(map_err)?;
+    Ok((StatusCode::CREATED, Json(json!({ "pattern": pattern }))))
+}
+
+async fn admin_update_pattern(
+    State(state): State<Arc<AppState>>,
+    _admin: AdminIdentity,
+    Path(id): Path<String>,
+    Json(body): Json<UpdateOfficialPatternInput>,
+) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
+    let pattern = state
+        .store
+        .update_official_pattern(&id, body)
+        .map_err(map_err)?;
+    Ok(Json(json!({ "pattern": pattern })))
+}
+
+async fn admin_delete_pattern(
+    State(state): State<Arc<AppState>>,
+    _admin: AdminIdentity,
+    Path(id): Path<String>,
+) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
+    let deleted = state.store.delete_official_pattern(&id).map_err(map_err)?;
+    if !deleted {
+        return Err(map_err(StoreError::NotFound(format!(
+            "未找到官方图纸「{id}」"
+        ))));
+    }
+    Ok(Json(json!({ "ok": true, "deleted": true, "id": id })))
+}
+
+async fn serve_admin_page(State(state): State<Arc<AppState>>) -> impl IntoResponse {
+    let path = state.config.static_dir.join("admin.html");
+    match std::fs::read_to_string(&path) {
+        Ok(html) => (
+            StatusCode::OK,
+            [(header::CONTENT_TYPE, "text/html; charset=utf-8")],
+            html,
+        ),
+        Err(_) => (
+            StatusCode::NOT_FOUND,
+            [(header::CONTENT_TYPE, "text/html; charset=utf-8")],
+            "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"UTF-8\"><title>管理后台未找到</title></head><body><h1>管理后台页面 admin.html 未部署</h1></body></html>".to_string(),
+        ),
+    }
 }
 
 async fn create_share(
@@ -397,6 +543,18 @@ async fn api_not_found() -> impl IntoResponse {
 pub fn build_router(state: Arc<AppState>) -> Router {
     let api = Router::new()
         .route("/config", get(api_config))
+        .route("/patterns", get(list_public_patterns))
+        .route("/patterns/{id}", get(get_public_pattern))
+        .route("/admin/login", post(admin_login))
+        .route("/admin/me", get(admin_me))
+        .route(
+            "/admin/patterns",
+            get(admin_list_patterns).post(admin_create_pattern),
+        )
+        .route(
+            "/admin/patterns/{id}",
+            put(admin_update_pattern).delete(admin_delete_pattern),
+        )
         .route("/shares", post(create_share))
         .route("/shares/{code}", get(get_share).delete(delete_share))
         .route("/shares/{code}/fork", post(fork_share))
@@ -407,7 +565,8 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         )
         .route("/me/works", get(list_my_works).post(create_my_work))
         .route("/me/works/{work_id}", delete(delete_my_work))
-        .fallback(api_not_found);
+        .fallback(api_not_found)
+        .layer(DefaultBodyLimit::max(8 * 1024 * 1024));
 
     let static_service = ServeDir::new(&state.config.static_dir);
 
@@ -419,10 +578,13 @@ pub fn build_router(state: Arc<AppState>) -> Router {
             header::AUTHORIZATION,
             header::HeaderName::from_static("x-visitor-id"),
             header::HeaderName::from_static("x-user-name"),
+            header::HeaderName::from_static("x-admin-token"),
         ]);
 
     Router::new()
         .route("/health", get(health))
+        .route("/admin", get(serve_admin_page))
+        .route("/admin/", get(serve_admin_page))
         .route("/ws/rooms/{room_code}", get(ws_room_handler))
         .route("/s/{code}", get(serve_share_page))
         .route("/r/{room_code}", get(serve_room_page))

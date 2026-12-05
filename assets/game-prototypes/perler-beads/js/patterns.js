@@ -1,4 +1,5 @@
-// 豆豆工坊 - 50×50 官方图纸加载器、自由拼色卡与自定义图纸规格
+// 豆豆工坊 - 50×50 官方图纸加载器、云端官方精品图纸融合、自由拼色卡与自定义图纸规格
+import { decodeShareBundle } from './board-codec.js?v=2.4';
 
 export const STAGE_CONFIG = {
   canvasPx: 1280,
@@ -233,6 +234,67 @@ function resolveAssetPath(path) {
 
 let manifestPromiseCache = null;
 const levelPromiseCache = new Map();
+let cloudOfficialMetaList = [];
+
+function normalizeCloudMeta(item) {
+  if (!item || !item.id) return null;
+  const thumb = item.fusedSrc || item.coverDataUrl || item.placedSrc || './icon.webp';
+  return {
+    id: item.id,
+    name: item.name || item.id,
+    theme: {
+      accent: item.theme?.accent || '#E85D75',
+      secondary: item.theme?.secondary || '#5E8C6A',
+    },
+    width: Number(item.width) || 50,
+    height: Number(item.height) || 50,
+    beadCount: Number(item.beadCount) || 0,
+    colorCount: Number(item.colorCount) || 0,
+    tag: item.tag || `官方精品 · ${item.width || 50}×${item.height || 50}`,
+    subtitle: item.subtitle || '管理后台发布的官方精品图纸',
+    difficulty: item.difficulty || '官方精选',
+    placedSrc: item.placedSrc || item.coverDataUrl || thumb,
+    fusedSrc: thumb,
+    coverDataUrl: item.coverDataUrl || thumb,
+    blobHash: item.blobHash || '',
+    sortOrder: typeof item.sortOrder === 'number' ? item.sortOrder : 50,
+    isCloudOfficial: true,
+    updatedAt: Number(item.updatedAt) || 0,
+  };
+}
+
+export function setCloudOfficialPatternMeta(items) {
+  const normalized = (Array.isArray(items) ? items : [])
+    .map(normalizeCloudMeta)
+    .filter(Boolean);
+  // 若云端更新了已有图纸的内容哈希，清除旧缓存以获取最新豆阵
+  for (const item of normalized) {
+    const prev = cloudOfficialMetaList.find((x) => x.id === item.id);
+    if (prev && (prev.blobHash !== item.blobHash || prev.updatedAt !== item.updatedAt)) {
+      levelPromiseCache.delete(item.id);
+    }
+  }
+  cloudOfficialMetaList = normalized;
+  return getAllOfficialLevelMeta();
+}
+
+export function getAllOfficialLevelMeta() {
+  const seen = new Set();
+  const merged = [];
+  for (const item of cloudOfficialMetaList) {
+    if (!seen.has(item.id)) {
+      seen.add(item.id);
+      merged.push(item);
+    }
+  }
+  for (const builtin of OFFICIAL_LEVEL_META) {
+    if (!seen.has(builtin.id)) {
+      seen.add(builtin.id);
+      merged.push(builtin);
+    }
+  }
+  return merged;
+}
 
 export async function loadOfficialManifest() {
   if (!manifestPromiseCache) {
@@ -251,69 +313,115 @@ export async function loadOfficialManifest() {
   return manifestPromiseCache;
 }
 
-export async function loadOfficialLevel(levelId) {
-  const meta = OFFICIAL_LEVEL_META.find((item) => item.id === levelId);
-  if (!meta) {
-    throw new Error(`Unknown official level: ${levelId}`);
+function fitGridToDimensions(rawGrid, targetCols, targetRows, originX = 0, originY = 0) {
+  const srcRows = rawGrid.length;
+  const srcCols = rawGrid[0]?.length || 0;
+  const cols = Math.max(targetCols || 0, srcCols, 1);
+  const rows = Math.max(targetRows || 0, srcRows, 1);
+  if (srcRows === rows && srcCols === cols && rawGrid.every((row) => row.length === cols)) {
+    return rawGrid;
   }
+  const padX = originX >= 0 && originX + srcCols <= cols
+    ? originX
+    : Math.max(0, Math.floor((cols - srcCols) / 2));
+  const padY = originY >= 0 && originY + srcRows <= rows
+    ? originY
+    : Math.max(0, Math.floor((rows - srcRows) / 2));
+
+  const out = [];
+  for (let r = 0; r < rows; r += 1) {
+    const sr = r - padY;
+    if (sr < 0 || sr >= srcRows) {
+      out.push('.'.repeat(cols));
+    } else {
+      const srcRow = rawGrid[sr] || '';
+      const paddedSrc = srcRow.length >= srcCols ? srcRow.slice(0, srcCols) : srcRow.padEnd(srcCols, '.');
+      const left = '.'.repeat(padX);
+      const right = '.'.repeat(Math.max(0, cols - padX - paddedSrc.length));
+      out.push(`${left}${paddedSrc}${right}`.slice(0, cols));
+    }
+  }
+  return out;
+}
+
+async function buildCloudOfficialLevel(detail) {
+  const decoded = await decodeShareBundle(detail.token);
+  const rawGrid = normalizeGridRows(decoded.grid);
+  const targetCols = Math.max(Number(detail.width) || 0, decoded.width || 0, rawGrid[0]?.length || STAGE_CONFIG.columns);
+  const targetRows = Math.max(Number(detail.height) || 0, decoded.height || 0, rawGrid.length || STAGE_CONFIG.rows);
+  const grid = fitGridToDimensions(rawGrid, targetCols, targetRows, decoded.originX || 0, decoded.originY || 0);
+  const columns = grid[0]?.length || targetCols;
+  const rows = grid.length || targetRows;
+  const gridCounts = computeGridColorCounts(grid);
+  const rawPalette = (Array.isArray(detail.palette) && detail.palette.length > 0)
+    || (detail.palette && typeof detail.palette === 'object' && Object.keys(detail.palette).length > 0)
+    ? detail.palette
+    : decoded.palette;
+  const { palette, paletteList } = normalizePalette(rawPalette, gridCounts);
+  const beadCount = countGridBeads(grid) || Number(detail.beadCount) || decoded.beadCount;
+  const bounds = computeGridBounds(grid);
+  const thumb = detail.fusedSrc || detail.coverDataUrl || detail.placedSrc || null;
+  const pieces = Array.isArray(detail.pieces) && detail.pieces.length > 0
+    ? detail.pieces
+    : [{ id: 'main', name: detail.name || detail.id, beadCount, bounds }];
+
+  return {
+    id: detail.id,
+    name: detail.name || detail.id,
+    source: 'official',
+    isCloudOfficial: true,
+    columns,
+    rows,
+    grid,
+    palette,
+    paletteList,
+    beadCount,
+    colorCount: paletteList.length,
+    bounds,
+    theme: {
+      accent: detail.theme?.accent || '#E85D75',
+      secondary: detail.theme?.secondary || '#5E8C6A',
+    },
+    placedSrc: detail.placedSrc || detail.coverDataUrl || thumb,
+    fusedSrc: thumb,
+    pieces,
+    subtitle: detail.subtitle || '管理后台发布的官方精品图纸',
+    tag: detail.tag || `官方精品 · ${columns}×${rows}`,
+    difficulty: detail.difficulty || '官方精选',
+  };
+}
+
+export async function loadOfficialLevel(levelId) {
+  const cloudMeta = cloudOfficialMetaList.find((item) => item.id === levelId);
+  const builtinMeta = OFFICIAL_LEVEL_META.find((item) => item.id === levelId);
 
   if (!levelPromiseCache.has(levelId)) {
-    const promise = fetch(meta.layoutSrc)
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error(`Failed to load level "${levelId}": ${res.status} ${res.statusText}`);
-        }
-        return res.json();
-      })
-      .then((raw) => {
-        const grid = normalizeGridRows(raw.grid);
-        const columns = raw.columns || (grid[0]?.length ?? STAGE_CONFIG.columns);
-        const rows = raw.rows || grid.length || STAGE_CONFIG.rows;
-        const gridCounts = computeGridColorCounts(grid);
-        const { palette, paletteList } = normalizePalette(raw.palette, gridCounts);
-        const beadCount = typeof raw.beadCount === 'number' ? raw.beadCount : countGridBeads(grid);
-        const bounds = computeGridBounds(grid);
-
-        const pieces = Array.isArray(raw.pieces) && raw.pieces.length > 0
-          ? raw.pieces.map((piece) => {
-              const normalizedPiece = { ...piece };
-              if (piece.sprite?.path) {
-                const resolved = resolveAssetPath(piece.sprite.path);
-                normalizedPiece.sprite = {
-                  ...piece.sprite,
-                  path: resolved,
-                  src: resolved,
-                };
-              }
-              return normalizedPiece;
-            })
-          : [{ id: 'main', name: meta.name, beadCount, bounds }];
-
-        return {
-          id: raw.id || meta.id,
-          name: meta.name || raw.name,
-          source: 'official',
-          columns,
-          rows,
-          grid,
-          palette,
-          paletteList,
-          beadCount,
-          colorCount: paletteList.length,
-          bounds,
-          theme: meta.theme,
-          placedSrc: meta.placedSrc,
-          fusedSrc: meta.fusedSrc,
-          pieces,
-          subtitle: meta.subtitle,
-          tag: meta.tag,
-          difficulty: meta.difficulty,
-        };
-      })
-      .catch((err) => {
+    let promise;
+    if (cloudMeta || !builtinMeta) {
+      promise = fetch(`/api/patterns/${encodeURIComponent(levelId)}`, { cache: 'no-store' })
+        .then(async (res) => {
+          if (!res.ok) {
+            if (builtinMeta) {
+              return loadBuiltinOfficialLevel(builtinMeta);
+            }
+            throw new Error(`未找到官方图纸 "${levelId}" (${res.status})`);
+          }
+          const data = await res.json();
+          if (!data?.pattern?.token) {
+            throw new Error(`官方图纸 "${levelId}" 数据不完整`);
+          }
+          return buildCloudOfficialLevel(data.pattern);
+        })
+        .catch((err) => {
+          levelPromiseCache.delete(levelId);
+          throw err;
+        });
+    } else {
+      promise = loadBuiltinOfficialLevel(builtinMeta).catch((err) => {
         levelPromiseCache.delete(levelId);
         throw err;
       });
+    }
 
     levelPromiseCache.set(levelId, promise);
   }
@@ -321,8 +429,63 @@ export async function loadOfficialLevel(levelId) {
   return levelPromiseCache.get(levelId);
 }
 
+function loadBuiltinOfficialLevel(meta) {
+  return fetch(meta.layoutSrc)
+    .then((res) => {
+      if (!res.ok) {
+        throw new Error(`Failed to load level "${meta.id}": ${res.status} ${res.statusText}`);
+      }
+      return res.json();
+    })
+    .then((raw) => {
+      const grid = normalizeGridRows(raw.grid);
+      const columns = raw.columns || (grid[0]?.length ?? STAGE_CONFIG.columns);
+      const rows = raw.rows || grid.length || STAGE_CONFIG.rows;
+      const gridCounts = computeGridColorCounts(grid);
+      const { palette, paletteList } = normalizePalette(raw.palette, gridCounts);
+      const beadCount = typeof raw.beadCount === 'number' ? raw.beadCount : countGridBeads(grid);
+      const bounds = computeGridBounds(grid);
+
+      const pieces = Array.isArray(raw.pieces) && raw.pieces.length > 0
+        ? raw.pieces.map((piece) => {
+            const normalizedPiece = { ...piece };
+            if (piece.sprite?.path) {
+              const resolved = resolveAssetPath(piece.sprite.path);
+              normalizedPiece.sprite = {
+                ...piece.sprite,
+                path: resolved,
+                src: resolved,
+              };
+            }
+            return normalizedPiece;
+          })
+        : [{ id: 'main', name: meta.name, beadCount, bounds }];
+
+      return {
+        id: raw.id || meta.id,
+        name: meta.name || raw.name,
+        source: 'official',
+        columns,
+        rows,
+        grid,
+        palette,
+        paletteList,
+        beadCount,
+        colorCount: paletteList.length,
+        bounds,
+        theme: meta.theme,
+        placedSrc: meta.placedSrc,
+        fusedSrc: meta.fusedSrc,
+        pieces,
+        subtitle: meta.subtitle,
+        tag: meta.tag,
+        difficulty: meta.difficulty,
+      };
+    });
+}
+
 export async function loadAllOfficialLevels() {
-  return Promise.all(OFFICIAL_LEVEL_META.map((meta) => loadOfficialLevel(meta.id)));
+  return Promise.all(getAllOfficialLevelMeta().map((meta) => loadOfficialLevel(meta.id)));
 }
 
 export function createCustomPattern({ id, name, source = 'photo', width, height, grid, palette, theme }) {

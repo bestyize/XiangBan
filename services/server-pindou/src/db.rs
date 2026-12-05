@@ -206,6 +206,129 @@ pub struct AppendRoomOp {
     pub state_json: String,
 }
 
+pub const MAX_COVER_DATA_BYTES: usize = 3_500_000;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PatternTheme {
+    pub accent: String,
+    pub secondary: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CreateOfficialPatternInput {
+    #[serde(default)]
+    pub id: Option<String>,
+    pub name: String,
+    #[serde(default)]
+    pub subtitle: String,
+    #[serde(default)]
+    pub tag: String,
+    #[serde(default)]
+    pub difficulty: String,
+    pub width: i64,
+    pub height: i64,
+    #[serde(default)]
+    pub bead_count: i64,
+    #[serde(default)]
+    pub color_count: i64,
+    #[serde(default)]
+    pub theme_accent: String,
+    #[serde(default)]
+    pub theme_secondary: String,
+    #[serde(default)]
+    pub cover_data_url: String,
+    #[serde(default)]
+    pub placed_src: String,
+    #[serde(default)]
+    pub fused_src: String,
+    pub token: String,
+    #[serde(default)]
+    pub palette: Value,
+    #[serde(default)]
+    pub pieces: Value,
+    #[serde(default)]
+    pub status: String,
+    #[serde(default)]
+    pub sort_order: Option<i64>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateOfficialPatternInput {
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub subtitle: Option<String>,
+    #[serde(default)]
+    pub tag: Option<String>,
+    #[serde(default)]
+    pub difficulty: Option<String>,
+    #[serde(default)]
+    pub width: Option<i64>,
+    #[serde(default)]
+    pub height: Option<i64>,
+    #[serde(default)]
+    pub bead_count: Option<i64>,
+    #[serde(default)]
+    pub color_count: Option<i64>,
+    #[serde(default)]
+    pub theme_accent: Option<String>,
+    #[serde(default)]
+    pub theme_secondary: Option<String>,
+    #[serde(default)]
+    pub cover_data_url: Option<String>,
+    #[serde(default)]
+    pub placed_src: Option<String>,
+    #[serde(default)]
+    pub fused_src: Option<String>,
+    #[serde(default)]
+    pub token: Option<String>,
+    #[serde(default)]
+    pub palette: Option<Value>,
+    #[serde(default)]
+    pub pieces: Option<Value>,
+    #[serde(default)]
+    pub status: Option<String>,
+    #[serde(default)]
+    pub sort_order: Option<i64>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OfficialPatternSummary {
+    pub id: String,
+    pub name: String,
+    pub subtitle: String,
+    pub tag: String,
+    pub difficulty: String,
+    pub width: i64,
+    pub height: i64,
+    pub bead_count: i64,
+    pub color_count: i64,
+    pub theme: PatternTheme,
+    pub cover_data_url: String,
+    pub placed_src: String,
+    pub fused_src: String,
+    pub blob_hash: String,
+    pub status: String,
+    pub sort_order: i64,
+    pub created_by: String,
+    pub created_at: i64,
+    pub updated_at: i64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OfficialPatternDetail {
+    #[serde(flatten)]
+    pub summary: OfficialPatternSummary,
+    pub token: String,
+    pub palette: Value,
+    pub pieces: Value,
+}
+
 fn default_mode() -> String {
     "free".to_string()
 }
@@ -336,10 +459,36 @@ impl PindouStore {
                 PRIMARY KEY (room_code, rev)
             );
 
+            CREATE TABLE IF NOT EXISTS official_patterns (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                subtitle TEXT NOT NULL DEFAULT '',
+                tag TEXT NOT NULL DEFAULT '',
+                difficulty TEXT NOT NULL DEFAULT '官方精选',
+                width INTEGER NOT NULL,
+                height INTEGER NOT NULL,
+                bead_count INTEGER NOT NULL DEFAULT 0,
+                color_count INTEGER NOT NULL DEFAULT 0,
+                theme_accent TEXT NOT NULL DEFAULT '#E85D75',
+                theme_secondary TEXT NOT NULL DEFAULT '#5E8C6A',
+                cover_data_url TEXT NOT NULL DEFAULT '',
+                placed_src TEXT NOT NULL DEFAULT '',
+                fused_src TEXT NOT NULL DEFAULT '',
+                blob_hash TEXT NOT NULL,
+                palette_json TEXT NOT NULL DEFAULT '[]',
+                pieces_json TEXT NOT NULL DEFAULT '[]',
+                status TEXT NOT NULL DEFAULT 'published',
+                sort_order INTEGER NOT NULL DEFAULT 100,
+                created_by TEXT NOT NULL DEFAULT 'admin',
+                created_at INTEGER NOT NULL,
+                updated_at INTEGER NOT NULL
+            );
+
             CREATE INDEX IF NOT EXISTS idx_shares_owner ON shares(owner_user_id);
             CREATE INDEX IF NOT EXISTS idx_user_drafts_updated ON user_drafts(user_id, updated_at DESC);
             CREATE INDEX IF NOT EXISTS idx_user_collection_refs_user ON user_collection_refs(user_id, deleted_at, pinned_at DESC);
             CREATE INDEX IF NOT EXISTS idx_room_ops_room ON room_ops(room_code, rev);
+            CREATE INDEX IF NOT EXISTS idx_official_patterns_status_sort ON official_patterns(status, sort_order ASC, updated_at DESC);
             ",
         )?;
         Ok(Self {
@@ -1010,6 +1159,382 @@ impl PindouStore {
         Ok(next_rev)
     }
 
+    pub fn list_official_patterns(
+        &self,
+        include_unpublished: bool,
+    ) -> Result<Vec<OfficialPatternDetail>, StoreError> {
+        let conn = self.conn.lock().unwrap();
+        let sql = if include_unpublished {
+            "SELECT p.id, p.name, p.subtitle, p.tag, p.difficulty,
+                    p.width, p.height, p.bead_count, p.color_count,
+                    p.theme_accent, p.theme_secondary,
+                    p.cover_data_url, p.placed_src, p.fused_src,
+                    p.blob_hash, b.token, p.palette_json, p.pieces_json,
+                    p.status, p.sort_order, p.created_by, p.created_at, p.updated_at
+             FROM official_patterns p
+             JOIN board_blobs b ON b.blob_hash = p.blob_hash
+             ORDER BY p.sort_order ASC, p.updated_at DESC"
+        } else {
+            "SELECT p.id, p.name, p.subtitle, p.tag, p.difficulty,
+                    p.width, p.height, p.bead_count, p.color_count,
+                    p.theme_accent, p.theme_secondary,
+                    p.cover_data_url, p.placed_src, p.fused_src,
+                    p.blob_hash, b.token, p.palette_json, p.pieces_json,
+                    p.status, p.sort_order, p.created_by, p.created_at, p.updated_at
+             FROM official_patterns p
+             JOIN board_blobs b ON b.blob_hash = p.blob_hash
+             WHERE p.status = 'published'
+             ORDER BY p.sort_order ASC, p.updated_at DESC"
+        };
+        let mut stmt = conn.prepare(sql)?;
+        let rows = stmt.query_map([], map_official_pattern_row)?;
+        let mut items = Vec::new();
+        for row in rows {
+            items.push(row?);
+        }
+        Ok(items)
+    }
+
+    pub fn get_official_pattern(
+        &self,
+        id: &str,
+        include_unpublished: bool,
+    ) -> Result<Option<OfficialPatternDetail>, StoreError> {
+        let id = validate_pattern_slug(id)?;
+        let conn = self.conn.lock().unwrap();
+        let sql = if include_unpublished {
+            "SELECT p.id, p.name, p.subtitle, p.tag, p.difficulty,
+                    p.width, p.height, p.bead_count, p.color_count,
+                    p.theme_accent, p.theme_secondary,
+                    p.cover_data_url, p.placed_src, p.fused_src,
+                    p.blob_hash, b.token, p.palette_json, p.pieces_json,
+                    p.status, p.sort_order, p.created_by, p.created_at, p.updated_at
+             FROM official_patterns p
+             JOIN board_blobs b ON b.blob_hash = p.blob_hash
+             WHERE p.id = ?1"
+        } else {
+            "SELECT p.id, p.name, p.subtitle, p.tag, p.difficulty,
+                    p.width, p.height, p.bead_count, p.color_count,
+                    p.theme_accent, p.theme_secondary,
+                    p.cover_data_url, p.placed_src, p.fused_src,
+                    p.blob_hash, b.token, p.palette_json, p.pieces_json,
+                    p.status, p.sort_order, p.created_by, p.created_at, p.updated_at
+             FROM official_patterns p
+             JOIN board_blobs b ON b.blob_hash = p.blob_hash
+             WHERE p.id = ?1 AND p.status = 'published'"
+        };
+        conn.query_row(sql, params![&id], map_official_pattern_row)
+            .optional()
+            .map_err(Into::into)
+    }
+
+    pub fn create_official_pattern(
+        &self,
+        input: CreateOfficialPatternInput,
+        actor: &str,
+    ) -> Result<OfficialPatternDetail, StoreError> {
+        let name = input.name.trim();
+        if name.is_empty() {
+            return Err(StoreError::BadRequest("图纸名称不能为空".into()));
+        }
+        let name = clean_text(name, 40, "官方精品图纸");
+        if !(8..=200).contains(&input.width) || !(8..=200).contains(&input.height) {
+            return Err(StoreError::BadRequest(
+                "图纸尺寸必须在 8×8 到 200×200 之间".into(),
+            ));
+        }
+
+        let id = match input.id.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+            Some(raw) => validate_pattern_slug(raw)?,
+            None => format!("official-{}", generate_short_code()),
+        };
+
+        let subtitle = clean_text(&input.subtitle, 120, "官方精品拼豆图纸");
+        let default_tag = format!("官方精品 · {}×{}", input.width, input.height);
+        let tag = clean_text(&input.tag, 40, &default_tag);
+        let difficulty = clean_text(&input.difficulty, 24, "官方精选");
+        let theme_accent = clean_hex_color(&input.theme_accent, "#E85D75");
+        let theme_secondary = clean_hex_color(&input.theme_secondary, "#5E8C6A");
+        let cover_data_url = clean_media_url(&input.cover_data_url, MAX_COVER_DATA_BYTES)?;
+        let placed_src = clean_media_url(&input.placed_src, MAX_COVER_DATA_BYTES)?;
+        let fused_src = clean_media_url(&input.fused_src, MAX_COVER_DATA_BYTES)?;
+        let status = clean_pattern_status(&input.status);
+        let sort_order = input.sort_order.unwrap_or(50).clamp(-9999, 9999);
+        let bead_count = input.bead_count.max(0);
+        let color_count = input.color_count.max(0);
+        let palette = normalize_json_value(input.palette);
+        let pieces = normalize_json_array(input.pieces);
+        let palette_json = serde_json::to_string(&palette).unwrap_or_else(|_| "[]".into());
+        let pieces_json = serde_json::to_string(&pieces).unwrap_or_else(|_| "[]".into());
+        let created_by = clean_text(actor, 64, "admin");
+
+        let mut conn = self.conn.lock().unwrap();
+        let tx = conn.transaction()?;
+
+        let exists: Option<i64> = tx
+            .query_row(
+                "SELECT 1 FROM official_patterns WHERE id = ?1",
+                params![&id],
+                |r| r.get(0),
+            )
+            .optional()?;
+        if exists.is_some() {
+            return Err(StoreError::Conflict(format!(
+                "图纸 ID「{id}」已存在，请换一个 ID 或直接编辑已有图纸"
+            )));
+        }
+
+        let (blob_hash, _) = upsert_blob_conn(&tx, &input.token)?;
+        let now = now_ts();
+
+        tx.execute(
+            "INSERT INTO official_patterns (
+                id, name, subtitle, tag, difficulty,
+                width, height, bead_count, color_count,
+                theme_accent, theme_secondary,
+                cover_data_url, placed_src, fused_src,
+                blob_hash, palette_json, pieces_json,
+                status, sort_order, created_by, created_at, updated_at
+            ) VALUES (
+                ?1, ?2, ?3, ?4, ?5,
+                ?6, ?7, ?8, ?9,
+                ?10, ?11,
+                ?12, ?13, ?14,
+                ?15, ?16, ?17,
+                ?18, ?19, ?20, ?21, ?22
+            )",
+            params![
+                &id,
+                &name,
+                &subtitle,
+                &tag,
+                &difficulty,
+                input.width,
+                input.height,
+                bead_count,
+                color_count,
+                &theme_accent,
+                &theme_secondary,
+                &cover_data_url,
+                &placed_src,
+                &fused_src,
+                &blob_hash,
+                &palette_json,
+                &pieces_json,
+                &status,
+                sort_order,
+                &created_by,
+                now,
+                now,
+            ],
+        )?;
+        tx.commit()?;
+
+        Ok(OfficialPatternDetail {
+            summary: OfficialPatternSummary {
+                id,
+                name,
+                subtitle,
+                tag,
+                difficulty,
+                width: input.width,
+                height: input.height,
+                bead_count,
+                color_count,
+                theme: PatternTheme {
+                    accent: theme_accent,
+                    secondary: theme_secondary,
+                },
+                cover_data_url,
+                placed_src,
+                fused_src,
+                blob_hash,
+                status,
+                sort_order,
+                created_by,
+                created_at: now,
+                updated_at: now,
+            },
+            token: input.token,
+            palette,
+            pieces,
+        })
+    }
+
+    pub fn update_official_pattern(
+        &self,
+        id: &str,
+        input: UpdateOfficialPatternInput,
+    ) -> Result<OfficialPatternDetail, StoreError> {
+        let id = validate_pattern_slug(id)?;
+        let mut conn = self.conn.lock().unwrap();
+        let tx = conn.transaction()?;
+
+        let existing = tx
+            .query_row(
+                "SELECT p.id, p.name, p.subtitle, p.tag, p.difficulty,
+                        p.width, p.height, p.bead_count, p.color_count,
+                        p.theme_accent, p.theme_secondary,
+                        p.cover_data_url, p.placed_src, p.fused_src,
+                        p.blob_hash, b.token, p.palette_json, p.pieces_json,
+                        p.status, p.sort_order, p.created_by, p.created_at, p.updated_at
+                 FROM official_patterns p
+                 JOIN board_blobs b ON b.blob_hash = p.blob_hash
+                 WHERE p.id = ?1",
+                params![&id],
+                map_official_pattern_row,
+            )
+            .optional()?
+            .ok_or_else(|| StoreError::NotFound(format!("未找到官方图纸「{id}」")))?;
+
+        let name = match input.name {
+            Some(v) if !v.trim().is_empty() => clean_text(&v, 40, &existing.summary.name),
+            Some(_) => return Err(StoreError::BadRequest("图纸名称不能为空".into())),
+            None => existing.summary.name,
+        };
+        let subtitle = match input.subtitle {
+            Some(v) => clean_text(&v, 120, ""),
+            None => existing.summary.subtitle,
+        };
+        let tag = match input.tag {
+            Some(v) => clean_text(&v, 40, ""),
+            None => existing.summary.tag,
+        };
+        let difficulty = match input.difficulty {
+            Some(v) => clean_text(&v, 24, "官方精选"),
+            None => existing.summary.difficulty,
+        };
+        let width = input.width.unwrap_or(existing.summary.width);
+        let height = input.height.unwrap_or(existing.summary.height);
+        if !(8..=200).contains(&width) || !(8..=200).contains(&height) {
+            return Err(StoreError::BadRequest(
+                "图纸尺寸必须在 8×8 到 200×200 之间".into(),
+            ));
+        }
+        let bead_count = input.bead_count.unwrap_or(existing.summary.bead_count).max(0);
+        let color_count = input
+            .color_count
+            .unwrap_or(existing.summary.color_count)
+            .max(0);
+        let theme_accent = match input.theme_accent {
+            Some(v) => clean_hex_color(&v, &existing.summary.theme.accent),
+            None => existing.summary.theme.accent,
+        };
+        let theme_secondary = match input.theme_secondary {
+            Some(v) => clean_hex_color(&v, &existing.summary.theme.secondary),
+            None => existing.summary.theme.secondary,
+        };
+        let cover_data_url = match input.cover_data_url {
+            Some(v) => clean_media_url(&v, MAX_COVER_DATA_BYTES)?,
+            None => existing.summary.cover_data_url,
+        };
+        let placed_src = match input.placed_src {
+            Some(v) => clean_media_url(&v, MAX_COVER_DATA_BYTES)?,
+            None => existing.summary.placed_src,
+        };
+        let fused_src = match input.fused_src {
+            Some(v) => clean_media_url(&v, MAX_COVER_DATA_BYTES)?,
+            None => existing.summary.fused_src,
+        };
+        let (blob_hash, token) = match input.token {
+            Some(t) => {
+                let (hash, _) = upsert_blob_conn(&tx, &t)?;
+                (hash, t)
+            }
+            None => (existing.summary.blob_hash, existing.token),
+        };
+        let palette = match input.palette {
+            Some(v) => normalize_json_value(v),
+            None => existing.palette,
+        };
+        let pieces = match input.pieces {
+            Some(v) => normalize_json_array(v),
+            None => existing.pieces,
+        };
+        let palette_json = serde_json::to_string(&palette).unwrap_or_else(|_| "[]".into());
+        let pieces_json = serde_json::to_string(&pieces).unwrap_or_else(|_| "[]".into());
+        let status = match input.status {
+            Some(v) => clean_pattern_status(&v),
+            None => existing.summary.status,
+        };
+        let sort_order = input
+            .sort_order
+            .unwrap_or(existing.summary.sort_order)
+            .clamp(-9999, 9999);
+        let now = now_ts();
+
+        tx.execute(
+            "UPDATE official_patterns SET
+                name = ?2, subtitle = ?3, tag = ?4, difficulty = ?5,
+                width = ?6, height = ?7, bead_count = ?8, color_count = ?9,
+                theme_accent = ?10, theme_secondary = ?11,
+                cover_data_url = ?12, placed_src = ?13, fused_src = ?14,
+                blob_hash = ?15, palette_json = ?16, pieces_json = ?17,
+                status = ?18, sort_order = ?19, updated_at = ?20
+             WHERE id = ?1",
+            params![
+                &id,
+                &name,
+                &subtitle,
+                &tag,
+                &difficulty,
+                width,
+                height,
+                bead_count,
+                color_count,
+                &theme_accent,
+                &theme_secondary,
+                &cover_data_url,
+                &placed_src,
+                &fused_src,
+                &blob_hash,
+                &palette_json,
+                &pieces_json,
+                &status,
+                sort_order,
+                now,
+            ],
+        )?;
+        tx.commit()?;
+
+        Ok(OfficialPatternDetail {
+            summary: OfficialPatternSummary {
+                id,
+                name,
+                subtitle,
+                tag,
+                difficulty,
+                width,
+                height,
+                bead_count,
+                color_count,
+                theme: PatternTheme {
+                    accent: theme_accent,
+                    secondary: theme_secondary,
+                },
+                cover_data_url,
+                placed_src,
+                fused_src,
+                blob_hash,
+                status,
+                sort_order,
+                created_by: existing.summary.created_by,
+                created_at: existing.summary.created_at,
+                updated_at: now,
+            },
+            token,
+            palette,
+            pieces,
+        })
+    }
+
+    pub fn delete_official_pattern(&self, id: &str) -> Result<bool, StoreError> {
+        let id = validate_pattern_slug(id)?;
+        let conn = self.conn.lock().unwrap();
+        let affected = conn.execute("DELETE FROM official_patterns WHERE id = ?1", params![&id])?;
+        Ok(affected > 0)
+    }
+
     #[cfg(test)]
     pub fn blob_count(&self) -> Result<i64, StoreError> {
         let conn = self.conn.lock().unwrap();
@@ -1110,4 +1635,113 @@ fn validate_id(id: &str, field: &str) -> Result<String, StoreError> {
         return Err(StoreError::BadRequest(format!("{field} 参数格式无效")));
     }
     Ok(trimmed.to_string())
+}
+
+fn validate_pattern_slug(raw: &str) -> Result<String, StoreError> {
+    let trimmed = raw.trim().to_ascii_lowercase();
+    if trimmed.len() < 2
+        || trimmed.len() > 64
+        || !trimmed
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-' || b == b'_')
+    {
+        return Err(StoreError::BadRequest(
+            "图纸 ID 需为 2-64 位小写字母、数字、短横线或下划线".into(),
+        ));
+    }
+    Ok(trimmed)
+}
+
+fn clean_pattern_status(raw: &str) -> String {
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "draft" => "draft".to_string(),
+        "archived" => "archived".to_string(),
+        _ => "published".to_string(),
+    }
+}
+
+fn clean_hex_color(raw: &str, fallback: &str) -> String {
+    let trimmed = raw.trim();
+    let ok = (trimmed.len() == 4 || trimmed.len() == 7)
+        && trimmed.starts_with('#')
+        && trimmed[1..].bytes().all(|b| b.is_ascii_hexdigit());
+    if ok {
+        trimmed.to_string()
+    } else {
+        fallback.to_string()
+    }
+}
+
+fn clean_media_url(raw: &str, max_bytes: usize) -> Result<String, StoreError> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return Ok(String::new());
+    }
+    if trimmed.len() > max_bytes {
+        return Err(StoreError::BadRequest(format!(
+            "封面图数据超出限制（最大 {} KB）",
+            max_bytes / 1024
+        )));
+    }
+    let allowed = trimmed.starts_with("data:image/")
+        || trimmed.starts_with("https://")
+        || trimmed.starts_with("http://")
+        || trimmed.starts_with("./")
+        || trimmed.starts_with('/');
+    if !allowed {
+        return Err(StoreError::BadRequest(
+            "封面图仅支持 data:image/*、http(s):// 或站内相对路径".into(),
+        ));
+    }
+    Ok(trimmed.to_string())
+}
+
+fn normalize_json_value(value: Value) -> Value {
+    match value {
+        Value::Null => Value::Array(Vec::new()),
+        other => other,
+    }
+}
+
+fn normalize_json_array(value: Value) -> Value {
+    match value {
+        Value::Array(items) => Value::Array(items),
+        _ => Value::Array(Vec::new()),
+    }
+}
+
+fn map_official_pattern_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<OfficialPatternDetail> {
+    let palette_raw: String = row.get(16)?;
+    let pieces_raw: String = row.get(17)?;
+    let palette = serde_json::from_str(&palette_raw).unwrap_or(Value::Array(Vec::new()));
+    let pieces = serde_json::from_str(&pieces_raw).unwrap_or(Value::Array(Vec::new()));
+    Ok(OfficialPatternDetail {
+        summary: OfficialPatternSummary {
+            id: row.get(0)?,
+            name: row.get(1)?,
+            subtitle: row.get(2)?,
+            tag: row.get(3)?,
+            difficulty: row.get(4)?,
+            width: row.get(5)?,
+            height: row.get(6)?,
+            bead_count: row.get(7)?,
+            color_count: row.get(8)?,
+            theme: PatternTheme {
+                accent: row.get(9)?,
+                secondary: row.get(10)?,
+            },
+            cover_data_url: row.get(11)?,
+            placed_src: row.get(12)?,
+            fused_src: row.get(13)?,
+            blob_hash: row.get(14)?,
+            status: row.get(18)?,
+            sort_order: row.get(19)?,
+            created_by: row.get(20)?,
+            created_at: row.get(21)?,
+            updated_at: row.get(22)?,
+        },
+        token: row.get(15)?,
+        palette,
+        pieces,
+    })
 }

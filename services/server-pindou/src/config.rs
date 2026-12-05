@@ -11,6 +11,10 @@ pub struct AppConfig {
     pub account_api_base: String,
     pub account_client_id: String,
     pub account_extra_clients: Vec<String>,
+    pub admin_user: String,
+    pub admin_password: Option<String>,
+    pub admin_jwt_secret: String,
+    pub admin_user_ids: Vec<String>,
 }
 
 impl AppConfig {
@@ -40,6 +44,23 @@ impl AppConfig {
             .filter(|s| !s.is_empty())
             .collect();
 
+        let admin_user = env_or("PINDOU_ADMIN_USER", "admin");
+        let admin_password = std::env::var("PINDOU_ADMIN_PASSWORD")
+            .ok()
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty());
+        let admin_jwt_secret = std::env::var("PINDOU_ADMIN_JWT_SECRET")
+            .ok()
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| uuid::Uuid::new_v4().to_string());
+        let admin_user_ids = std::env::var("PINDOU_ADMIN_USER_IDS")
+            .unwrap_or_default()
+            .split(',')
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .collect();
+
         Self {
             bind,
             public_origin,
@@ -50,6 +71,10 @@ impl AppConfig {
             account_api_base,
             account_client_id,
             account_extra_clients,
+            admin_user,
+            admin_password,
+            admin_jwt_secret,
+            admin_user_ids,
         }
     }
 }

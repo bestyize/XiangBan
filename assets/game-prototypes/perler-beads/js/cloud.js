@@ -290,3 +290,34 @@ export async function deleteCloudWork(accessToken, workId) {
     return false;
   }
 }
+
+export async function fetchCloudOfficialPatterns() {
+  if (!cloudState.available) return [];
+  try {
+    const res = await fetch(`${cloudState.apiBase}/api/patterns`, {
+      method: 'GET',
+      cache: 'no-store',
+    });
+    if (!res.ok) return [];
+    const data = await res.json().catch(() => ({}));
+    return Array.isArray(data.items) ? data.items : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+export async function fetchCloudOfficialPattern(patternId) {
+  if (!patternId) return null;
+  const base = cloudState.apiBase || '';
+  try {
+    const res = await fetch(`${base}/api/patterns/${encodeURIComponent(patternId)}`, {
+      method: 'GET',
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => ({}));
+    return data.pattern || null;
+  } catch (_) {
+    return null;
+  }
+}
